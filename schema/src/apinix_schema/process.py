@@ -10,11 +10,14 @@ from time import monotonic
 
 
 @contextmanager
-def running(command: list[str]) -> Iterator[subprocess.Popen[bytes]]:
+def running(
+    command: list[str], *, env: dict[str, str] | None = None
+) -> Iterator[subprocess.Popen[bytes]]:
     # Swagger starts the host in a child process. Its startup logs may
     # contain credentials generated for the temporary instance.
     with subprocess.Popen(
         command,
+        env=env,
         start_new_session=True,
         stdout=subprocess.DEVNULL,
         stderr=subprocess.STDOUT,
