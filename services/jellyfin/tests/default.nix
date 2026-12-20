@@ -1,0 +1,62 @@
+{
+  pkgs,
+  module,
+  schemaFile,
+}:
+let
+  schema = builtins.fromJSON (builtins.readFile schemaFile);
+  values = import ../../../lib/tests/values.nix;
+
+  # Use fields that can change without restarting the server or losing access.
+  writable = {
+    system = "ServerName";
+    branding = "LoginDisclaimer";
+    network = "EnableUPnP";
+    encoding = "EnableHardwareEncoding";
+    metadata = "UseFileCreationTimeForDateAdded";
+    livetv = "SaveRecordingNFO";
+    xbmcmetadata = "SaveImagePathsInNfo";
+  };
+  fixture =
+    name: section:
+    let
+      field = writable.${name};
+      samples = values section.settings.properties.${field};
+    in
+    {
+      inherit (section) path;
+      writePath = section.writePath or section.path;
+      managed.${field} = builtins.head samples;
+      drift.${field} = builtins.elemAt samples 1;
+    };
+  sections = builtins.mapAttrs fixture schema.sections;
+in
+pkgs.testers.runNixOSTest {
+  name = "apinix-jellyfin";
+  containers.machine = {
+    imports = [ module ];
+    services.jellyfin.enable = true;
+    apinix.jellyfin = {
+      enable = true;
+      apiKeyFile = "/run/jellyfin-key";
+      settings = (builtins.mapAttrs (_: section: section.managed) sections) // {
+        system = sections.system.managed // {
+          TrickplayOptions.ProcessThreads = 4;
+        };
+      };
+    };
+    # The test creates the first API key after completing the setup wizard.
+    systemd.services.apinix-jellyfin.wantedBy = pkgs.lib.mkForce [ ];
+    environment = {
+      systemPackages = [ pkgs.python3 ];
+      etc = {
+        "sections.json".text = builtins.toJSON sections;
+        "test.py".source = ./test.py;
+      };
+    };
+  };
+  testScript = ''
+    machine.wait_until_succeeds("curl -fsS http://127.0.0.1:8096/Startup/FirstUser")
+    machine.succeed("python /etc/test.py")
+  '';
+}
