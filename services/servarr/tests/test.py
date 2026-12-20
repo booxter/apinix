@@ -137,6 +137,15 @@ with subtest("providers match their live implementation templates"):
         for field, value in expected.get("fields", {}).items():
             assert values[field] == value, (resource, field)
 
+with subtest("managed collection fields match the declaration"):
+    for resource in ("appprofile",):
+        for key, expected in resources.get(resource, {}).items():
+            actual = entry(resource, key)
+            check_references(resource, actual, expected)
+            for field, value in expected.items():
+                if field not in fixture["references"][resource]:
+                    assert actual[field] == value, (resource, field)
+
 with subtest("a second run leaves the server converged"):
     machine.succeed(apply_settings)
     assert tags() == original

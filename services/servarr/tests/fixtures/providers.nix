@@ -47,7 +47,7 @@ let
       tagNames = [ "retained" ];
       downloadClient = "Apinix";
       enable = false;
-      appProfileId = 1;
+      appProfile = "Apinix";
       enableRss = false;
       enableAutomaticSearch = false;
       enableInteractiveSearch = false;

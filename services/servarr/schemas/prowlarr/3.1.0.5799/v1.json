@@ -62,6 +62,34 @@
       "template": "/api/v1/applications/schema",
       "update": true
     },
+    "appprofile": {
+      "create": true,
+      "identity": "name",
+      "path": "/api/v1/appprofile",
+      "pattern": ".+",
+      "settings": {
+        "additionalProperties": false,
+        "properties": {
+          "enableAutomaticSearch": {
+            "type": "boolean"
+          },
+          "enableInteractiveSearch": {
+            "type": "boolean"
+          },
+          "enableRss": {
+            "type": "boolean"
+          },
+          "minimumSeeders": {
+            "format": "int32",
+            "maximum": 2147483647,
+            "minimum": -2147483648,
+            "type": "integer"
+          }
+        },
+        "type": "object"
+      },
+      "update": true
+    },
     "downloadclient": {
       "create": true,
       "identity": "name",
@@ -153,6 +181,11 @@
       "path": "/api/v1/indexer",
       "pattern": ".+",
       "references": {
+        "appProfile": {
+          "field": "appProfileId",
+          "many": false,
+          "resource": "appprofile"
+        },
         "downloadClient": {
           "field": "downloadClientId",
           "many": false,
@@ -167,6 +200,10 @@
       "settings": {
         "additionalProperties": false,
         "properties": {
+          "appProfile": {
+            "minLength": 1,
+            "type": "string"
+          },
           "appProfileId": {
             "format": "int32",
             "maximum": 2147483647,

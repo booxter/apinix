@@ -16,6 +16,12 @@ let
   cutoff = application.cutoff or quality;
 in
 builtins.intersectAttrs schema.resources {
+  appprofile.Apinix = {
+    enableRss = true;
+    enableAutomaticSearch = true;
+    enableInteractiveSearch = true;
+    minimumSeeders = 3;
+  };
   tag = {
     apinix-test = { };
     retained = { };

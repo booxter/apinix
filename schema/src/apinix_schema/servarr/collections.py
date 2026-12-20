@@ -53,7 +53,6 @@ ACTIONS = {"command", "manualimport", "release", "search"}
 # Sonarr v3 accepts writes but always returns a fixed deprecated profile.
 DEPRECATED = {"languageprofile"}
 PENDING = {
-    "appprofile",
     "customfilter",
     "autotagging",
     "releaseprofile",
@@ -65,6 +64,7 @@ PENDING = {
 
 
 COLLECTIONS = {
+    "appprofile": Policy("name"),
     "indexerproxy": Policy(
         "name",
         kind="provider",
