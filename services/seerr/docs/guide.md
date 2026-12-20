@@ -1,7 +1,19 @@
 # Seerr
 
-Finish Seerr's setup wizard first. Save its API key from **Settings → General**
-in the file named by [the example](../services/seerr.md).
+For an existing server, save the key from **Settings → General** in
+the file named by [the example](../services/seerr.md).
+
+## Set up a new server
+
+To skip the wizard, give Apinix the credentials of an existing Jellyfin
+administrator. Use HTTPS for a remote Jellyfin server.
+
+```nix
+--8<-- "examples/seerr/provision.nix"
+```
+
+Back up `/var/lib/apinix-seerr-setup` with Seerr. If you lose the saved
+key, remove `provision.jellyfin` and set `apiKeyFile` instead.
 
 ## Connect Radarr
 
@@ -17,6 +29,48 @@ For an existing connection, you can set just the fields you want to change.
 
 ```nix
 apinix.seerr.resources.radarr.movies.preventSearch = true;
+```
+
+## Override rules
+
+This sends animation requests to another folder on the Radarr connection
+named `movies`. Match the folder to your server.
+
+```nix
+--8<-- "examples/seerr/rule.nix"
+```
+
+Apinix matches rules by server and conditions. Changing the folder updates
+the rule. Changing a condition can create a second rule and leave the old
+one in place. Use Seerr to remove rules you no longer want.
+
+## Users
+
+Use the lowercase email address shown in Seerr. For a new local account,
+supply a password file. Existing passwords stay unchanged. This example
+gives Alice request permission and allows five movie requests per week.
+
+```nix
+--8<-- "examples/seerr/account.nix"
+```
+
+## Blocklist
+
+Replace the example TMDB ID and email before applying. Seerr marks the
+title as blocked. Removing this entry from Nix leaves the block in place.
+
+```nix
+--8<-- "examples/seerr/blocklist.nix"
+```
+
+## Discover page
+
+This puts Trending first, followed by a custom search. Other sliders keep
+their relative order after yours. Apinix matches sliders by type and title.
+Renaming a custom slider creates another one.
+
+```nix
+--8<-- "examples/seerr/discover.nix"
 ```
 
 ## Change a schedule
