@@ -22,6 +22,8 @@
         ];
     in
     {
+      nixosModules.default = import ./services/radarr;
+
       formatter = eachSystem (
         pkgs:
         pkgs.writeShellApplication {
