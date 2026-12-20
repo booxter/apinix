@@ -82,6 +82,17 @@ def test_discover_identity_only_collections() -> None:
     assert resources["tag"]["identity"] == "label"
     assert resources["tag"]["settings"]["properties"] == {}
 
+    assert resources["tag"]["create"]
+    assert not resources["tag"]["update"]
+
+    update_only: dict[str, object] = {
+        "/api/v1/tag": {"get": route["get"]},
+        "/api/v1/tag/{id}": {"put": route["post"]},
+    }
+    resource = collections(OpenAPI.model_validate(document(update_only)), 1)["tag"]
+    assert resource["update"]
+    assert not resource["create"]
+
     response["schema"] = tag
     with pytest.raises(ValueError, match="array"):
         collections(OpenAPI.model_validate(document(paths)), 1)

@@ -1,3 +1,4 @@
+from dataclasses import dataclass
 from pathlib import Path
 from typing import TypedDict
 
@@ -14,40 +15,51 @@ class Section(TypedDict):
 class Collection(Section):
     identity: str
     pattern: str
+    create: bool
+    update: bool
+
+
+@dataclass(frozen=True)
+class Policy:
+    identity: str
+    pattern: str = ".+"
+    exclude: tuple[str, ...] = ()
 
 
 # Servarr stores labels in lowercase. Use the common portable alphabet.
-COLLECTIONS = {"tag": ("label", "[a-z0-9-]+")}
+COLLECTIONS = {"tag": Policy("label", "[a-z0-9-]+")}
 
 
 def collections(api: OpenAPI, version: int) -> dict[str, Collection]:
     resources = {}
-    for name, (identity, pattern) in COLLECTIONS.items():
+    for name, policy in COLLECTIONS.items():
         path = f"/api/v{version}/{name}"
         route = api.paths.get(path)
         if not route:
             continue
-        if not route.get or not route.post:
-            raise ValueError(f"{path}: expected GET and POST")
+        item = api.paths.get(path + "/{id}")
+        update = item.put if item else None
+        write = route.post or update
+        if not route.get or not write:
+            raise ValueError(f"{path}: expected a list and a write operation")
 
         model = collection_model(api, route.get)
-        fields = writable_fields(api, route.post)
-        fields.pop("id", None)
-        if (
-            identity not in (model.properties or {})
-            or fields.get(identity, {}).get("type") != "string"
-        ):
+        identity = policy.identity
+        if identity.split(".")[0] not in (model.properties or {}):
+            raise ValueError(f"{path}: missing identity {identity}")
+
+        fields = writable_fields(api, write)
+        if route.post and fields.get(identity, {}).get("type") != "string":
             raise ValueError(f"{path}: missing string identity {identity}")
-        del fields[identity]
-        if fields:
-            raise ValueError(
-                f"{path}: unexpected mutable fields in identity-only resource"
-            )
+        for key in ("id", identity, *policy.exclude):
+            fields.pop(key, None)
 
         resources[name] = Collection(
             path=path,
             identity=identity,
-            pattern=pattern,
+            pattern=policy.pattern,
+            create=route.post is not None,
+            update=update is not None,
             settings={
                 "type": "object",
                 "properties": fields,
