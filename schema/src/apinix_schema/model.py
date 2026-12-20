@@ -33,7 +33,7 @@ class CollectionOptions(TypedDict, total=False):
     implementations: Implementations
     variant: Variant
     choices: dict[str, list[str]]
-    protocols: list[dict[str, str]]
+    examples: dict[str, list[dict[str, str]]]
     references: dict[str, Reference]
     requires: dict[str, str]
     after: list[str]

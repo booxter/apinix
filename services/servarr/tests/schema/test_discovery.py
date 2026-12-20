@@ -241,7 +241,7 @@ def test_delay_template_keeps_order_and_omits_defaults() -> None:
     discover_templates(
         api, 1, resources, lambda _: {"items": [item | {"delay": 7} for item in items]}
     )
-    assert resources["delayprofile"]["protocols"] == items
+    assert resources["delayprofile"]["examples"]["items"] == items
 
 
 def test_provider_fields_are_keyed_by_name() -> None:

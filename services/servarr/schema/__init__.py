@@ -38,7 +38,7 @@ def discover_templates(
         elif resource.get("kind") == "profile":
             resource["choices"] = profile_choices(get(path))
         elif resource.get("kind") == "delay":
-            resource["protocols"] = protocols(get(path))
+            resource["examples"] = {"items": protocols(get(path))}
         else:
             raise ValueError(f"Unclassified template: {path}")
 

@@ -34,7 +34,7 @@ let
           allowed = true;
           delay = index * 8;
         }
-      ) schema.resources.delayprofile.protocols;
+      ) schema.resources.delayprofile.examples.items;
     };
   # The template starts with the placeholder for unknown quality.
   cutoff = lib.last schema.resources.qualityprofile.choices.items;

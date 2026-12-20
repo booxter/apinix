@@ -279,6 +279,18 @@
     },
     "delayprofile": {
       "create": true,
+      "examples": {
+        "items": [
+          {
+            "name": "Usenet",
+            "protocol": "UsenetDownloadProtocol"
+          },
+          {
+            "name": "Torrent",
+            "protocol": "TorrentDownloadProtocol"
+          }
+        ]
+      },
       "identifier": "id",
       "identity": [
         "tags"
@@ -290,16 +302,6 @@
       "kind": "delay",
       "path": "/api/v1/delayprofile",
       "pattern": ".+",
-      "protocols": [
-        {
-          "name": "Usenet",
-          "protocol": "UsenetDownloadProtocol"
-        },
-        {
-          "name": "Torrent",
-          "protocol": "TorrentDownloadProtocol"
-        }
-      ],
       "references": {
         "tagNames": {
           "field": "tags",

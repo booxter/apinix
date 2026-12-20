@@ -58,9 +58,13 @@ let
         "Built-in choices for `${field}` include "
         + lib.concatMapStringsSep ", " (name: "`${name}`") names
         + ".";
-      protocol =
-        item:
-        "Use `name = ${lib.strings.escapeNixString item.name};` with `protocol = ${lib.strings.escapeNixString item.protocol};`.";
+      examplesFor =
+        field: examples:
+        let
+          assignment = key: value: "${key} = ${lib.strings.escapeNixString value};";
+          example = values: "`{ ${lib.concatStringsSep " " (lib.mapAttrsToList assignment values)} }`";
+        in
+        "Examples for `${field}` include " + lib.concatMapStringsSep ", " example examples + ".";
       dependency = field: target: "`${field}` uses names from [`${target}`](#resources-${target}).";
     in
     lib.concatStringsSep "\n\n" (
@@ -76,7 +80,7 @@ let
       ++ references
       ++ lib.mapAttrsToList dependency (resource.requires or { })
       ++ lib.mapAttrsToList builtinsFor (resource.choices or { })
-      ++ map protocol (resource.protocols or [ ])
+      ++ lib.mapAttrsToList examplesFor (resource.examples or { })
     );
 
   implementation = import ./implementation-doc.nix lib;
