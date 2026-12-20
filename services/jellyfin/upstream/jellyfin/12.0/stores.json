@@ -1,0 +1,9 @@
+{
+  "branding": "BrandingOptions",
+  "database": "DatabaseConfigurationOptions",
+  "encoding": "EncodingOptions",
+  "livetv": "LiveTvOptions",
+  "metadata": "MetadataConfiguration",
+  "network": "NetworkConfiguration",
+  "xbmcmetadata": "XbmcMetadataOptions"
+}
