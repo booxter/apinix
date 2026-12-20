@@ -16,7 +16,7 @@ let
         system = "x86_64-linux";
         modules = [
           module
-          { apinix.${name}.apiVersion = version; }
+          (lib.optionalAttrs (version != null) { apinix.${name}.apiVersion = version; })
         ];
       };
     in

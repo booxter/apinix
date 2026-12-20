@@ -152,12 +152,12 @@ let
 in
 assert lib.assertMsg (
   missing == [ ]
-) "Missing API v${toString version} options: ${lib.concatStringsSep ", " missing}";
+) "Missing ${name} options: ${lib.concatStringsSep ", " missing}";
 ''
-  # ${title} · API v${toString version}
+  # ${title}${lib.optionalString (version != null) " · API v${toString version}"}
 
   ${if api.tested then "Covered by NixOS tests" else "Untested"}${
-    lib.optionalString (version == api.defaultVersion) " · Default API"
+    lib.optionalString (version != null && version == api.defaultVersion) " · Default API"
   }
 
   ## Setup

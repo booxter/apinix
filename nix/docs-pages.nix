@@ -12,7 +12,9 @@ let
   render = import ./reference.nix lib;
   title = lib.strings.toSentenceCase;
   servicePath = name: "services/${name}.md";
-  optionPath = api: "options/${api.name}/v${toString api.version}.md";
+  optionPath =
+    api:
+    "options/${api.name}/${if api.version == null then "index" else "v${toString api.version}"}.md";
 
   servicePage =
     name: apis:
@@ -48,9 +50,16 @@ let
 
       ## NixOS options
 
-      | API | Status |
-      | --- | --- |
-      ${lib.concatMapStringsSep "\n" row apis}
+      ${
+        if (builtins.head apis).version == null then
+          "[All options](../${optionPath (builtins.head apis)})"
+        else
+          ''
+            | API | Status |
+            | --- | --- |
+            ${lib.concatMapStringsSep "\n" row apis}
+          ''
+      }
     '';
 
   pagesFor =
@@ -87,7 +96,8 @@ in
         lib.mapAttrsToList (
           name: apis:
           map (api: {
-            "${title name} v${toString api.version}" = optionPath api;
+            "${title name}${lib.optionalString (api.version != null) " v${toString api.version}"}" =
+              optionPath api;
           }) apis
         ) inventory
       );
