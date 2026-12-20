@@ -188,6 +188,44 @@ def collection_routes(name: str, properties: dict[str, object]) -> dict[str, obj
     }
 
 
+@pytest.mark.parametrize(
+    ("collection", "identity", "field"),
+    [
+        ("exclusions", "tmdbId", "description"),
+        ("indexerproxy", "name", "onHealthIssue"),
+        ("qualitydefinition", "quality", "weight"),
+        ("rootfolder", "path", "freeSpace"),
+        ("languageprofile", "name", "upgradeAllowed"),
+        ("delayprofile", "tags", "order"),
+    ],
+)
+def test_writable_properties_keep_upstream_constraints(
+    collection: str, identity: str, field: str
+) -> None:
+    constraint = {"type": "integer", "minimum": -3, "maximum": 8}
+    source: dict[str, object] = {
+        identity: {"type": "string"},
+        field: constraint,
+        "future": {"type": "string", "pattern": "^[a-z]$"},
+        "readOnly": {"type": "string", "readOnly": True},
+        "implementation": {"type": "string"},
+        "fields": {"type": "array", "items": {"type": "object"}},
+    }
+    paths = collection_routes(collection, source)
+    path = f"/api/v1/{collection}"
+    route = paths[path]
+    assert isinstance(route, dict)
+    paths[path + "/{id}"] = {"put": route.pop("post")}
+    api = OpenAPI.model_validate(document(paths))
+    result = collections(api, 1)[collection]
+    fields = result["settings"]["properties"]
+    assert isinstance(fields, dict)
+    assert fields[field] == constraint
+    assert fields["future"] == source["future"]
+    assert "readOnly" not in fields
+    assert result["pattern"] == ".+"
+
+
 def test_profiles_use_named_choices() -> None:
     item = {
         "type": "object",
@@ -308,7 +346,7 @@ def test_format_choices_and_scores() -> None:
     assert isinstance(formats, dict)
     assert isinstance(profiles, dict)
     rules = formats["specifications"]["additionalProperties"]
-    assert set(rules["properties"]) == {"implementation", "negate", "fields"}
+    assert set(rules["properties"]) == {"implementation", "negate", "fields", "score"}
     assert profiles["scores"]["additionalProperties"]["type"] == "integer"
     assert resources["qualityprofile"]["requires"] == {"scores": "customformat"}
 

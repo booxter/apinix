@@ -1,7 +1,7 @@
 from openapi_pydantic.v3.v3_0 import OpenAPI, Schema
 from pydantic import BaseModel, Field, TypeAdapter
 
-from apinix_schema.openapi import normalize, resolve
+from apinix_schema.openapi import normalize, resolve, writable_properties
 from apinix_servarr.shared import CHOICE_FIELDS, CHOICE_KEYS, choice_name
 
 from .specifications import item_schema
@@ -44,7 +44,7 @@ def profile_fields(
             continue
         item = item_schema(api, model, key)
         properties: dict[str, object] = {"name": {"type": "string", "minLength": 1}}
-        for name, definition in (item.properties or {}).items():
+        for name, definition in writable_properties(api, item):
             if name not in {
                 "id",
                 "name",
@@ -55,7 +55,7 @@ def profile_fields(
         fields[key]["items"] = {
             "type": "object",
             "properties": properties,
-            "required": ["name", "allowed"],
+            "required": ["name"],
             "additionalProperties": False,
         }
 

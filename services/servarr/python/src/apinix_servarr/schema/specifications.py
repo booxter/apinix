@@ -1,7 +1,7 @@
 from openapi_pydantic.v3.v3_0 import OpenAPI, Reference, Schema
 
 from apinix_schema.fields import object_schema
-from apinix_schema.openapi import normalize, resolve
+from apinix_schema.openapi import normalize, resolve, writable_properties
 
 
 def item_schema(api: OpenAPI, model: Schema, key: str) -> Schema:
@@ -15,8 +15,8 @@ def specification_fields(api: OpenAPI, model: Schema) -> dict[str, object]:
     specification = item_schema(api, model, "specifications")
     fields = {
         name: normalize(resolve(api, field))
-        for name, field in (specification.properties or {}).items()
-        if name in {"implementation", "negate", "required"}
+        for name, field in writable_properties(api, specification)
+        if name not in {"id", "name"}
     }
     fields["fields"] = {"type": "object", "additionalProperties": True}
     return {

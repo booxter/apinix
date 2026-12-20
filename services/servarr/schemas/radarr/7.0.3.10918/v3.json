@@ -366,6 +366,9 @@
                 "implementation": {
                   "type": "string"
                 },
+                "implementationName": {
+                  "type": "string"
+                },
                 "negate": {
                   "type": "boolean"
                 },
@@ -939,8 +942,159 @@
                 "implementation": {
                   "type": "string"
                 },
+                "implementationName": {
+                  "type": "string"
+                },
+                "infoLink": {
+                  "type": "string"
+                },
                 "negate": {
                   "type": "boolean"
+                },
+                "presets": {
+                  "items": {
+                    "additionalProperties": false,
+                    "properties": {
+                      "fields": {
+                        "items": {
+                          "additionalProperties": false,
+                          "properties": {
+                            "advanced": {
+                              "type": "boolean"
+                            },
+                            "helpLink": {
+                              "nullable": true,
+                              "type": "string"
+                            },
+                            "helpText": {
+                              "nullable": true,
+                              "type": "string"
+                            },
+                            "helpTextWarning": {
+                              "nullable": true,
+                              "type": "string"
+                            },
+                            "hidden": {
+                              "nullable": true,
+                              "type": "string"
+                            },
+                            "isFloat": {
+                              "type": "boolean"
+                            },
+                            "label": {
+                              "nullable": true,
+                              "type": "string"
+                            },
+                            "name": {
+                              "nullable": true,
+                              "type": "string"
+                            },
+                            "order": {
+                              "format": "int32",
+                              "type": "integer"
+                            },
+                            "placeholder": {
+                              "nullable": true,
+                              "type": "string"
+                            },
+                            "privacy": {
+                              "enum": [
+                                "normal",
+                                "password",
+                                "apiKey",
+                                "userName"
+                              ],
+                              "type": "string"
+                            },
+                            "section": {
+                              "nullable": true,
+                              "type": "string"
+                            },
+                            "selectOptions": {
+                              "items": {
+                                "additionalProperties": false,
+                                "properties": {
+                                  "dividerAfter": {
+                                    "type": "boolean"
+                                  },
+                                  "hint": {
+                                    "nullable": true,
+                                    "type": "string"
+                                  },
+                                  "name": {
+                                    "nullable": true,
+                                    "type": "string"
+                                  },
+                                  "order": {
+                                    "format": "int32",
+                                    "type": "integer"
+                                  },
+                                  "value": {
+                                    "format": "int32",
+                                    "type": "integer"
+                                  }
+                                },
+                                "type": "object"
+                              },
+                              "nullable": true,
+                              "type": "array"
+                            },
+                            "selectOptionsProviderAction": {
+                              "nullable": true,
+                              "type": "string"
+                            },
+                            "type": {
+                              "nullable": true,
+                              "type": "string"
+                            },
+                            "unit": {
+                              "nullable": true,
+                              "type": "string"
+                            },
+                            "value": {}
+                          },
+                          "type": "object"
+                        },
+                        "nullable": true,
+                        "type": "array"
+                      },
+                      "id": {
+                        "format": "int32",
+                        "type": "integer"
+                      },
+                      "implementation": {
+                        "nullable": true,
+                        "type": "string"
+                      },
+                      "implementationName": {
+                        "nullable": true,
+                        "type": "string"
+                      },
+                      "infoLink": {
+                        "nullable": true,
+                        "type": "string"
+                      },
+                      "name": {
+                        "nullable": true,
+                        "type": "string"
+                      },
+                      "negate": {
+                        "type": "boolean"
+                      },
+                      "presets": {
+                        "items": {
+                          "type": "object"
+                        },
+                        "nullable": true,
+                        "type": "array"
+                      },
+                      "required": {
+                        "type": "boolean"
+                      }
+                    },
+                    "type": "object"
+                  },
+                  "type": "array"
                 },
                 "required": {
                   "type": "boolean"
@@ -9439,8 +9593,7 @@
                 }
               },
               "required": [
-                "name",
-                "allowed"
+                "name"
               ],
               "type": "object"
             },
