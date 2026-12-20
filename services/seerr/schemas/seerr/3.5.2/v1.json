@@ -1,5 +1,156 @@
 {
   "resources": {
+    "blocklist": {
+      "create": true,
+      "envelope": "results",
+      "identity": [
+        "mediaType",
+        "tmdbId"
+      ],
+      "insert": {
+        "method": "POST",
+        "path": "/blocklist"
+      },
+      "pagination": {
+        "metadata": "pageInfo",
+        "offset": true,
+        "page": "page",
+        "query": "skip",
+        "total": "results"
+      },
+      "path": "/blocklist",
+      "pattern": ".+",
+      "references": {
+        "userEmail": {
+          "field": "user",
+          "many": false,
+          "resource": "users"
+        }
+      },
+      "settings": {
+        "additionalProperties": false,
+        "onCreate": {
+          "required": [
+            "tmdbId",
+            "mediaType",
+            "user"
+          ]
+        },
+        "properties": {
+          "blocklistedTags": {
+            "createOnly": true,
+            "type": "string"
+          },
+          "mediaType": {
+            "enum": [
+              "movie",
+              "tv"
+            ],
+            "type": "string"
+          },
+          "title": {
+            "createOnly": true,
+            "type": "string"
+          },
+          "tmdbId": {
+            "type": "number"
+          },
+          "user": {
+            "createOnly": true,
+            "type": "number"
+          },
+          "userEmail": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "mediaType",
+          "tmdbId"
+        ],
+        "type": "object"
+      },
+      "update": false
+    },
+    "discoverSliders": {
+      "create": true,
+      "identity": [
+        "type",
+        "title"
+      ],
+      "insert": {
+        "method": "POST",
+        "path": "/settings/discover"
+      },
+      "optionalIdentity": [
+        "title"
+      ],
+      "ordered": true,
+      "path": "/settings/discover",
+      "pattern": ".+",
+      "settings": {
+        "additionalProperties": false,
+        "onCreate": {
+          "required": [
+            "type",
+            "enabled",
+            "title",
+            "data"
+          ]
+        },
+        "properties": {
+          "data": {
+            "example": "1234",
+            "type": "string"
+          },
+          "enabled": {
+            "type": "boolean"
+          },
+          "title": {
+            "type": "string"
+          },
+          "type": {
+            "enum": [
+              1,
+              2,
+              3,
+              4,
+              5,
+              6,
+              7,
+              8,
+              9,
+              10,
+              11,
+              12,
+              13,
+              14,
+              15,
+              16,
+              17,
+              18,
+              19,
+              20,
+              21
+            ],
+            "type": "number",
+            "x-apinix-source": {
+              "entryPoint": "server/constants/discover.ts",
+              "kind": "typescript",
+              "symbol": "DiscoverSliderType"
+            }
+          }
+        },
+        "required": [
+          "type"
+        ],
+        "type": "object"
+      },
+      "update": true,
+      "write": {
+        "method": "POST",
+        "path": "/settings/discover"
+      }
+    },
     "jellyfinLibraries": {
       "create": false,
       "identifierType": "string",
@@ -51,6 +202,100 @@
         "path": "/settings/jobs/{jobId}/schedule",
         "project": {
           "schedule": "cronSchedule"
+        }
+      }
+    },
+    "overrideRules": {
+      "create": true,
+      "identifier": "id",
+      "identifierType": "integer",
+      "identity": [
+        "radarrServiceId",
+        "sonarrServiceId",
+        "users",
+        "genre",
+        "language",
+        "keywords"
+      ],
+      "insert": {
+        "method": "POST",
+        "path": "/overrideRule"
+      },
+      "optionalIdentity": [
+        "radarrServiceId",
+        "sonarrServiceId",
+        "users",
+        "genre",
+        "language",
+        "keywords"
+      ],
+      "path": "/overrideRule",
+      "pattern": ".+",
+      "references": {
+        "radarr": {
+          "field": "radarrServiceId",
+          "many": false,
+          "resource": "radarr"
+        },
+        "sonarr": {
+          "field": "sonarrServiceId",
+          "many": false,
+          "resource": "sonarr"
+        }
+      },
+      "settings": {
+        "additionalProperties": false,
+        "properties": {
+          "genre": {
+            "type": "string"
+          },
+          "keywords": {
+            "type": "string"
+          },
+          "language": {
+            "type": "string"
+          },
+          "profileId": {
+            "type": "number"
+          },
+          "radarr": {
+            "type": "string"
+          },
+          "radarrServiceId": {
+            "type": "number"
+          },
+          "rootFolder": {
+            "type": "string"
+          },
+          "sonarr": {
+            "type": "string"
+          },
+          "sonarrServiceId": {
+            "type": "number"
+          },
+          "tags": {
+            "type": "string"
+          },
+          "users": {
+            "type": "string"
+          }
+        },
+        "type": "object"
+      },
+      "update": true,
+      "write": {
+        "method": "PUT",
+        "path": "/overrideRule/{ruleId}",
+        "project": {
+          "genre": "genre",
+          "keywords": "keywords",
+          "language": "language",
+          "profileId": "profileId",
+          "radarrServiceId": "radarrServiceId",
+          "rootFolder": "rootFolder",
+          "sonarrServiceId": "sonarrServiceId",
+          "tags": "tags",
+          "users": "users"
         }
       }
     },
