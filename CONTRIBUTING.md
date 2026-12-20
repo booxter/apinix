@@ -33,10 +33,14 @@ Keep its NixOS module, schema builds and integration tests together under
 transformations in `runtime/src/apinix/<family>/`. Use synthetic examples
 to test shared code without depending on a particular service.
 
-Run `nix run .#update-schemas` from the checkout root after updating
-nixpkgs. Review the generated diff, including removed versions. The updater
-replaces generated schemas for each application with the versions bundled
-in its pinned package.
+Run `nix run .#update-schemas` after updating nixpkgs. On macOS this
+needs an x86_64 Linux builder. Review the diff, including removed versions.
+
+For Servarr, the build reads OpenAPI from each packaged assembly and starts
+a temporary server to discover provider fields. It never contacts your
+running services. If SwaggerGen changes, add the matching upstream tag in
+`nix/swagger-cli.nix` and its NuGet dependencies in `nix/swagger/`.
+`nix flake check` compares two independent builds with the committed schemas.
 
 Each API gets a NixOS check named `<application>-v<version>`. On Darwin,
 use a Linux builder, for example

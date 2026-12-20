@@ -15,6 +15,8 @@ secret in the Nix store.
 
 When configuring a connection, put public values in `fields` and the
 paths to private values in `secretFiles`. Each file holds one value.
+Some services list API keys as ordinary text. Use `secretFiles.apiKey`
+even if the options show `fields.apiKey`. Set each value in one place.
 
 ```nix
 --8<-- "examples/servarr/webhook.nix"

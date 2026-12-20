@@ -2,13 +2,16 @@
 
 ## Add a download client or indexer
 
-Start with an entry in the application that works. Find its implementation
-and field names in the application's API, for example at
-`/api/v3/downloadclient/schema` for Radarr. Use the implementation name
-exactly as shown.
+Open your service’s options and find `downloadclient` or `indexer`.
+Expand the implementation you use. Copy its `implementation` line and
+set the fields you want to manage. Keep quotes around names with dots,
+such as `fields."seedCriteria.seedRatio"`.
 
-Put public values in `fields` and [passwords in files](secrets.md).
-For an indexer, set `downloadClient` to the name of a download client.
+Nix checks the fields for known implementations. If a plugin adds an
+implementation, Apinix checks its fields against the running service.
+
+Keep [passwords and API keys in files](secrets.md). For an indexer,
+set `downloadClient` to the name of a download client.
 In Prowlarr, `appProfile` selects a sync profile by name.
 
 ## Score a custom format
