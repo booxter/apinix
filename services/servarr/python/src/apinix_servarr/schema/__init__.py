@@ -1,11 +1,11 @@
 import json
-import re
 from collections.abc import Iterator
 from pathlib import Path
 
 from openapi_pydantic.v3.v3_0 import OpenAPI
 
 from apinix_core.model import Collection
+from apinix_schema.documents import versioned
 from apinix_schema.openapi import inline_references
 from apinix_schema.resources import identify
 from apinix_schema.validation import validate
@@ -75,17 +75,6 @@ def extract(
 
 
 def translate(source: Path) -> Iterator[tuple[str, dict[str, object]]]:
-    documents = sorted(source.glob("*/openapi.json"))
-    if not documents:
-        raise ValueError(f"No versioned OpenAPI documents under {source}")
-    for path in documents:
-        directory = path.parent
-        match = re.fullmatch(r"v([0-9]+)", directory.name)
-        if not match:
-            raise ValueError(f"Invalid API directory: {directory.name}")
-        api = OpenAPI.model_validate_json(path.read_bytes())
+    for version, directory, api in versioned(source):
         templates = json.loads((directory / "templates.json").read_bytes())
-        yield (
-            f"{directory.name}.json",
-            extract(api, int(match[1]), source.name, templates),
-        )
+        yield f"{directory.name}.json", extract(api, version, source.name, templates)

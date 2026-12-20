@@ -24,7 +24,7 @@ let
         [ (./. + "/${component}/tests") ]
         ++ lib.optional (component == "schema") ./tests/test_artifacts.py
         ++ lib.optionals (component != "runtime") (artifacts component)
-        ++ lib.mapAttrsToList (_: service: service.python.root + "/tests/${component}") services
+        ++ map (name: services.${name}.python.root + "/tests/${component}") python.adapterNames.${component}
       );
     };
 
@@ -61,7 +61,7 @@ in
       (component: ''
         ${lib.getExe python.${component}} --help
         ${python.environments.${component}}/bin/python ${./tests/environment.py} \
-          ${component} ${lib.escapeShellArgs families}
+          ${component} ${lib.escapeShellArgs python.adapterNames.${component}}
       '')
       [
         "runtime"

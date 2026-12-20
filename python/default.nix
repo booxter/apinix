@@ -22,11 +22,16 @@ let
   families = (import ../services).configured;
   adapters = lib.mapAttrs (_: family: build family.python) families;
   plugins = builtins.attrValues adapters;
+  forComponent =
+    component: lib.filterAttrs (_: plugin: plugin.entryPoints ? "apinix.${component}") adapters;
   packages = [ core ] ++ builtins.attrValues engines ++ plugins;
   environments = lib.mapAttrs (
     component: engine:
+    let
+      active = builtins.attrValues (forComponent component);
+    in
     python3.withPackages (
-      _: lib.unique ([ engine ] ++ plugins ++ lib.concatMap (plugin: plugin.extras.${component}) plugins)
+      _: lib.unique ([ engine ] ++ active ++ lib.concatMap (plugin: plugin.extras.${component}) active)
     )
   ) engines;
 
@@ -44,7 +49,7 @@ let
             _: target: lib.hasPrefix "${module}." target || lib.hasPrefix "${module}:" target
           ) plugin.scripts
         )
-      ) adapters
+      ) (forComponent component)
     );
   commands =
     component: excluded:
@@ -62,6 +67,7 @@ let
 in
 {
   inherit build environments;
+  adapterNames = lib.mapAttrs (component: _: builtins.attrNames (forComponent component)) engines;
   runtime = commands "runtime" [
     engines.schema
     engines.discovery
@@ -82,13 +88,13 @@ in
     _: lib.unique (packages ++ [ py.coverage ] ++ lib.concatMap (pkg: pkg.testInputs) packages)
   );
   coverageModules = lib.mapAttrs (
-    _: engine:
+    component: engine:
     map (pkg: pkg.moduleName) (
       [
         engine
         core
       ]
-      ++ plugins
+      ++ builtins.attrValues (forComponent component)
     )
   ) engines;
   checkEnv = lib.concatMapAttrs (_: family: family.python.checkEnv or { }) families;

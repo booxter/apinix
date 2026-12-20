@@ -1,12 +1,13 @@
 let
-  configured = {
+  all = {
     jellyfin = import ./jellyfin;
+    seerr = import ./seerr;
     servarr = import ./servarr;
   };
 in
 {
-  inherit configured;
-  all = configured // {
-    seerr = import ./seerr;
-  };
+  inherit all;
+  configured = builtins.removeAttrs all (
+    builtins.filter (name: !(all.${name} ? module)) (builtins.attrNames all)
+  );
 }
