@@ -1,1 +1,74 @@
 """Generate Aurral settings from captured routes."""
+
+from collections.abc import Iterator
+from pathlib import Path
+
+import msgspec
+from openapi_pydantic.v3.v3_0 import OpenAPI
+
+from apinix_core.contract import Write
+from apinix_core.model import FieldSchema, Section
+from apinix_schema.fields import object_schema, properties
+from apinix_schema.openapi import RequestFields
+from apinix_schema.resources import read_model, section, settings_section, supplement
+from apinix_schema.validation import validate
+
+from .openapi import discover
+
+
+class Registry(msgspec.Struct, rename="camel"):
+    tiers: list[dict[str, object]]
+    date_formats: list[str]
+
+
+def server(fields: RequestFields, registry: Registry) -> Section:
+    result = settings_section(fields, "/settings", exclude=("integrations",))
+    supplement(
+        fields,
+        result,
+        "qualityProfile",
+        "security",
+        "inbox",
+        "pathMappings",
+        "dateTimeFormat",
+    )
+    result["partial"] = True
+    # The handler defaults omitted inbox flags and replaces permission maps.
+    result["replaceFields"] = ["inbox", "security"]
+    options = properties(result["settings"])
+    options["dateTimeFormat"]["enum"] = registry.date_formats
+    profile = properties(options["qualityProfile"])
+    tier: FieldSchema = {
+        "type": "string",
+        "enum": [item["id"] for item in registry.tiers],
+    }
+    profile["cutoff"] = tier
+    for name in ("enabled", "order"):
+        profile[name]["items"] = tier
+    return result
+
+
+def worker_settings(fields: RequestFields) -> Section:
+    # The request accepts strings as well as numbers for concurrency.
+    # Use the representation returned by the server for stable comparisons.
+    path = "/playlists/worker/settings"
+    write = Write(method="PUT", path=path)
+    readable = properties(fields.field(read_model(fields.api, path)))
+    keys = fields.request_model(write).properties or {}
+    model = object_schema({key: readable[key] for key in keys})
+    return section(path, model, write)
+
+
+def translate(source: Path) -> Iterator[tuple[str, dict[str, object]]]:
+    api = OpenAPI.model_validate(discover(source))
+    fields = RequestFields(api)
+    registry = msgspec.json.decode(
+        (source / "models/registry.json").read_bytes(), type=Registry
+    )
+    sections = {
+        "server": server(fields, registry),
+        "playlistWorker": worker_settings(fields),
+    }
+    sections["playlistWorker"]["partial"] = True
+    validate(api, sections, {})
+    yield "schema.json", {"version": source.name, "sections": sections, "resources": {}}
