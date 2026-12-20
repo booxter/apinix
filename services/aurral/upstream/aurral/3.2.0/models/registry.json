@@ -1,4 +1,24 @@
 {
+  "dateFormats": [
+    "browser",
+    "day-first",
+    "year-first"
+  ],
+  "integrations": [
+    "slskd",
+    "prowlarr",
+    "nzbget",
+    "sabnzbd",
+    "tidarr",
+    "qbittorrent",
+    "ytdlp",
+    "deemix",
+    "ticketmaster",
+    "news",
+    "metadata",
+    "general",
+    "google"
+  ],
   "sensitive": [
     [
       "general",
