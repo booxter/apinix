@@ -166,6 +166,38 @@ def check_collection(name: str, resource: Collection, *, custom: bool) -> None:
             raise ValueError(f"{name}: invalid reference {alias}")
 
 
+def check_operations(api: OpenAPI, name: str, resource: Collection) -> None:
+    route = api.paths.get(resource["path"])
+    if not route or not route.get:
+        raise ValueError(f"{name}: missing collection read")
+    query = {resource["keyQuery"]} if "keyQuery" in resource else set()
+    if "pagination" in resource:
+        query.add(resource["pagination"]["query"])
+    check_parameters(resource["path"], route, route.get, query)
+
+    fields = wire_fields(resource)
+    if isinstance(resource["identity"], str):
+        fields.add(resource["identity"])
+    if "insert" in resource:
+        check_write(api, resource["insert"], fields, identifier=False)
+    if "identifier" in resource:
+        fields.add(resource["identifier"])
+    if "write" in resource:
+        check_write(api, resource["write"], fields)
+    for operation in resource.get("parts", {}).values():
+        check_write(api, operation, fields)
+
+    children = resource.get("children", {})
+    if children and (
+        not isinstance(resource["identity"], str)
+        or children.keys() - fields
+        or children.keys() & resource.get("parts", {}).keys()
+    ):
+        raise ValueError(f"{name}: invalid child fields")
+    for child in children.values():
+        check_child(api, child)
+
+
 def validate(
     api: OpenAPI,
     sections: dict[str, Section],
@@ -185,33 +217,7 @@ def validate(
         check_write(api, section["write"], wire_fields(section))
 
     for name, resource in resources.items():
-        route = api.paths.get(resource["path"])
-        if not route or not route.get:
-            raise ValueError(f"{name}: missing collection read")
-        query = {resource["keyQuery"]} if "keyQuery" in resource else set()
-        if "pagination" in resource:
-            query.add(resource["pagination"]["query"])
-        check_parameters(resource["path"], route, route.get, query)
-        fields = wire_fields(resource)
-        if isinstance(resource["identity"], str):
-            fields.add(resource["identity"])
-        if "insert" in resource:
-            check_write(api, resource["insert"], fields, identifier=False)
-        if "identifier" in resource:
-            fields.add(resource["identifier"])
-        if "write" in resource:
-            check_write(api, resource["write"], fields)
-        for operation in resource.get("parts", {}).values():
-            check_write(api, operation, fields)
-        children = resource.get("children", {})
-        if children and (
-            not isinstance(resource["identity"], str)
-            or children.keys() - fields
-            or children.keys() & resource.get("parts", {}).keys()
-        ):
-            raise ValueError(f"{name}: invalid child fields")
-        for child in children.values():
-            check_child(api, child)
+        check_operations(api, name, resource)
         targets = {ref["resource"] for ref in resource.get("references", {}).values()}
         check_variant(name, resource)
         targets.update(
