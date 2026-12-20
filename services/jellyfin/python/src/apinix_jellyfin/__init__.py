@@ -1,0 +1,1 @@
+"""Apinix adapters for Jellyfin."""

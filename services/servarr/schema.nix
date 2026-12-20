@@ -8,7 +8,7 @@ name:
 let
   package = pkgs.${name};
   application = lib.strings.toSentenceCase name;
-  extractor = callPackage ../../python/schema { };
+  extractor = (callPackage ../../python { }).schema;
   swagger =
     lib.findSingle (dep: dep.pname == "Swashbuckle.AspNetCore.SwaggerGen")
       (throw "Missing SwaggerGen dependency for ${name}")

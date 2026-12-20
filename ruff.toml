@@ -11,19 +11,14 @@ ignore = [
   "D203", "D206", "D213", "D300",
   # Simple exception messages belong at the raise site.
   "EM101", "EM102", "TRY003",
-  # Nix assembles service modules under the two packages.
-  "TID252",
 ]
 
 [lint.isort]
-known-first-party = ["apinix", "apinix_core", "apinix_schema"]
+known-first-party = ["apinix", "apinix_core", "apinix_jellyfin", "apinix_schema", "apinix_servarr"]
 
 [lint.per-file-ignores]
-# Copied into both packages at build time.
-"services/*/shared.py" = ["INP001"]
 # Pytest and NixOS scripts use assertions and literal fixture values.
 "**/tests/**" = ["S101", "PLR2004", "INP001"]
 # These commands report status directly to stdout and stderr.
 "**/cli.py" = ["T201"]
-"**/jellyfin/provision.py" = ["T201"]
-"services/jellyfin/runtime/provision.py" = ["T201"]
+"**/apinix_jellyfin/runtime/provision.py" = ["T201"]

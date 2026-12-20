@@ -1,0 +1,26 @@
+[build-system]
+requires = ["setuptools"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "apinix-jellyfin"
+version = "0.1.0"
+requires-python = ">=3.13"
+dependencies = ["apinix-core"]
+
+[project.optional-dependencies]
+runtime = ["apinix", "httpx"]
+schema = ["apinix-schema", "openapi-pydantic"]
+
+[project.entry-points."apinix.runtime"]
+jellyfin = "apinix_jellyfin.runtime"
+
+[project.entry-points."apinix.schema"]
+jellyfin = "apinix_jellyfin.schema"
+
+[project.scripts]
+apinix-jellyfin-provision = "apinix_jellyfin.runtime.provision:main"
+
+[tool.pytest.ini_options]
+addopts = "--import-mode=importlib"
+testpaths = ["tests"]

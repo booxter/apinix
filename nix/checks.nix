@@ -43,4 +43,5 @@ in
     touch "$out"
   '';
 }
+// (import ../python/checks.nix { inherit pkgs services; })
 // familyChecks

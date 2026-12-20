@@ -1,0 +1,23 @@
+[build-system]
+requires = ["setuptools"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "apinix-servarr"
+version = "0.1.0"
+requires-python = ">=3.13"
+dependencies = ["apinix-core"]
+
+[project.optional-dependencies]
+runtime = ["apinix", "httpx"]
+schema = ["apinix-schema", "openapi-pydantic", "pydantic"]
+
+[project.entry-points."apinix.runtime"]
+servarr = "apinix_servarr.runtime"
+
+[project.entry-points."apinix.schema"]
+servarr = "apinix_servarr.schema"
+
+[tool.pytest.ini_options]
+addopts = "--import-mode=importlib"
+testpaths = ["tests"]

@@ -1,0 +1,25 @@
+from openapi_pydantic.v3.v3_0 import OpenAPI, Reference, Schema
+
+from apinix_schema.fields import object_schema
+from apinix_schema.openapi import normalize, resolve
+
+
+def item_schema(api: OpenAPI, model: Schema, key: str) -> Schema:
+    array = resolve(api, (model.properties or {})[key])
+    if not isinstance(array.items, (Schema, Reference)):
+        raise TypeError(f"{key}: expected an array")
+    return resolve(api, array.items)
+
+
+def specification_fields(api: OpenAPI, model: Schema) -> dict[str, object]:
+    specification = item_schema(api, model, "specifications")
+    fields = {
+        name: normalize(resolve(api, field))
+        for name, field in (specification.properties or {}).items()
+        if name in {"implementation", "negate", "required"}
+    }
+    fields["fields"] = {"type": "object", "additionalProperties": True}
+    return {
+        "type": "object",
+        "additionalProperties": object_schema(fields),
+    }

@@ -1,0 +1,50 @@
+{ pkgs, services }:
+let
+  inherit (pkgs) lib;
+  python = pkgs.callPackage ./. { };
+  families = builtins.attrNames services;
+  tests =
+    component:
+    lib.fileset.toSource {
+      root = ../.;
+      fileset = lib.fileset.unions (
+        [ (./. + "/${component}/tests") ]
+        ++ lib.mapAttrsToList (_: service: service.python.root + "/tests/${component}") services
+      );
+    };
+
+  # Measure the engine together with its adapters, including shared policy.
+  coverage =
+    component: package: other:
+    let
+      sources = lib.concatStringsSep "," (
+        [
+          package
+          "apinix_core"
+        ]
+        ++ map (name: "apinix_${name}") families
+      );
+      suite = tests component;
+    in
+    pkgs.runCommand "apinix-${component}-coverage"
+      (
+        python.checkEnv
+        // {
+          __darwinAllowLocalNetworking = true;
+          nativeBuildInputs = [
+            python.development
+            pkgs.cacert
+          ];
+        }
+      )
+      ''
+        coverage run --source=${sources} --omit='*/apinix_*/${other}/*' \
+          -m pytest -p no:cacheprovider --import-mode=importlib --rootdir=${suite} ${suite}
+        coverage report --fail-under=85
+        touch "$out"
+      '';
+in
+{
+  runtime-coverage = coverage "runtime" "apinix" "schema";
+  schema-coverage = coverage "schema" "apinix_schema" "runtime";
+}

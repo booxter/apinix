@@ -9,6 +9,7 @@ in
 {
   inherit (registry) releases schemas;
   docs = ./docs;
+  python.root = ./python;
   module = { lib, ... }: {
     imports = lib.mapAttrsToList (import ./module.nix) applications;
   };

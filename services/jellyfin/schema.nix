@@ -8,7 +8,7 @@ runCommand "jellyfin-settings-${jellyfin.version}"
   {
     nativeBuildInputs = [
       dotnetCorePackages.sdk_10_0
-      (callPackage ../../python/schema { })
+      (callPackage ../../python { }).schema
     ];
   }
   ''

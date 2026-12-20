@@ -12,7 +12,7 @@ let
   admin = cfg.resources.users.${name} or { };
   state = "apinix-jellyfin-setup";
   key = "/var/lib/${state}/api-key";
-  runtime = pkgs.callPackage ../../python/runtime { };
+  inherit (pkgs.callPackage ../../python { }) runtime;
 in
 {
   options.apinix.jellyfin.provision.administrator = lib.mkOption {

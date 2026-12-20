@@ -19,7 +19,7 @@ in
         exec ${pkgs.python3}/bin/python -m http.server --bind 127.0.0.1 --directory ${docs} "$@"
       '';
     };
-    apinix = pkgs.callPackage ../python/runtime { };
+    apinix = (pkgs.callPackage ../python { }).runtime;
     update-schemas = import ./update-schemas.nix { inherit pkgs schemas; };
   };
 }

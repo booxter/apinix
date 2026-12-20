@@ -8,8 +8,8 @@ let
 in
 {
   inherit (registry) releases schemas;
-  python.runtime = {
-    scripts.apinix-jellyfin-provision = "apinix.jellyfin.provision:main";
+  python = {
+    root = ./python;
     checkEnv.JELLYFIN_SCHEMAS = "${directory}";
   };
   module =
