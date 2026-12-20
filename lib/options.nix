@@ -9,6 +9,10 @@ let
       lib.types.bool
     else if field.type == "integer" && field.format or null == "int32" then
       lib.types.ints.s32
+    else if field.type == "object" && field ? properties then
+      lib.types.submodule { options = lib.mapAttrs option field.properties; }
+    else if field.type == "object" then
+      lib.types.attrsOf (fieldType field.additionalProperties)
     else if field.type == "array" then
       lib.types.listOf (fieldType field.items)
     else if field.type == "number" then
@@ -17,6 +21,16 @@ let
       lib.types.str
     else
       throw "Unsupported Apinix field: ${builtins.toJSON field}";
+
+  # Submodule defaults inside arrays also mean "leave unmanaged".
+  declared =
+    value:
+    if builtins.isList value then
+      map declared value
+    else if builtins.isAttrs value then
+      lib.mapAttrs (_: declared) (lib.filterAttrs (_: item: item != null) value)
+    else
+      value;
 
   option =
     name: field:
@@ -32,5 +46,5 @@ lib.mkOption {
   };
   default = { };
   # Only null means unmanaged. Empty strings, zero and false are explicit.
-  apply = lib.filterAttrs (_: value: value != null);
+  apply = declared;
 }

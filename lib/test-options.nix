@@ -24,6 +24,18 @@ let
   evaluateTags = evaluateOption (
     import ./collection-option.nix { inherit lib; } "tag" schema.resources.tag
   );
+  nested = evaluateSection {
+    settings.properties.items = {
+      type = "array";
+      items = {
+        type = "object";
+        properties = {
+          name.type = "string";
+          allowed.type = "boolean";
+        };
+      };
+    };
+  };
   values = import ./test-values.nix;
   checkSection =
     section:
@@ -60,6 +72,8 @@ let
   };
 in
 assert builtins.all checkSchema schemas;
+assert nested { items = [ { allowed = false; } ]; } == { items = [ { allowed = false; } ]; };
+assert rejects nested { items = [ { allowed = "yes"; } ]; };
 assert evaluateTags { anime-1 = { }; } == { anime-1 = { }; };
 assert rejects evaluateTags { Mixed = { }; };
 assert rejects evaluateTags { anime.label = "another"; };
