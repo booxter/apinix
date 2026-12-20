@@ -8,15 +8,27 @@ from apinix_schema.resources import collection
 def libraries(fields: RequestFields) -> Collection:
     path = "/Library/VirtualFolders"
     options = properties(fields.posted(path))["LibraryOptions"]
-    result = collection(
+    on_create: FieldSchema = {
+        "required": ["collectionType", "libraryOptions"],
+        "properties": {
+            "libraryOptions": {
+                "required": ["PathInfos"],
+                "properties": {"PathInfos": {"minItems": 1}},
+            }
+        },
+    }
+    return collection(
         path,
         "Name",
-        {
-            "collectionType": fields.component("CollectionTypeOptions")
-            | {"wire": "CollectionType", "immutable": True},
-            "libraryOptions": options
-            | {"wire": "LibraryOptions", "lists": {"TypeOptions": "Type"}},
-        },
+        object_schema(
+            {
+                "collectionType": fields.component("CollectionTypeOptions")
+                | {"wire": "CollectionType", "immutable": True},
+                "libraryOptions": options
+                | {"wire": "LibraryOptions", "lists": {"TypeOptions": "Type"}},
+            },
+            on_create=on_create,
+        ),
         identifier="ItemId",
         insert={
             "method": "POST",
@@ -31,29 +43,22 @@ def libraries(fields: RequestFields) -> Collection:
             "project": {"Id": "ItemId", "LibraryOptions": "LibraryOptions"},
         },
     )
-    result["settings"]["onCreate"] = {
-        "required": ["collectionType", "libraryOptions"],
-        "properties": {
-            "libraryOptions": {
-                "required": ["PathInfos"],
-                "properties": {"PathInfos": {"minItems": 1}},
-            }
-        },
-    }
-    return result
 
 
 def display_preferences(fields: RequestFields, path: str) -> FieldSchema:
     preferences = fields.posted(path)
-    for key in ("Client", "Id"):
-        properties(preferences).pop(key)
+    editable = {
+        name: field
+        for name, field in properties(preferences).items()
+        if name not in {"Client", "Id"}
+    }
     return {
         "type": "object",
         "description": "Display preferences keyed by client and then view ID.",
         "additionalProperties": {
             "type": "object",
             "propertyNames": {"pattern": "^[^/]+$", "not": {"enum": [".", ".."]}},
-            "additionalProperties": preferences,
+            "additionalProperties": preferences | {"properties": editable},
         },
     }
 
@@ -90,10 +95,10 @@ def users(fields: RequestFields) -> Collection:
         },
     )
 
-    result = collection(
+    return collection(
         "/Users",
         "Name",
-        settings,
+        object_schema(settings, on_create={"required": ["passwordFile"]}),
         identifier="Id",
         references=links,
         insert={
@@ -119,8 +124,6 @@ def users(fields: RequestFields) -> Collection:
             }
         },
     )
-    result["settings"]["onCreate"] = {"required": ["passwordFile"]}
-    return result
 
 
 def scheduled_tasks(fields: RequestFields) -> Collection:
@@ -129,8 +132,7 @@ def scheduled_tasks(fields: RequestFields) -> Collection:
     item = triggers["items"]
     if not isinstance(item, dict):
         raise TypeError("Expected scheduled task triggers")
-    item["required"] = ["Type"]
-    item["allOf"] = [
+    conditions = [
         {
             "if": {"properties": {"Type": {"const": kind}}},
             "then": {"required": required},
@@ -141,10 +143,12 @@ def scheduled_tasks(fields: RequestFields) -> Collection:
             "IntervalTrigger": ["IntervalTicks"],
         }.items()
     ]
+    trigger = item | {"required": ["Type"], "allOf": conditions}
+    settings = {"triggers": triggers | {"wire": "Triggers", "items": trigger}}
     return collection(
         "/ScheduledTasks",
         "Key",
-        {"triggers": triggers | {"wire": "Triggers"}},
+        object_schema(settings),
         identifier="Id",
         write={"method": "POST", "path": path, "body": "Triggers"},
     )
@@ -154,16 +158,14 @@ def devices(fields: RequestFields) -> Collection:
     path = "/Devices/Options"
     name = properties(fields.posted(path))["CustomName"]
     save = Write(method="POST", path=path, query={"id": "DeviceId"})
-    result = collection(
+    return collection(
         path,
         "DeviceId",
-        {"CustomName": name | {"minLength": 1}},
+        object_schema({"CustomName": name | {"minLength": 1}}, required=["CustomName"]),
         keyQuery="id",
         insert=save,
         write=save,
     )
-    result["settings"]["required"] = ["CustomName"]
-    return result
 
 
 def api_keys() -> Collection:
@@ -171,7 +173,7 @@ def api_keys() -> Collection:
     return collection(
         path,
         "AppName",
-        {},
+        object_schema({}),
         envelope="Items",
         identityOnly=True,
         insert={

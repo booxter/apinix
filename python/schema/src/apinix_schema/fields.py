@@ -3,8 +3,22 @@ from .model import FieldSchema, Reference
 type Fields = dict[str, FieldSchema]
 
 
-def object_schema(fields: Fields) -> FieldSchema:
-    return {"type": "object", "properties": fields, "additionalProperties": False}
+def object_schema(
+    fields: Fields,
+    *,
+    required: list[str] | None = None,
+    on_create: FieldSchema | None = None,
+) -> FieldSchema:
+    schema: FieldSchema = {
+        "type": "object",
+        "properties": fields,
+        "additionalProperties": False,
+    }
+    if required:
+        schema["required"] = required
+    if on_create:
+        schema["onCreate"] = on_create
+    return schema
 
 
 def secret(name: str, description: str | None = None) -> FieldSchema:

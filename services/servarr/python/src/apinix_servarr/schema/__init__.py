@@ -7,14 +7,33 @@ from apinix_schema.model import Collection
 from apinix_schema.openapi import inline_references
 from apinix_schema.resources import identify
 from apinix_schema.validation import validate
-from apinix_servarr.shared import ADAPTERS
+from apinix_servarr.shared import ADAPTERS, VARIANTS
 
-from .collections import DEPRECATED, collections
+from .collections import COLLECTIONS, DEPRECATED, collections
 from .discovery import discover
 from .implementations import implementations
 from .profiles import profile_choices, protocols
 from .server import serve
 from .swagger import documents
+
+
+def provider_template(resource: Collection, data: object) -> None:
+    resource["implementations"] = implementations(data)
+
+
+def profile_template(resource: Collection, data: object) -> None:
+    resource["choices"] = profile_choices(data)
+
+
+def delay_template(resource: Collection, data: object) -> None:
+    resource["examples"] = {"items": protocols(data)}
+
+
+TEMPLATES = {
+    **dict.fromkeys(VARIANTS, provider_template),
+    "profile": profile_template,
+    "delay": delay_template,
+}
 
 
 def discover_templates(
@@ -29,21 +48,17 @@ def discover_templates(
             continue
 
         name = path.removeprefix(prefix).removesuffix("/schema")
-        # Prowlarr's sync profile template only repeats ordinary defaults.
-        if name in DEPRECATED or name == "appprofile":
+        if name in DEPRECATED:
             continue
-
         resource = resources.get(name)
         if resource is None:
             raise ValueError(f"Missing resource for template: {path}")
-        if "variant" in resource:
-            resource["implementations"] = implementations(get(path))
-        elif resource.get("kind") == "profile":
-            resource["choices"] = profile_choices(get(path))
-        elif resource.get("kind") == "delay":
-            resource["examples"] = {"items": protocols(get(path))}
-        else:
+        if COLLECTIONS[name].defaults_only:
+            continue
+        extract_template = TEMPLATES.get(resource.get("kind", ""))
+        if not extract_template:
             raise ValueError(f"Unclassified template: {path}")
+        extract_template(resource, get(path))
 
 
 def extract(

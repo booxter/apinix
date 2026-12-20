@@ -5,19 +5,27 @@ from openapi_pydantic.v3.v3_0 import DataType, OpenAPI, Schema
 
 from apinix_core.contract import IdentifierType, Write
 
-from .fields import Fields, object_schema
 from .model import Collection, CollectionOptions, FieldSchema, Section
 from .openapi import array_item, resolve, response_model
 
 
-def section(path: str, settings: FieldSchema, write: Write) -> Section:
-    return {"path": path, "settings": settings, "write": write}
+def section(
+    path: str,
+    settings: FieldSchema,
+    write: Write,
+    *,
+    lists: dict[str, str] | None = None,
+) -> Section:
+    result = Section(path=path, settings=settings, write=write)
+    if lists:
+        result["lists"] = lists
+    return result
 
 
 def collection(
     path: str,
     identity: str | list[str],
-    fields: Fields,
+    settings: FieldSchema,
     *,
     pattern: str = ".+",
     write: Write | None = None,
@@ -28,7 +36,7 @@ def collection(
         path=path,
         identity=identity,
         pattern=pattern,
-        settings=object_schema(fields),
+        settings=settings,
         create="insert" in options,
         update=write is not None
         or bool(options.get("parts") or options.get("children")),

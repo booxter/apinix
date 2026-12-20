@@ -4,7 +4,7 @@ from typing import Literal
 from openapi_pydantic.v3.v3_0 import OpenAPI
 
 from apinix_core.contract import Variant, Write
-from apinix_schema.fields import Fields, add_references
+from apinix_schema.fields import Fields, add_references, object_schema
 from apinix_schema.model import Collection, CollectionOptions, Reference
 from apinix_schema.openapi import request_model, writable_fields
 from apinix_schema.resources import collection
@@ -23,6 +23,7 @@ class Policy:
     kind: (
         Literal["provider", "profile", "specifications", "delay", "indexer"] | None
     ) = None
+    defaults_only: bool = False
     after: tuple[str, ...] = ()
     exclude: tuple[str, ...] = ()
     include: tuple[str, ...] = ()
@@ -66,7 +67,7 @@ COLLECTIONS = {
     ),
     "autotagging": Policy("name", kind="specifications"),
     "customfilter": Policy(("type", "label")),
-    "appprofile": Policy("name"),
+    "appprofile": Policy("name", defaults_only=True),
     "indexerproxy": Policy(
         "name",
         kind="provider",
@@ -197,7 +198,12 @@ def describe_collection(
         options["insert"] = {"method": "POST", "path": path}
     write = Write(method="PUT", path=path + "/{id}") if route.update else None
     resource = collection(
-        path, identity, fields, pattern=policy.pattern, write=write, **options
+        path,
+        identity,
+        object_schema(fields),
+        pattern=policy.pattern,
+        write=write,
+        **options,
     )
     if route.paged:
         resource["envelope"] = "records"

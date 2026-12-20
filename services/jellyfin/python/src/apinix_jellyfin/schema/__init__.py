@@ -15,32 +15,34 @@ from .server import discover
 SECRETS = frozenset({"ConnectionString", "CertificatePassword", "Password"})
 
 
+ROOT = "/System/Configuration"
+# Branding uses a dedicated request model to protect the splash screen path.
+SECTIONS = {
+    "system": (ROOT, ROOT),
+    "branding": ("/Branding/Configuration", ROOT + "/Branding"),
+}
+LISTS = {"livetv": {"ListingProviders": "Id", "TunerHosts": "Id"}}
+
+
 def sections(api: OpenAPI, stores: dict[str, str]) -> dict[str, Section]:
-    root = "/System/Configuration"
-    route = api.paths[root + "/{key}"]
+    route = api.paths[ROOT + "/{key}"]
     if not route.get or not route.post:
         raise ValueError("Jellyfin no longer supports named configurations")
 
     fields = RequestFields(api, SECRETS)
-    branding = root + "/Branding"
-    # Branding has its own request model to protect the splash screen path.
     result = {
-        "system": section(root, fields.posted(root), {"method": "POST", "path": root}),
-        "branding": section(
-            "/Branding/Configuration",
-            fields.posted(branding),
-            {"method": "POST", "path": branding},
-        ),
+        name: section(read, fields.posted(write), {"method": "POST", "path": write})
+        for name, (read, write) in SECTIONS.items()
     }
     for name, model in stores.items():
-        if name == "branding":
+        if name in SECTIONS:
             continue
+        path = f"{ROOT}/{name}"
         settings = fields.component(model)
         settings.pop("required", None)
-        path = f"{root}/{name}"
-        result[name] = section(path, settings, {"method": "POST", "path": path})
-    if "livetv" in result:
-        result["livetv"]["lists"] = {"ListingProviders": "Id", "TunerHosts": "Id"}
+        result[name] = section(
+            path, settings, {"method": "POST", "path": path}, lists=LISTS.get(name)
+        )
     return result
 
 
