@@ -1,8 +1,12 @@
+import json
+from pathlib import Path
+
 import pytest
 from pytest_httpserver import HTTPServer
+from werkzeug.wrappers import Request, Response
 
 from apinix.engine import Service
-from apinix.manifest import Manifest, load_collection
+from apinix.manifest import Manifest, load_collection, load_manifest
 from apinix.reconcile import Settings
 
 
@@ -23,3 +27,129 @@ def test_bad_adapter_blocks_the_entire_plan(
     with pytest.raises(ValueError, match="second"):
         Service().run(httpserver.url_for("/"), {}, Manifest([], [first, second]), False)
     assert not httpserver.log
+
+
+def test_reconcile_project_with_owner_and_preferences(
+    httpserver: HTTPServer, tmp_path: Path
+) -> None:
+    common = {
+        "identity": "slug",
+        "identifier": "uid",
+        "pattern": ".+",
+        "settings": {"type": "object"},
+    }
+    schema = tmp_path / "schema.json"
+    schema.write_text(
+        json.dumps(
+            {
+                "sections": {},
+                "resources": {
+                    "people": common
+                    | {
+                        "path": "/people",
+                        "envelope": "members",
+                        "pagination": {
+                            "query": "p",
+                            "page": "number",
+                            "total": "count",
+                        },
+                    },
+                    "projects": common
+                    | {
+                        "path": "/projects",
+                        "create": True,
+                        "update": True,
+                        "insert": {"method": "POST", "path": "/projects"},
+                        "write": {"method": "PUT", "path": "/projects/{uid}"},
+                        "template": "/templates",
+                        "variant": {
+                            "discriminator": "kind",
+                            "fields": "options",
+                            "name": "key",
+                            "value": "data",
+                        },
+                        "implementations": {"Team": {"lead": {"reference": "people"}}},
+                        "children": {
+                            "preferences": {
+                                "path": "/preferences/{key}",
+                                "method": "PUT",
+                                "parentQuery": "project",
+                            }
+                        },
+                    },
+                },
+            }
+        )
+    )
+    manifest = tmp_path / "manifest.json"
+    manifest.write_text(
+        json.dumps(
+            {
+                "resources": {
+                    "projects": {
+                        "docs": {
+                            "kind": "Team",
+                            "options": {"lead": "amy"},
+                            "preferences": {"web": {"theme": "dark"}},
+                        }
+                    }
+                }
+            }
+        )
+    )
+    declaration = load_manifest(schema, manifest)
+
+    httpserver.expect_request("/people", query_string="").respond_with_json(
+        {"number": 1, "count": 2, "members": [{"slug": "bob", "uid": 1}]}
+    )
+    httpserver.expect_request("/people", query_string="p=2").respond_with_json(
+        {"number": 2, "count": 2, "members": [{"slug": "amy", "uid": 2}]}
+    )
+    httpserver.expect_request("/templates").respond_with_json(
+        [
+            {
+                "kind": "Team",
+                "options": [{"key": "lead", "data": 0}, {"key": "size", "data": 3}],
+            }
+        ]
+    )
+    projects: list[Settings] = []
+    preferences: Settings = {"theme": "light", "language": "de"}
+
+    def projects_api(request: Request) -> Response:
+        if request.method == "POST":
+            projects.append(request.get_json() | {"uid": "assigned"})
+            return Response(json.dumps(projects[-1]), status=201)
+        return Response(json.dumps(projects))
+
+    def preferences_api(request: Request) -> Response:
+        if request.method == "PUT":
+            preferences.clear()
+            preferences.update(request.get_json())
+        return Response(json.dumps(preferences))
+
+    httpserver.expect_request("/projects").respond_with_handler(projects_api)
+    httpserver.expect_request(
+        "/preferences/web", query_string={"project": "assigned"}
+    ).respond_with_handler(preferences_api)
+
+    service = Service()
+    url = httpserver.url_for("/")
+    assert service.run(url, {}, declaration, True) == ([], ["projects.docs"])
+    assert not projects
+    assert service.run(url, {}, declaration, False) == ([], ["projects.docs"])
+    assert projects == [
+        {
+            "uid": "assigned",
+            "slug": "docs",
+            "kind": "Team",
+            "options": [{"key": "lead", "data": 2}, {"key": "size", "data": 3}],
+        }
+    ]
+    assert preferences == {"theme": "dark", "language": "de"}
+
+    preferences["theme"] = "light"
+    assert service.run(url, {}, declaration, False) == (["projects.docs"], [])
+    assert preferences == {"theme": "dark", "language": "de"}
+    assert service.run(url, {}, declaration, False) == ([], [])
+    assert len(projects) == 1
