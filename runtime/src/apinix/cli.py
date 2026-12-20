@@ -5,7 +5,7 @@ from pathlib import Path
 import httpx
 
 from .client import SettingsResource
-from .collections import plan_collection
+from .collections import plan_collections
 from .manifest import load_manifest
 from .reconcile import reconcile
 
@@ -38,10 +38,7 @@ def run(
         transport=httpx.HTTPTransport(retries=7),
         timeout=30,
     ) as client:
-        plans = [
-            plan_collection(client, collection)
-            for collection in declaration.collections
-        ]
+        plans = plan_collections(client, declaration.collections)
         for section in declaration.sections:
             resource = SettingsResource(client, section.path)
             try:

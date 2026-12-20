@@ -23,6 +23,8 @@ class Collection:
     entries: dict[str, Settings]
     create: bool
     update: bool
+    template: str | None
+    references: dict[str, str]
 
 
 @dataclass(frozen=True)
@@ -37,8 +39,8 @@ def mapping(value: object, name: str) -> dict[str, object]:
     return value
 
 
-def api_path(definition: Settings, name: str) -> str:
-    path = definition.get("path")
+def api_path(definition: Settings, name: str, key: str = "path") -> str:
+    path = definition.get(key)
     if not isinstance(path, str) or not path.startswith("/") or path.startswith("//"):
         raise ValueError(f"{name}: expected an API path relative to the endpoint")
     return path
@@ -81,6 +83,7 @@ def load_manifest(schema: Path, manifest: Path) -> Manifest:
                 raise ValueError(f"{name}: invalid {identity} {key!r}")
             entries[key] = validate(definition.get("settings"), fields, f"{name}.{key}")
 
+        references = mapping(definition.get("references", {}), name)
         if entries:
             collections.append(
                 Collection(
@@ -90,7 +93,32 @@ def load_manifest(schema: Path, manifest: Path) -> Manifest:
                     entries,
                     definition.get("create") is True,
                     definition.get("update") is True,
+                    api_path(definition, name, "template")
+                    if "template" in definition
+                    else None,
+                    {key: str(target) for key, target in references.items()},
                 )
             )
 
+    declared_names = {collection.name for collection in collections}
+    for collection in collections.copy():
+        for field, target in collection.references.items():
+            if target in declared_names or not any(
+                field in entry for entry in collection.entries.values()
+            ):
+                continue
+            definition = mapping(resources.get(target), target)
+            collections.append(
+                Collection(
+                    target,
+                    api_path(definition, target),
+                    str(definition["identity"]),
+                    {},
+                    False,
+                    False,
+                    None,
+                    {},
+                )
+            )
+            declared_names.add(target)
     return Manifest(sections, collections)
