@@ -1,6 +1,6 @@
 from typing import NotRequired, TypedDict
 
-from .contract import Variant, Write
+from .contract import Pagination, Variant, Write
 
 type FieldSchema = dict[str, object]
 type Implementations = dict[str, dict[str, FieldSchema]]
@@ -30,6 +30,7 @@ class Collection(Section):
     keyQuery: NotRequired[str]
     envelope: NotRequired[str]
     identityOnly: NotRequired[bool]
+    pagination: NotRequired[Pagination]
     paged: NotRequired[bool]
     template: NotRequired[str]
     kind: NotRequired[str]

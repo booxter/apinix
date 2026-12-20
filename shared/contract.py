@@ -16,3 +16,9 @@ class Variant(TypedDict):
     fields: str
     secrets: NotRequired[str]
     group: NotRequired[str]
+
+
+class Pagination(TypedDict):
+    query: str
+    page: str
+    total: str

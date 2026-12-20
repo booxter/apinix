@@ -128,6 +128,8 @@ def check_collection(name: str, resource: Collection) -> None:
         resource["update"] or not isinstance(resource["identity"], str)
     ):
         raise ValueError(f"{name}: invalid identity-only collection")
+    if "pagination" in resource and "envelope" not in resource:
+        raise ValueError(f"{name}: paginated responses require an envelope")
     if "keyQuery" in resource and ("envelope" in resource or resource.get("paged")):
         raise ValueError(f"{name}: conflicting read modes")
     for alias, ref in resource.get("references", {}).items():
@@ -154,6 +156,8 @@ def validate(
         if not route or not route.get:
             raise ValueError(f"{name}: missing collection read")
         query = {resource["keyQuery"]} if "keyQuery" in resource else set()
+        if "pagination" in resource:
+            query.add(resource["pagination"]["query"])
         check_parameters(resource["path"], route, route.get, query)
         fields = wire_fields(resource)
         if isinstance(resource["identity"], str):
