@@ -45,6 +45,9 @@ for name, section in sections.items():
         current["TrickplayOptions"].update(ProcessThreads=2, TileWidth=8)
     api(section["writePath"], current | section["drift"])
 
+plugin = "/Plugins/a629c0dafac54c7e931a7174223f14c8/Configuration"
+replace_album = not api(plugin)["ReplaceAlbumName"]
+Path("/run/audiodb.json").write_text(json.dumps({"ReplaceAlbumName": replace_album}))
 certificate = secrets.token_hex()
 secret = Path("/run/certificate-secret")
 secret.touch(mode=0o600)
@@ -101,6 +104,7 @@ def alice():
     return next(user for user in api("/Users") if user["Name"] == "alice")
 
 
+assert api(plugin)["ReplaceAlbumName"] == replace_album
 assert api("/Devices/Options?id=test")["CustomName"] == "Test machine"
 assert any(key["AppName"] == "Example" for key in api("/Auth/Keys")["Items"])
 task = next(

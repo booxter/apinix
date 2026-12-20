@@ -10,10 +10,12 @@ from ..manifest import Collection, Manifest, Section
 from ..reconcile import Settings, reconcile
 from ..records import mapping
 from .libraries import Libraries
+from .plugins import Plugins
 from .resources import ApiKeys, Devices, ScheduledTasks
 from .users import Users
 
 COLLECTIONS: dict[str, Callable[[httpx.Client, Collection], CollectionResource]] = {
+    "plugins": Plugins,
     "apiKeys": ApiKeys,
     "devices": Devices,
     "scheduledTasks": ScheduledTasks,
