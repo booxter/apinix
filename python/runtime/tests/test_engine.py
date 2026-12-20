@@ -92,6 +92,56 @@ def test_partial_update_and_restart(httpserver: HTTPServer, tmp_path: Path) -> N
     assert not marker.exists()
 
 
+def test_read_part_after_creation(httpserver: HTTPServer) -> None:
+    model = load_collection(
+        "projects",
+        {
+            "identity": "name",
+            "identifier": "id",
+            "path": "/projects",
+            "pattern": ".+",
+            "settings": {"type": "object"},
+            "create": True,
+            "update": True,
+            "insert": {
+                "path": "/projects",
+                "method": "POST",
+                "project": {"name": "name"},
+            },
+            "parts": {
+                "prefs": {
+                    "path": "/projects/{id}/prefs",
+                    "method": "POST",
+                    "body": "prefs",
+                }
+            },
+            "readParts": ["prefs"],
+        },
+        {"docs": {"prefs": {"theme": "dark"}}},
+    )
+    project = {"name": "docs", "id": 1}
+    prefs = {"theme": "dark", "locale": "de"}
+    path = "/projects/1/prefs"
+    httpserver.expect_ordered_request("/projects", method="GET").respond_with_json([])
+    httpserver.expect_ordered_request(
+        "/projects", method="POST", json={"name": "docs"}
+    ).respond_with_json(project)
+    httpserver.expect_ordered_request(path, method="GET").respond_with_json(
+        {"locale": "de"}
+    )
+    httpserver.expect_ordered_request(
+        path, method="POST", json=prefs
+    ).respond_with_json(prefs)
+    httpserver.expect_request("/projects", method="GET").respond_with_json(
+        [project, {"name": "other", "id": 2}]
+    )
+    httpserver.expect_request(path, method="GET").respond_with_json(prefs)
+    url = httpserver.url_for("/")
+    declaration = Manifest([], [model])
+    assert Service().run(url, {}, declaration, preview=False) == ([], ["projects.docs"])
+    assert Service().run(url, {}, declaration, preview=False) == ([], [])
+
+
 def test_reconcile_project_with_owner_and_preferences(
     httpserver: HTTPServer, tmp_path: Path
 ) -> None:

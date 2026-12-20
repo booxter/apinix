@@ -34,6 +34,7 @@ class CollectionOptions(TypedDict, total=False):
     insert: Write
     children: dict[str, Child]
     parts: dict[str, Write]
+    readParts: list[str]
     keyQuery: str
     envelope: str
     unorderedIdentity: list[str]

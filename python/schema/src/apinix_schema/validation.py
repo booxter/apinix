@@ -190,6 +190,12 @@ def check_operations(api: OpenAPI, name: str, resource: Collection) -> None:
     for operation in resource.get("parts", {}).values():
         check_write(api, operation, fields)
 
+    for key in resource.get("readParts", []):
+        path, route = route_for(api, resource["parts"][key]["path"])
+        if not route.get:
+            raise ValueError(f"{name}: missing GET {path}")
+        check_parameters(path, route, route.get, set(), identifier=True)
+
     children = resource.get("children", {})
     if children and (
         not isinstance(resource["identity"], str)

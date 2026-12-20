@@ -64,6 +64,7 @@ class Collection:
     write: Write | None
     children: dict[str, Child]
     parts: dict[str, Write]
+    read_parts: frozenset[str]
     envelope: str | None
     key_query: str | None
     unordered_identity: frozenset[str]
@@ -175,6 +176,7 @@ def load_collection(name: str, raw: object, value: object) -> Collection:
         parts={
             field: Write(spec) for field, spec in definition.get("parts", {}).items()
         },
+        read_parts=frozenset(definition.get("readParts", [])),
         envelope=definition.get("envelope"),
         key_query=definition.get("keyQuery"),
         unordered_identity=frozenset(definition.get("unorderedIdentity", [])),

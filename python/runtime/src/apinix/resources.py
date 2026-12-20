@@ -11,7 +11,7 @@ from .collections import CollectionResource, Identifier, Lookup
 from .credentials import resolve_secrets
 from .manifest import Collection, validate
 from .masked import Credentials, MaskedFields
-from .operations import bindings, checked_identifier
+from .operations import bind_path, bindings, checked_identifier
 from .reconcile import Settings, overlay
 from .records import mapping, merge_lists, rows
 from .variants import CheckField, Narrow, merge_fields, merge_group, select_template
@@ -119,7 +119,7 @@ class HttpCollection(CollectionResource):
         entries = read_collection(
             self.client, model.path, model.envelope, model.pagination
         )
-        if model.children or model.identity_only:
+        if model.children or model.identity_only or model.read_parts:
             identity = model.identity
             if not isinstance(identity, str):
                 raise TypeError(f"{model.name}: expected a single identity field")
@@ -128,6 +128,7 @@ class HttpCollection(CollectionResource):
                 return [{identity: item[identity]} for item in entries]
             for row in entries:
                 declared = model.entries.get(str(row[identity]), {})
+                self.read_parts(row, declared)
                 for field, child in model.children.items():
                     if field in declared:
                         row[field] = read_children(
@@ -137,6 +138,11 @@ class HttpCollection(CollectionResource):
                             self.identifier(row),
                         )
         return entries
+
+    def read_parts(self, row: Settings, desired: Settings) -> None:
+        for field in sorted(self.model.read_parts.intersection(desired)):
+            path = bind_path(self.model.parts[field].spec["path"], self.identifier(row))
+            row[field] = mapping(self.client.get(path).raise_for_status().json(), path)
 
     @override
     def identifier(self, row: Settings) -> Identifier:
@@ -239,6 +245,7 @@ class HttpCollection(CollectionResource):
             if not model.parts and not children:
                 return
             current = mapping(response.json(), model.name)
+            self.read_parts(current, fields)
             row = overlay(current, row)
         elif model.write and any(row[key] != current.get(key) for key in row):
             model.write.send(self.client, row, self.identifier(current))

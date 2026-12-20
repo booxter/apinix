@@ -76,6 +76,14 @@ def collection(name: str, value: object) -> Collection:
         check_write(result["insert"])
     if "write" in result:
         check_write(result["write"])
+    for key in result.get("readParts", []):
+        part = result.get("parts", {}).get(key)
+        if (
+            not part
+            or part.get("body") != key
+            or not isinstance(result["identity"], str)
+        ):
+            raise ValueError(f"{name}: invalid readable part {key}")
     for part in result.get("parts", {}).values():
         check_write(part)
     return result
