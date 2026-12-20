@@ -16,6 +16,7 @@ let
     encoding = "EnableHardwareEncoding";
     metadata = "UseFileCreationTimeForDateAdded";
     livetv = "SaveRecordingNFO";
+    subtitles = "RequirePerfectMatch";
     xbmcmetadata = "SaveImagePathsInNfo";
   };
   fixture =
