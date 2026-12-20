@@ -13,15 +13,23 @@ let
     schema:
     let
       directory = ../. + "/${schema.directory}";
-      # A distinct derivation forces a second discovery with fresh application state.
-      repeat = schema.package.overrideAttrs (old: {
-        name = "${old.name}-repeat";
-      });
     in
     assert checkOptions directory;
     ''
       diff -ru ${directory} ${schema.package}
-      diff -ru ${schema.package} ${repeat}
+    '';
+  checkUpstream =
+    schema:
+    let
+      inherit (schema) upstream;
+      # A distinct derivation starts another server with fresh state.
+      repeat = upstream.package.overrideAttrs (old: {
+        name = "${old.name}-repeat";
+      });
+    in
+    ''
+      diff -qr ${upstream.package} ${repeat}
+      diff -qr ${../. + "/${upstream.directory}"} ${upstream.package}
     '';
 in
 {
@@ -40,6 +48,12 @@ in
 
   schema = pkgs.runCommand "check-schemas" { } ''
     ${pkgs.lib.concatMapStringsSep "\n" checkSchema (builtins.attrValues schemas)}
+    touch "$out"
+  '';
+}
+// pkgs.lib.optionalAttrs pkgs.stdenv.hostPlatform.isLinux {
+  upstream = pkgs.runCommand "check-upstream" { } ''
+    ${pkgs.lib.concatMapStringsSep "\n" checkUpstream (builtins.attrValues schemas)}
     touch "$out"
   '';
 }
