@@ -3,6 +3,7 @@
 from openapi_pydantic.v3.v3_0 import OpenAPI
 
 from apinix_core.model import Collection, Section
+from apinix_schema.coverage import managed_routes, operations
 from apinix_schema.validation import check_coverage
 
 
@@ -121,43 +122,10 @@ OUTSIDE = reads("""
 }
 
 
-def managed_routes(
-    sections: dict[str, Section], resources: dict[str, Collection]
-) -> set[str]:
-    managed = {
-        f"GET {item['path']}" for item in [*sections.values(), *resources.values()]
-    }
-    writes = [section["write"] for section in sections.values()]
-    for resource in resources.values():
-        if "write" in resource:
-            writes.append(resource["write"])
-        if "insert" in resource:
-            writes.append(resource["insert"])
-        writes.extend(resource.get("parts", {}).values())
-        for key in resource.get("readParts", []):
-            managed.add(f"GET {resource['parts'][key]['path']}")
-    managed.update(f"{write['method']} {write['path']}" for write in writes)
-    return managed
-
-
 def check_routes(
     api: OpenAPI, sections: dict[str, Section], resources: dict[str, Collection]
 ) -> None:
-    candidates = {
-        f"{method.upper()} {path}"
-        for path, route in api.paths.items()
-        for method in (
-            "get",
-            "post",
-            "put",
-            "patch",
-            "delete",
-            "head",
-            "options",
-            "trace",
-        )
-        if getattr(route, method)
-    }
+    candidates = operations(api)
     managed = managed_routes(sections, resources)
     tests = {
         f"{key}/test"
