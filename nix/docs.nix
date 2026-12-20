@@ -24,7 +24,8 @@ let
             { "Match entries" = "guides/resources.md"; }
             { "Choose an API version" = "guides/versions.md"; }
             { "Keep keys private" = "guides/secrets.md"; }
-          ];
+          ]
+          ++ site.guides;
         }
       ]
       ++ site.navigation;
@@ -36,6 +37,7 @@ pkgs.runCommand "apinix-docs" { nativeBuildInputs = [ python ]; } ''
   chmod -R u+w docs
   cp ${../docs}/mkdocs.yml base.yml
   cp ${config} mkdocs.yml
-  cp -R ${../docs}/getting-started.md ${../docs}/guides docs/
+  cp ${../docs}/getting-started.md docs/
+  cp ${../docs}/guides/*.md docs/guides/
   mkdocs build --strict --site-dir "$out"
 ''

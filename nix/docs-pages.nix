@@ -6,8 +6,8 @@
 let
   inherit (pkgs) lib;
   inventory = import ./options-doc.nix { inherit pkgs module services; };
-  examples = lib.concatMapAttrs (
-    _: family: builtins.mapAttrs (name: _: family.examples + "/${name}.nix") (family.releases pkgs)
+  families = lib.concatMapAttrs (
+    family: service: builtins.mapAttrs (_: _: family) (service.releases pkgs)
   ) services;
   render = import ./reference.nix lib;
   title = lib.strings.toSentenceCase;
@@ -17,6 +17,8 @@ let
   servicePage =
     name: apis:
     let
+      family = families.${name};
+      example = services.${family}.docs + "/examples/${name}.nix";
       row =
         api:
         let
@@ -38,10 +40,12 @@ let
       `${name}.nix` and change the key file path to match your machine.
 
       ```nix
-      ${lib.removeSuffix "\n" (builtins.readFile examples.${name})}
+      ${lib.removeSuffix "\n" (builtins.readFile example)}
       ```
 
       After rebuilding, run `sudo apinix-${name}-preview` to check the result.
+
+      [More ${title family} examples](../guides/${family}.md)
 
       ## NixOS options
 
@@ -58,14 +62,23 @@ let
     // builtins.listToAttrs (map (api: lib.nameValuePair (optionPath api) (render api)) apis);
 in
 {
-  pages = lib.concatMapAttrs pagesFor inventory // {
-    "index.md" =
-      builtins.readFile ../docs/index.md
-      + "\n"
-      + lib.concatStringsSep "\n" (
-        lib.mapAttrsToList (name: _: "- [${title name}](${servicePath name})") inventory
-      );
-  };
+  pages =
+    lib.concatMapAttrs pagesFor inventory
+    // lib.mapAttrs' (
+      family: service:
+      lib.nameValuePair "guides/${family}.md" (builtins.readFile (service.docs + "/guide.md"))
+    ) services
+    // {
+      "index.md" =
+        builtins.readFile ../docs/index.md
+        + "\n"
+        + lib.concatStringsSep "\n" (
+          lib.mapAttrsToList (name: _: "- [${title name}](${servicePath name})") inventory
+        );
+    };
+  guides = lib.mapAttrsToList (family: _: {
+    "${title family} examples" = "guides/${family}.md";
+  }) services;
   navigation = [
     {
       Services = lib.mapAttrsToList (name: _: { "${title name}" = servicePath name; }) inventory;
