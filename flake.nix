@@ -59,6 +59,11 @@
       checks = eachSystem (
         pkgs:
         {
+          actions = pkgs.runCommand "check-actions-lock" { nativeBuildInputs = [ pkgs.gh-actions-lock ]; } ''
+            cp -R ${./.github} .github
+            GH_ACTIONS_LOCK_REPO_ROOT="$PWD" gh-actions-lock --verify-local
+            touch "$out"
+          '';
           runtime = self.packages.${pkgs.stdenv.hostPlatform.system}.apinix;
           options = pkgs.callPackage ./lib/test-options.nix { };
           schema = pkgs.runCommand "check-radarr-schema" { } ''
