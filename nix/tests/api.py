@@ -39,10 +39,21 @@ def check_reference(page: Page, spec: Path) -> None:
         for link in navigation.get_by_role("link").all()
     }
     service, *version = spec.parent.relative_to(ROOT / "api").parts
-    assert BASE + f"services/{service}/" in targets
-    assert BASE + "options/" + "/".join([service, *version]) + "/" in targets
+    discovered = spec.parent.name == "discovered"
+    if discovered:
+        version.pop()
+    options = "/".join(["options", service, *version]) + "/"
+    configured = (ROOT / options / "index.html").exists()
+    assert (BASE + f"services/{service}/" in targets) == configured
+    assert (BASE + options in targets) == configured
     assert url + "openapi.json" in targets
-    for sibling in (ROOT / "api" / service).rglob("openapi.json"):
+
+    base = spec.parent.parent if discovered else spec.parent
+    if (base / "discovered").exists():
+        other = base if discovered else base / "discovered"
+        assert BASE + other.relative_to(ROOT).as_posix() + "/" in targets
+    pattern = "v*/discovered/openapi.json" if discovered else "v*/openapi.json"
+    for sibling in (ROOT / "api" / service).glob(pattern):
         if sibling != spec:
             assert BASE + sibling.parent.relative_to(ROOT).as_posix() + "/" in targets
 

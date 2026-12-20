@@ -24,13 +24,18 @@ let
     name: schema:
     let
       source = ../. + "/${schema.upstream.directory}/${pkgs.${name}.version}";
+      package = packages."${name}-openapi";
+      suffix = pkgs.lib.optionalString (schema ? openapi) "/discovered";
     in
     ''
       (
         cd ${source}
         for spec in **/openapi.json; do
-          cmp "$spec" "${packages.docs}/api/${name}/$spec"
-          test -s "${packages.docs}/api/${name}/$(dirname "$spec")/index.html"
+          page="${packages.docs}/api/${name}/$(dirname "$spec")"
+          cmp "$spec" "$page/openapi.json"
+          test -s "$page/index.html"
+          cmp "${package}/$spec" "$page${suffix}/openapi.json"
+          test -s "$page${suffix}/index.html"
         done
       )
     '';
@@ -54,7 +59,7 @@ in
   inherit (packages) docs;
   docs-openapi = pkgs.runCommand "check-published-openapi" { } ''
     shopt -s globstar failglob
-    ${pkgs.lib.concatStringsSep "\n" (pkgs.lib.mapAttrsToList checkPublished configured)}
+    ${pkgs.lib.concatStringsSep "\n" (pkgs.lib.mapAttrsToList checkPublished schemas)}
     touch "$out"
   '';
   docs-examples = import ./docs-examples.nix { inherit pkgs module services; };
