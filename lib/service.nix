@@ -40,7 +40,7 @@ let
   collectionOption = import ./collection-option.nix { inherit lib; };
 
   # An empty entry declares existence. Only omit empty collections.
-  nonempty = lib.filterAttrs (_: values: values != { });
+  nonempty = lib.filterAttrs (_: values: values != { } && values != [ ]);
   manifest = (pkgs.formats.json { }).generate "${name}-settings.json" {
     settings = nonempty cfg.settings;
     resources = nonempty cfg.resources;
@@ -73,7 +73,7 @@ let
         entry:
         secretPaths model.settings entry
         ++ lib.optionals (variant ? secrets) (builtins.attrValues (entry.${variant.secrets} or { }))
-      ) (builtins.attrValues entries)
+      ) (if builtins.isList entries then entries else builtins.attrValues entries)
     ) cfg.resources
   );
 

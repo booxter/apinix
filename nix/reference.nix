@@ -70,7 +70,9 @@ let
     lib.concatStringsSep "\n\n" (
       [
         (
-          if builtins.isList resource.identity then
+          if resource.ordered or false then
+            "Declare a list in display order. Apinix matches by ${identity} and keeps other entries after yours."
+          else if builtins.isList resource.identity then
             "The key is a local label. Apinix matches entries by ${identity}."
           else
             "Use ${identity} as the key."
@@ -86,6 +88,9 @@ let
   implementation = import ./implementation-doc.nix lib;
 
   # Fail the build if NixOS drops a section or one of its schema fields.
+  itemPath = "kind:definition:lib.optionalString" (kind == "resources") (
+    if definition.ordered or false then ".*" else ".<name>"
+  );
   expected =
     kind: definitions:
     lib.concatLists (
@@ -93,7 +98,7 @@ let
         key: definition:
         let
           parent = "${prefix}.${kind}.${key}";
-          path = parent + lib.optionalString (kind == "resources") ".<name>";
+          path = parent + itemPath kind definition;
         in
         [ parent ] ++ map (field: "${path}.${field}") (builtins.attrNames definition.settings.properties)
       ) definitions
@@ -107,7 +112,7 @@ let
     let
       parent = "${prefix}.${kind}.${key}";
       fields = lib.filterAttrs (path: _: lib.hasPrefix "${parent}." path) options;
-      path = parent + lib.optionalString (kind == "resources") ".<name>";
+      path = parent + itemPath kind api.schema.${kind}.${key};
     in
     ''
       ### `${key}` {#${kind}-${key}}

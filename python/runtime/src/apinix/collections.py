@@ -106,15 +106,25 @@ def snapshot(resource: CollectionResource, lookup: Lookup) -> dict[str, Settings
     records = resource.read()
     if isinstance(model.identity, str):
         return indexed(records, model.identity)
+    entries = {
+        key: resolve_references(model, entry, lookup)
+        for key, entry in model.entries.items()
+    }
+    return match_rows(model, rows(records, model.name), entries)
+
+
+def match_rows(
+    model: Collection, available: list[Settings], entries: dict[str, Settings]
+) -> dict[str, Settings]:
 
     # For unnamed rows the declaration key is local. Only explicit identity
     # fields participate in matching, including references resolved to IDs.
     fields = model.identity
-    available = rows(records, model.name)
+    if isinstance(fields, str):
+        raise TypeError(f"{model.name}: expected a composite identity")
     result = {}
     seen: list[Settings] = []
-    for key, entry in model.entries.items():
-        desired = resolve_references(model, entry, lookup)
+    for key, desired in entries.items():
         # An omitted optional condition matches absence, never a wildcard.
         if set(fields) - model.optional_identity - desired.keys():
             raise ValueError(

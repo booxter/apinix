@@ -10,6 +10,7 @@ from .client import connect, retry_read
 from .collections import Plan, plan_collections
 from .manifest import Collection, Manifest, Section
 from .masked import Credentials
+from .ordered import OrderedResource
 from .reconcile import Settings, SettingsPlan, plan_settings
 from .records import mapping, merge_lists
 from .resources import HttpCollection
@@ -100,12 +101,18 @@ class Service:
 
     def plan(self, client: httpx.Client, declaration: Manifest) -> Reconciliation:
         resources = [
-            self.collection(client, model) for model in declaration.collections
+            self.collection(client, model)
+            for model in declaration.collections
+            if not model.ordered
         ]
         for resource in resources:
             resource.validate()
         collections = retry_read(lambda: plan_collections(resources))
-        settings = {}
+        settings = {
+            model.name: OrderedResource(client, model).plan()
+            for model in declaration.collections
+            if model.ordered
+        }
         for section in declaration.sections:
             try:
                 settings[section.name] = plan_settings(

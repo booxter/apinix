@@ -13,7 +13,7 @@ from apinix_core.model import Reference
 from .credentials import resolve_secrets
 from .operations import Write
 from .reconcile import Settings
-from .records import mapping
+from .records import mapping, rows
 
 
 @dataclass(frozen=True)
@@ -69,6 +69,7 @@ class Collection:
     key_query: str | None
     unordered_identity: frozenset[str]
     optional_identity: frozenset[str]
+    ordered: bool
     identity_only: bool
     pagination: Pagination | None
     identifier_type: IdentifierType | None = None
@@ -149,6 +150,9 @@ def load_collection(name: str, raw: object, value: object) -> Collection:
     pattern = definition["pattern"]
 
     entries = {}
+    ordered = definition.get("ordered", False)
+    if ordered:
+        value = {str(index): row for index, row in enumerate(rows(value, name), 1)}
     for key, fields in mapping(value, name).items():
         if not re.fullmatch(pattern, key):
             raise ValueError(f"{name}: invalid {identity} {key!r}")
@@ -159,6 +163,7 @@ def load_collection(name: str, raw: object, value: object) -> Collection:
         name=name,
         path=definition["path"],
         identity=identity,
+        ordered=ordered,
         entries=entries,
         create=definition["create"],
         update=definition["update"],

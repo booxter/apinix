@@ -125,6 +125,9 @@ def identify(
 
     for resource in resources.values():
         model = read_model(api, resource["path"])
+        if resource.get("ordered"):
+            array_item(api, model)
+            continue
         if "envelope" in resource:
             model = resolve(api, (model.properties or {})[resource["envelope"]])
         if "keyQuery" not in resource:

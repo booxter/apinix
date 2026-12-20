@@ -64,13 +64,24 @@ def check_identity(name: str, result: Collection) -> None:
         raise ValueError(f"{name}: invalid unordered identity fields")
 
 
-def collection(name: str, value: object) -> Collection:
-    result = decode(name, value, Collection)
-    check_identity(name, result)
+def check_read_mode(name: str, result: Collection) -> None:
+    if result.get("ordered") and (
+        not isinstance(result["identity"], list)
+        or not result.get("write")
+        or result.get("insert") != result.get("write")
+        or result.get("references")
+    ):
+        raise ValueError(f"{name}: expected one bulk write and composite identity")
     if "pagination" in result and "envelope" not in result:
         raise ValueError(f"{name}: paginated responses require an envelope")
     if "keyQuery" in result and "envelope" in result:
         raise ValueError(f"{name}: conflicting read modes")
+
+
+def collection(name: str, value: object) -> Collection:
+    result = decode(name, value, Collection)
+    check_identity(name, result)
+    check_read_mode(name, result)
     check_variant(name, result)
     for child in result.get("children", {}).values():
         if child.get("groupQuery") == child["parentQuery"]:

@@ -39,6 +39,7 @@ class CollectionOptions(TypedDict, total=False):
     envelope: str
     unorderedIdentity: list[str]
     optionalIdentity: list[str]
+    ordered: bool
     identityOnly: bool
     pagination: Pagination
     template: ApiPath

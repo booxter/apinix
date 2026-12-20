@@ -92,6 +92,41 @@ def test_partial_update_and_restart(httpserver: HTTPServer, tmp_path: Path) -> N
     assert not marker.exists()
 
 
+def test_ordered_collection(httpserver: HTTPServer) -> None:
+    write = {"method": "POST", "path": "/tiles"}
+    model = load_collection(
+        "tiles",
+        {
+            "ordered": True,
+            "identity": ["type", "title"],
+            "optionalIdentity": ["title"],
+            "settings": {"type": "object"},
+            "pattern": ".+",
+            "path": "/tiles",
+            "create": True,
+            "update": True,
+            "insert": write,
+            "write": write,
+        },
+        [{"type": 2, "enabled": False}, {"type": 3, "title": "New"}],
+    )
+    others = [{"type": 1}, {"type": 4}]
+    before = {"type": 2, "id": 99, "enabled": True}
+    updated = [before | {"enabled": False}, {"type": 3, "title": "New"}, *others]
+    httpserver.expect_ordered_request("/tiles", method="GET").respond_with_json(
+        [*others, before]
+    )
+    httpserver.expect_ordered_request(
+        "/tiles", method="POST", json=updated
+    ).respond_with_json({})
+    updated = [updated[0], updated[1] | {"id": 100}, *others]
+    httpserver.expect_request("/tiles", method="GET").respond_with_json(updated)
+    url = httpserver.url_for("/")
+    declaration = Manifest([], [model])
+    Service().run(url, {}, declaration, preview=False)
+    assert Service().run(url, {}, declaration, preview=False) == ([], [])
+
+
 def test_read_part_after_creation(httpserver: HTTPServer) -> None:
     model = load_collection(
         "projects",
