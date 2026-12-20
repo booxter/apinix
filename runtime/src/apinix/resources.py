@@ -209,7 +209,3 @@ class HttpCollection:
                 self.identifier(current),
                 previous,
             )
-        self.write_extra(current, fields)
-
-    def write_extra(self, current: Settings, fields: Settings) -> None:
-        """Apply service-specific child resources after the row has an ID."""
