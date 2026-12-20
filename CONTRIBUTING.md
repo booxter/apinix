@@ -33,10 +33,34 @@ custom reconciliation in `runtime/`, and their tests in `tests/schema/`
 and `tests/runtime/` within that family. Nix packages the registered
 families as Python entry points for both commands.
 
-Describe ordinary reads, writes, field names and references in the generated
-schema. Keep code for multi-step operations such as plugin installation in
-the service adapter. Use synthetic examples
-to test shared code without depending on a particular service.
+### Integration contract
+
+The schema adapter exposes `generate(executable, release, source)`. Yield a
+filename and a model for each API. Call `validate` against the upstream
+OpenAPI document before yielding. Both packages use [the same operation
+types](shared/contract.py).
+
+- Use a section for a single settings object. For a collection, distinguish
+  the key users declare (`identity`) from the server ID (`identifier`).
+- Describe how to read a complete list, including its envelope and page
+  fields. Set `insert` and `write` only for supported operations.
+- Use a variant when a discriminator selects a template. Declare the field
+  names used to store each option and its value. Grouped variants also
+  need a member identity.
+- Use `parts` for fields read with the parent but written separately. Use
+  `children` for individually addressed objects. The last key selects the
+  path, and the parent ID and optional outer key become query parameters.
+
+The runtime adapter exposes `run(url, declaration, key, preview, state)`.
+Supply authentication and delegate to `Service.run`. Check custom
+capabilities before reading. Planning and preview must be safe to retry.
+Read children of new parents once their IDs exist. Reserve finalizers for
+work that needs the applied state, such as ordering newly created profiles.
+
+Keep custom lifecycles such as plugin installation in the adapter. Test
+shared behavior with a [synthetic API](runtime/tests/test_engine.py).
+
+### Updating and testing
 
 Run `nix run .#update-schemas` after updating nixpkgs. On macOS this
 needs an x86_64 Linux builder. Review the diff, including removed versions.
