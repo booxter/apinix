@@ -6087,6 +6087,28 @@
       "update": true
     },
     "qualityprofile": {
+      "choices": {
+        "items": [
+          "Unknown",
+          "SDTV",
+          "WEB 480p",
+          "DVD",
+          "Bluray-480p",
+          "Bluray-576p",
+          "HDTV-720p",
+          "HDTV-1080p",
+          "Raw-HD",
+          "WEB 720p",
+          "Bluray-720p",
+          "WEB 1080p",
+          "Bluray-1080p",
+          "Bluray-1080p Remux",
+          "HDTV-2160p",
+          "WEB 2160p",
+          "Bluray-2160p",
+          "Bluray-2160p Remux"
+        ]
+      },
       "create": true,
       "identity": "name",
       "kind": "profile",

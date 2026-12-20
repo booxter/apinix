@@ -237,6 +237,16 @@
       ],
       "path": "/api/v1/delayprofile",
       "pattern": ".+",
+      "protocols": [
+        {
+          "name": "Usenet",
+          "protocol": "UsenetDownloadProtocol"
+        },
+        {
+          "name": "Torrent",
+          "protocol": "TorrentDownloadProtocol"
+        }
+      ],
       "references": {
         "tagNames": {
           "field": "tags",
@@ -2105,6 +2115,34 @@
       "update": true
     },
     "metadataprofile": {
+      "choices": {
+        "primaryAlbumTypes": [
+          "Other",
+          "Broadcast",
+          "Single",
+          "EP",
+          "Album"
+        ],
+        "releaseStatuses": [
+          "Pseudo-Release",
+          "Bootleg",
+          "Promotion",
+          "Official"
+        ],
+        "secondaryAlbumTypes": [
+          "Audio drama",
+          "Demo",
+          "Mixtape/Street",
+          "DJ-mix",
+          "Remix",
+          "Live",
+          "Interview",
+          "Spokenword",
+          "Soundtrack",
+          "Compilation",
+          "Studio"
+        ]
+      },
       "create": true,
       "identity": "name",
       "kind": "profile",
@@ -3045,6 +3083,18 @@
       "update": true
     },
     "qualityprofile": {
+      "choices": {
+        "items": [
+          "Unknown",
+          "Trash Quality Lossy",
+          "Poor Quality Lossy",
+          "Low Quality Lossy",
+          "Mid Quality Lossy",
+          "High Quality Lossy",
+          "Lossless",
+          "WAV"
+        ]
+      },
       "create": true,
       "identity": "name",
       "kind": "profile",

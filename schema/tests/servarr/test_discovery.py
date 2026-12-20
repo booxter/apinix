@@ -1,7 +1,7 @@
 import pytest
 from openapi_pydantic.v3.v3_0 import OpenAPI
 
-from apinix_schema.servarr import extract
+from apinix_schema.servarr import discover_templates, extract
 from apinix_schema.servarr.collections import collections
 from apinix_schema.servarr.discovery import (
     discover,
@@ -189,6 +189,51 @@ def test_profiles_use_named_choices() -> None:
     assert isinstance(fields, dict)
     assert fields["cutoff"]["type"] == "string"
     assert set(fields["items"]["items"]["properties"]) == {"name", "allowed", "minSize"}
+
+    template = {
+        "items": [
+            {"quality": {"id": 1, "name": "Standard"}},
+            {"name": "HD", "items": [{"quality": {"name": "Bluray"}}]},
+        ]
+    }
+    discover_templates(
+        OpenAPI.model_validate(document(paths)),
+        1,
+        {"qualityprofile": model},
+        lambda _: template,
+    )
+    assert model["choices"] == {"items": ["Standard", "HD"]}
+
+
+def test_classify_every_template() -> None:
+    route: dict[str, object] = {"get": {"responses": {}}}
+    paths: dict[str, object] = {
+        "/api/v1/new/schema": route,
+        "/api/v2/other/schema": route,
+    }
+    api = OpenAPI.model_validate(document(paths))
+    with pytest.raises(ValueError, match="/api/v1/new/schema"):
+        discover_templates(api, 1, {}, lambda _: {})
+
+
+def test_delay_template_keeps_order_and_omits_defaults() -> None:
+    paths = collection_routes(
+        "delayprofile",
+        {
+            "tags": {"type": "array", "items": {"type": "integer"}},
+            "order": {"type": "integer"},
+        },
+    )
+    api = OpenAPI.model_validate(document(paths))
+    resources = collections(api, 1)
+    items = [
+        {"name": "One", "protocol": "First"},
+        {"name": "Two", "protocol": "Second"},
+    ]
+    discover_templates(
+        api, 1, resources, lambda _: {"items": [item | {"delay": 7} for item in items]}
+    )
+    assert resources["delayprofile"]["protocols"] == items
 
 
 def test_provider_fields_are_keyed_by_name() -> None:

@@ -3,26 +3,57 @@ from collections.abc import Callable
 from openapi_pydantic.v3.v3_0 import OpenAPI
 
 from ..openapi import inline_references
-from .collections import collections
+from .collections import DEPRECATED, Collection, collections
 from .discovery import discover
 from .implementations import implementations
+from .profiles import profile_choices, protocols
+
+
+def discover_templates(
+    api: OpenAPI,
+    version: int,
+    resources: dict[str, Collection],
+    get: Callable[[str], object],
+) -> None:
+    prefix = f"/api/v{version}/"
+    for path, route in api.paths.items():
+        if not path.startswith(prefix) or not path.endswith("/schema") or not route.get:
+            continue
+
+        name = path.removeprefix(prefix).removesuffix("/schema")
+        # Prowlarr's sync profile template only repeats ordinary defaults.
+        if name in DEPRECATED or name == "appprofile":
+            continue
+
+        resource = resources.get(name)
+        if resource is None:
+            raise ValueError(f"Missing resource for template: {path}")
+        if resource.get("kind") in {"provider", "specifications"}:
+            templates = implementations(get(path))
+            targets = {
+                str(field["reference"])
+                for fields in templates.values()
+                for field in fields.values()
+                if "reference" in field
+            }
+            if missing := targets - resources.keys():
+                raise ValueError(
+                    f"{path}: missing reference targets: {sorted(missing)}"
+                )
+            resource["implementations"] = templates
+        elif resource.get("kind") == "profile":
+            resource["choices"] = profile_choices(get(path))
+        elif name == "delayprofile":
+            resource["protocols"] = protocols(get(path))
+        else:
+            raise ValueError(f"Unclassified template: {path}")
 
 
 def extract(
     api: OpenAPI, version: int, release: str, get: Callable[[str], object]
 ) -> dict[str, object]:
     resources = collections(api, version)
-    for resource in resources.values():
-        if resource.get("kind") in {"provider", "specifications"}:
-            templates = implementations(get(resource["template"]))
-            for fields in templates.values():
-                for field in fields.values():
-                    if "reference" in field and field["reference"] not in resources:
-                        raise ValueError(
-                            f"Missing reference target: {field['reference']}"
-                        )
-            resource["implementations"] = templates
-
+    discover_templates(api, version, resources, get)
     return {
         "version": release,
         "sections": inline_references(api, discover(api, version)),

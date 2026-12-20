@@ -26,6 +26,8 @@ class Collection(Section):
     kind: NotRequired[str]
     implementations: NotRequired[Implementations]
     implementationGroup: NotRequired[str]
+    choices: NotRequired[dict[str, list[str]]]
+    protocols: NotRequired[list[dict[str, str]]]
     references: NotRequired[dict[str, Reference]]
     requires: NotRequired[dict[str, str]]
     after: NotRequired[list[str]]

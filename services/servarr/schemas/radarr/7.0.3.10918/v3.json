@@ -5626,6 +5626,36 @@
       "update": true
     },
     "qualityprofile": {
+      "choices": {
+        "items": [
+          "Unknown",
+          "WORKPRINT",
+          "CAM",
+          "TELESYNC",
+          "TELECINE",
+          "REGIONAL",
+          "DVDSCR",
+          "SDTV",
+          "DVD",
+          "DVD-R",
+          "WEB 480p",
+          "Bluray-480p",
+          "Bluray-576p",
+          "HDTV-720p",
+          "WEB 720p",
+          "Bluray-720p",
+          "HDTV-1080p",
+          "WEB 1080p",
+          "Bluray-1080p",
+          "Remux-1080p",
+          "HDTV-2160p",
+          "WEB 2160p",
+          "Bluray-2160p",
+          "Remux-2160p",
+          "BR-DISK",
+          "Raw-HD"
+        ]
+      },
       "create": true,
       "identity": "name",
       "kind": "profile",
