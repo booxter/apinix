@@ -1,7 +1,7 @@
 import pytest
 
-from apinix.formats import apply_scores, format_settings
 from apinix.reconcile import Settings
+from apinix.servarr.formats import apply_scores, format_settings
 
 
 def test_merge_specifications() -> None:

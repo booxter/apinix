@@ -1,8 +1,8 @@
 from copy import deepcopy
 
+from ..reconcile import Settings
+from ..records import indexed, mapping, rows
 from .credentials import Credentials
-from .reconcile import Settings
-from .records import indexed, mapping, rows
 
 
 def named_fields(resource: Settings) -> dict[str, Settings]:

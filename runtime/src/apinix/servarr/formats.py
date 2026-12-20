@@ -1,9 +1,9 @@
 from copy import deepcopy
 
-from .client import MissingResource
+from ..client import MissingResource
+from ..reconcile import Settings
+from ..records import indexed, mapping
 from .providers import select_template, update_fields
-from .reconcile import Settings
-from .records import indexed, mapping
 
 
 def format_settings(

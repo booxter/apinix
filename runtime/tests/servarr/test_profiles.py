@@ -1,7 +1,7 @@
 import pytest
 
-from apinix.profiles import profile_settings
 from apinix.reconcile import Settings
+from apinix.servarr.profiles import profile_settings
 
 
 def test_preserve_other_choices_and_resolve_group_cutoff() -> None:

@@ -1,10 +1,24 @@
 from collections.abc import Callable
-from dataclasses import dataclass
 from time import sleep
 
 import httpx
 
-from .reconcile import Settings
+
+def connect(url: str, headers: dict[str, str]) -> httpx.Client:
+    endpoint = httpx.URL(url)
+    if endpoint.scheme != "https" and endpoint.host not in {
+        "127.0.0.1",
+        "::1",
+        "localhost",
+    }:
+        raise ValueError("Plain HTTP requires a loopback endpoint")
+
+    return httpx.Client(
+        base_url=endpoint,
+        headers=headers,
+        transport=httpx.HTTPTransport(retries=7),
+        timeout=30,
+    )
 
 
 class MissingResource(ValueError):
@@ -24,20 +38,3 @@ def retry_read[T](read: Callable[[], T]) -> T:
             pass
         sleep(delay)
     return read()
-
-
-@dataclass
-class SettingsResource:
-    client: httpx.Client
-    path: str
-
-    def read(self) -> Settings:
-        response = retry_read(lambda: self.client.get(self.path).raise_for_status())
-        settings = response.json()
-        if not isinstance(settings, dict) or type(settings.get("id")) is not int:
-            raise ValueError("Expected a settings object with a numeric ID")
-        return settings
-
-    def write(self, settings: Settings) -> None:
-        response = self.client.put(f"{self.path}/{settings['id']}", json=settings)
-        response.raise_for_status()

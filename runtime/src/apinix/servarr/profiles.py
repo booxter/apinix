@@ -1,7 +1,7 @@
 from copy import deepcopy
 
-from .reconcile import Settings
-from .records import mapping, rows
+from ..reconcile import Settings
+from ..records import mapping, rows
 
 
 def choice(item: Settings) -> Settings:

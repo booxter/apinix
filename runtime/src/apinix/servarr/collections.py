@@ -3,14 +3,14 @@ from graphlib import TopologicalSorter
 
 import httpx
 
-from .client import MissingResource, retry_read
+from ..client import MissingResource, retry_read
+from ..manifest import Collection
+from ..reconcile import Settings, differences
+from ..records import indexed, mapping
 from .credentials import Credentials
 from .formats import apply_scores, format_settings
-from .manifest import Collection
 from .profiles import profile_settings
 from .providers import provider_settings, select_template
-from .reconcile import Settings, differences
-from .records import indexed, mapping
 
 
 def snapshot(client: httpx.Client, collection: Collection) -> dict[str, Settings]:
