@@ -51,6 +51,7 @@ in
       };
     };
   docs = ./docs;
+  standaloneExamples = [ ./docs/examples/provision.nix ];
   checks =
     { pkgs, module }:
     pkgs.lib.optionalAttrs pkgs.stdenv.hostPlatform.isLinux {

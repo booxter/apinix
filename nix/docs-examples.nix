@@ -28,13 +28,13 @@ let
           cfg = config.apinix.${name};
         in
         config.services.${name}.enable && cfg.enable && builtins.deepSeq cfg true;
-      alternatives = lib.partition (path: baseNameOf path == "provision.nix") examples;
-      combined = evaluate alternatives.wrong;
+      alternatives = family.standaloneExamples or [ ];
+      combined = evaluate (lib.subtractLists alternatives examples);
       standalone =
         example: builtins.deepSeq (builtins.intersectAttrs releases (evaluate [ example ]).apinix) true;
     in
     builtins.all checkService (builtins.attrNames releases)
-    && builtins.all standalone alternatives.right
+    && builtins.all standalone alternatives
     && builtins.deepSeq (builtins.intersectAttrs releases combined.apinix) true;
 in
 assert builtins.all checkFamily (builtins.attrValues services);
