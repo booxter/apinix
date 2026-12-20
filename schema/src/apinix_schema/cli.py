@@ -2,7 +2,10 @@ import argparse
 import json
 from pathlib import Path
 
-from . import servarr
+from openapi_pydantic.v3.v3_0 import OpenAPI
+
+from .servarr import extract
+from .servarr.discovery import specifications
 
 
 def main(argv: list[str] | None = None) -> None:
@@ -17,9 +20,9 @@ def main(argv: list[str] | None = None) -> None:
 
     try:
         args.output.mkdir(parents=True, exist_ok=True)
-        for version, result in servarr.extract(
-            args.source, args.application, args.version
-        ):
+        for version, path in specifications(args.source, args.application).items():
+            api = OpenAPI.model_validate_json(path.read_bytes())
+            result = extract(api, version, args.application, args.version)
             target = args.output / f"v{version}.json"
             target.write_text(json.dumps(result, indent=2, sort_keys=True) + "\n")
     except (OSError, TypeError, ValueError) as error:
