@@ -41,14 +41,11 @@ python3.pkgs.buildPythonPackage {
     ty
   ]
   ++ checkInputs
-  ++ lib.optionals tests (
-    with python3.pkgs;
-    [
-      pytest
-    ]
-  );
+  ++ lib.optional tests python3.pkgs.pytest;
   checkPhase = ''
     ruff check --config ${../ruff.toml} ${paths}
+    # Empty values often mean the same as None. JSON containers retain
+    # unknown element types after isinstance checks.
     ty check --extra-search-path src --error all \
       --ignore truthiness-test-of-none-union \
       --ignore unsound-return \
