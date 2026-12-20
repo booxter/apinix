@@ -25,7 +25,7 @@ let
   schemaFile = versions.schemaFile (cfg.apiVersion or null);
   schema = builtins.fromJSON (builtins.readFile schemaFile);
   sectionOption = import ./options.nix { inherit lib; };
-  runtime = pkgs.callPackage ../runtime { };
+  runtime = pkgs.callPackage ../python/runtime { };
   collectionOption = import ./collection-option.nix { inherit lib; };
 
   # An empty entry declares existence. Only omit empty collections.

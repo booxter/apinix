@@ -8,9 +8,9 @@ The family supplies its NixOS module, checks, guide and examples.
 
 Use the packaged server to obtain OpenAPI and any missing metadata.
 Keep launch arguments, authentication and upstream conventions in the family.
-Use the shared [server](../schema/src/apinix_schema/server.py) for local probes.
+Use the shared [server](../python/schema/src/apinix_schema/server.py) for local probes.
 
-In `schema/`, declare [sections and collections](../schema/src/apinix_schema/resources.py).
+In `schema/`, declare [sections and collections](../python/schema/src/apinix_schema/resources.py).
 Choose stable identities, describe writes and references, then call `validate`
 before emitting each schema. Classify newly discovered endpoints explicitly.
 Keep credentials out of generated files.

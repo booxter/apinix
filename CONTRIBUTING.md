@@ -38,7 +38,7 @@ families as Python entry points for both commands.
 The schema adapter exposes `generate(executable, release, source)`. Yield a
 filename and a model for each API. Call `validate` against the upstream
 OpenAPI document before yielding. Both packages use the operation types
-in `shared/contract.py`.
+in `apinix_core.contract`.
 
 - Use a section for a single settings object. For a collection, distinguish
   the key users declare (`identity`) from the server ID (`identifier`).
@@ -58,7 +58,7 @@ Read children of new parents once their IDs exist. Reserve finalizers for
 work that needs the applied state, such as ordering newly created profiles.
 
 Keep custom lifecycles such as plugin installation in the adapter. Test
-shared behavior with a synthetic API in `runtime/tests/test_engine.py`.
+shared behavior with a synthetic API in `python/runtime/tests/test_engine.py`.
 
 ### Updating and testing
 

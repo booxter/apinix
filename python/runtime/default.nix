@@ -1,6 +1,6 @@
 { callPackage, python3 }:
 let
-  buildApplication = callPackage ../nix/python-application.nix { };
+  buildApplication = callPackage ../../nix/python-application.nix { };
 in
 buildApplication {
   name = "apinix";
