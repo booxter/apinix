@@ -1,3 +1,5 @@
+import json
+import os
 from pathlib import Path
 
 import pytest
@@ -5,21 +7,23 @@ from pytest_httpserver import HTTPServer
 
 from apinix.client import MissingResource
 from apinix.jellyfin import run
-from apinix.manifest import Manifest, Reference, Section, load_collection
+from apinix.manifest import Manifest, Section, load_collection
+from apinix.operations import Write
+
+directory = Path(
+    os.environ.get(
+        "JELLYFIN_SCHEMAS",
+        Path(__file__).resolve().parents[2] / "services/jellyfin/schemas/jellyfin",
+    )
+)
+resources = json.loads(next(directory.glob("*/schema.json")).read_bytes())["resources"]
 
 
 def declaration(password: Path) -> Manifest:
-    resource = {
-        "identity": "Name",
-        "pattern": ".+",
-        "create": True,
-        "update": True,
-        "settings": {"type": "object"},
-    }
-    libraries = load_collection("libraries", resource | {"path": "/libraries"}, {})
+    libraries = load_collection("libraries", resources["libraries"], {})
     users = load_collection(
         "users",
-        resource | {"path": "/Users"},
+        resources["users"],
         {
             "alice": {
                 "passwordFile": str(password),
@@ -27,18 +31,26 @@ def declaration(password: Path) -> Manifest:
             }
         },
     )
-    users.references["policy.enabledFolderNames"] = Reference(
-        "libraries", "EnabledFolders", True
-    )
     return Manifest(
-        [Section("system", "/system", {"Name": "Home"})], [users, libraries]
+        [
+            Section(
+                "system",
+                "/system",
+                {"Name": "Home"},
+                Write.load({"path": "/system", "method": "POST"}),
+                {},
+            )
+        ],
+        [users, libraries],
     )
 
 
 def test_missing_library_prevents_all_writes(
     httpserver: HTTPServer, tmp_path: Path
 ) -> None:
-    httpserver.expect_request("/libraries", method="GET").respond_with_json([])
+    httpserver.expect_request(
+        "/Library/VirtualFolders", method="GET"
+    ).respond_with_json([])
     httpserver.expect_request("/Users", method="GET").respond_with_json([])
     with pytest.raises(MissingResource, match="Movies"):
         run(
@@ -56,7 +68,7 @@ def test_new_user_preserves_server_defaults(
 ) -> None:
     password = tmp_path / "password"
     password.write_text("secret\n")
-    httpserver.expect_request("/libraries").respond_with_json(
+    httpserver.expect_request("/Library/VirtualFolders").respond_with_json(
         [{"Name": "Movies", "ItemId": "id"}]
     )
     httpserver.expect_request("/system", method="GET").respond_with_json(
@@ -85,30 +97,22 @@ def test_new_user_preserves_server_defaults(
 
 
 def test_preview_server_resources(httpserver: HTTPServer) -> None:
-    resource = {
-        "pattern": ".+",
-        "create": True,
-        "update": True,
-        "settings": {"type": "object"},
-    }
     tasks = load_collection(
         "scheduledTasks",
-        resource | {"identity": "Key", "path": "/tasks"},
+        resources["scheduledTasks"],
         {"Scan": {"triggers": [{"Type": "DailyTrigger", "TimeOfDayTicks": 0}]}},
     )
     devices = load_collection(
         "devices",
-        resource | {"identity": "DeviceId", "path": "/devices"},
+        resources["devices"],
         {"tv": {"CustomName": "Bedroom"}},
     )
-    keys = load_collection(
-        "apiKeys", resource | {"identity": "AppName", "path": "/keys"}, {"Client": {}}
-    )
-    httpserver.expect_request("/tasks").respond_with_json(
+    keys = load_collection("apiKeys", resources["apiKeys"], {"Client": {}})
+    httpserver.expect_request("/ScheduledTasks").respond_with_json(
         [{"Id": "1", "Key": "Scan", "Triggers": []}]
     )
-    httpserver.expect_request("/devices").respond_with_data(status=404)
-    httpserver.expect_request("/keys").respond_with_json({"Items": []})
+    httpserver.expect_request("/Devices/Options").respond_with_data(status=404)
+    httpserver.expect_request("/Auth/Keys").respond_with_json({"Items": []})
     manifest = Manifest([], [tasks, devices, keys])
     changes, created = run(httpserver.url_for("/"), manifest, "key", True, None)
     assert changes == ["scheduledTasks.Scan"]
@@ -117,17 +121,21 @@ def test_preview_server_resources(httpserver: HTTPServer) -> None:
 
 
 @pytest.mark.parametrize("kind", ["DailyTrigger", "IntervalTrigger", "WeeklyTrigger"])
-def test_incomplete_trigger(httpserver: HTTPServer, kind: str) -> None:
-    tasks = load_collection(
-        "scheduledTasks",
-        {
-            "pattern": ".+",
-            "identity": "Key",
-            "path": "/tasks",
-            "settings": {"type": "object"},
-        },
-        {"Scan": {"triggers": [{"Type": kind}]}},
+def test_incomplete_trigger(kind: str) -> None:
+    with pytest.raises(ValueError, match="scheduledTasks.Scan"):
+        load_collection(
+            "scheduledTasks",
+            resources["scheduledTasks"],
+            {"Scan": {"triggers": [{"Type": kind}]}},
+        )
+
+
+def test_library_type_is_immutable(httpserver: HTTPServer) -> None:
+    model = load_collection(
+        "libraries", resources["libraries"], {"Films": {"collectionType": "movies"}}
     )
-    httpserver.expect_request("/tasks").respond_with_json([{"Id": "1", "Key": "Scan"}])
-    with pytest.raises(ValueError, match="missing"):
-        run(httpserver.url_for("/"), Manifest([], [tasks]), "key", False, None)
+    httpserver.expect_request("/Library/VirtualFolders").respond_with_json(
+        [{"Name": "Films", "CollectionType": "tvshows", "ItemId": "3"}]
+    )
+    with pytest.raises(ValueError, match="cannot change collectionType"):
+        run(httpserver.url_for("/"), Manifest([], [model]), "key", False, None)

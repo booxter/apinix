@@ -1,10 +1,9 @@
 from collections.abc import Iterator
 from urllib.parse import quote
 
-from ..credentials import read_secret
 from ..reconcile import Settings, overlay
 from ..records import mapping, rows
-from .resources import Resource
+from ..resources import HttpCollection
 
 
 def views(settings: Settings) -> Iterator[tuple[str, str, Settings]]:
@@ -21,8 +20,8 @@ def view_path(view: str) -> str:
     return "/DisplayPreferences/" + quote(view, safe="")
 
 
-class Users(Resource):
-    def read(self) -> object:
+class Users(HttpCollection):
+    def read(self) -> list[Settings]:
         accounts = rows(super().read(), "users")
         for user in accounts:
             entry = self.model.entries.get(str(user["Name"]), {})
@@ -36,41 +35,8 @@ class Users(Resource):
             user["displayPreferences"] = preferences
         return accounts
 
-    def fields(self, key: str, current: Settings | None, desired: Settings) -> Settings:
-        fields: Settings = {}
-        if current is None:
-            source = desired.get("passwordFile")
-            if not isinstance(source, str):
-                raise ValueError(f"{key}: new users require passwordFile")
-            fields["Name"] = key
-            fields["Password"] = read_secret(source)
-
-        for group in ("policy", "configuration"):
-            if group in desired:
-                fields[group.capitalize()] = desired[group]
-        if "displayPreferences" in desired:
-            fields["displayPreferences"] = desired["displayPreferences"]
-        return fields
-
-    def write(self, current: Settings | None, fields: Settings) -> None:
-        if current is None:
-            # New accounts have server-provided defaults. Merge the requested
-            # restrictions into them before applying personal preferences.
-            account = {"Name": fields["Name"], "Password": fields["Password"]}
-            response = self.client.post("/Users/New", json=account).raise_for_status()
-            current = mapping(response.json(), "new user")
-
+    def write_extra(self, current: Settings, fields: Settings) -> None:
         uid = self.identifier(current)
-        for group, path in [
-            ("Policy", f"/Users/{uid}/Policy"),
-            ("Configuration", f"/Users/Configuration?userId={uid}"),
-        ]:
-            if group not in fields:
-                continue
-            previous = mapping(current[group], group)
-            updated = overlay(previous, mapping(fields[group], group))
-            if updated != previous:
-                self.client.post(path, json=updated).raise_for_status()
         for client, view, desired in views(fields):
             params = {"client": client, "userId": uid}
             path = view_path(view)

@@ -1,4 +1,5 @@
 from collections.abc import Callable
+from dataclasses import dataclass
 from typing import Protocol
 
 type Settings = dict[str, object]
@@ -29,24 +30,35 @@ def differences(current: Settings, desired: Settings) -> list[str]:
     )
 
 
-def reconcile(
+@dataclass
+class SettingsPlan:
+    resource: Resource
+    desired: Settings
+    current: Settings
+    fields: Settings
+    prepare: Callable[[Settings, Settings], Settings] | None
+
+    @property
+    def changes(self) -> list[str]:
+        return differences(self.current, self.fields)
+
+    def apply(self) -> None:
+        if not self.changes:
+            return
+        self.resource.write(overlay(self.current, self.fields))
+        # Recalculate against server defaults for newly created list entries.
+        actual = self.resource.read()
+        expected = self.prepare(actual, self.desired) if self.prepare else self.desired
+        remaining = differences(actual, expected)
+        if remaining:
+            raise ValueError(f"Settings differ after update: {', '.join(remaining)}")
+
+
+def plan_settings(
     resource: Resource,
     desired: Settings,
-    *,
-    preview: bool,
     prepare: Callable[[Settings, Settings], Settings] | None = None,
-) -> list[str]:
+) -> SettingsPlan:
     current = resource.read()
     fields = prepare(current, desired) if prepare else desired
-    changes = differences(current, fields)
-    if preview or not changes:
-        return changes
-
-    resource.write(overlay(current, fields))
-    # Recalculate against the server's defaults for newly created list entries.
-    actual = resource.read()
-    expected = prepare(actual, desired) if prepare else desired
-    remaining = differences(actual, expected)
-    if remaining:
-        raise ValueError(f"Settings differ after update: {', '.join(remaining)}")
-    return changes
+    return SettingsPlan(resource, desired, current, fields, prepare)

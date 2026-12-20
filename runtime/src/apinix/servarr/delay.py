@@ -5,7 +5,7 @@ import httpx
 from ..client import retry_read
 from ..collections import Plan
 from ..reconcile import Settings
-from .client import read_collection
+from ..resources import read_collection
 
 
 def ranked_profiles(entries: dict[str, Settings]) -> list[str]:

@@ -14,6 +14,7 @@ def plugins(entry: Settings) -> Manifest:
         "plugins",
         {
             "path": "/Plugins",
+            "kind": "plugins",
             "identity": "Id",
             "pattern": ".+",
             "create": True,

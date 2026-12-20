@@ -2,7 +2,14 @@ from dataclasses import dataclass
 
 import pytest
 
-from apinix.reconcile import Settings, reconcile
+from apinix.reconcile import Resource, Settings, plan_settings
+
+
+def reconcile(resource: Resource, desired: Settings, *, preview: bool) -> list[str]:
+    plan = plan_settings(resource, desired)
+    if not preview:
+        plan.apply()
+    return plan.changes
 
 
 @dataclass

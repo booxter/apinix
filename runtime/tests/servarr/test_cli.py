@@ -21,12 +21,18 @@ def run(httpserver: HTTPServer, tmp_path: Path) -> Run:
         "additionalProperties": False,
     }
     sections = {
-        name: {"path": f"/{name}", "settings": model}
+        name: {
+            "path": f"/{name}",
+            "write": {"method": "PUT", "path": f"/{name}/{{id}}"},
+            "settings": model,
+        }
         for name in ("ui", "indexer", "naming")
     }
     resources = {
         "source": {
             "path": "/source",
+            "identifier": "id",
+            "write": {"method": "PUT", "path": "/source/{id}"},
             "identity": "name",
             "pattern": ".+",
             "settings": model,
@@ -34,6 +40,7 @@ def run(httpserver: HTTPServer, tmp_path: Path) -> Run:
         },
         "tag": {
             "path": "/tag",
+            "insert": {"method": "POST", "path": "/tag"},
             "identity": "label",
             "create": True,
             "pattern": "[a-z0-9-]+",
@@ -229,3 +236,17 @@ def test_startup_with_partially_populated_collection(
     declaration = {"resources": {"source": {"ready": {"enabled": True}}}}
     assert run(declaration, False) == 0
     assert capsys.readouterr().out == "No changes\n"
+
+
+def test_failed_later_read_blocks_earlier_write(
+    run: Run, httpserver: HTTPServer
+) -> None:
+    httpserver.expect_request("/ui").respond_with_json({"id": 1, "enabled": False})
+    httpserver.expect_request("/indexer").respond_with_data(status=403)
+    assert (
+        run(
+            {"settings": {"ui": {"enabled": True}, "indexer": {"enabled": True}}}, False
+        )
+        == 1
+    )
+    assert all(request.method == "GET" for request, _ in httpserver.log)

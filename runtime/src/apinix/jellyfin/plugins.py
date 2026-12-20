@@ -4,14 +4,14 @@ from urllib.parse import quote
 from ..credentials import read_secret
 from ..reconcile import Settings, overlay
 from ..records import mapping, rows
-from .resources import Resource
+from ..resources import HttpCollection
 
 
-class Plugins(Resource):
-    def read(self) -> object:
+class Plugins(HttpCollection):
+    def read(self) -> list[Settings]:
         result = []
         for plugin in rows(super().read(), "plugins"):
-            key = self.identifier(plugin)
+            key = str(self.identifier(plugin))
             desired = self.model.entries.get(key)
             if desired is None or plugin["Status"] in {"Superseded", "Superceded"}:
                 continue
@@ -58,7 +58,7 @@ class Plugins(Resource):
             name = quote(str(fields["Name"]), safe="")
             self.client.post(
                 f"/Packages/Installed/{name}",
-                params={"assemblyGuid": self.identifier(fields)},
+                params={"assemblyGuid": str(self.identifier(fields))},
             ).raise_for_status()
             return
 

@@ -7,6 +7,7 @@
   name,
   root,
   dependencies,
+  checkEnv ? { },
   checkInputs ? [ ],
   localNetworking ? false,
 }:
@@ -25,6 +26,7 @@ python3.pkgs.buildPythonApplication {
   };
   build-system = [ python3.pkgs.setuptools ];
   inherit dependencies;
+  env = checkEnv;
   __darwinAllowLocalNetworking = localNetworking;
   nativeCheckInputs =
     with python3.pkgs;

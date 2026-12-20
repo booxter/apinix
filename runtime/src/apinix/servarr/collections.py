@@ -1,14 +1,11 @@
 from dataclasses import dataclass
 from functools import cached_property
 
-import httpx
-
 from ..client import MissingResource
 from ..collections import Lookup
-from ..manifest import Collection
-from ..reconcile import Settings, overlay
+from ..reconcile import Settings
 from ..records import mapping
-from .client import read_collection
+from ..resources import HttpCollection
 from .credentials import Credentials
 from .profiles import prepare_profile
 from .providers import provider_settings, select_template
@@ -16,13 +13,11 @@ from .specifications import specification_settings
 
 
 @dataclass
-class ServarrCollection:
-    client: httpx.Client
-    model: Collection
+class ServarrCollection(HttpCollection):
     credentials: Credentials
 
-    def read(self) -> object:
-        entries = read_collection(self.client, self.model.path)
+    def read(self) -> list[Settings]:
+        entries = super().read()
         if self.model.name == "delayprofile" and not any(
             row.get("id") == 1 and row.get("tags") == [] for row in entries
         ):
@@ -34,16 +29,6 @@ class ServarrCollection:
         if type(identifier) is not int:
             raise ValueError(f"{self.model.name}: missing resource ID")
         return identifier
-
-    def write(self, current: Settings | None, fields: Settings) -> None:
-        path = self.model.path
-        if current is None:
-            response = self.client.post(path, json=fields)
-        else:
-            response = self.client.put(
-                f"{path}/{self.identifier(current)}", json=overlay(current, fields)
-            )
-        response.raise_for_status()
 
     @cached_property
     def template(self) -> object:
@@ -85,7 +70,7 @@ class ServarrCollection:
                     base.pop("id", None)
                 fields = prepare_profile(base, desired, self.model.requires, lookup)
             case _:
-                fields = desired
+                return self.fields(key, current, desired)
         if current is not None:
             return fields
 
