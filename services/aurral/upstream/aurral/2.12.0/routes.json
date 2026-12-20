@@ -1,0 +1,40 @@
+{
+  "GET /settings": {
+    "handler": "backend/routes/settings/handlers/general.ts",
+    "input": {},
+    "responses": [
+      {
+        "status": "default"
+      }
+    ]
+  },
+  "POST /settings": {
+    "handler": "backend/routes/settings/handlers/general.ts",
+    "input": {
+      "json": {
+        "type": "object",
+        "properties": {
+          "quality": {},
+          "qualityProfile": {},
+          "subsonic": {},
+          "releaseTypes": {},
+          "integrations": {},
+          "rootFolderPath": {},
+          "downloadFolderPath": {},
+          "pathMappings": {},
+          "security": {},
+          "playlistArtwork": {},
+          "missingTrackSearch": {},
+          "inbox": {},
+          "dateTimeFormat": {},
+          "reviewTimeoutHours": {}
+        }
+      }
+    },
+    "responses": [
+      {
+        "status": "default"
+      }
+    ]
+  }
+}
