@@ -5,7 +5,8 @@ from threading import Thread
 
 import pytest
 
-from apinix_schema.servarr.server import Server, serve
+from apinix_schema.servarr.server import serve
+from apinix_schema.server import Server
 
 
 class Handler(BaseHTTPRequestHandler):
@@ -23,10 +24,10 @@ def test_authenticated_templates() -> None:
         thread = Thread(target=http.serve_forever)
         thread.start()
         try:
-            server = Server(http.server_port, "test")
+            server = Server(http.server_port, {"X-Api-Key": "test"})
             assert server.get("/schema") == [{"name": "Webhook"}]
             with pytest.raises(RuntimeError, match="HTTP 401"):
-                Server(http.server_port, "invalid").get("/schema")
+                Server(http.server_port, {"X-Api-Key": "invalid"}).get("/schema")
         finally:
             http.shutdown()
             thread.join()
