@@ -1,0 +1,51 @@
+{
+  "aurral": {
+    "3.2.0": {
+      "narHash": "sha256-q39haHvxf/fBpIedCMBbrw4p21r7ten01l6hA0ajIbU=",
+      "rev": "2e0fad7ab0a68d9bf55984e003f2e525a2bf1843",
+      "url": "https://releases.nixos.org/nixpkgs/26.11/nixpkgs-26.11pre1132647.2e0fad7ab0a6/nixexprs.tar.zst"
+    }
+  },
+  "jellyfin": {
+    "12.4": {
+      "narHash": "sha256-q39haHvxf/fBpIedCMBbrw4p21r7ten01l6hA0ajIbU=",
+      "rev": "2e0fad7ab0a68d9bf55984e003f2e525a2bf1843",
+      "url": "https://releases.nixos.org/nixpkgs/26.11/nixpkgs-26.11pre1132647.2e0fad7ab0a6/nixexprs.tar.zst"
+    }
+  },
+  "lidarr": {
+    "3.1.6.5079": {
+      "narHash": "sha256-q39haHvxf/fBpIedCMBbrw4p21r7ten01l6hA0ajIbU=",
+      "rev": "2e0fad7ab0a68d9bf55984e003f2e525a2bf1843",
+      "url": "https://releases.nixos.org/nixpkgs/26.11/nixpkgs-26.11pre1132647.2e0fad7ab0a6/nixexprs.tar.zst"
+    }
+  },
+  "prowlarr": {
+    "3.1.0.5799": {
+      "narHash": "sha256-q39haHvxf/fBpIedCMBbrw4p21r7ten01l6hA0ajIbU=",
+      "rev": "2e0fad7ab0a68d9bf55984e003f2e525a2bf1843",
+      "url": "https://releases.nixos.org/nixpkgs/26.11/nixpkgs-26.11pre1132647.2e0fad7ab0a6/nixexprs.tar.zst"
+    }
+  },
+  "radarr": {
+    "7.0.3.10918": {
+      "narHash": "sha256-q39haHvxf/fBpIedCMBbrw4p21r7ten01l6hA0ajIbU=",
+      "rev": "2e0fad7ab0a68d9bf55984e003f2e525a2bf1843",
+      "url": "https://releases.nixos.org/nixpkgs/26.11/nixpkgs-26.11pre1132647.2e0fad7ab0a6/nixexprs.tar.zst"
+    }
+  },
+  "seerr": {
+    "3.5.2": {
+      "narHash": "sha256-q39haHvxf/fBpIedCMBbrw4p21r7ten01l6hA0ajIbU=",
+      "rev": "2e0fad7ab0a68d9bf55984e003f2e525a2bf1843",
+      "url": "https://releases.nixos.org/nixpkgs/26.11/nixpkgs-26.11pre1132647.2e0fad7ab0a6/nixexprs.tar.zst"
+    }
+  },
+  "sonarr": {
+    "5.0.0.2997": {
+      "narHash": "sha256-q39haHvxf/fBpIedCMBbrw4p21r7ten01l6hA0ajIbU=",
+      "rev": "2e0fad7ab0a68d9bf55984e003f2e525a2bf1843",
+      "url": "https://releases.nixos.org/nixpkgs/26.11/nixpkgs-26.11pre1132647.2e0fad7ab0a6/nixexprs.tar.zst"
+    }
+  }
+}

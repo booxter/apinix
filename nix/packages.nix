@@ -41,7 +41,7 @@ let
       "${name}-schema" = schema.package;
     }
   ) schemas;
-  updater = import ./update-schemas.nix { inherit pkgs schemas; };
+  updater = import ./update-command.nix { inherit pkgs; };
 in
 {
   inherit schemas;
@@ -57,5 +57,6 @@ in
     update-upstream = updater "update-upstream";
     update-schemas = updater "update-schemas";
     update = updater "update";
+    add-release = updater "add-release";
   };
 }

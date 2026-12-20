@@ -11,35 +11,34 @@ let
     schema: version:
     let
       capture = schema.upstream.package;
-      source = if name == "update" then capture else ../. + "/${schema.upstream.directory}";
+      source = if name != "update-schemas" then capture else ../. + "/${schema.upstream.directory}";
     in
-    lib.optionalString (name != "update-schemas") (sync version schema.upstream.directory capture)
+    lib.optionalString (name == "add-release" && builtins.elem version schema.versions) ''
+      diff -qr ${capture}/${version} ${schema.upstream.directory}/${version}
+    ''
+    + lib.optionalString (name != "update-schemas") (sync version schema.upstream.directory capture)
     + lib.optionalString (schema ? translate && name != "update-upstream") (
       sync version schema.directory (schema.translate version source)
-    );
+    )
+    + lib.optionalString (name != "update-schemas") ''
+      jq -S --arg app ${lib.escapeShellArg schema.name} --arg release ${lib.escapeShellArg version} \
+        --argjson pin ${lib.escapeShellArg (builtins.toJSON schema.pin)} \
+        '.[$app][$release] = $pin' nix/releases.json > nix/releases.json.tmp
+      mv nix/releases.json.tmp nix/releases.json
+    '';
   application =
-    service: schema:
+    schema:
     let
       versions = if name == "update-schemas" then schema.versions else [ schema.packageVersion ];
     in
-    lib.concatMapStringsSep "\n" (version: ''
-      if [[ "''${1:-${service}}" == ${lib.escapeShellArg service} && "''${2:-${version}}" == ${lib.escapeShellArg version} ]]; then
-        matched=true
-        ${commands schema version}
-      fi
-    '') versions;
+    lib.concatMapStringsSep "\n" (commands schema) versions;
 in
 pkgs.writeShellApplication {
   inherit name;
-  runtimeInputs = [ pkgs.rsync ];
-  text = ''
-    matched=false
-    if (( $# <= 2 )); then
-      ${lib.concatStringsSep "\n" (lib.mapAttrsToList application schemas)}
-    fi
-    if ! "$matched"; then
-      echo "Expected ${name} [application [package-version]] with a known release" >&2
-      exit 1
-    fi
-  '';
+  runtimeInputs = [
+    pkgs.rsync
+    pkgs.jq
+    pkgs.diffutils
+  ];
+  text = lib.concatMapStringsSep "\n" application (builtins.attrValues schemas);
 }
