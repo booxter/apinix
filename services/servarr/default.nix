@@ -3,7 +3,7 @@ let
   registry = import ../../lib/releases.nix {
     family = "servarr";
     inherit applications;
-    discover = pkgs: pkgs.callPackage ./discovery.nix { };
+    discover = pkgs: servicePkgs: pkgs.callPackage ./discovery.nix { inherit servicePkgs; };
   };
 in
 {

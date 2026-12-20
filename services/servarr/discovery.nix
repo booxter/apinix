@@ -1,12 +1,12 @@
 {
-  pkgs,
+  servicePkgs,
   lib,
   callPackage,
   runCommand,
 }:
 name:
 let
-  package = pkgs.${name};
+  package = servicePkgs.${name};
   application = lib.strings.toSentenceCase name;
   extractor = (callPackage ../../python { }).discovery;
   swagger =

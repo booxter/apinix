@@ -2,7 +2,9 @@ let
   registry = import ../../lib/releases.nix {
     family = "aurral";
     applications.aurral = { };
-    discover = pkgs: _: pkgs.callPackage ./discovery.nix { };
+    discover =
+      pkgs: servicePkgs: _:
+      pkgs.callPackage ./discovery.nix { inherit (servicePkgs) aurral aurralPlugins; };
   };
 in
 {

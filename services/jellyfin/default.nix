@@ -3,7 +3,9 @@ let
   registry = import ../../lib/releases.nix {
     family = "jellyfin";
     applications.jellyfin = { };
-    discover = pkgs: _: pkgs.callPackage ./discovery.nix { };
+    discover =
+      pkgs: servicePkgs: _:
+      pkgs.callPackage ./discovery.nix { inherit (servicePkgs) jellyfin; };
   };
 in
 {

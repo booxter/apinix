@@ -36,7 +36,8 @@ in
         packageVersion = pkgs.${name}.version;
         upstream = {
           directory = upstreamDirectory name;
-          package = discover discoveryPkgs name;
+          capture = servicePkgs: discover discoveryPkgs servicePkgs name;
+          package = upstream.capture discoveryPkgs;
         };
         translate =
           version: source:
