@@ -6,7 +6,7 @@ import shlex
 machine.wait_for_unit("multi-user.target")
 fixture = json.loads(machine.succeed("cat /etc/test.json"))
 name = fixture["name"]
-url = fixture["url"]
+urls = fixture["urls"]
 sections = fixture["sections"]
 curl = ["curl", "-fsS", "-H", f"X-Api-Key: {fixture['key']}"]
 apply_settings = f"systemctl start apinix-{name}"
@@ -14,12 +14,12 @@ preview = f"apinix-{name}-preview"
 
 
 def read(section):
-    return json.loads(machine.succeed(shlex.join([*curl, f"{url}/{section}"])))
+    return json.loads(machine.succeed(shlex.join([*curl, urls[section]])))
 
 
 def update(section, changes):
     current = read(section)
-    target = f"{url}/{section}/{current['id']}"
+    target = f"{urls[section]}/{current['id']}"
     body = json.dumps(current | changes)
     machine.succeed(shlex.join([*curl, "-X", "PUT", "--json", body, target]))
 
@@ -67,6 +67,6 @@ with subtest("reconciliation preserves unmanaged fields and sections"):
 
 with subtest("settings persist across restart"):
     machine.succeed(f"systemctl restart {name}")
-    machine.wait_until_succeeds(shlex.join([*curl, f"{url}/ui"]))
+    machine.wait_until_succeeds(shlex.join([*curl, urls["ui"]]))
     for section in sections:
         assert read(section) == expected[section]

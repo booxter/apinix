@@ -1,7 +1,8 @@
 { pkgs, module }:
 name:
-{ apiVersion }:
+{ apiVersion, schemaFile }:
 let
+  schema = builtins.fromJSON (builtins.readFile schemaFile);
   key = "apinix-${name}-test-key";
   port = 8787;
 
@@ -36,7 +37,7 @@ let
     if name == "prowlarr" then { inherit ui development; } else { inherit ui mediamanagement; };
 in
 pkgs.testers.runNixOSTest {
-  name = "apinix-${name}";
+  name = "apinix-${name}-v${toString apiVersion}";
   containers.machine = {
     imports = [ module ];
     services.${name} = {
@@ -45,13 +46,16 @@ pkgs.testers.runNixOSTest {
       settings.server.port = port;
     };
     apinix.${name} = {
+      inherit apiVersion;
       enable = true;
       apiKeyFile = toString (pkgs.writeText "test-api-key" key);
       settings = builtins.mapAttrs (_: test: test.managed) sections;
     };
     environment.etc."test.json".text = builtins.toJSON {
       inherit name key sections;
-      url = "http://127.0.0.1:${toString port}/api/v${toString apiVersion}/config";
+      urls = builtins.mapAttrs (
+        _: section: "http://127.0.0.1:${toString port}${section.path}"
+      ) schema.sections;
     };
   };
   testScript = builtins.readFile ./test.py;

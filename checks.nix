@@ -6,7 +6,8 @@
 }:
 let
   applications = import ./services/servarr/applications.nix;
-  test =
+  test = import ./services/servarr/tests { inherit pkgs module; };
+  testsFor =
     name: policy:
     let
       versions = pkgs.callPackage ./lib/versions.nix { } (
@@ -17,7 +18,16 @@ let
         }
       );
     in
-    import ./services/servarr/tests { inherit pkgs module; } name { apiVersion = versions.default; };
+    builtins.listToAttrs (
+      map (apiVersion: {
+        name = "${name}-v${toString apiVersion}";
+        value = test name {
+          inherit apiVersion;
+          schemaFile = versions.schemaFile apiVersion;
+        };
+      }) versions.tested
+    );
+
   checkSchema = name: ''
     diff -ru ${./services/servarr/schemas + "/${name}"} ${packages."${name}-schema"}
   '';
@@ -39,4 +49,6 @@ in
     touch "$out"
   '';
 }
-// pkgs.lib.optionalAttrs pkgs.stdenv.hostPlatform.isLinux (pkgs.lib.mapAttrs test applications)
+// pkgs.lib.optionalAttrs pkgs.stdenv.hostPlatform.isLinux (
+  pkgs.lib.concatMapAttrs testsFor applications
+)
