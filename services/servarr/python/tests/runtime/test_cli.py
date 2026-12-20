@@ -227,6 +227,21 @@ def test_update_existing_resource(run: Run, httpserver: HTTPServer) -> None:
     assert run(declaration, preview=False) == 0
 
 
+def test_ignored_collection_write_reports_drift(
+    run: Run, httpserver: HTTPServer, capsys: pytest.CaptureFixture[str]
+) -> None:
+    row = {"name": "one", "id": 3, "enabled": False}
+    httpserver.expect_request("/source", method="GET").respond_with_json([row])
+    httpserver.expect_oneshot_request(
+        "/source/3", method="PUT", json=row | {"enabled": True}
+    ).respond_with_data(status=204)
+    declaration = {"resources": {"source": {"one": {"enabled": True}}}}
+    assert run(declaration, preview=False) == 1
+    assert (
+        "source.one: settings differ after update: enabled" in capsys.readouterr().err
+    )
+
+
 def test_update_only_missing(
     run: Run, httpserver: HTTPServer, capsys: pytest.CaptureFixture[str]
 ) -> None:
