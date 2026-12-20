@@ -51,16 +51,17 @@
       },
       "minimumFreeSpaceWhenImporting": {
         "format": "int32",
+        "maximum": 2147483647,
+        "minimum": -2147483648,
         "type": "integer"
-      },
-      "pathsDefaultStatic": {
-        "type": "boolean"
       },
       "recycleBin": {
         "type": "string"
       },
       "recycleBinCleanupDays": {
         "format": "int32",
+        "maximum": 2147483647,
+        "minimum": -2147483648,
         "type": "integer"
       },
       "rescanAfterRefresh": {

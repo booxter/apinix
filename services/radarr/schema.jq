@@ -15,9 +15,14 @@ if .paths[$path].get == null then error("missing GET \($path)") end |
 resolve($spec) |
 if .type != "object" then error("missing settings model") end |
 # Radarr expects the live ID on update. Null declarations mean omission.
-.properties |= (del(.id) | with_entries(
+# Migration 167 removed pathsDefaultStatic. The DTO still advertises it,
+# but MediaManagementConfigResourceMapper never reads it from settings.
+.properties |= (del(.id, .pathsDefaultStatic) | with_entries(
   .value |= resolve($spec) |
   select(.value.readOnly != true) |
-  .value |= del(.nullable)
+  .value |= del(.nullable) |
+  if .value.format == "int32" then
+    .value += {minimum: -2147483648, maximum: 2147483647}
+  end
 )) |
 {version: $version, path: $path, settings: (. + {additionalProperties: false})}
