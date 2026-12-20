@@ -28,6 +28,10 @@
     }
   },
   "radarr": {
+    "6.4.4.10685": {
+      "narHash": "sha256-S5keGWzaKpuXo9MNoIC2FfTIuTyTnx8P4NhYJMEsTLI=",
+      "rev": "0bb8272318b4ca41bf0edc6224df3e3e3046b70d"
+    },
     "7.0.3.10918": {
       "narHash": "sha256-q39haHvxf/fBpIedCMBbrw4p21r7ten01l6hA0ajIbU=",
       "rev": "2e0fad7ab0a68d9bf55984e003f2e525a2bf1843",
