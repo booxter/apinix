@@ -1,36 +1,14 @@
 from dataclasses import dataclass
-from typing import Literal, NotRequired, TypedDict
+from typing import Literal
 
 from openapi_pydantic.v3.v3_0 import OpenAPI
 
+from ..model import Collection, Reference
 from ..openapi import request_model, writable_fields
-from .discovery import Section, collection_route, writable_collections
-from .implementations import Implementations
+from .discovery import collection_route, writable_collections
 from .profiles import profile_fields, scores
 from .providers import provider_fields
 from .specifications import specification_fields
-
-
-class Reference(TypedDict):
-    resource: str
-    field: str
-    many: bool
-
-
-class Collection(Section):
-    identity: str | list[str]
-    pattern: str
-    create: bool
-    update: bool
-    template: NotRequired[str]
-    kind: NotRequired[str]
-    implementations: NotRequired[Implementations]
-    implementationGroup: NotRequired[str]
-    choices: NotRequired[dict[str, list[str]]]
-    protocols: NotRequired[list[dict[str, str]]]
-    references: NotRequired[dict[str, Reference]]
-    requires: NotRequired[dict[str, str]]
-    after: NotRequired[list[str]]
 
 
 @dataclass(frozen=True)

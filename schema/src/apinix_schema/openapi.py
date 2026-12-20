@@ -43,7 +43,7 @@ def array_item(api: OpenAPI, model: Schema) -> Schema:
     return resolve(api, model.items)
 
 
-def request_model(api: OpenAPI, operation: Operation) -> Schema:
+def request_schema(api: OpenAPI, operation: Operation) -> Schema:
     body = operation.requestBody
     if not isinstance(body, RequestBody):
         raise TypeError("Expected an inline request body")
@@ -52,7 +52,11 @@ def request_model(api: OpenAPI, operation: Operation) -> Schema:
     if not media or not media.media_type_schema:
         raise ValueError("Missing JSON request schema")
 
-    model = resolve(api, media.media_type_schema)
+    return resolve(api, media.media_type_schema)
+
+
+def request_model(api: OpenAPI, operation: Operation) -> Schema:
+    model = request_schema(api, operation)
     if model.type != DataType.OBJECT:
         raise ValueError("Expected a settings object")
     return model

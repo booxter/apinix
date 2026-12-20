@@ -2,9 +2,11 @@ import json
 from collections.abc import Iterator
 from pathlib import Path
 
-from openapi_pydantic.v3.v3_0 import OpenAPI, Reference, RequestBody, Schema
+from openapi_pydantic.v3.v3_0 import OpenAPI, Reference, Schema
 
-from ..openapi import normalize, resolve
+from ..model import Collection, Section
+from ..model import Reference as Link
+from ..openapi import normalize, request_schema, resolve
 from .server import discover
 
 
@@ -52,11 +54,9 @@ def component(api: OpenAPI, name: str) -> dict[str, object]:
 
 def posted(api: OpenAPI, path: str) -> dict[str, object]:
     operation = api.paths[path].post
-    if not operation or not isinstance(operation.requestBody, RequestBody):
-        raise ValueError(f"{path}: missing POST body")
-    body = operation.requestBody.content["application/json"].media_type_schema
-    if not body:
-        raise ValueError(f"{path}: missing JSON schema")
+    if not operation:
+        raise ValueError(f"{path}: missing POST")
+    body = request_schema(api, operation)
     # Required fields belong to the complete POST body. A declaration only
     # supplies the properties to overlay on the live object.
     result = field(api, body)
@@ -64,13 +64,13 @@ def posted(api: OpenAPI, path: str) -> dict[str, object]:
     return result
 
 
-def sections(api: OpenAPI, stores: dict[str, str]) -> dict[str, object]:
+def sections(api: OpenAPI, stores: dict[str, str]) -> dict[str, Section]:
     root = "/System/Configuration"
     route = api.paths[root + "/{key}"]
     if not route.get or not route.post:
         raise ValueError("Jellyfin no longer supports named configurations")
 
-    result: dict[str, object] = {}
+    result: dict[str, Section] = {}
     for name, model in stores.items():
         # Branding uses a dedicated DTO to protect the splash screen path.
         if name == "branding":
@@ -95,7 +95,7 @@ def collection(
     identity: str = "Name",
     create: bool = True,
     update: bool = True,
-) -> dict[str, object]:
+) -> Collection:
     return {
         "path": path,
         "identity": identity,
@@ -110,7 +110,7 @@ def collection(
     }
 
 
-def libraries(api: OpenAPI) -> dict[str, object]:
+def libraries(api: OpenAPI) -> Collection:
     path = "/Library/VirtualFolders"
     body = posted(api, path)
     properties = body["properties"]
@@ -137,7 +137,7 @@ def display_preferences(api: OpenAPI) -> dict[str, object]:
     }
 
 
-def users(api: OpenAPI) -> dict[str, object]:
+def users(api: OpenAPI) -> Collection:
     policy = posted(api, "/Users/{userId}/Policy")
     preferences = posted(api, "/Users/Configuration")
     result = collection(
@@ -153,7 +153,7 @@ def users(api: OpenAPI) -> dict[str, object]:
             },
         },
     )
-    references = {}
+    references: dict[str, Link] = {}
     for group, model, alias, target in [
         ("policy", policy, "enabledFolderNames", "EnabledFolders"),
         ("configuration", preferences, "orderedViewNames", "OrderedViews"),
@@ -174,7 +174,7 @@ def users(api: OpenAPI) -> dict[str, object]:
     return result
 
 
-def resources(api: OpenAPI) -> dict[str, object]:
+def resources(api: OpenAPI) -> dict[str, Collection]:
     triggers = posted(api, "/ScheduledTasks/{taskId}/Triggers")
     devices = posted(api, "/Devices/Options")["properties"]
     assert isinstance(devices, dict)

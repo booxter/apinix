@@ -3,9 +3,10 @@ from pathlib import Path
 
 from openapi_pydantic.v3.v3_0 import OpenAPI
 
+from ..model import Collection
 from ..openapi import inline_references
 from ..swagger import documents
-from .collections import DEPRECATED, Collection, collections
+from .collections import DEPRECATED, collections
 from .discovery import discover
 from .implementations import implementations
 from .profiles import profile_choices, protocols

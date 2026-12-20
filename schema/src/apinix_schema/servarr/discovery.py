@@ -1,14 +1,9 @@
 from dataclasses import dataclass
-from typing import TypedDict
 
 from openapi_pydantic.v3.v3_0 import OpenAPI, Operation, Schema
 
+from ..model import Section
 from ..openapi import array_item, resolve, response_model, writable_fields
-
-
-class Section(TypedDict):
-    path: str
-    settings: dict[str, object]
 
 
 @dataclass(frozen=True)

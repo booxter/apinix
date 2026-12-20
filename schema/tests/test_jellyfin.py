@@ -94,7 +94,9 @@ def test_configuration_credentials_stay_out_of_settings() -> None:
     ]:
         entry = models[section]
         assert isinstance(entry, dict)
-        assert set(entry["settings"]["properties"]) == allowed
+        properties = entry["settings"]["properties"]
+        assert isinstance(properties, dict)
+        assert set(properties) == allowed
 
 
 def test_failed_startup() -> None:
@@ -134,7 +136,9 @@ def test_user_policy_can_be_partially_declared() -> None:
     )
     settings = users(api)["settings"]
     assert isinstance(settings, dict)
-    policy = settings["properties"]["policy"]
+    properties = settings["properties"]
+    assert isinstance(properties, dict)
+    policy = properties["policy"]
     assert not policy.get("required")
     assert "enabledFolderNames" in policy["properties"]
-    assert "Password" not in settings["properties"]
+    assert "Password" not in properties

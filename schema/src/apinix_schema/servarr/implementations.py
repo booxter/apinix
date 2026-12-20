@@ -1,7 +1,6 @@
 from pydantic import BaseModel, Field, TypeAdapter
 
-type FieldSchema = dict[str, object]
-type Implementations = dict[str, dict[str, FieldSchema]]
+from ..model import FieldSchema, Implementations
 
 
 class Choice(BaseModel):
