@@ -48,7 +48,7 @@ def test_only_writable_fields_are_required() -> None:
         "type": "object",
         "properties": {
             "id": {"type": "integer", "readOnly": True},
-            "token": {"type": "string"},
+            "token": {"type": "string", "format": "password"},
             "name": {"type": "string"},
         },
         "required": ["id", "token", "name"],
@@ -61,9 +61,24 @@ def test_only_writable_fields_are_required() -> None:
             "paths": {},
         }
     )
-    account = RequestFields(api, frozenset({"token"})).component("Account")
+    account = RequestFields(api).component("Account")
     assert account["required"] == ["tokenFile", "name"]
     assert set(properties(account)) == {"tokenFile", "name"}
+
+
+@pytest.mark.parametrize("keyword", ["allOf", "oneOf", "anyOf"])
+def test_unsupported_composition_fails_discovery(keyword: str) -> None:
+    model = {keyword: [{"type": "string"}, {"type": "integer"}]}
+    api = OpenAPI.model_validate(
+        {
+            "openapi": "3.0.4",
+            "info": {"title": "Test", "version": "1"},
+            "components": {"schemas": {"Mixed": model}},
+            "paths": {},
+        }
+    )
+    with pytest.raises(ValueError, match="Unsupported OpenAPI"):
+        RequestFields(api).component("Mixed")
 
 
 def test_recursive_request_needs_a_projection() -> None:

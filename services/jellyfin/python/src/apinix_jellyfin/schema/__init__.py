@@ -12,7 +12,15 @@ from apinix_schema.validation import validate
 from .resources import resources
 from .server import discover
 
-SECRETS = frozenset({"ConnectionString", "CertificatePassword", "Password"})
+# Jellyfin publishes these credentials as ordinary strings. Until they carry
+# format: password, require files for these exact properties to avoid store leaks.
+SECRETS = frozenset(
+    {
+        ("CustomDatabaseOptions", "ConnectionString"),
+        ("NetworkConfiguration", "CertificatePassword"),
+        ("ListingsProviderInfo", "Password"),
+    }
+)
 
 
 ROOT = "/System/Configuration"

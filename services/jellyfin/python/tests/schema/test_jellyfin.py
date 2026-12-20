@@ -72,10 +72,10 @@ def test_configuration_credentials_stay_out_of_settings() -> None:
             },
             "components": {
                 "schemas": {
-                    "EncodingOptions": settings("Preset"),
+                    "EncodingOptions": settings("Preset", "Password"),
                     "MetadataConfiguration": settings("Default"),
                     "NetworkConfiguration": settings("BaseUrl", "CertificatePassword"),
-                    "LiveTvOptions": settings("RecordingPath", "Password"),
+                    "ListingsProviderInfo": settings("RecordingPath", "Password"),
                     "XbmcMetadataOptions": settings("ReleaseDateFormat"),
                 }
             },
@@ -85,12 +85,13 @@ def test_configuration_credentials_stay_out_of_settings() -> None:
         api,
         {
             "network": "NetworkConfiguration",
-            "livetv": "LiveTvOptions",
+            "livetv": "ListingsProviderInfo",
             "custom": "EncodingOptions",
         },
     )
     assert "custom" in models
     for section, allowed in [
+        ("custom", {"Preset", "Password"}),
         ("network", {"BaseUrl", "CertificatePasswordFile"}),
         ("livetv", {"RecordingPath", "PasswordFile"}),
     ]:

@@ -1089,9 +1089,9 @@
               }
             },
             "required": [
-              "ConnectionStringFile",
+              "PluginName",
               "PluginAssembly",
-              "PluginName"
+              "ConnectionStringFile"
             ],
             "type": "object"
           },
@@ -1301,6 +1301,7 @@
             "type": "array"
           },
           "HlsAudioSeekStrategy": {
+            "default": "TrimCopiedAudio",
             "description": "Gets or sets the method used for audio seeking in HLS.",
             "enum": [
               "TrimCopiedAudio",

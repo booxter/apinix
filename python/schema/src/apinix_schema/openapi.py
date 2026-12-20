@@ -48,6 +48,17 @@ def array_item(api: OpenAPI, model: Schema) -> Schema:
     return resolve(api, model.items)
 
 
+def wrapped_schema(model: Schema) -> Schema | Reference | None:
+    """Support a single wrapped model with annotations, never guess a union."""
+    if model.oneOf or model.anyOf:
+        raise ValueError("Unsupported OpenAPI union")
+    if not model.allOf:
+        return None
+    if len(model.allOf) != 1 or model.properties or model.required:
+        raise ValueError("Unsupported OpenAPI allOf composition")
+    return model.allOf[0]
+
+
 def request_schema(api: OpenAPI, operation: Operation) -> Schema:
     body = operation.requestBody
     if not isinstance(body, RequestBody):
@@ -118,7 +129,7 @@ def inline_references(
 @dataclass(frozen=True)
 class RequestFields:
     api: OpenAPI
-    secrets: frozenset[str] = frozenset()
+    secrets: frozenset[tuple[str, str]] = frozenset()
 
     def field(
         self, definition: Schema | Reference, parents: tuple[str, ...] = ()
@@ -128,32 +139,50 @@ class RequestFields:
                 raise ValueError(f"Recursive settings schema: {definition.ref}")
             parents = (*parents, definition.ref)
         model = resolve(self.api, definition)
-        if model.allOf:
-            # Swashbuckle wraps a reference to attach a field description.
-            (base,) = model.allOf
+        if (base := wrapped_schema(model)) is not None:
             result = self.field(base, parents)
-            if model.description:
-                result["description"] = model.description
+            annotations = normalize(model)
+            annotations.pop("allOf")
+            for key, value in annotations.items():
+                if key in result and key != "description" and result[key] != value:
+                    raise ValueError(f"Conflicting allOf attribute: {key}")
+                result[key] = value
             return result
 
         result = normalize(model)
         if model.properties:
-            result["additionalProperties"] = False
-            properties: dict[str, object] = {}
-            for name, child in writable_properties(self.api, model):
-                if name in self.secrets:
-                    properties[name + "File"] = secret(name)
-                else:
-                    properties[name] = self.field(child, parents)
-            if model.required:
-                result["required"] = [
-                    key + "File" if key in self.secrets else key
-                    for key in model.required
-                    if key in properties or key + "File" in properties
-                ]
-            result["properties"] = properties
+            result.update(self.object_fields(definition, parents))
         if isinstance(model.items, (Schema, Reference)):
             result["items"] = self.field(model.items, parents)
+        return result
+
+    def object_fields(
+        self, definition: Schema | Reference, parents: tuple[str, ...]
+    ) -> dict[str, object]:
+        model = resolve(self.api, definition)
+        result: dict[str, object] = {}
+        result["additionalProperties"] = False
+        component = (
+            definition.ref.rsplit("/", 1)[1]
+            if isinstance(definition, Reference)
+            else None
+        )
+        properties: dict[str, object] = {}
+        required = []
+        for name, child in writable_properties(self.api, model):
+            field = self.field(child, parents)
+            private = (
+                field.get("format") == "password" or (component, name) in self.secrets
+            )
+            key = name + "File" if private else name
+            if key in properties:
+                raise ValueError(f"Duplicate configuration field: {key}")
+            properties[key] = secret(name) if private else field
+            if name in (model.required or []):
+                required.append(key)
+        if model.required:
+            result["required"] = required
+        result["properties"] = properties
         return result
 
     def component(self, name: str) -> dict[str, object]:

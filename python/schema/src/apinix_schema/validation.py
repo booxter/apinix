@@ -8,7 +8,7 @@ from apinix_core.contract import Child, Write
 from apinix_core.model import Collection, Section
 
 from .fields import properties
-from .openapi import request_schema, resolve
+from .openapi import request_schema, resolve, wrapped_schema
 
 
 def route_for(api: OpenAPI, path: str) -> tuple[str, PathItem]:
@@ -76,8 +76,7 @@ def check_write(
         raise ValueError(f"{path}: unknown source fields {sorted(missing)}")
     if project:
         body = request_schema(api, operation)
-        if body.allOf:
-            (wrapped,) = body.allOf
+        if (wrapped := wrapped_schema(body)) is not None:
             body = resolve(api, wrapped)
         if unknown := project.keys() - (body.properties or {}).keys():
             raise ValueError(f"{path}: unknown request fields {sorted(unknown)}")
