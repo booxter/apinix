@@ -1,3 +1,4 @@
+import json
 from collections.abc import Iterator
 from pathlib import Path
 
@@ -5,15 +6,6 @@ from openapi_pydantic.v3.v3_0 import OpenAPI, Reference, RequestBody, Schema
 
 from ..openapi import normalize, resolve
 from .server import discover
-
-# Jellyfin publishes these models but leaves the body of /{key} untyped.
-NAMED = {
-    "encoding": "EncodingOptions",
-    "metadata": "MetadataConfiguration",
-    "network": "NetworkConfiguration",
-    "livetv": "LiveTvOptions",
-    "xbmcmetadata": "XbmcMetadataOptions",
-}
 
 
 def field(api: OpenAPI, definition: Schema | Reference) -> dict[str, object]:
@@ -59,18 +51,24 @@ def posted(api: OpenAPI, path: str) -> dict[str, object]:
     return result
 
 
-def sections(api: OpenAPI) -> dict[str, object]:
+def sections(api: OpenAPI, stores: dict[str, str]) -> dict[str, object]:
     root = "/System/Configuration"
     route = api.paths[root + "/{key}"]
     if not route.get or not route.post:
         raise ValueError("Jellyfin no longer supports named configurations")
 
     result: dict[str, object] = {}
-    for name, model in NAMED.items():
+    for name, model in stores.items():
+        # Branding uses a dedicated DTO to protect the splash screen path.
+        if name == "branding":
+            continue
         settings = component(api, model)
+        settings.pop("required", None)
         properties = settings["properties"]
         assert isinstance(properties, dict)
         # These settings can contain credentials. Never put them in a manifest.
+        if name == "database":
+            properties.pop("CustomProviderOptions")
         if name == "network":
             properties.pop("CertificatePassword")
         if name == "livetv":
@@ -151,13 +149,15 @@ def users(api: OpenAPI) -> dict[str, object]:
     return result
 
 
-def generate(executable: Path, release: str) -> Iterator[tuple[str, dict[str, object]]]:
+def generate(
+    executable: Path, release: str, stores: Path
+) -> Iterator[tuple[str, dict[str, object]]]:
     api = discover(executable)
     yield (
         "schema.json",
         {
             "version": release,
-            "sections": sections(api),
+            "sections": sections(api, json.loads(stores.read_bytes())),
             "resources": {"libraries": libraries(api), "users": users(api)},
         },
     )

@@ -10,6 +10,7 @@ let
   # Use fields that can change without restarting the server or losing access.
   writable = {
     system = "ServerName";
+    database = "LockingBehavior";
     branding = "LoginDisclaimer";
     network = "EnableUPnP";
     encoding = "EnableHardwareEncoding";

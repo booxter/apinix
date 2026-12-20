@@ -717,6 +717,29 @@
       },
       "writePath": "/System/Configuration/Branding"
     },
+    "database": {
+      "path": "/System/Configuration/database",
+      "settings": {
+        "additionalProperties": false,
+        "description": "Options to configure jellyfins managed database.",
+        "properties": {
+          "DatabaseType": {
+            "description": "Gets or Sets the type of database jellyfin should use.",
+            "type": "string"
+          },
+          "LockingBehavior": {
+            "description": "Gets or Sets the kind of locking behavior jellyfin should perform. Possible options are \"NoLock\", \"Pessimistic\", \"Optimistic\".\nDefaults to \"NoLock\".",
+            "enum": [
+              "NoLock",
+              "Pessimistic",
+              "Optimistic"
+            ],
+            "type": "string"
+          }
+        },
+        "type": "object"
+      }
+    },
     "encoding": {
       "path": "/System/Configuration/encoding",
       "settings": {

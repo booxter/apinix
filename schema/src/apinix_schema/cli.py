@@ -10,7 +10,7 @@ def main(argv: list[str] | None = None) -> None:
         description="Extract a settings schema from OpenAPI"
     )
     drivers = parser.add_subparsers(dest="driver", required=True)
-    drivers.add_parser("jellyfin")
+    drivers.add_parser("jellyfin").add_argument("stores", type=Path)
     drivers.add_parser("servarr").add_argument("assembly", type=Path)
     parser.add_argument("--executable", required=True, type=Path)
     parser.add_argument("--version", required=True)
@@ -20,7 +20,7 @@ def main(argv: list[str] | None = None) -> None:
     try:
         args.output.mkdir(parents=True, exist_ok=True)
         if args.driver == "jellyfin":
-            outputs = jellyfin.generate(args.executable, args.version)
+            outputs = jellyfin.generate(args.executable, args.version, args.stores)
         else:
             outputs = servarr.generate(args.assembly, args.executable, args.version)
         for filename, result in outputs:

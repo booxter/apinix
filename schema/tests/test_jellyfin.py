@@ -79,7 +79,15 @@ def test_configuration_credentials_stay_out_of_settings() -> None:
             },
         }
     )
-    models = sections(api)
+    models = sections(
+        api,
+        {
+            "network": "NetworkConfiguration",
+            "livetv": "LiveTvOptions",
+            "custom": "EncodingOptions",
+        },
+    )
+    assert "custom" in models
     for section, allowed in [("network", "BaseUrl"), ("livetv", "RecordingPath")]:
         entry = models[section]
         assert isinstance(entry, dict)
