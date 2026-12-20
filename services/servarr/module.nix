@@ -16,10 +16,6 @@ import ../../lib/service.nix
     adapter = "servarr";
     directory = ./schemas + "/${name}";
     url = "http://127.0.0.1:${toString config.services.${name}.settings.server.port}";
-    credentials = lib.concatMap (
-      entries:
-      lib.concatMap (entry: builtins.attrValues (entry.secretFiles or { })) (builtins.attrValues entries)
-    ) (builtins.attrValues config.apinix.${name}.resources);
 
     # Plugins and partial updates may bypass implementation-specific types.
     # Reject inline keys before the manifest can enter the store.

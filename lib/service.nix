@@ -3,7 +3,7 @@
   adapter,
   directory,
   url,
-  credentials,
+  credentials ? [ ],
   versioned ? false,
   validate ? (value: value),
   untested ? [ ],
@@ -44,11 +44,28 @@ let
     else if model ? items then
       lib.concatMap (secretPaths model.items) value
     else if model ? properties then
-      lib.concatLists (lib.mapAttrsToList (name: item: secretPaths model.properties.${name} item) value)
+      lib.concatLists (
+        lib.mapAttrsToList (name: item: secretPaths (model.properties.${name} or { }) item) value
+      )
     else
       [ ];
   settingsCredentials = lib.concatLists (
     lib.mapAttrsToList (key: value: secretPaths schema.sections.${key}.settings value) cfg.settings
+  );
+
+  resourceCredentials = lib.concatLists (
+    lib.mapAttrsToList (
+      key: entries:
+      let
+        model = schema.resources.${key};
+        variant = model.variant or { };
+      in
+      lib.concatMap (
+        entry:
+        secretPaths model.settings entry
+        ++ lib.optionals (variant ? secrets) (builtins.attrValues (entry.${variant.secrets} or { }))
+      ) (builtins.attrValues entries)
+    ) cfg.resources
   );
 
   command = [
@@ -136,7 +153,7 @@ in
           "api-key:${cfg.apiKeyFile}"
         ]
         ++ map (path: "${builtins.hashString "sha256" path}:${path}") (
-          lib.unique (credentials ++ settingsCredentials)
+          lib.unique (credentials ++ settingsCredentials ++ resourceCredentials)
         );
         ExecStart = utils.escapeSystemdExecArgs command + " %d/api-key";
       };
