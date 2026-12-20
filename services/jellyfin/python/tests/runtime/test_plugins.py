@@ -29,6 +29,23 @@ def plugins(entry: Settings) -> Manifest:
     return Manifest([], [model])
 
 
+@pytest.mark.parametrize("status", ["Superseded", "Superceded"])
+def test_old_plugin_versions_do_not_shadow_the_active_version(
+    httpserver: HTTPServer, status: str
+) -> None:
+    httpserver.expect_request("/Plugins").respond_with_json(
+        [
+            {"Id": "plugin", "Status": status},
+            {"Id": "plugin", "Status": "Active"},
+        ]
+    )
+    declaration = plugins({"enabled": True})
+    assert run(httpserver.url_for("/"), declaration, "key", None, preview=False) == (
+        [],
+        [],
+    )
+
+
 def test_plugin_settings_preserve_defaults(
     httpserver: HTTPServer, tmp_path: Path
 ) -> None:

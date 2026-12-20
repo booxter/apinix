@@ -153,7 +153,17 @@ def test_user_policy_can_be_partially_declared() -> None:
             },
             "components": {
                 "schemas": {
-                    "CollectionTypeOptions": {"type": "string", "enum": ["movies"]}
+                    "PluginStatus": {
+                        "type": "string",
+                        "enum": [
+                            "Active",
+                            "Disabled",
+                            "Restart",
+                            "Superseded",
+                            "Superceded",
+                        ],
+                    },
+                    "CollectionTypeOptions": {"type": "string", "enum": ["movies"]},
                 }
             },
         }

@@ -1,5 +1,6 @@
 from apinix_core.contract import Write
 from apinix_core.model import Collection, FieldSchema, Reference
+from apinix_jellyfin.shared import PluginStatus
 from apinix_schema.fields import add_references, object_schema, properties, secret
 from apinix_schema.openapi import RequestFields
 from apinix_schema.resources import collection
@@ -163,7 +164,10 @@ def api_keys() -> Collection:
     )
 
 
-def plugins() -> Collection:
+def plugins(fields: RequestFields) -> Collection:
+    statuses = fields.component("PluginStatus").get("enum")
+    if not isinstance(statuses, list) or not set(PluginStatus).issubset(statuses):
+        raise ValueError("Unsupported Jellyfin plugin statuses")
     # Installation and activation use commands instead of ordinary row writes.
     return Collection(
         path="/Plugins",
@@ -196,5 +200,5 @@ def resources(fields: RequestFields) -> dict[str, Collection]:
         "scheduledTasks": scheduled_tasks(fields),
         "devices": devices(fields),
         "apiKeys": api_keys(),
-        "plugins": plugins(),
+        "plugins": plugins(fields),
     }

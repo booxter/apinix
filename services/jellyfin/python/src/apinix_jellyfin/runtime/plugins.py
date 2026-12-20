@@ -6,16 +6,17 @@ from apinix.operations import Write
 from apinix.reconcile import Settings, overlay
 from apinix.records import mapping
 from apinix.resources import HttpCollection
+from apinix_jellyfin.shared import PluginStatus
 
 
 def enabled(key: str, status: object) -> bool:
-    if status == "Restart":
+    if status == PluginStatus.RESTART:
         raise ValueError(
             f"{key}: restart Jellyfin and reapply to finish plugin changes"
         )
-    if status not in ("Active", "Disabled"):
+    if status not in (PluginStatus.ACTIVE, PluginStatus.DISABLED):
         raise ValueError(f"{key}: plugin status is {status}")
-    return status == "Active"
+    return status == PluginStatus.ACTIVE
 
 
 def command(path: str, current: Settings | None, fields: Settings) -> Write:
@@ -64,7 +65,10 @@ class Plugins(HttpCollection):
         for plugin in super().read():
             key = str(self.identifier(plugin))
             desired = self.model.entries.get(key)
-            if desired is None or plugin["Status"] in {"Superseded", "Superceded"}:
+            if desired is None or plugin["Status"] in {
+                PluginStatus.SUPERSEDED,
+                PluginStatus.SUPERCEDED,
+            }:
                 continue
 
             plugin["enabled"] = enabled(key, plugin["Status"])
