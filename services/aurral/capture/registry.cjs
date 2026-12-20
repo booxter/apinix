@@ -1,6 +1,6 @@
 // Only read literal registry data. Importing the clients starts application
 // services and requires an initialized database.
-module.exports = function registry(ts, program, checker) {
+module.exports = function registry(ts, program, checker, handler) {
   function literal(node) {
     if (ts.isCallExpression(node) && node.expression.getText() === 'Object.freeze') {
       return literal(node.arguments[0]);
@@ -15,6 +15,10 @@ module.exports = function registry(ts, program, checker) {
     }
     if (ts.isStringLiteral(node)) {
       return node.text;
+    }
+    if (ts.isPrefixUnaryExpression(node) && node.operator === ts.SyntaxKind.MinusToken
+        && ts.isNumericLiteral(node.operand)) {
+      return -Number(node.operand.text);
     }
     if (ts.isNumericLiteral(node)) {
       return Number(node.text);
@@ -32,20 +36,33 @@ module.exports = function registry(ts, program, checker) {
 
   function declaration(file, name) {
     const source = program.getSourceFile(file);
-    const declarations = source.statements.filter(ts.isVariableStatement)
-      .flatMap(s => s.declarationList.declarations);
-    const declaration = declarations.find(d => d.name.text === name);
+    function find(node) {
+      if (ts.isVariableDeclaration(node) && node.name.text === name) {
+        return node;
+      }
+      return ts.forEachChild(node, find);
+    }
+    const declaration = find(source);
     if (!declaration?.initializer) {
       throw new Error(`Missing ${name} in ${file}`);
     }
     return literal(declaration.initializer);
   }
 
-  return {
-    dateFormats: declaration('backend/config/constants.ts', 'DATE_TIME_FORMATS'),
-    integrations: declaration('backend/services/appSettings.ts', 'INTEGRATION_KEYS'),
-    sensitive: declaration('backend/config/encryption.ts', 'SENSITIVE_PATHS'),
-    clients: declaration('backend/services/download/downloadClientSettings.ts', 'definitions'),
-    tiers: declaration('lib/qualityTiers.ts', 'QUALITY_TIERS'),
+  const ext = handler?.split('.').pop() ?? 'ts';
+  const data = {
+    dateFormats: declaration('backend/config/constants.' + ext, 'DATE_TIME_FORMATS'),
+    integrations: declaration(handler ?? 'backend/services/appSettings.ts', 'INTEGRATION_KEYS'),
+    sensitive: declaration('backend/config/encryption.' + ext, 'SENSITIVE_PATHS'),
+    clients: declaration('backend/services/download/downloadClientSettings.' + ext, 'definitions'),
   };
+  if (!handler) {
+    data.tiers = declaration(
+      program.getSourceFile('lib/qualityTiers.ts')
+        ? 'lib/qualityTiers.ts'
+        : 'backend/services/qualityProfileModel.ts',
+      'QUALITY_TIERS',
+    );
+  }
+  return data;
 };
