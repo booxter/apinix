@@ -16,7 +16,7 @@
 
       tools =
         pkgs: with pkgs; [
-          nixfmt
+          nixfmt-tree
           statix
           ruff
         ];
@@ -28,7 +28,7 @@
           name = "apinix-format";
           runtimeInputs = tools pkgs;
           text = ''
-            find . -name '*.nix' -exec nixfmt {} +
+            treefmt --tree-root "$PWD" .
             statix check
             ruff format
             ruff check
@@ -52,8 +52,11 @@
           touch "$out"
         '';
         lint = pkgs.runCommand "apinix-lint" { nativeBuildInputs = tools pkgs; } ''
-          cd ${./.}
-          find . -name '*.nix' -exec nixfmt --check {} +
+          cp -R ${./.} source
+          chmod -R u+w source
+          cd source
+          export HOME="$TMPDIR"
+          treefmt --tree-root "$PWD" --fail-on-change .
           statix check
           ruff format --no-cache --check
           ruff check --no-cache
