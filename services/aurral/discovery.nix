@@ -11,9 +11,8 @@ in
 # Use the same offline dependency tree as the server build. Its production
 # install omits @types/node, which turns entire Hono responses into any.
 stdenvNoCC.mkDerivation {
-  pname = "aurral-upstream";
+  name = "aurral-upstream-${aurral.version}";
   inherit (aurral)
-    version
     src
     pnpmDeps
     nativeBuildInputs
