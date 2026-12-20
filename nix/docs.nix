@@ -18,6 +18,12 @@ let
       nav = [
         { Home = "index.md"; }
         { "Get started" = "getting-started.md"; }
+        {
+          Guides = [
+            { "Preview and apply" = "guides/changes.md"; }
+            { "Keep keys private" = "guides/secrets.md"; }
+          ];
+        }
       ]
       ++ site.navigation;
     }
@@ -28,6 +34,6 @@ pkgs.runCommand "apinix-docs" { nativeBuildInputs = [ python ]; } ''
   chmod -R u+w docs
   cp ${../docs}/mkdocs.yml base.yml
   cp ${config} mkdocs.yml
-  cp ${../docs}/getting-started.md docs/
+  cp -R ${../docs}/getting-started.md ${../docs}/guides docs/
   mkdocs build --strict --site-dir "$out"
 ''

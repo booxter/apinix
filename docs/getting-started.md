@@ -30,7 +30,7 @@ If you use Git, add the new file to Git before rebuilding.
 
 Set `apiKeyFile` to the path of a file containing the application's API
 key. Use your usual secret manager to put it there before the service
-starts. Keep the key itself out of your Nix files.
+starts. [Keep the key out of your Nix files](guides/secrets.md).
 
 ## 3. Check the result
 
@@ -43,4 +43,4 @@ sudo apinix-radarr-preview
 ```
 
 A successful preview prints `No changes`. For another application, replace
-`radarr` in both commands with its lowercase name.
+`radarr` in both commands with its lowercase name. See [Preview and apply](guides/changes.md) if the result surprises you.
