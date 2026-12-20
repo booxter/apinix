@@ -87,8 +87,18 @@ class Manifest:
 
 def validate(settings: object, desired: object, name: str) -> Settings:
     validator = Draft7Validator(mapping(settings, name))
-    if not isinstance(desired, dict) or not validator.is_valid(desired):
-        raise ValueError(f"{name}: manifest does not match the settings schema")
+    if not isinstance(desired, dict):
+        raise TypeError(f"{name}: expected an object")
+    error = next(validator.iter_errors(desired), None)
+    if error is not None:
+        # ValidationError messages can include the entire value, including secrets.
+        path = ".".join([name, *map(str, error.absolute_path)])
+        if error.validator == "required":
+            missing = [
+                key for key in error.validator_value if key not in error.instance
+            ]
+            raise ValueError(f"{path}: missing {', '.join(missing)}")
+        raise ValueError(f"{path}: invalid setting ({error.validator})")
     return desired
 
 
