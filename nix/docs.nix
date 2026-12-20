@@ -4,6 +4,10 @@
   module,
 }:
 let
+  site = import ./docs-pages.nix { inherit pkgs module services; };
+  generated = pkgs.linkFarm "apinix-reference" (
+    builtins.mapAttrs (path: text: pkgs.writeText (baseNameOf path) text) site.pages
+  );
   python = pkgs.python3.withPackages (p: [
     p.mkdocs
     p.mkdocs-material
@@ -13,12 +17,14 @@ let
       INHERIT = "base.yml";
       nav = [
         { Home = "index.md"; }
-      ];
+      ]
+      ++ site.navigation;
     }
   );
 in
 pkgs.runCommand "apinix-docs" { nativeBuildInputs = [ python ]; } ''
-  mkdir docs
+  cp -RL ${generated} docs
+  chmod -R u+w docs
   cp ${../docs}/mkdocs.yml base.yml
   cp ${config} mkdocs.yml
   cp ${../docs}/*.md docs/
