@@ -115,6 +115,29 @@ pkgs.testers.runNixOSTest {
           enableSeasonFolders = true;
         };
         jobs.download-sync.schedule = "0 */7 * * * *";
+        discoverSliders = [
+          {
+            type = 4;
+            enabled = false;
+          }
+          {
+            type = 17;
+            title = "Classics";
+            data = "classics";
+            enabled = true;
+          }
+        ];
+        overrideRules.anime = {
+          radarr = "movies";
+          genre = "16";
+          rootFolder = "/anime";
+        };
+        blocklist.film = {
+          mediaType = "movie";
+          tmdbId = 12345;
+          userEmail = "alice@example.org";
+          title = "Example";
+        };
         users."alice@example.org" = {
           passwordFile = "/run/admin";
           general = {
