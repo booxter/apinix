@@ -17,7 +17,7 @@
       services = import ./services;
       module.imports = nixpkgs.lib.mapAttrsToList (_: family: family.module) services;
       dev = import ./nix/dev.nix;
-      packagesFor = import ./nix/packages.nix services;
+      packagesFor = import ./nix/packages.nix { inherit services module; };
     in
     {
       nixosModules.default = module;
