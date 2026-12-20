@@ -29,7 +29,7 @@ let
     map (version: {
       inherit name version;
       tested = builtins.elem version release.tested;
-      isDefault = release.tested != [ ] && version == release.default;
+      defaultVersion = if release.tested == [ ] then null else release.default;
       schema = builtins.fromJSON (builtins.readFile (release.schemaFile version));
       options = evaluate name version;
     }) release.available;

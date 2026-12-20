@@ -14,7 +14,13 @@ let
         path: option:
         let
           field = lib.removePrefix "${parent}." path;
-          default = if option ? default then "`${cell option.default.text}`" else "Required";
+          default =
+            if path == "${prefix}.apiVersion" then
+              if api.defaultVersion == null then "Required" else "`${toString api.defaultVersion}`"
+            else if option ? default then
+              "`${cell option.default.text}`"
+            else
+              "Required";
         in
         "| `${field}` | ${cell option.type} | ${default} |";
     in
@@ -122,9 +128,9 @@ assert lib.assertMsg (
 ''
   # ${title} · API v${toString version}
 
-  ${
-    if api.tested then "Covered by NixOS tests" else "Untested"
-  }${lib.optionalString api.isDefault " · Default API"}
+  ${if api.tested then "Covered by NixOS tests" else "Untested"}${
+    lib.optionalString (version == api.defaultVersion) " · Default API"
+  }
 
   ## Setup
 
@@ -134,6 +140,8 @@ assert lib.assertMsg (
 
   A default of `null` leaves the current value alone. Replace `<name>` with
   your entry's key. A `*` stands for one item in a list.
+
+  [View the ${title} example](../../services/${name}.md)
 
   ## Settings
 

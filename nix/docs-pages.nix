@@ -23,7 +23,7 @@ let
         let
           version = "v${toString api.version}";
           status =
-            if api.isDefault then
+            if api.version == api.defaultVersion then
               "Default"
             else if api.tested then
               "Tested"
