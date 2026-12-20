@@ -5,6 +5,7 @@ from openapi_pydantic.v3.v3_0 import (
     DataType,
     OpenAPI,
     Operation,
+    PathItem,
     Reference,
     RequestBody,
     Response,
@@ -15,6 +16,14 @@ from apinix_core.contract import Write
 
 from .fields import properties as fields_of
 from .fields import secret
+
+
+def write_operation(route: PathItem, write: Write) -> Operation:
+    methods = {"PUT": route.put, "POST": route.post, "PATCH": route.patch}
+    operation = methods[write["method"]]
+    if not operation:
+        raise ValueError(f"Missing {write['method']} {write['path']}")
+    return operation
 
 
 def resolve(api: OpenAPI, model: Schema | Reference) -> Schema:
@@ -193,10 +202,7 @@ class RequestFields:
 
     def request_model(self, write: Write) -> Schema:
         route = self.api.paths[write["path"]]
-        operation = route.post if write["method"] == "POST" else route.put
-        if not operation:
-            raise ValueError(f"{write['path']}: missing {write['method']}")
-        return request_schema(self.api, operation)
+        return request_schema(self.api, write_operation(route, write))
 
     def request(self, write: Write) -> dict[str, object]:
         return self.field(self.request_model(write))

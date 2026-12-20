@@ -8,7 +8,7 @@ from apinix_core.contract import Child, Write
 from apinix_core.model import Collection, Section
 
 from .fields import properties
-from .openapi import request_schema, resolve, wrapped_schema
+from .openapi import request_schema, resolve, wrapped_schema, write_operation
 
 
 def check_coverage(label: str, candidates: set[str], *classified: set[str]) -> None:
@@ -66,9 +66,7 @@ def check_write(
 ) -> None:
     path = write["path"]
     template, route = route_for(api, path)
-    operation = route.put if write["method"] == "PUT" else route.post
-    if not operation:
-        raise ValueError(f"Missing {write['method']} {path}")
+    operation = write_operation(route, write)
     bound = set(write.get("query", {})) | set(write.get("constants", {}))
     check_parameters(
         template, route, operation, bound, identifier=identifier or template != path

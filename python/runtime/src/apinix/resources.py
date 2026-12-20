@@ -226,6 +226,18 @@ class HttpCollection(CollectionResource):
                 fields[wire] = declared
         return resolve_secrets(schema, fields)
 
+    def finish_insert(self, row: Settings, response: httpx.Response) -> None:
+        """Apply update-only fields without resending initial credentials."""
+        model = self.model
+        if not (model.insert and model.partial and model.write):
+            return
+        pending = {
+            key: row[key] for key in model.insert.spec.get("omit", []) if key in row
+        }
+        if pending:
+            created = mapping(response.json(), model.name)
+            model.write.send(self.client, pending, self.identifier(created))
+
     @override
     def write(self, current: Settings | None, fields: Settings) -> None:
         model = self.model
@@ -241,6 +253,7 @@ class HttpCollection(CollectionResource):
             if not model.insert:
                 raise ValueError(f"{model.name}: missing creation operation")
             response = model.insert.send(self.client, row)
+            self.finish_insert(row, response)
             if not model.parts and not children:
                 return
             current = mapping(response.json(), model.name)

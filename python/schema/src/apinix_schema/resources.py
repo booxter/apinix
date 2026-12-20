@@ -7,7 +7,7 @@ from apinix_core.contract import IdentifierType, Write
 from apinix_core.model import Collection, CollectionOptions, FieldSchema, Section
 
 from .fields import properties
-from .openapi import RequestFields, array_item, resolve, response_model
+from .openapi import RequestFields, array_item, resolve, response_model, write_operation
 
 
 def section(
@@ -83,9 +83,7 @@ def path_type(api: OpenAPI, write: Write | None) -> DataType | None:
     if not write or "{" not in write["path"]:
         return None
     route = api.paths[write["path"]]
-    operation = route.put if write["method"] == "PUT" else route.post
-    if not operation:
-        return None
+    operation = write_operation(route, write)
     for param in (operation.parameters or []) + (route.parameters or []):
         if (
             isinstance(param, Parameter)
@@ -108,7 +106,8 @@ def identifier_type(
     if field.type == DataType.INTEGER or (
         # Numeric routes can bind the runtime's checked integer IDs. A
         # fractional value still fails checked_identifier before a write.
-        field.type == DataType.NUMBER and target in (DataType.INTEGER, DataType.NUMBER)
+        field.type == DataType.NUMBER
+        and target in (DataType.INTEGER, DataType.NUMBER, DataType.STRING)
     ):
         return "integer"
     if field.type == DataType.STRING:

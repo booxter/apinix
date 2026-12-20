@@ -8,7 +8,7 @@ type IdentifierType = Literal["integer", "string"]
 
 
 class Write(TypedDict):
-    method: Literal["POST", "PUT"]
+    method: Literal["POST", "PUT", "PATCH"]
     path: ApiPath
     query: NotRequired[dict[str, str]]
     constants: NotRequired[dict[str, str]]
