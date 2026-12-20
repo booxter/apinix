@@ -10,6 +10,7 @@ dependencies = ["httpx", "jsonschema"]
 
 [project.scripts]
 apinix = "apinix.cli:main"
+apinix-jellyfin-provision = "apinix.jellyfin.provision:main"
 
 [tool.ruff]
 src = ["src"]

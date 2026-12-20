@@ -23,6 +23,7 @@ in
     in
     {
       imports = [
+        ./provision.nix
         (import ../../lib/service.nix {
           inherit directory;
           name = "jellyfin";
@@ -49,6 +50,7 @@ in
   checks =
     { pkgs, module }:
     pkgs.lib.optionalAttrs pkgs.stdenv.hostPlatform.isLinux {
+      jellyfin-provision = import ./tests/provision.nix { inherit pkgs module; };
       jellyfin = import ./tests {
         inherit pkgs module;
         schemaFile = (releases pkgs).jellyfin.schemaFile null;
