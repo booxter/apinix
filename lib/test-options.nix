@@ -9,17 +9,37 @@ let
     packageVersion = radarr.version;
   };
   schema = builtins.fromJSON (builtins.readFile (versions.schemaFile versions.default));
-  evaluate =
-    settings:
+  evaluateSection =
+    section: settings:
     (lib.evalModules {
       modules = [
         {
-          options.settings = import ./options.nix { inherit lib; } schema.sections.mediamanagement.settings;
+          options.settings = import ./options.nix { inherit lib; } section.settings;
         }
         { config = { inherit settings; }; }
       ];
     }).config.settings;
 
+  values = import ./test-values.nix;
+  checkSection =
+    section:
+    let
+      settings = builtins.mapAttrs (_: field: builtins.head (values field)) section.settings.properties;
+    in
+    evaluateSection section settings == settings;
+
+  checkSchema =
+    file:
+    let
+      model = builtins.fromJSON (builtins.readFile file);
+    in
+    builtins.all checkSection (builtins.attrValues model.sections);
+
+  schemas = builtins.filter (lib.hasSuffix ".json") (
+    lib.filesystem.listFilesRecursive ../services/servarr/schemas
+  );
+
+  evaluate = evaluateSection schema.sections.mediamanagement;
   rejected =
     settings:
     let
@@ -34,6 +54,7 @@ let
     fileDate = "cinemas";
   };
 in
+assert builtins.all checkSchema schemas;
 assert evaluate { } == { };
 assert evaluate (declared // { chmodFolder = null; }) == declared;
 assert rejected { fileDate = "never"; };
