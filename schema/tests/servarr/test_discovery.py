@@ -1,14 +1,10 @@
-import json
-from pathlib import Path
-
 import pytest
 from openapi_pydantic.v3.v3_0 import OpenAPI
 
-from apinix_schema.cli import main
+from apinix_schema.servarr import extract
 from apinix_schema.servarr.collections import collections
 from apinix_schema.servarr.discovery import (
     discover,
-    specifications,
     writable_collections,
 )
 
@@ -109,36 +105,15 @@ def test_conflicting_routes() -> None:
         discover(OpenAPI.model_validate(document(paths)), 1)
 
 
-def test_bundled_versions(tmp_path: Path) -> None:
-    for directory in ("Example.Api.V3", "Example.Api.V10", "Other.Api.V1"):
-        (tmp_path / directory).mkdir()
-        (tmp_path / directory / "openapi.json").touch()
-    assert set(specifications(tmp_path, "Example")) == {3, 10}
-    with pytest.raises(ValueError, match="MissingApp"):
-        specifications(tmp_path, "MissingApp")
-
-
-def test_versioned_settings(tmp_path: Path) -> None:
-    output = tmp_path / "schemas"
-    for version, group in [(1, "config"), (2, "settings")]:
-        source = tmp_path / f"Example.Api.V{version}" / "openapi.json"
-        source.parent.mkdir()
-        path = f"/api/v{version}/{group}/ui"
-        source.write_text(json.dumps(document(routes(path))))
-
-    main(
-        [
-            str(tmp_path),
-            "--application",
-            "Example",
-            "--version",
-            "7",
-            "--output",
-            str(output),
-        ]
+def test_versioned_settings() -> None:
+    result = extract(
+        OpenAPI.model_validate(document(routes("/api/v1/config/ui"))), 1, "7"
     )
-    result = json.loads((output / "v1.json").read_text())
-    newer = json.loads((output / "v2.json").read_text())
+    newer = extract(
+        OpenAPI.model_validate(document(routes("/api/v2/settings/ui"))), 2, "7"
+    )
+    assert isinstance(result["sections"], dict)
+    assert isinstance(newer["sections"], dict)
     assert result["version"] == newer["version"] == "7"
     assert result["sections"]["ui"]["path"] == "/api/v1/config/ui"
     assert newer["sections"]["ui"]["path"] == "/api/v2/settings/ui"

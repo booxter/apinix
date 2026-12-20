@@ -2,7 +2,10 @@
 pkgs:
 let
   inherit (pkgs) lib;
-  schemas = lib.concatMapAttrs (_: family: family.schemas pkgs) services;
+  # Discovery runs the actual NixOS binaries, also when updating from macOS.
+  discoveryPkgs =
+    if pkgs.stdenv.isDarwin then import pkgs.path { system = "x86_64-linux"; } else pkgs;
+  schemas = lib.concatMapAttrs (_: family: family.schemas discoveryPkgs) services;
   docs = import ./docs.nix { inherit pkgs services module; };
   generated = lib.mapAttrs' (name: schema: lib.nameValuePair "${name}-schema" schema.package) schemas;
 in

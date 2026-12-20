@@ -7,11 +7,24 @@
 name:
 let
   package = pkgs.${name};
+  application = lib.strings.toSentenceCase name;
   extractor = callPackage ../../schema { };
+  swagger =
+    lib.findSingle (dep: dep.pname == "Swashbuckle.AspNetCore.SwaggerGen")
+      (throw "Missing SwaggerGen dependency for ${name}")
+      (throw "Multiple SwaggerGen versions for ${name}")
+      package.nugetDeps;
+  cli = callPackage ../../nix/swagger-cli.nix { } swagger.version;
 in
-runCommand "${name}-settings-${package.version}" { nativeBuildInputs = [ extractor ]; } ''
-  apinix-schema ${package.src}/src \
-    --application ${lib.strings.toSentenceCase name} \
-    --version ${package.version} \
-    --output "$out/${package.version}"
-''
+runCommand "${name}-settings-${package.version}"
+  {
+    nativeBuildInputs = [
+      extractor
+      cli
+    ];
+  }
+  ''
+    export HOME="$TMPDIR"
+    assembly=$(find ${package}/lib -name '${application}.dll')
+    apinix-schema "$assembly" --version ${package.version} --output "$out/${package.version}"
+  ''

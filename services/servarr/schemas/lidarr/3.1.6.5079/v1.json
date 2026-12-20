@@ -164,22 +164,17 @@
                 },
                 "delay": {
                   "format": "int32",
-                  "minimum": 0,
                   "type": "integer"
                 },
                 "name": {
+                  "nullable": true,
                   "type": "string"
                 },
                 "protocol": {
+                  "nullable": true,
                   "type": "string"
                 }
               },
-              "required": [
-                "name",
-                "protocol",
-                "allowed",
-                "delay"
-              ],
               "type": "object"
             },
             "type": "array"
