@@ -14,7 +14,14 @@ def extract(
     resources = collections(api, version)
     for resource in resources.values():
         if resource.get("kind") in {"provider", "specifications"}:
-            resource["implementations"] = implementations(get(resource["template"]))
+            templates = implementations(get(resource["template"]))
+            for fields in templates.values():
+                for field in fields.values():
+                    if "reference" in field and field["reference"] not in resources:
+                        raise ValueError(
+                            f"Missing reference target: {field['reference']}"
+                        )
+            resource["implementations"] = templates
 
     return {
         "version": release,

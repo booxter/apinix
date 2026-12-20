@@ -9,6 +9,16 @@ class Choice(BaseModel):
     value: int
 
 
+# These widgets store the ID of an entry in another collection.
+REFERENCES = {
+    "qualityProfile": "qualityprofile",
+    "metadataProfile": "metadataprofile",
+    "artistTag": "tag",
+    "movieTag": "tag",
+    "seriesTag": "tag",
+}
+
+
 class ImplementationField(BaseModel):
     name: str
     type: str
@@ -35,6 +45,8 @@ class ImplementationField(BaseModel):
             or self.name.casefold() == "apikey"
         ):
             return {"type": "secret"}
+        if self.type in REFERENCES:
+            return {"type": "integer", "reference": REFERENCES[self.type]}
         if self.type == "checkbox":
             return {"type": "boolean"}
         if self.type == "number":

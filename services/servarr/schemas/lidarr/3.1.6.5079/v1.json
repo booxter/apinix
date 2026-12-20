@@ -3,6 +3,7 @@
     "autotagging": {
       "create": true,
       "identity": "name",
+      "implementationGroup": "specifications",
       "implementations": {
         "GenreSpecification": {
           "value": {
@@ -14,12 +15,14 @@
         },
         "MetadataProfileSpecification": {
           "value": {
+            "reference": "metadataprofile",
             "type": "integer"
           }
         },
         "MonitoredSpecification": {},
         "QualityProfileSpecification": {
           "value": {
+            "reference": "qualityprofile",
             "type": "integer"
           }
         },
@@ -45,6 +48,7 @@
         },
         "TagSpecification": {
           "value": {
+            "reference": "tag",
             "type": "integer"
           }
         }
@@ -141,6 +145,7 @@
     "customformat": {
       "create": true,
       "identity": "name",
+      "implementationGroup": "specifications",
       "implementations": {
         "IndexerFlagSpecification": {
           "value": {

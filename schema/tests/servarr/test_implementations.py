@@ -66,3 +66,13 @@ def test_condition_without_fields() -> None:
     assert implementations([{"implementation": "Monitored", "fields": []}]) == {
         "Monitored": {}
     }
+
+
+def test_tag_picker_is_distinct_from_a_list_of_tags() -> None:
+    fields = [
+        {"name": "tag", "type": "seriesTag", "value": 0},
+        {"name": "names", "type": "tag"},
+    ]
+    result = implementations([{"implementation": "Test", "fields": fields}])["Test"]
+    assert result["tag"] == {"type": "integer", "reference": "tag"}
+    assert result["names"] == {"type": "array", "items": {"type": "string"}}

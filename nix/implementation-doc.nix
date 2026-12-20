@@ -15,7 +15,9 @@ let
 
   label =
     field:
-    if field ? enum then
+    if field ? reference then
+      "[`${field.reference}`](#resources-${field.reference}) name or ID"
+    else if field ? enum then
       choices field
     else if field.type == "array" then
       if field.items.type == "any" then "list" else "list of ${label field.items}"

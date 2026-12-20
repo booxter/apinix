@@ -6,7 +6,9 @@ schema:
 let
   fieldType =
     field:
-    if field ? enum then
+    if field ? reference then
+      lib.types.either lib.types.int lib.types.nonEmptyStr
+    else if field ? enum then
       lib.types.enum field.enum
     else if field.type == "boolean" then
       lib.types.bool

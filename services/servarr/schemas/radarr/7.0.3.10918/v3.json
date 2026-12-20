@@ -3,6 +3,7 @@
     "autotagging": {
       "create": true,
       "identity": "name",
+      "implementationGroup": "specifications",
       "implementations": {
         "GenreSpecification": {
           "value": {
@@ -150,6 +151,7 @@
         },
         "QualityProfileSpecification": {
           "value": {
+            "reference": "qualityprofile",
             "type": "integer"
           }
         },
@@ -195,6 +197,7 @@
         },
         "TagSpecification": {
           "value": {
+            "reference": "tag",
             "type": "integer"
           }
         },
@@ -299,6 +302,7 @@
     "customformat": {
       "create": true,
       "identity": "name",
+      "implementationGroup": "specifications",
       "implementations": {
         "EditionSpecification": {
           "value": {

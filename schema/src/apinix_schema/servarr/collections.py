@@ -25,6 +25,7 @@ class Collection(Section):
     template: NotRequired[str]
     kind: NotRequired[str]
     implementations: NotRequired[Implementations]
+    implementationGroup: NotRequired[str]
     references: NotRequired[dict[str, Reference]]
     requires: NotRequired[dict[str, str]]
     after: NotRequired[list[str]]
@@ -172,6 +173,7 @@ def collections(api: OpenAPI, version: int) -> dict[str, Collection]:
             resource["template"] = template
             model = request_model(api, route.write)
             if policy.kind == "specifications":
+                resource["implementationGroup"] = "specifications"
                 fields["specifications"] = specification_fields(api, model)
             elif policy.kind == "provider":
                 provider_fields(api, model, fields)
