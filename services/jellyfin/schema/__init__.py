@@ -333,7 +333,7 @@ def generate(
     api = discover(executable)
     settings = sections(api, json.loads(stores.read_bytes()))
     collections = resources(api)
-    validate(api, settings, collections)
+    validate(api, settings, collections, custom_writes=frozenset({"plugins"}))
     yield (
         "schema.json",
         {

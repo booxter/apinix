@@ -8,16 +8,16 @@ from .model import Collection, FieldSchema, Section
 from .openapi import request_schema, resolve
 
 
-def route_for(api: OpenAPI, path: str) -> PathItem:
+def route_for(api: OpenAPI, path: str) -> tuple[str, PathItem]:
     if path in api.paths:
-        return api.paths[path]
+        return path, api.paths[path]
     # Some configuration stores expose one named endpoint per registered key.
     parent, _, key = path.rpartition("/")
     if key and "{" not in key:
         for template, route in api.paths.items():
             base, _, field = template.rpartition("/")
             if base == parent and field.startswith("{") and field.endswith("}"):
-                return route
+                return template, route
     raise ValueError(f"Missing route: {path}")
 
 
@@ -65,15 +65,16 @@ def check_write(
     api: OpenAPI, write: Write, fields: set[str], *, identifier: bool = True
 ) -> None:
     path = write["path"]
-    route = route_for(api, path)
+    template, route = route_for(api, path)
     operation = route.put if write["method"] == "PUT" else route.post
     if not operation:
         raise ValueError(f"Missing {write['method']} {path}")
     bound = set(write.get("query", {})) | set(write.get("constants", {}))
     if set(write.get("query", {})) & set(write.get("constants", {})):
         raise ValueError(f"{path}: duplicate query binding")
-    if path in api.paths:
-        check_parameters(path, route, operation, bound, identifier=identifier)
+    check_parameters(
+        template, route, operation, bound, identifier=identifier or template != path
+    )
     if "body" in write and "project" in write:
         raise ValueError(f"{path}: ambiguous request body")
 
@@ -108,6 +109,8 @@ def check_variant(name: str, resource: Collection) -> None:
     ):
         raise ValueError(f"{name}: invalid variant storage")
     if "group" in variant:
+        if "secrets" in variant:
+            raise ValueError(f"{name}: unsupported grouped credentials")
         group = fields.get(variant["group"], {})
         fields = properties(group.get("additionalProperties", {}))
     names = [variant["discriminator"], variant["fields"]]
@@ -119,7 +122,7 @@ def check_variant(name: str, resource: Collection) -> None:
 
 def check_child(api: OpenAPI, child: Child) -> None:
     path = child["path"]
-    route = route_for(api, path)
+    _, route = route_for(api, path)
     write = route.post if child["method"] == "POST" else route.put
     if not route.get or not write or "{" not in path:
         raise ValueError(f"{path}: expected keyed child read and write")
@@ -132,13 +135,14 @@ def check_child(api: OpenAPI, child: Child) -> None:
         check_parameters(path, route, operation, params, identifier=True)
 
 
-def check_collection(name: str, resource: Collection) -> None:
+def check_collection(name: str, resource: Collection, *, custom: bool) -> None:
     insert = "insert" in resource
     update = "write" in resource or bool(
         resource.get("parts") or resource.get("children")
     )
     # A fully custom adapter owns the complete lifecycle.
-    custom = resource.get("kind") and not insert and not update
+    if custom and (insert or update or not resource.get("kind")):
+        raise ValueError(f"{name}: conflicting custom lifecycle")
     if not custom and (insert, update) != (resource["create"], resource["update"]):
         raise ValueError(f"{name}: capabilities disagree with operations")
     if "parts" in resource and (
@@ -163,13 +167,21 @@ def check_collection(name: str, resource: Collection) -> None:
 
 
 def validate(
-    api: OpenAPI, sections: dict[str, Section], resources: dict[str, Collection]
+    api: OpenAPI,
+    sections: dict[str, Section],
+    resources: dict[str, Collection],
+    *,
+    custom_writes: frozenset[str] = frozenset(),
 ) -> None:
     for name, section in sections.items():
         if "write" not in section:
             raise ValueError(f"{name}: missing settings update")
-        if not route_for(api, section["path"]).get:
+        path, route = route_for(api, section["path"])
+        if not route.get:
             raise ValueError(f"{name}: missing settings read")
+        check_parameters(
+            path, route, route.get, set(), identifier=path != section["path"]
+        )
         check_write(api, section["write"], wire_fields(section))
 
     for name, resource in resources.items():
@@ -212,7 +224,7 @@ def validate(
         targets.update(resource.get("requires", {}).values())
         if missing := targets - resources.keys():
             raise ValueError(f"{name}: unknown reference targets {sorted(missing)}")
-        check_collection(name, resource)
+        check_collection(name, resource, custom=name in custom_writes)
     TopologicalSorter(
         {name: set(resource.get("after", [])) for name, resource in resources.items()}
     ).prepare()
