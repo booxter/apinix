@@ -4,6 +4,7 @@ import pytest
 
 from apinix.contract import Variant
 from apinix.masked import Credentials
+from apinix.reconcile import Settings
 from apinix.variants import merge_fields, select_template
 
 variant: Variant = {
@@ -29,7 +30,7 @@ def test_template_selection() -> None:
 def test_named_fields_preserve_siblings() -> None:
     original = {"key": "color", "data": "blue", "required": True}
     other = {"key": "size", "data": 4}
-    current = {"parameters": [original, other]}
+    current: Settings = {"parameters": [original, other]}
     updated = merge_fields(variant, current, {"parameters": {"color": "green"}})
     assert updated == {
         "parameters": [{"key": "color", "data": "green", "required": True}, other]
@@ -42,7 +43,7 @@ def test_named_fields_preserve_siblings() -> None:
 def test_secret_never_sent_in_a_public_field(tmp_path: Path) -> None:
     spec: Variant = {**variant, "secrets": "files"}
     credentials = Credentials(tmp_path / "state", b"key")
-    current = {"parameters": [{"key": "token", "data": "masked"}]}
+    current: Settings = {"parameters": [{"key": "token", "data": "masked"}]}
     with pytest.raises(ValueError, match="credential field"):
         merge_fields(
             spec,
