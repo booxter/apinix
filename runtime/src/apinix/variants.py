@@ -84,3 +84,28 @@ def merge_fields(
             fields[key][variant["value"]] = secret
     result[field] = records
     return result
+
+
+def merge_group(
+    variant: Variant,
+    current: Settings,
+    desired: Settings,
+    templates: object,
+    check: CheckField | None = None,
+) -> Settings:
+    group = variant["group"]
+    member = variant["member"]
+    selector = variant["discriminator"]
+    if group not in desired:
+        return desired
+    existing = indexed(current.get(group, []), member)
+    for name, raw in mapping(desired[group], group).items():
+        declaration = mapping(raw, name)
+        base = existing.get(name)
+        if base is None or declaration.get(selector, base.get(selector)) != base.get(
+            selector
+        ):
+            base = select_template(variant, templates, declaration)
+            base[member] = name
+        existing[name] = base | merge_fields(variant, base, declaration, check)
+    return desired | {group: list(existing.values())}

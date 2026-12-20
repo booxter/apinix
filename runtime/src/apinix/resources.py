@@ -11,7 +11,7 @@ from .masked import Credentials
 from .operations import bindings
 from .reconcile import Settings, overlay
 from .records import mapping, merge_lists, rows
-from .variants import CheckField, Narrow, merge_fields, select_template
+from .variants import CheckField, Narrow, merge_fields, merge_group, select_template
 
 
 def read_collection(
@@ -104,6 +104,11 @@ class HttpCollection:
         variant = self.model.variant
         if not variant:
             return self.fields(key, current, desired)
+        if "group" in variant:
+            grouped = merge_group(
+                variant, current or {}, desired, self.template, self.check_field
+            )
+            return self.fields(key, current, grouped)
         if current is None:
             base = select_template(variant, self.template, desired, self.narrow)
             base.pop(self.model.identifier, None)

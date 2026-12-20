@@ -1,7 +1,5 @@
-from copy import deepcopy
-
 from ..reconcile import Settings
-from ..records import indexed, mapping, rows
+from ..records import indexed, mapping
 
 
 def named_fields(resource: Settings) -> dict[str, Settings]:
@@ -29,33 +27,6 @@ def tracker_templates(candidates: list[Settings], desired: Settings) -> list[Set
         for entry in candidates
         if entry.get("definitionName") and entry.get("name") == entry["definitionName"]
     ]
-
-
-def select_template(
-    templates: object, desired: Settings, *, indexer: bool = False
-) -> Settings:
-    implementation = desired.get("implementation")
-    candidates = [
-        entry
-        for entry in rows(templates, "templates")
-        if entry.get("implementation") == implementation
-    ]
-    if indexer and len(candidates) > 1:
-        candidates = tracker_templates(candidates, desired)
-    if len(candidates) != 1:
-        raise ValueError(f"Missing or ambiguous template for {implementation}")
-    return deepcopy(candidates[0])
-
-
-def update_fields(resource: Settings, desired: Settings) -> dict[str, Settings]:
-    fields = named_fields(resource)
-    for key, value in desired.items():
-        if key not in fields:
-            raise ValueError(f"Unknown implementation field: {key}")
-        field = fields[key]
-        check_field(key, field, value)
-        field["value"] = value
-    return fields
 
 
 def check_field(key: str, field: Settings, value: object) -> None:

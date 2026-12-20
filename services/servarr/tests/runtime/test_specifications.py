@@ -1,5 +1,16 @@
+from apinix.contract import Variant
 from apinix.reconcile import Settings
-from apinix.servarr.specifications import specification_settings
+from apinix.variants import merge_group
+
+variant: Variant = {
+    "discriminator": "implementation",
+    "fields": "fields",
+    "name": "name",
+    "value": "value",
+    "member": "name",
+    "group": "specifications",
+    "omit": ["presets"],
+}
 
 
 def test_merge_specifications() -> None:
@@ -7,7 +18,7 @@ def test_merge_specifications() -> None:
     current: Settings = {"specifications": [{"name": "other", "fields": []}]}
     spec = {"implementation": "Title", "fields": {"value": "match"}}
     desired: Settings = {"specifications": {"rule": spec}}
-    result = specification_settings(current, desired, [template])
+    result = merge_group(variant, current, desired, [template])
     assert result == {
         "specifications": [
             {"name": "other", "fields": []},
@@ -18,4 +29,4 @@ def test_merge_specifications() -> None:
             },
         ]
     }
-    assert specification_settings(result, desired, []) == result
+    assert merge_group(variant, result, desired, []) == result

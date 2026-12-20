@@ -4,7 +4,6 @@ from ..reconcile import Settings
 from ..records import mapping
 from ..resources import HttpCollection
 from .profiles import prepare_profile
-from .specifications import specification_settings
 
 
 class ServarrCollection(HttpCollection):
@@ -36,8 +35,6 @@ class ServarrCollection(HttpCollection):
         if self.model.name == "delayprofile":
             desired.pop("order", None)
         match self.model.kind:
-            case "specifications":
-                fields = specification_settings(base, desired, self.template)
             case "profile":
                 if current is None:
                     base = mapping(self.template, self.model.name).copy()
