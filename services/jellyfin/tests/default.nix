@@ -36,9 +36,23 @@ pkgs.testers.runNixOSTest {
   containers.machine = {
     imports = [ module ];
     services.jellyfin.enable = true;
+    systemd.tmpfiles.rules = [ "d /srv/movies 0755 jellyfin jellyfin -" ];
     apinix.jellyfin = {
       enable = true;
       apiKeyFile = "/run/jellyfin-key";
+      resources.libraries.Movies = {
+        collectionType = "movies";
+        libraryOptions = {
+          PathInfos = [ { Path = "/srv/movies"; } ];
+          EnableRealtimeMonitor = false;
+          TypeOptions = [
+            {
+              Type = "Movie";
+              MetadataFetchers = [ "TheMovieDb" ];
+            }
+          ];
+        };
+      };
       settings = (builtins.mapAttrs (_: section: section.managed) sections) // {
         system = sections.system.managed // {
           TrickplayOptions.ProcessThreads = 4;

@@ -45,6 +45,8 @@ for name, section in sections.items():
     api(section["writePath"], current | section["drift"])
 
 report = preview()
+assert "libraries.Movies" in report
+assert not api("/Library/VirtualFolders")
 for name, section in sections.items():
     assert name + "." in report, report
     assert section["drift"].items() <= api(section["path"]).items(), name
@@ -55,3 +57,26 @@ for name, section in sections.items():
 options = api("/System/Configuration")["TrickplayOptions"]
 assert options["ProcessThreads"] == 4 and options["TileWidth"] == 8
 apply()
+
+
+def movies():
+    (folder,) = api("/Library/VirtualFolders")
+    assert folder["Name"] == "Movies"
+    return folder
+
+
+folder = movies()
+library = folder["LibraryOptions"]
+assert library["PathInfos"] == [{"Path": "/srv/movies"}]
+assert not library["EnableRealtimeMonitor"]
+library["EnableRealtimeMonitor"] = True
+library["TypeOptions"][0]["ImageFetchers"] = ["TheMovieDb"]
+api(
+    "/Library/VirtualFolders/LibraryOptions",
+    {"Id": folder["ItemId"], "LibraryOptions": library},
+)
+assert "libraries.Movies" in preview()
+apply()
+updated = movies()["LibraryOptions"]
+assert not updated["EnableRealtimeMonitor"]
+assert updated["TypeOptions"][0]["ImageFetchers"] == ["TheMovieDb"]
