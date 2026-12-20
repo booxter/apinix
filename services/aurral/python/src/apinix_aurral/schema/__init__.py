@@ -10,10 +10,17 @@ from apinix_core.contract import Write
 from apinix_core.model import FieldSchema, Section
 from apinix_schema.fields import object_schema, properties
 from apinix_schema.openapi import RequestFields, protect
-from apinix_schema.resources import read_model, section, settings_section, supplement
+from apinix_schema.resources import (
+    identify,
+    read_model,
+    section,
+    settings_section,
+    supplement,
+)
 from apinix_schema.validation import validate
 
 from .openapi import discover
+from .plugins import plugins
 
 
 class ClientField(msgspec.Struct):
@@ -125,5 +132,10 @@ def translate(source: Path) -> Iterator[tuple[str, dict[str, object]]]:
         "playlistWorker": worker_settings(fields),
     }
     sections["playlistWorker"]["partial"] = True
-    validate(api, sections, {})
-    yield "schema.json", {"version": source.name, "sections": sections, "resources": {}}
+    resources = {"plugins": plugins(fields, source)}
+    identify(api, sections, resources)
+    validate(api, sections, resources, adapters=frozenset({"plugins"}))
+    yield (
+        "schema.json",
+        {"version": source.name, "sections": sections, "resources": resources},
+    )
