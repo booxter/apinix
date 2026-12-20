@@ -2,7 +2,7 @@ from collections.abc import Callable
 from copy import deepcopy
 
 from .contract import Variant
-from .masked import Credentials
+from .masked import MaskedFields
 from .reconcile import Settings
 from .records import indexed, mapping, rows
 
@@ -38,10 +38,7 @@ def merge_fields(
     desired: Settings,
     check: CheckField | None = None,
     *,
-    credentials: Credentials | None = None,
-    label: str = "",
-    identifier: object = None,
-    verify: bool = False,
+    masked: MaskedFields | None = None,
 ) -> Settings:
     result = desired.copy()
     selector = variant["discriminator"]
@@ -68,20 +65,10 @@ def merge_fields(
             key in public
             or key not in fields
             or not isinstance(source, str)
-            or not credentials
-            or not label
+            or masked is None
         ):
-            raise ValueError(f"{label}: invalid credential field {key}")
-        secret = credentials.read(source)
-        changed = identifier is None or credentials.changed(
-            label, identifier, key, secret
-        )
-        stored = fields[key].get(variant["value"])
-        if verify:
-            if not stored:
-                raise ValueError(f"{label}: credential {key} missing after update")
-        elif changed or not stored:
-            fields[key][variant["value"]] = secret
+            raise ValueError(f"Invalid credential field {key}")
+        masked.update(key, source, fields[key], variant["value"])
     result[field] = records
     return result
 

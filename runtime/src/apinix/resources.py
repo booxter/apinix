@@ -8,7 +8,7 @@ from .collections import Identifier, Lookup
 from .contract import Pagination
 from .credentials import resolve_secrets
 from .manifest import Collection, validate
-from .masked import Credentials
+from .masked import Credentials, MaskedFields
 from .operations import bindings
 from .reconcile import Settings, overlay
 from .records import mapping, merge_lists, rows
@@ -147,15 +147,20 @@ class HttpCollection:
             base.pop(self.model.identifier, None)
         else:
             base = current
+        masked = None
+        if self.credentials and "secrets" in variant:
+            masked = MaskedFields(
+                credentials=self.credentials,
+                label=f"{self.model.name}.{key}",
+                identifier=base.get(self.model.identifier),
+                verify=verify,
+            )
         fields = merge_fields(
             variant,
             base,
             desired,
             self.check_field,
-            credentials=self.credentials,
-            label=f"{self.model.name}.{key}",
-            identifier=base.get(self.model.identifier),
-            verify=verify,
+            masked=masked,
         )
         if current is not None:
             return fields
@@ -173,7 +178,7 @@ class HttpCollection:
         fields: Settings = {}
         if current is None and isinstance(model.identity, str):
             fields[model.identity] = key
-        for name, value in desired.items():
+        for name, declared in desired.items():
             spec = mapping(properties.get(name, {}), name)
             if current is not None and spec.get("createOnly"):
                 continue
@@ -181,15 +186,16 @@ class HttpCollection:
             if (
                 current is not None
                 and spec.get("immutable")
-                and current.get(wire) != value
+                and current.get(wire) != declared
             ):
                 raise ValueError(f"{model.name}.{key}: cannot change {name}")
             if "lists" in spec:
                 previous = mapping((current or {}).get(wire, {}), wire)
-                value = merge_lists(
-                    previous, mapping(value, name), bindings(spec["lists"])
+                fields[wire] = merge_lists(
+                    previous, mapping(declared, name), bindings(spec["lists"])
                 )
-            fields[wire] = value
+            else:
+                fields[wire] = declared
         return resolve_secrets(model.settings, fields)
 
     def write(self, current: Settings | None, fields: Settings) -> None:

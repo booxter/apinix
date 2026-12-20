@@ -3,7 +3,7 @@ from pathlib import Path
 import pytest
 
 from apinix.contract import Variant
-from apinix.masked import Credentials
+from apinix.masked import Credentials, MaskedFields
 from apinix.reconcile import Settings
 from apinix.servarr.providers import check_field, named_fields, tracker_templates
 from apinix.variants import merge_fields, select_template
@@ -30,10 +30,12 @@ def provider_settings(
         current,
         desired,
         check_field,
-        label=label,
-        credentials=credentials,
-        identifier=current.get("id"),
-        verify=verify,
+        masked=MaskedFields(
+            label=label,
+            credentials=credentials,
+            identifier=current.get("id"),
+            verify=verify,
+        ),
     )
 
 

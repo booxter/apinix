@@ -190,14 +190,21 @@ def pagination(definition: Settings) -> Pagination | None:
     return {"page": fields["page"], "total": fields["total"], "query": fields["query"]}
 
 
+def load_identity(name: str, identity: object) -> str | list[str]:
+    if isinstance(identity, str):
+        return identity
+    if (
+        isinstance(identity, list)
+        and identity
+        and all(isinstance(field, str) for field in identity)
+    ):
+        return identity
+    raise TypeError(f"{name}: expected a collection identity")
+
+
 def load_collection(name: str, definition: Settings, value: object) -> Collection:
-    identity = definition.get("identity")
+    identity = load_identity(name, definition.get("identity"))
     pattern = definition.get("pattern")
-    if isinstance(identity, list):
-        if not identity or not all(isinstance(field, str) for field in identity):
-            raise TypeError(f"{name}: invalid identity fields")
-    elif not isinstance(identity, str):
-        raise TypeError(f"{name}: missing collection identity")
     if not isinstance(pattern, str):
         raise TypeError(f"{name}: missing collection identity or pattern")
 
@@ -211,12 +218,6 @@ def load_collection(name: str, definition: Settings, value: object) -> Collectio
         key: load_reference(value)
         for key, value in mapping(definition.get("references", {}), name).items()
     }
-    requires = {}
-    for field, target in mapping(definition.get("requires", {}), name).items():
-        if not isinstance(target, str):
-            raise TypeError(f"{name}: invalid dependency for {field}")
-        requires[field] = target
-
     after = definition.get("after", [])
     kind = definition.get("kind")
     if not isinstance(after, list) or not all(isinstance(item, str) for item in after):
@@ -238,7 +239,7 @@ def load_collection(name: str, definition: Settings, value: object) -> Collectio
         references=references,
         variant=variant,
         nested=nested_references(definition, entries, variant),
-        requires=requires,
+        requires=bindings(definition.get("requires", {})),
         after=set(after),
         kind=kind,
         settings=mapping(definition["settings"], name),

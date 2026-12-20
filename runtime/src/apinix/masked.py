@@ -45,3 +45,25 @@ class Credentials:
         with NamedTemporaryFile(dir=self.path.parent, mode="w", delete=False) as output:
             json.dump(self.pending, output)
         Path(output.name).replace(self.path)
+
+
+@dataclass(frozen=True, kw_only=True)
+class MaskedFields:
+    credentials: Credentials
+    label: str
+    identifier: object
+    verify: bool
+
+    def update(
+        self, key: str, source: str, record: dict[str, object], value_field: str
+    ) -> None:
+        secret = self.credentials.read(source)
+        changed = self.identifier is None or self.credentials.changed(
+            self.label, self.identifier, key, secret
+        )
+        stored = record.get(value_field)
+        if self.verify:
+            if not stored:
+                raise ValueError(f"{self.label}: credential {key} missing after update")
+        elif changed or not stored:
+            record[value_field] = secret

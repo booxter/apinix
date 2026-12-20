@@ -3,7 +3,7 @@ from pathlib import Path
 import pytest
 
 from apinix.contract import Variant
-from apinix.masked import Credentials
+from apinix.masked import Credentials, MaskedFields
 from apinix.reconcile import Settings
 from apinix.variants import merge_fields, select_template
 
@@ -48,7 +48,8 @@ def test_secret_never_sent_in_a_public_field(tmp_path: Path) -> None:
         merge_fields(
             spec,
             current,
-            {"parameters": {"token": "x"}, "files": {"token": "/tmp/token"}},
-            credentials=credentials,
-            label="sample",
+            {"parameters": {"token": "x"}, "files": {"token": str(tmp_path / "token")}},
+            masked=MaskedFields(
+                credentials=credentials, label="sample", identifier=1, verify=False
+            ),
         )
