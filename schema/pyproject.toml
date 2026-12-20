@@ -11,8 +11,5 @@ dependencies = ["openapi-pydantic", "pydantic"]
 [project.scripts]
 apinix-schema = "apinix_schema.cli:main"
 
-[tool.mypy]
-strict = true
-
 [tool.pytest.ini_options]
 testpaths = ["tests"]

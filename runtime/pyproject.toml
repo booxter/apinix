@@ -11,8 +11,5 @@ dependencies = ["httpx", "jsonschema"]
 [project.scripts]
 apinix = "apinix.cli:main"
 
-[tool.mypy]
-strict = true
-
 [tool.pytest.ini_options]
 testpaths = ["tests"]

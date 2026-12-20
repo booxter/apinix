@@ -23,7 +23,8 @@ class Collection(Section):
     identity: str | list[str]
     pattern: str
     create: bool
-    update: bool
+    # This is a JSON key, independent of dict.update().
+    update: bool  # ty: ignore[incompatible-attribute-override]
     identifier: NotRequired[str]
     insert: NotRequired[Write]
     children: NotRequired[dict[str, Child]]

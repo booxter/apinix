@@ -3,6 +3,7 @@
   formats,
   python3,
   ruff,
+  ty,
 }:
 {
   name,
@@ -68,15 +69,21 @@ python3.pkgs.buildPythonApplication {
   nativeCheckInputs =
     with python3.pkgs;
     [
-      mypy
       pytestCheckHook
       pytest-cov
       ruff
+      ty
     ]
     ++ checkInputs;
   preCheck = ''
     ruff check src tests
-    mypy src tests
+    # Resolve local imports against the assembled sources before the installed wheel.
+    # Empty values often mean the same as None. JSON containers have unknown
+    # element types until validated, even after narrowing with isinstance.
+    ty check --extra-search-path src --error all \
+      --ignore truthiness-test-of-none-union \
+      --ignore unsound-return \
+      src tests
   '';
   pytestFlags = [
     "--cov=${package}"
