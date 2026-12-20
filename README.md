@@ -76,6 +76,31 @@ apinix.lidarr.resources = {
 Lidarr metadata profiles accept the same named choices under
 `primaryAlbumTypes`, `secondaryAlbumTypes` and `releaseStatuses`.
 
+## Providers
+
+Use the implementation and field names from the running service's
+`/<resource>/schema` endpoint under the selected API version. Apinix
+supports download clients, indexers, notifications (`connection` on Sonarr
+v5), Prowlarr applications and library import lists where available.
+
+```nix
+apinix.radarr.resources.notification.local = {
+  implementation = "Webhook";
+  onGrab = true;
+  fields.url = "http://127.0.0.1:9000/events";
+  secretFiles.password = "/run/secrets/webhook-password";
+};
+```
+
+Only put public values in `fields`. They enter the Nix store. Supply private
+values through absolute runtime paths in `secretFiles`. The systemd unit
+loads those files as credentials. Preview needs permission to read them
+and the service's private state.
+
+Providers mask saved secrets. Apinix records keyed fingerprints of successful
+writes and reapplies credentials when the file contents or provider ID change.
+It cannot detect a change from one masked value to another on the server.
+
 ## API versions
 
 Apinix uses the schemas for the exact version of `services.<application>.package`.

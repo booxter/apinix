@@ -1,5 +1,282 @@
 {
   "resources": {
+    "downloadclient": {
+      "create": true,
+      "identity": "name",
+      "path": "/api/v3/downloadclient",
+      "pattern": ".+",
+      "provider": true,
+      "settings": {
+        "additionalProperties": false,
+        "properties": {
+          "enable": {
+            "type": "boolean"
+          },
+          "fields": {
+            "additionalProperties": true,
+            "type": "object"
+          },
+          "implementation": {
+            "type": "string"
+          },
+          "priority": {
+            "format": "int32",
+            "maximum": 2147483647,
+            "minimum": -2147483648,
+            "type": "integer"
+          },
+          "removeCompletedDownloads": {
+            "type": "boolean"
+          },
+          "removeFailedDownloads": {
+            "type": "boolean"
+          },
+          "secretFiles": {
+            "additionalProperties": {
+              "pattern": "^/",
+              "type": "string"
+            },
+            "type": "object"
+          },
+          "tags": {
+            "items": {
+              "format": "int32",
+              "maximum": 2147483647,
+              "minimum": -2147483648,
+              "type": "integer"
+            },
+            "type": "array",
+            "uniqueItems": true
+          }
+        },
+        "type": "object"
+      },
+      "template": "/api/v3/downloadclient/schema",
+      "update": true
+    },
+    "importlist": {
+      "create": true,
+      "identity": "name",
+      "path": "/api/v3/importlist",
+      "pattern": ".+",
+      "provider": true,
+      "references": {
+        "qualityProfile": "qualityprofile"
+      },
+      "settings": {
+        "additionalProperties": false,
+        "properties": {
+          "enableAuto": {
+            "type": "boolean"
+          },
+          "enabled": {
+            "type": "boolean"
+          },
+          "fields": {
+            "additionalProperties": true,
+            "type": "object"
+          },
+          "implementation": {
+            "type": "string"
+          },
+          "minimumAvailability": {
+            "enum": [
+              "tba",
+              "announced",
+              "inCinemas",
+              "released",
+              "deleted"
+            ],
+            "type": "string"
+          },
+          "monitor": {
+            "enum": [
+              "movieOnly",
+              "movieAndCollection",
+              "none"
+            ],
+            "type": "string"
+          },
+          "qualityProfile": {
+            "minLength": 1,
+            "type": "string"
+          },
+          "qualityProfileId": {
+            "format": "int32",
+            "maximum": 2147483647,
+            "minimum": -2147483648,
+            "type": "integer"
+          },
+          "rootFolderPath": {
+            "type": "string"
+          },
+          "searchOnAdd": {
+            "type": "boolean"
+          },
+          "secretFiles": {
+            "additionalProperties": {
+              "pattern": "^/",
+              "type": "string"
+            },
+            "type": "object"
+          },
+          "tags": {
+            "items": {
+              "format": "int32",
+              "maximum": 2147483647,
+              "minimum": -2147483648,
+              "type": "integer"
+            },
+            "type": "array",
+            "uniqueItems": true
+          }
+        },
+        "type": "object"
+      },
+      "template": "/api/v3/importlist/schema",
+      "update": true
+    },
+    "indexer": {
+      "create": true,
+      "identity": "name",
+      "path": "/api/v3/indexer",
+      "pattern": ".+",
+      "provider": true,
+      "settings": {
+        "additionalProperties": false,
+        "properties": {
+          "downloadClientId": {
+            "format": "int32",
+            "maximum": 2147483647,
+            "minimum": -2147483648,
+            "type": "integer"
+          },
+          "enableAutomaticSearch": {
+            "type": "boolean"
+          },
+          "enableInteractiveSearch": {
+            "type": "boolean"
+          },
+          "enableRss": {
+            "type": "boolean"
+          },
+          "fields": {
+            "additionalProperties": true,
+            "type": "object"
+          },
+          "implementation": {
+            "type": "string"
+          },
+          "priority": {
+            "format": "int32",
+            "maximum": 2147483647,
+            "minimum": -2147483648,
+            "type": "integer"
+          },
+          "secretFiles": {
+            "additionalProperties": {
+              "pattern": "^/",
+              "type": "string"
+            },
+            "type": "object"
+          },
+          "tags": {
+            "items": {
+              "format": "int32",
+              "maximum": 2147483647,
+              "minimum": -2147483648,
+              "type": "integer"
+            },
+            "type": "array",
+            "uniqueItems": true
+          }
+        },
+        "type": "object"
+      },
+      "template": "/api/v3/indexer/schema",
+      "update": true
+    },
+    "notification": {
+      "create": true,
+      "identity": "name",
+      "path": "/api/v3/notification",
+      "pattern": ".+",
+      "provider": true,
+      "settings": {
+        "additionalProperties": false,
+        "properties": {
+          "fields": {
+            "additionalProperties": true,
+            "type": "object"
+          },
+          "implementation": {
+            "type": "string"
+          },
+          "includeHealthWarnings": {
+            "type": "boolean"
+          },
+          "link": {
+            "type": "string"
+          },
+          "onApplicationUpdate": {
+            "type": "boolean"
+          },
+          "onDownload": {
+            "type": "boolean"
+          },
+          "onGrab": {
+            "type": "boolean"
+          },
+          "onHealthIssue": {
+            "type": "boolean"
+          },
+          "onHealthRestored": {
+            "type": "boolean"
+          },
+          "onManualInteractionRequired": {
+            "type": "boolean"
+          },
+          "onMovieAdded": {
+            "type": "boolean"
+          },
+          "onMovieDelete": {
+            "type": "boolean"
+          },
+          "onMovieFileDelete": {
+            "type": "boolean"
+          },
+          "onMovieFileDeleteForUpgrade": {
+            "type": "boolean"
+          },
+          "onRename": {
+            "type": "boolean"
+          },
+          "onUpgrade": {
+            "type": "boolean"
+          },
+          "secretFiles": {
+            "additionalProperties": {
+              "pattern": "^/",
+              "type": "string"
+            },
+            "type": "object"
+          },
+          "tags": {
+            "items": {
+              "format": "int32",
+              "maximum": 2147483647,
+              "minimum": -2147483648,
+              "type": "integer"
+            },
+            "type": "array",
+            "uniqueItems": true
+          }
+        },
+        "type": "object"
+      },
+      "template": "/api/v3/notification/schema",
+      "update": true
+    },
     "qualitydefinition": {
       "create": false,
       "identity": "quality.name",

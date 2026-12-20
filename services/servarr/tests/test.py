@@ -6,6 +6,8 @@ import shlex
 machine.wait_for_unit("multi-user.target")
 fixture = json.loads(machine.succeed("cat /etc/test.json"))
 name = fixture["name"]
+if machine.execute(f"systemctl is-failed --quiet apinix-{name}")[0] == 0:
+    raise RuntimeError(machine.succeed(f"journalctl -b -u apinix-{name} --no-pager"))
 urls = fixture["urls"]
 sections = fixture["sections"]
 curl = ["curl", "-fsS", "-H", f"X-Api-Key: {fixture['key']}"]
@@ -102,6 +104,15 @@ if "rootfolder" in resources:
 if "qualitydefinition" in resources:
     with subtest("update an existing quality by its stable name"):
         check_quality()
+
+with subtest("providers match their live implementation templates"):
+    for resource in fixture["providers"]:
+        (provider,) = [row for row in rows(resource) if row["name"] == "Apinix"]
+        expected = resources[resource]["Apinix"]
+        assert provider["implementation"] == expected["implementation"], resource
+        values = {field["name"]: field.get("value") for field in provider["fields"]}
+        for field, value in expected.get("fields", {}).items():
+            assert values[field] == value, (resource, field)
 
 with subtest("a second run leaves the server converged"):
     machine.succeed(apply_settings)

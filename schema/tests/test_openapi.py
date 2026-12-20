@@ -203,3 +203,22 @@ def test_profiles_use_named_choices() -> None:
     assert isinstance(fields, dict)
     assert fields["cutoff"]["type"] == "string"
     assert set(fields["items"]["items"]["properties"]) == {"name", "allowed", "minSize"}
+
+
+def test_provider_fields_are_keyed_by_name() -> None:
+    paths = collection_routes(
+        "indexer",
+        {
+            "implementation": {"type": "string"},
+            "fields": {"type": "array", "items": {"type": "object"}},
+            "tags": {"type": "array", "items": {"type": "integer"}},
+            "supportsSearch": {"type": "boolean"},
+        },
+    )
+    resource = collections(OpenAPI.model_validate(document(paths)), 1)["indexer"]
+    assert resource["template"] == "/api/v1/indexer/schema"
+    fields = resource["settings"]["properties"]
+    assert isinstance(fields, dict)
+    assert "supportsSearch" not in fields
+    assert fields["fields"]["type"] == "object"
+    assert fields["secretFiles"]["additionalProperties"]["pattern"] == "^/"

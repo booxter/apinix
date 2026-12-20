@@ -1,5 +1,247 @@
 {
   "resources": {
+    "applications": {
+      "create": true,
+      "identity": "name",
+      "path": "/api/v1/applications",
+      "pattern": ".+",
+      "provider": true,
+      "settings": {
+        "additionalProperties": false,
+        "properties": {
+          "fields": {
+            "additionalProperties": true,
+            "type": "object"
+          },
+          "implementation": {
+            "type": "string"
+          },
+          "secretFiles": {
+            "additionalProperties": {
+              "pattern": "^/",
+              "type": "string"
+            },
+            "type": "object"
+          },
+          "syncLevel": {
+            "enum": [
+              "disabled",
+              "addOnly",
+              "fullSync"
+            ],
+            "type": "string"
+          },
+          "tags": {
+            "items": {
+              "format": "int32",
+              "maximum": 2147483647,
+              "minimum": -2147483648,
+              "type": "integer"
+            },
+            "type": "array",
+            "uniqueItems": true
+          }
+        },
+        "type": "object"
+      },
+      "template": "/api/v1/applications/schema",
+      "update": true
+    },
+    "downloadclient": {
+      "create": true,
+      "identity": "name",
+      "path": "/api/v1/downloadclient",
+      "pattern": ".+",
+      "provider": true,
+      "settings": {
+        "additionalProperties": false,
+        "properties": {
+          "categories": {
+            "items": {
+              "additionalProperties": false,
+              "properties": {
+                "categories": {
+                  "items": {
+                    "format": "int32",
+                    "type": "integer"
+                  },
+                  "nullable": true,
+                  "type": "array"
+                },
+                "clientCategory": {
+                  "nullable": true,
+                  "type": "string"
+                }
+              },
+              "type": "object"
+            },
+            "type": "array"
+          },
+          "enable": {
+            "type": "boolean"
+          },
+          "fields": {
+            "additionalProperties": true,
+            "type": "object"
+          },
+          "implementation": {
+            "type": "string"
+          },
+          "priority": {
+            "format": "int32",
+            "maximum": 2147483647,
+            "minimum": -2147483648,
+            "type": "integer"
+          },
+          "secretFiles": {
+            "additionalProperties": {
+              "pattern": "^/",
+              "type": "string"
+            },
+            "type": "object"
+          },
+          "tags": {
+            "items": {
+              "format": "int32",
+              "maximum": 2147483647,
+              "minimum": -2147483648,
+              "type": "integer"
+            },
+            "type": "array",
+            "uniqueItems": true
+          }
+        },
+        "type": "object"
+      },
+      "template": "/api/v1/downloadclient/schema",
+      "update": true
+    },
+    "indexer": {
+      "create": true,
+      "identity": "name",
+      "path": "/api/v1/indexer",
+      "pattern": ".+",
+      "provider": true,
+      "settings": {
+        "additionalProperties": false,
+        "properties": {
+          "appProfileId": {
+            "format": "int32",
+            "maximum": 2147483647,
+            "minimum": -2147483648,
+            "type": "integer"
+          },
+          "downloadClientId": {
+            "format": "int32",
+            "maximum": 2147483647,
+            "minimum": -2147483648,
+            "type": "integer"
+          },
+          "enable": {
+            "type": "boolean"
+          },
+          "fields": {
+            "additionalProperties": true,
+            "type": "object"
+          },
+          "implementation": {
+            "type": "string"
+          },
+          "language": {
+            "type": "string"
+          },
+          "priority": {
+            "format": "int32",
+            "maximum": 2147483647,
+            "minimum": -2147483648,
+            "type": "integer"
+          },
+          "redirect": {
+            "type": "boolean"
+          },
+          "secretFiles": {
+            "additionalProperties": {
+              "pattern": "^/",
+              "type": "string"
+            },
+            "type": "object"
+          },
+          "tags": {
+            "items": {
+              "format": "int32",
+              "maximum": 2147483647,
+              "minimum": -2147483648,
+              "type": "integer"
+            },
+            "type": "array",
+            "uniqueItems": true
+          }
+        },
+        "type": "object"
+      },
+      "template": "/api/v1/indexer/schema",
+      "update": true
+    },
+    "notification": {
+      "create": true,
+      "identity": "name",
+      "path": "/api/v1/notification",
+      "pattern": ".+",
+      "provider": true,
+      "settings": {
+        "additionalProperties": false,
+        "properties": {
+          "fields": {
+            "additionalProperties": true,
+            "type": "object"
+          },
+          "implementation": {
+            "type": "string"
+          },
+          "includeHealthWarnings": {
+            "type": "boolean"
+          },
+          "includeManualGrabs": {
+            "type": "boolean"
+          },
+          "link": {
+            "type": "string"
+          },
+          "onApplicationUpdate": {
+            "type": "boolean"
+          },
+          "onGrab": {
+            "type": "boolean"
+          },
+          "onHealthIssue": {
+            "type": "boolean"
+          },
+          "onHealthRestored": {
+            "type": "boolean"
+          },
+          "secretFiles": {
+            "additionalProperties": {
+              "pattern": "^/",
+              "type": "string"
+            },
+            "type": "object"
+          },
+          "tags": {
+            "items": {
+              "format": "int32",
+              "maximum": 2147483647,
+              "minimum": -2147483648,
+              "type": "integer"
+            },
+            "type": "array",
+            "uniqueItems": true
+          }
+        },
+        "type": "object"
+      },
+      "template": "/api/v1/notification/schema",
+      "update": true
+    },
     "tag": {
       "create": true,
       "identity": "label",

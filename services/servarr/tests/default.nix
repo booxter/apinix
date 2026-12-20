@@ -16,31 +16,37 @@ let
     }
   ];
   cutoff = if name == "lidarr" then "Lossless" else quality;
-  resources = {
-    tag = {
-      apinix-test = { };
-      retained = { };
-    };
-  }
-  // pkgs.lib.optionalAttrs (schema.resources ? rootfolder) {
-    qualitydefinition.${quality}.title = "Apinix";
-    qualityprofile.Apinix = {
-      inherit cutoff;
-      items = choice cutoff;
-    };
-    rootfolder.${root} = pkgs.lib.optionalAttrs schema.resources.rootfolder.update {
-      name = "Music";
-      defaultMetadataProfile = "Apinix";
-      defaultQualityProfile = "Apinix";
-    };
-  }
-  // pkgs.lib.optionalAttrs (schema.resources ? metadataprofile) {
-    metadataprofile.Apinix = {
-      primaryAlbumTypes = choice "Album";
-      secondaryAlbumTypes = choice "Studio";
-      releaseStatuses = choice "Official";
-    };
+  providers = import ./providers.nix {
+    inherit (pkgs) lib;
+    inherit name schema root;
   };
+  resources =
+    providers
+    // {
+      tag = {
+        apinix-test = { };
+        retained = { };
+      };
+    }
+    // pkgs.lib.optionalAttrs (schema.resources ? rootfolder) {
+      qualitydefinition.${quality}.title = "Apinix";
+      qualityprofile.Apinix = {
+        inherit cutoff;
+        items = choice cutoff;
+      };
+      rootfolder.${root} = pkgs.lib.optionalAttrs schema.resources.rootfolder.update {
+        name = "Music";
+        defaultMetadataProfile = "Apinix";
+        defaultQualityProfile = "Apinix";
+      };
+    }
+    // pkgs.lib.optionalAttrs (schema.resources ? metadataprofile) {
+      metadataprofile.Apinix = {
+        primaryAlbumTypes = choice "Album";
+        secondaryAlbumTypes = choice "Studio";
+        releaseStatuses = choice "Official";
+      };
+    };
 in
 assert builtins.attrNames resources == builtins.attrNames schema.resources;
 pkgs.testers.runNixOSTest {
@@ -70,6 +76,7 @@ pkgs.testers.runNixOSTest {
       collections = builtins.mapAttrs (
         _: resource: "http://127.0.0.1:${toString port}${resource.path}"
       ) schema.resources;
+      providers = builtins.attrNames providers;
       urls = builtins.mapAttrs (
         _: section: "http://127.0.0.1:${toString port}${section.path}"
       ) schema.sections;

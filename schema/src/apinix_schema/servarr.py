@@ -6,6 +6,7 @@ from openapi_pydantic.v3.v3_0 import OpenAPI
 
 from .openapi import collection_model, request_model, writable_fields
 from .profiles import profile_fields
+from .providers import provider_fields
 
 
 class Section(TypedDict):
@@ -19,6 +20,7 @@ class Collection(Section):
     create: bool
     update: bool
     template: NotRequired[str]
+    provider: NotRequired[bool]
     references: NotRequired[dict[str, str]]
 
 
@@ -29,7 +31,17 @@ class Policy:
     exclude: tuple[str, ...] = ()
 
 
+PROVIDERS = (
+    "downloadclient",
+    "notification",
+    "connection",
+    "indexer",
+    "applications",
+    "importlist",
+)
+
 COLLECTIONS = {
+    **{name: Policy("name") for name in PROVIDERS},
     # Servarr stores labels in lowercase. Use the common portable alphabet.
     "tag": Policy("label", "[a-z0-9-]+"),
     # Title is editable and weight is derived from the built-in quality.
@@ -80,12 +92,16 @@ def collections(api: OpenAPI, version: int) -> dict[str, Collection]:
                 "additionalProperties": False,
             },
         )
-        if name in {"qualityprofile", "metadataprofile"}:
+        if name in PROVIDERS or name in {"qualityprofile", "metadataprofile"}:
             template = path + "/schema"
             if template not in api.paths or not api.paths[template].get:
-                raise ValueError(f"Missing profile template: {template}")
+                raise ValueError(f"Missing resource template: {template}")
             resources[name]["template"] = template
-            profile_fields(api, request_model(api, write), fields)
+            if name in PROVIDERS:
+                resources[name]["provider"] = True
+                provider_fields(api, request_model(api, write), fields)
+            else:
+                profile_fields(api, request_model(api, write), fields)
 
         for key in list(fields):
             if key.endswith("ProfileId"):
