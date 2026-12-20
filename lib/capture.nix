@@ -3,7 +3,11 @@
   lib,
   yq-go,
 }:
+let
+  generator = callPackage ../nix/ts-json-schema-generator.nix { };
+in
 {
+  compiler = "${generator}/lib/node_modules/ts-json-schema-generator/node_modules/typescript";
   # Read a bundled specification without starting the application.
   yaml = file: ''
     ${lib.getExe yq-go} -o=json '.' ${lib.escapeShellArg file} > openapi.json
@@ -16,9 +20,6 @@
       symbol,
       output ? "settings.json",
     }:
-    let
-      generator = callPackage ../nix/ts-json-schema-generator.nix { };
-    in
     ''
       ${lib.getExe generator} \
         --path ${lib.escapeShellArg "${src}/${file}"} \

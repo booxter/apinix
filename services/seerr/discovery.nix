@@ -35,7 +35,7 @@ runCommand "seerr-upstream-${seerr.version}" { } ''
   ${model "interfaces/api/userSettingsInterfaces" "UserSettingsNotificationsResponse"}
   ${model "constants/discover" "DiscoverSliderType"}
   ${nodejs}/bin/node ${./inputs.cjs} ${seerr.src}/server \
-    ${generator}/lib/node_modules/ts-json-schema-generator/node_modules/typescript
+    ${capture.compiler}
   ${nodejs}/bin/node "$TMPDIR/validator.cjs" ${seerr}/share/node_modules/zod > models/blocklistAdd.json
   ${generator}/bin/ts-json-schema-generator --path "$TMPDIR/inputs.ts" \
     --type '*' --no-type-check --no-ref-encode --out models/inputs.json
