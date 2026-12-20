@@ -129,3 +129,36 @@ def test_incomplete_or_duplicate_identity_fails_before_writes() -> None:
         with pytest.raises(ValueError, match="identity"):
             plan_collections([link])
         assert not link.records
+
+
+def test_nested_references_follow_new_and_existing_entries() -> None:
+    people = directory("people", {"amy": {}})
+    people.records["external"] = {"slug": "sam", "uid": "external"}
+    rules = {
+        key: {"implementation": "Owner", "fields": {"value": value}}
+        for key, value in [("primary", "amy"), ("backup", "sam"), ("numeric", 4)]
+    }
+    model = load_collection(
+        "teams",
+        {
+            "identity": "slug",
+            "pattern": ".+",
+            "path": "/teams",
+            "settings": {"type": "object"},
+            "create": True,
+            "implementationGroup": "rules",
+            "implementations": {"Owner": {"value": {"reference": "people"}}},
+        },
+        {"ops": {"rules": rules}},
+    )
+    teams = Directory(model, {})
+    plans = plan_collections([teams, people])
+    assert teams.records == {}
+    for plan in plans:
+        plan.apply()
+    actual = teams.records["uid-0"]["rules"]
+    assert isinstance(actual, dict)
+    assert actual["primary"]["fields"]["value"] == "uid-1"
+    assert actual["backup"]["fields"]["value"] == "external"
+    assert actual["numeric"]["fields"]["value"] == 4
+    assert not any(plan.changes for plan in plan_collections([teams, people]))

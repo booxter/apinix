@@ -24,6 +24,15 @@ class Reference:
 
 
 @dataclass(frozen=True)
+class FieldReference:
+    group: str
+    member: str
+    field: str
+    resource: str
+    name: str
+
+
+@dataclass(frozen=True)
 class Collection:
     name: str
     path: str
@@ -33,6 +42,7 @@ class Collection:
     update: bool
     template: str | None
     references: dict[str, Reference]
+    nested: dict[str, list[FieldReference]]
     requires: dict[str, str]
     after: set[str]
     kind: str | None
@@ -43,6 +53,7 @@ class Collection:
         targets = {
             ref.resource for key, ref in self.references.items() if key in fields
         }
+        targets.update(ref.resource for refs in self.nested.values() for ref in refs)
         return targets | {self.requires[key] for key in fields & self.requires.keys()}
 
 
@@ -78,6 +89,31 @@ def load_reference(value: object) -> Reference:
     ):
         raise TypeError("Expected a reference with resource, field and cardinality")
     return Reference(resource, field, many)
+
+
+def nested_references(
+    definition: Settings, entries: dict[str, Settings]
+) -> dict[str, list[FieldReference]]:
+    """Only declared names create dependencies. Numeric IDs pass through."""
+    result: dict[str, list[FieldReference]] = {}
+    group = definition.get("implementationGroup")
+    if not isinstance(group, str):
+        return result
+
+    templates = mapping(definition["implementations"], "implementations")
+    for key, entry in entries.items():
+        for member, raw in mapping(entry.get(group, {}), group).items():
+            item = mapping(raw, member)
+            template = mapping(
+                templates.get(str(item.get("implementation")), {}), member
+            )
+            for field, value in mapping(item.get("fields", {}), member).items():
+                target = mapping(template.get(field, {}), field).get("reference")
+                if isinstance(target, str) and isinstance(value, str):
+                    result.setdefault(key, []).append(
+                        FieldReference(group, member, field, target, value)
+                    )
+    return result
 
 
 def load_collection(name: str, definition: Settings, value: object) -> Collection:
@@ -125,6 +161,7 @@ def load_collection(name: str, definition: Settings, value: object) -> Collectio
         if "template" in definition
         else None,
         references=references,
+        nested=nested_references(definition, entries),
         requires=requires,
         after=set(after),
         kind=kind,

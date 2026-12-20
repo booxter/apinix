@@ -1,4 +1,5 @@
 from collections.abc import Callable, Iterable
+from copy import deepcopy
 from dataclasses import dataclass
 from graphlib import TopologicalSorter
 from typing import Protocol
@@ -6,7 +7,7 @@ from typing import Protocol
 from .client import MissingResource, retry_read
 from .manifest import Collection
 from .reconcile import Settings, differences
-from .records import indexed, rows
+from .records import indexed, mapping, rows
 
 type Identifier = int | str
 
@@ -140,6 +141,15 @@ class Plan:
     ) -> Settings:
         model = self.resource.model
         desired = resolve_references(model, model.entries[key], lookup)
+        # Re-resolve after dependencies have been created. Preview placeholders
+        # must never replace the names in the original declaration.
+        if key in model.nested:
+            desired = deepcopy(desired)
+            for ref in model.nested[key]:
+                members = mapping(desired[ref.group], ref.group)
+                member = mapping(members[ref.member], ref.member)
+                fields = mapping(member["fields"], ref.member)
+                fields[ref.field] = lookup(ref.resource, ref.name)
         if row is not None and isinstance(model.identity, list):
             for field in model.identity:
                 desired.pop(field)
