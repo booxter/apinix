@@ -58,7 +58,7 @@ let
 
   # Adapter commands depend on the runtime extra. Keep them out of discovery.
   commands =
-    component: mainProgram: extra:
+    component: mainProgram: extra: excluded:
     let
       link = name: {
         name = "bin/${name}";
@@ -67,12 +67,17 @@ let
     in
     (linkFarm mainProgram (map link ([ mainProgram ] ++ extra))).overrideAttrs {
       meta = { inherit mainProgram; };
+      disallowedRequisites = excluded;
     };
 in
 {
-  inherit adapters environments;
-  runtime = commands "runtime" "apinix" scripts;
-  schema = commands "schema" "apinix-schema" [ ];
+  inherit environments;
+  runtime = commands "runtime" "apinix" scripts [
+    schema
+    py.pydantic
+    py.openapi-pydantic
+  ];
+  schema = commands "schema" "apinix-schema" [ ] [ runtime ];
   development = python3.withPackages (
     _:
     [

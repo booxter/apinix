@@ -45,6 +45,20 @@ let
       '';
 in
 {
+  python-environments = pkgs.runCommand "check-apinix-environments" { } ''
+    ${lib.concatMapStringsSep "\n"
+      (component: ''
+        ${lib.getExe python.${component}} --help
+        ${python.environments.${component}}/bin/python ${./tests/environment.py} \
+          ${component} ${lib.escapeShellArgs families}
+      '')
+      [
+        "runtime"
+        "schema"
+      ]
+    }
+    touch "$out"
+  '';
   runtime-coverage = coverage "runtime" "apinix" "schema";
   schema-coverage = coverage "schema" "apinix_schema" "runtime";
 }
