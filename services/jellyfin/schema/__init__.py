@@ -2,67 +2,19 @@ import json
 from collections.abc import Iterator
 from pathlib import Path
 
-from openapi_pydantic.v3.v3_0 import OpenAPI, Reference, Schema
+from openapi_pydantic.v3.v3_0 import OpenAPI
 
 from ..model import Collection, Section
 from ..model import Reference as Link
-from ..openapi import normalize, request_schema, resolve
+from ..openapi import RequestFields
 from ..validation import validate
 from .server import discover
 
-
-def field(api: OpenAPI, definition: Schema | Reference) -> dict[str, object]:
-    model = resolve(api, definition)
-    if model.allOf:
-        # Swashbuckle wraps a referenced type to attach a field description.
-        (base,) = model.allOf
-        result = field(api, base)
-        if model.description:
-            result["description"] = model.description
-        return result
-
-    result = normalize(model)
-    if model.properties:
-        result["additionalProperties"] = False
-        properties: dict[str, object] = {}
-        for name, child in model.properties.items():
-            if resolve(api, child).readOnly:
-                continue
-            if name in {"ConnectionString", "CertificatePassword", "Password"}:
-                properties[name + "File"] = {
-                    "type": "string",
-                    "pattern": "^/",
-                    "secretFor": name,
-                    "description": f"Absolute path to a file containing {name}.",
-                }
-            else:
-                properties[name] = field(api, child)
-        if model.required:
-            result["required"] = [
-                key if key in properties else key + "File" for key in model.required
-            ]
-        result["properties"] = properties
-    if isinstance(model.items, (Schema, Reference)):
-        result["items"] = field(api, model.items)
-    return result
-
-
-def component(api: OpenAPI, name: str) -> dict[str, object]:
-    return field(
-        api, Reference.model_validate({"$ref": f"#/components/schemas/{name}"})
-    )
+SECRETS = frozenset({"ConnectionString", "CertificatePassword", "Password"})
 
 
 def posted(api: OpenAPI, path: str) -> dict[str, object]:
-    operation = api.paths[path].post
-    if not operation:
-        raise ValueError(f"{path}: missing POST")
-    body = request_schema(api, operation)
-    # Required fields belong to the complete POST body. A declaration only
-    # supplies the properties to overlay on the live object.
-    result = field(api, body)
-    result.pop("required", None)
-    return result
+    return RequestFields(api, SECRETS).posted(path)
 
 
 def sections(api: OpenAPI, stores: dict[str, str]) -> dict[str, Section]:
@@ -76,7 +28,7 @@ def sections(api: OpenAPI, stores: dict[str, str]) -> dict[str, Section]:
         # Branding uses a dedicated DTO to protect the splash screen path.
         if name == "branding":
             continue
-        settings = component(api, model)
+        settings = RequestFields(api, SECRETS).component(model)
         settings.pop("required", None)
         path = f"{root}/{name}"
         result[name] = {
@@ -135,7 +87,9 @@ def libraries(api: OpenAPI) -> Collection:
     result = collection(
         path,
         {
-            "collectionType": component(api, "CollectionTypeOptions")
+            "collectionType": RequestFields(api, SECRETS).component(
+                "CollectionTypeOptions"
+            )
             | {"wire": "CollectionType", "immutable": True},
             "libraryOptions": object_schema(properties["LibraryOptions"])
             | {"wire": "LibraryOptions", "lists": {"TypeOptions": "Type"}},

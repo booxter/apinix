@@ -1,3 +1,6 @@
+from collections.abc import Iterator
+from dataclasses import dataclass
+
 from openapi_pydantic.v3.v3_0 import (
     DataType,
     OpenAPI,
@@ -71,15 +74,22 @@ def normalize(field: Schema) -> dict[str, object]:
     return result
 
 
-def writable_fields(api: OpenAPI, operation: Operation) -> dict[str, dict[str, object]]:
-    model = request_model(api, operation)
-    properties = {}
+def writable_properties(
+    api: OpenAPI, model: Schema
+) -> Iterator[tuple[str, Schema | Reference]]:
     for name, definition in (model.properties or {}).items():
         field = resolve(api, definition)
         if not field.readOnly:
-            properties[name] = normalize(field)
+            yield name, definition
 
-    return properties
+
+def writable_fields(api: OpenAPI, operation: Operation) -> dict[str, dict[str, object]]:
+    model = request_model(api, operation)
+    # Recursive models need adapter projections before expanding their references.
+    return {
+        name: normalize(resolve(api, field))
+        for name, field in writable_properties(api, model)
+    }
 
 
 def inline_references(
@@ -99,3 +109,64 @@ def inline_references(
         return inline_references(api, normalize(model), (*parents, ref))
 
     return {key: inline_references(api, item, parents) for key, item in value.items()}
+
+
+@dataclass(frozen=True)
+class RequestFields:
+    api: OpenAPI
+    secrets: frozenset[str] = frozenset()
+
+    def field(
+        self, definition: Schema | Reference, parents: tuple[str, ...] = ()
+    ) -> dict[str, object]:
+        if isinstance(definition, Reference):
+            if definition.ref in parents:
+                raise ValueError(f"Recursive settings schema: {definition.ref}")
+            parents = (*parents, definition.ref)
+        model = resolve(self.api, definition)
+        if model.allOf:
+            # Swashbuckle wraps a reference to attach a field description.
+            (base,) = model.allOf
+            result = self.field(base, parents)
+            if model.description:
+                result["description"] = model.description
+            return result
+
+        result = normalize(model)
+        if model.properties:
+            result["additionalProperties"] = False
+            properties: dict[str, object] = {}
+            for name, child in writable_properties(self.api, model):
+                if name in self.secrets:
+                    properties[name + "File"] = {
+                        "type": "string",
+                        "pattern": "^/",
+                        "secretFor": name,
+                        "description": f"Absolute path to a file containing {name}.",
+                    }
+                else:
+                    properties[name] = self.field(child, parents)
+            if model.required:
+                result["required"] = [
+                    key + "File" if key in self.secrets else key
+                    for key in model.required
+                    if key in properties or key + "File" in properties
+                ]
+            result["properties"] = properties
+        if isinstance(model.items, (Schema, Reference)):
+            result["items"] = self.field(model.items, parents)
+        return result
+
+    def component(self, name: str) -> dict[str, object]:
+        return self.field(
+            Reference.model_validate({"$ref": f"#/components/schemas/{name}"})
+        )
+
+    def posted(self, path: str) -> dict[str, object]:
+        operation = self.api.paths[path].post
+        if not operation:
+            raise ValueError(f"{path}: missing POST")
+        # Only the complete request needs every required field.
+        result = self.field(request_schema(self.api, operation))
+        result.pop("required", None)
+        return result
