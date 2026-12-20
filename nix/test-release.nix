@@ -16,6 +16,12 @@ let
       (throw "Duplicate application ${service}")
       (builtins.attrValues (import ../services).configured);
 
+  schema = (family.schemas pkgs pkgs).${service};
+  verify = import ./check-capture.nix {
+    inherit version;
+    inherit (schema.upstream) directory;
+    capture = schema.upstream.capture servicePkgs;
+  };
   checks = family.checks {
     inherit pkgs service servicePkgs;
     module = {
@@ -26,4 +32,7 @@ let
   selected = lib.filterAttrs (name: _: name == service || lib.hasPrefix "${service}-" name) checks;
 in
 assert lib.assertMsg (selected != { }) "No integration tests for ${service} ${version}";
-pkgs.linkFarm "test-${service}-${version}" selected
+pkgs.runCommand "test-${service}-${version}" { tests = builtins.attrValues selected; } ''
+  ${verify}
+  touch "$out"
+''

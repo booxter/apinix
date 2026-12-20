@@ -50,20 +50,25 @@ let
     '';
   checkUpstream =
     schema:
+    import ./check-capture.nix {
+      capture = schema.upstream.package;
+      inherit (schema.upstream) directory;
+      version = schema.packageVersion;
+    };
+  inherit (import ./release-pins.nix { inherit pkgs; }) pins;
+  matches =
+    name: schema:
     let
-      inherit (schema) upstream;
-      # A distinct derivation starts another server with fresh state.
-      repeat = upstream.package.overrideAttrs (old: {
-        name = "${old.name}-repeat";
-      });
+      pinned = builtins.attrNames pins.${name};
     in
-    ''
-      diff -qr ${upstream.package} ${repeat}
-      diff -qr ${
-        ../. + "/${upstream.directory}"
-      }/${schema.packageVersion} ${upstream.package}/${schema.packageVersion}
-    '';
+    pkgs.lib.assertMsg (
+      pinned == builtins.sort builtins.lessThan schema.versions
+    ) "Pinned releases and upstream captures differ for ${name}";
 in
+assert pkgs.lib.assertMsg (
+  builtins.attrNames pins == builtins.attrNames schemas
+) "Pinned applications and registered applications differ";
+assert builtins.all (name: matches name schemas.${name}) (builtins.attrNames schemas);
 {
   inherit lint;
   releases = import ./tests/releases.nix { inherit pkgs; };
