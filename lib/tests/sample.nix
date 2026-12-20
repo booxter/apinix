@@ -2,7 +2,9 @@ let
   values = import ./values.nix;
   sample =
     field:
-    if field == true || !(field ? type) then
+    if field ? enum then
+      builtins.head field.enum
+    else if field == true || !(field ? type) then
       "sample"
     else if field ? selectOptions then
       (builtins.head field.selectOptions).value
