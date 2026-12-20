@@ -222,3 +222,24 @@ def test_provider_fields_are_keyed_by_name() -> None:
     assert "supportsSearch" not in fields
     assert fields["fields"]["type"] == "object"
     assert fields["secretFiles"]["additionalProperties"]["pattern"] == "^/"
+
+
+def test_format_choices_and_scores() -> None:
+    item = {
+        "type": "object",
+        "properties": {
+            "implementation": {"type": "string"},
+            "negate": {"type": "boolean"},
+            "score": {"type": "integer", "format": "int32"},
+        },
+    }
+    array = {"type": "array", "items": item}
+    paths = collection_routes("customformat", {"specifications": array})
+    paths.update(collection_routes("qualityprofile", {"formatItems": array}))
+    resources = collections(OpenAPI.model_validate(document(paths)), 1)
+    formats = resources["customformat"]["settings"]["properties"]
+    profiles = resources["qualityprofile"]["settings"]["properties"]
+    assert isinstance(formats, dict) and isinstance(profiles, dict)
+    rules = formats["specifications"]["additionalProperties"]
+    assert set(rules["properties"]) == {"implementation", "negate", "fields"}
+    assert profiles["scores"]["additionalProperties"]["type"] == "integer"

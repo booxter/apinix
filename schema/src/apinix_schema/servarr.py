@@ -4,6 +4,7 @@ from typing import NotRequired, TypedDict
 
 from openapi_pydantic.v3.v3_0 import OpenAPI
 
+from .formats import format_specifications, scores
 from .openapi import collection_model, request_model, writable_fields
 from .profiles import profile_fields
 from .providers import provider_fields
@@ -46,7 +47,8 @@ COLLECTIONS = {
     "tag": Policy("label", "[a-z0-9-]+"),
     # Title is editable and weight is derived from the built-in quality.
     "qualitydefinition": Policy("quality.name", exclude=("quality", "weight")),
-    "qualityprofile": Policy("name", exclude=("formatItems",)),
+    "qualityprofile": Policy("name"),
+    "customformat": Policy("name"),
     "metadataprofile": Policy("name"),
     "rootfolder": Policy(
         "path",
@@ -92,16 +94,26 @@ def collections(api: OpenAPI, version: int) -> dict[str, Collection]:
                 "additionalProperties": False,
             },
         )
-        if name in PROVIDERS or name in {"qualityprofile", "metadataprofile"}:
+        if name in PROVIDERS or name in {
+            "qualityprofile",
+            "metadataprofile",
+            "customformat",
+        }:
             template = path + "/schema"
             if template not in api.paths or not api.paths[template].get:
                 raise ValueError(f"Missing resource template: {template}")
             resources[name]["template"] = template
-            if name in PROVIDERS:
+            model = request_model(api, write)
+            if name == "customformat":
+                fields["specifications"] = format_specifications(api, model)
+            elif name in PROVIDERS:
                 resources[name]["provider"] = True
-                provider_fields(api, request_model(api, write), fields)
+                provider_fields(api, model, fields)
             else:
-                profile_fields(api, request_model(api, write), fields)
+                profile_fields(api, model, fields)
+                if "formatItems" in fields:
+                    del fields["formatItems"]
+                    fields["scores"] = scores(api, model)
 
         for key in list(fields):
             if key.endswith("ProfileId"):

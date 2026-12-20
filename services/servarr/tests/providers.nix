@@ -11,7 +11,7 @@ let
   webhook = {
     implementation = "Webhook";
     fields.url = url;
-    secretFiles.password = credential;
+    secretFiles.password = "/run/apinix-password";
   };
   fixtures = {
     notification = webhook;

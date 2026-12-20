@@ -1,5 +1,6 @@
-from openapi_pydantic.v3.v3_0 import OpenAPI, Reference, Schema
+from openapi_pydantic.v3.v3_0 import OpenAPI, Schema
 
+from .formats import item_schema
 from .openapi import normalize, resolve
 
 
@@ -10,10 +11,7 @@ def profile_fields(
     for key in ("items", "primaryAlbumTypes", "secondaryAlbumTypes", "releaseStatuses"):
         if key not in fields:
             continue
-        array = resolve(api, (model.properties or {})[key])
-        if not isinstance(array.items, (Schema, Reference)):
-            raise TypeError(f"{key}: expected profile choices")
-        item = resolve(api, array.items)
+        item = item_schema(api, model, key)
         properties: dict[str, object] = {"name": {"type": "string", "minLength": 1}}
         for name, definition in (item.properties or {}).items():
             if name not in {

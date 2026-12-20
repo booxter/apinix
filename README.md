@@ -76,6 +76,22 @@ apinix.lidarr.resources = {
 Lidarr metadata profiles accept the same named choices under
 `primaryAlbumTypes`, `secondaryAlbumTypes` and `releaseStatuses`.
 
+## Custom formats
+
+Declare specifications by name. Use the implementation and fields from
+`customformat/schema`. A profile can score an existing format or one
+declared alongside it. Unspecified rules and scores are preserved.
+
+```nix
+apinix.radarr.resources = {
+  customformat.Preferred.specifications.Title = {
+    implementation = "ReleaseTitleSpecification";
+    fields.value = "REMASTERED";
+  };
+  qualityprofile.Any.scores.Preferred = 42;
+};
+```
+
 ## Providers
 
 Use the implementation and field names from the running service's

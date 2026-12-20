@@ -39,6 +39,14 @@ def check_quality():
         if (item.get("quality") or item)["id"] == profile["cutoff"]
     ]
     assert selected["allowed"], selected
+    (custom,) = [
+        entry for entry in rows("customformat") if entry["name"] == "Preferred"
+    ]
+    (score,) = [
+        item for item in profile["formatItems"] if item["format"] == custom["id"]
+    ]
+    assert score["score"] == 42, score
+    return profile
 
 
 def check_root():
@@ -93,17 +101,10 @@ with subtest("boot creates declared tags"):
 if "rootfolder" in resources:
     with subtest("root folder exists and is writable"):
         root = check_root()
-        if "name" in root:
-            target = f"{collections['rootfolder']}/{root['id']}"
-            body = json.dumps(root | {"name": "Other"})
-            machine.succeed(shlex.join([*curl, "-X", "PUT", "--json", body, target]))
-            assert "Would update rootfolder." in machine.succeed(preview)
-            machine.succeed(apply_settings)
-            assert check_root()["id"] == root["id"]
 
 if "qualitydefinition" in resources:
     with subtest("update an existing quality by its stable name"):
-        check_quality()
+        profile = check_quality()
 
 with subtest("providers match their live implementation templates"):
     for resource in fixture["providers"]:
@@ -121,7 +122,35 @@ with subtest("a second run leaves the server converged"):
     for section in sections:
         assert read(section) == initial[section]
 
-with subtest("preview reports drift across sections without writing"):
+with subtest("preview reports all drift without writing"):
+    expected_changes = {
+        f"{section}.{field}"
+        for section, test in sections.items()
+        for field in test["drift"]
+    }
+    if "rootfolder" in resources and "name" in root:
+        target = f"{collections['rootfolder']}/{root['id']}"
+        body = json.dumps(root | {"name": "Other"})
+        machine.succeed(shlex.join([*curl, "-X", "PUT", "--json", body, target]))
+        expected_changes.add(f"rootfolder.{root['path']}")
+
+    if "qualityprofile" in resources:
+        (score,) = [
+            item for item in profile["formatItems"] if item["name"] == "Preferred"
+        ]
+        score["score"] = 3
+        target = f"{collections['qualityprofile']}/{profile['id']}"
+        machine.succeed(
+            shlex.join([*curl, "-X", "PUT", "--json", json.dumps(profile), target])
+        )
+        expected_changes.add("qualityprofile.Apinix")
+
+    # Change only the runtime file. The server masks this provider field.
+    webhook = "connection" if "connection" in resources else "notification"
+    password = resources[webhook]["Apinix"]["secretFiles"]["password"]
+    machine.succeed(shlex.join(["install", "-m", "0600", "/etc/hostname", password]))
+    expected_changes.add(f"{webhook}.Apinix")
+
     drifted = {}
     for section, test in sections.items():
         update(section, test["drift"])
@@ -129,16 +158,20 @@ with subtest("preview reports drift across sections without writing"):
 
     report = machine.succeed(preview)
     assert report.startswith("Would update "), report
-    assert set(report.removeprefix("Would update ").strip().split(", ")) == {
-        f"{section}.{field}"
-        for section, test in sections.items()
-        for field in test["drift"]
-    }
+    assert (
+        set(report.removeprefix("Would update ").strip().split(", "))
+        == expected_changes
+    ), report
+    assert machine.succeed(preview) == report
     for section in sections:
         assert read(section) == drifted[section], section
 
 with subtest("reconciliation preserves unmanaged fields"):
     machine.succeed(apply_settings)
+    if "rootfolder" in resources:
+        assert check_root()["id"] == root["id"]
+    if "qualityprofile" in resources:
+        check_quality()
     for section, test in sections.items():
         check(section, drifted[section] | test["managed"])
     assert machine.succeed(preview).strip() == "No changes"

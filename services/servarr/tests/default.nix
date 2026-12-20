@@ -30,7 +30,12 @@ let
     }
     // pkgs.lib.optionalAttrs (schema.resources ? rootfolder) {
       qualitydefinition.${quality}.title = "Apinix";
+      customformat.Preferred.specifications.Title = {
+        implementation = "ReleaseTitleSpecification";
+        fields.value = "apinix";
+      };
       qualityprofile.Apinix = {
+        scores.Preferred = 42;
         inherit cutoff;
         items = choice cutoff;
       };
@@ -53,7 +58,10 @@ pkgs.testers.runNixOSTest {
   name = "apinix-${name}-v${toString apiVersion}";
   containers.machine = {
     imports = [ module ];
-    systemd.tmpfiles.rules = pkgs.lib.optional (resources ? rootfolder) "d ${root} 0755 ${name} - -";
+    systemd.tmpfiles.rules = [
+      "C /run/apinix-password 0600 root root - /etc/machine-id"
+    ]
+    ++ pkgs.lib.optional (resources ? rootfolder) "d ${root} 0755 ${name} - -";
     services.${name} = {
       enable = true;
       settings.auth.apiKey = key;

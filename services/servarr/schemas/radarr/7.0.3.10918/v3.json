@@ -1,5 +1,44 @@
 {
   "resources": {
+    "customformat": {
+      "create": true,
+      "identity": "name",
+      "path": "/api/v3/customformat",
+      "pattern": ".+",
+      "settings": {
+        "additionalProperties": false,
+        "properties": {
+          "includeCustomFormatWhenRenaming": {
+            "type": "boolean"
+          },
+          "specifications": {
+            "additionalProperties": {
+              "additionalProperties": false,
+              "properties": {
+                "fields": {
+                  "additionalProperties": true,
+                  "type": "object"
+                },
+                "implementation": {
+                  "type": "string"
+                },
+                "negate": {
+                  "type": "boolean"
+                },
+                "required": {
+                  "type": "boolean"
+                }
+              },
+              "type": "object"
+            },
+            "type": "object"
+          }
+        },
+        "type": "object"
+      },
+      "template": "/api/v3/customformat/schema",
+      "update": true
+    },
     "downloadclient": {
       "create": true,
       "identity": "name",
@@ -368,6 +407,15 @@
             "maximum": 2147483647,
             "minimum": -2147483648,
             "type": "integer"
+          },
+          "scores": {
+            "additionalProperties": {
+              "format": "int32",
+              "maximum": 2147483647,
+              "minimum": -2147483648,
+              "type": "integer"
+            },
+            "type": "object"
           },
           "upgradeAllowed": {
             "type": "boolean"
