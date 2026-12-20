@@ -41,28 +41,39 @@ pkgs.testers.runNixOSTest {
     apinix.jellyfin = {
       enable = true;
       apiKeyFile = "/run/jellyfin-key";
-      resources.users.alice = {
-        passwordFile = "/run/alice";
-        policy = {
-          EnableAllFolders = false;
-          enabledFolderNames = [ "Movies" ];
+      resources = {
+        apiKeys.Example = { };
+        devices.test.CustomName = "Test machine";
+        scheduledTasks.DeleteCacheFiles.triggers = [
+          {
+            Type = "DailyTrigger";
+            TimeOfDayTicks = 108000000000;
+          }
+        ];
+        users.alice = {
+          displayPreferences.Apinix.usersettings.ShowSidebar = true;
+          passwordFile = "/run/alice";
+          policy = {
+            EnableAllFolders = false;
+            enabledFolderNames = [ "Movies" ];
+          };
+          configuration = {
+            orderedViewNames = [ "Movies" ];
+            AudioLanguagePreference = "eng";
+          };
         };
-        configuration = {
-          orderedViewNames = [ "Movies" ];
-          AudioLanguagePreference = "eng";
-        };
-      };
-      resources.libraries.Movies = {
-        collectionType = "movies";
-        libraryOptions = {
-          PathInfos = [ { Path = "/srv/movies"; } ];
-          EnableRealtimeMonitor = false;
-          TypeOptions = [
-            {
-              Type = "Movie";
-              MetadataFetchers = [ "TheMovieDb" ];
-            }
-          ];
+        libraries.Movies = {
+          collectionType = "movies";
+          libraryOptions = {
+            PathInfos = [ { Path = "/srv/movies"; } ];
+            EnableRealtimeMonitor = false;
+            TypeOptions = [
+              {
+                Type = "Movie";
+                MetadataFetchers = [ "TheMovieDb" ];
+              }
+            ];
+          };
         };
       };
       settings = (builtins.mapAttrs (_: section: section.managed) sections) // {

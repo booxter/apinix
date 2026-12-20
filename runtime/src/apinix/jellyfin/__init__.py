@@ -1,17 +1,22 @@
+from collections.abc import Callable
 from dataclasses import dataclass
 from pathlib import Path
 
 import httpx
 
 from ..client import connect, retry_read
-from ..collections import apply_plans, plan_collections
-from ..manifest import Manifest, Section
+from ..collections import CollectionResource, apply_plans, plan_collections
+from ..manifest import Collection, Manifest, Section
 from ..reconcile import Settings, reconcile
 from ..records import mapping
 from .libraries import Libraries
+from .resources import ApiKeys, Devices, ScheduledTasks
 from .users import Users
 
-COLLECTIONS: dict[str, type[Libraries] | type[Users]] = {
+COLLECTIONS: dict[str, Callable[[httpx.Client, Collection], CollectionResource]] = {
+    "apiKeys": ApiKeys,
+    "devices": Devices,
+    "scheduledTasks": ScheduledTasks,
     "libraries": Libraries,
     "users": Users,
 }

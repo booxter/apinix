@@ -82,3 +82,52 @@ def test_new_user_preserves_server_defaults(
     url = httpserver.url_for("/")
     assert run(url, model, "key", False, None) == ([], ["users.alice"])
     assert run(url, model, "key", True, None) == ([], [])
+
+
+def test_preview_server_resources(httpserver: HTTPServer) -> None:
+    resource = {
+        "pattern": ".+",
+        "create": True,
+        "update": True,
+        "settings": {"type": "object"},
+    }
+    tasks = load_collection(
+        "scheduledTasks",
+        resource | {"identity": "Key", "path": "/tasks"},
+        {"Scan": {"triggers": [{"Type": "DailyTrigger", "TimeOfDayTicks": 0}]}},
+    )
+    devices = load_collection(
+        "devices",
+        resource | {"identity": "DeviceId", "path": "/devices"},
+        {"tv": {"CustomName": "Bedroom"}},
+    )
+    keys = load_collection(
+        "apiKeys", resource | {"identity": "AppName", "path": "/keys"}, {"Client": {}}
+    )
+    httpserver.expect_request("/tasks").respond_with_json(
+        [{"Id": "1", "Key": "Scan", "Triggers": []}]
+    )
+    httpserver.expect_request("/devices").respond_with_data(status=404)
+    httpserver.expect_request("/keys").respond_with_json({"Items": []})
+    manifest = Manifest([], [tasks, devices, keys])
+    changes, created = run(httpserver.url_for("/"), manifest, "key", True, None)
+    assert changes == ["scheduledTasks.Scan"]
+    assert set(created) == {"devices.tv", "apiKeys.Client"}
+    assert all(request.method == "GET" for request, _ in httpserver.log)
+
+
+@pytest.mark.parametrize("kind", ["DailyTrigger", "IntervalTrigger", "WeeklyTrigger"])
+def test_incomplete_trigger(httpserver: HTTPServer, kind: str) -> None:
+    tasks = load_collection(
+        "scheduledTasks",
+        {
+            "pattern": ".+",
+            "identity": "Key",
+            "path": "/tasks",
+            "settings": {"type": "object"},
+        },
+        {"Scan": {"triggers": [{"Type": kind}]}},
+    )
+    httpserver.expect_request("/tasks").respond_with_json([{"Id": "1", "Key": "Scan"}])
+    with pytest.raises(ValueError, match="missing"):
+        run(httpserver.url_for("/"), Manifest([], [tasks]), "key", False, None)

@@ -56,6 +56,8 @@ password_file.write_text(password)
 report = preview()
 assert "users.alice" in report and password not in report
 assert not any(user["Name"] == "alice" for user in api("/Users"))
+assert "scheduledTasks.DeleteCacheFiles" in report
+assert "apiKeys.Example" in report
 assert certificate not in report
 assert "libraries.Movies" in report
 assert not api("/Library/VirtualFolders")
@@ -99,7 +101,16 @@ def alice():
     return next(user for user in api("/Users") if user["Name"] == "alice")
 
 
+assert api("/Devices/Options?id=test")["CustomName"] == "Test machine"
+assert any(key["AppName"] == "Example" for key in api("/Auth/Keys")["Items"])
+task = next(
+    task for task in api("/ScheduledTasks") if task["Key"] == "DeleteCacheFiles"
+)
+assert task["Triggers"] == [{"Type": "DailyTrigger", "TimeOfDayTicks": 108000000000}]
 user = alice()
+assert api(f"/DisplayPreferences/usersettings?client=Apinix&userId={user['Id']}")[
+    "ShowSidebar"
+]
 assert not user["Policy"]["EnableAllFolders"]
 assert user["Policy"]["EnabledFolders"] == [folder["ItemId"]]
 assert user["Configuration"]["OrderedViews"] == [folder["ItemId"]]
