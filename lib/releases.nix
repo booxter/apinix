@@ -4,6 +4,7 @@
   discover,
 }:
 let
+  upstreamDirectory = name: "services/${family}/upstream/${name}";
   directory = name: "services/${family}/schemas/${name}";
 in
 {
@@ -11,13 +12,26 @@ in
     pkgs:
     builtins.mapAttrs (
       name: policy:
-      pkgs.callPackage ./versions.nix { } (
-        policy
-        // {
-          directory = ../. + "/${directory name}";
-          packageVersion = pkgs.${name}.version;
-        }
-      )
+      let
+        packageVersion = pkgs.${name}.version;
+        release = pkgs.callPackage ./versions.nix { } (
+          policy
+          // {
+            directory = ../. + "/${directory name}";
+            inherit packageVersion;
+          }
+        );
+      in
+      release
+      // {
+        inherit family;
+        openapiFile =
+          version:
+          ../.
+          + "/${upstreamDirectory name}/${packageVersion}"
+          + pkgs.lib.optionalString (version != null) "/v${toString version}"
+          + "/openapi.json";
+      }
     ) applications;
 
   schemas =
@@ -27,7 +41,7 @@ in
       let
         version = pkgs.${name}.version;
         upstream = {
-          directory = "services/${family}/upstream/${name}";
+          directory = upstreamDirectory name;
           package = discover discoveryPkgs name;
         };
         translate =

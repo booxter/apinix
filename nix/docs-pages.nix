@@ -6,9 +6,6 @@
 let
   inherit (pkgs) lib;
   inventory = import ./options-doc.nix { inherit pkgs module services; };
-  families = lib.concatMapAttrs (
-    family: service: builtins.mapAttrs (_: _: family) (service.releases pkgs)
-  ) services;
   render = import ./reference.nix lib;
   title = lib.strings.toSentenceCase;
   servicePath = name: "services/${name}.md";
@@ -19,7 +16,7 @@ let
   servicePage =
     name: apis:
     let
-      family = families.${name};
+      inherit (builtins.head apis) family;
       row =
         api:
         let

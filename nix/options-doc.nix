@@ -28,6 +28,8 @@ let
     name: release:
     map (version: {
       inherit name version;
+      inherit (release) family;
+      openapi = release.openapiFile version;
       tested = builtins.elem version release.tested;
       defaultVersion = if release.tested == [ ] then null else release.default;
       schema = builtins.fromJSON (builtins.readFile (release.schemaFile version));
