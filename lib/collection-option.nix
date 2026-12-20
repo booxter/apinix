@@ -2,8 +2,9 @@
 resource: definition:
 let
   identity = lib.concatStringsSep " and " (lib.toList definition.identity);
+  variant = definition.variant or { };
   entry = import ./options.nix {
-    inherit lib;
+    inherit lib variant;
     implementations = definition.implementations or { };
   } definition.settings;
 in
@@ -15,12 +16,16 @@ lib.mkOption {
     key: fields:
     let
       values = entry.apply fields;
-      duplicates = builtins.intersectAttrs (values.fields or { }) (values.secretFiles or { });
+      duplicates =
+        if variant ? secrets then
+          builtins.intersectAttrs (values.${variant.fields} or { }) (values.${variant.secrets} or { })
+        else
+          { };
     in
     if builtins.match definition.pattern key == null then
       throw "Invalid ${resource} ${identity} '${key}', expected ${definition.pattern}"
-    else if definition ? implementations && duplicates != { } then
-      throw "${resource}.${key}: choose fields or secretFiles for ${lib.concatStringsSep ", " (builtins.attrNames duplicates)}"
+    else if duplicates != { } then
+      throw "${resource}.${key}: choose ${variant.fields} or ${variant.secrets} for ${lib.concatStringsSep ", " (builtins.attrNames duplicates)}"
     else
       values
   );

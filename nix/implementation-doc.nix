@@ -1,4 +1,4 @@
-lib:
+lib: variant:
 let
   # Upstream descriptions are plain text, including literal brackets and pipes.
   text =
@@ -49,7 +49,7 @@ let
     name: field:
     let
       key = lib.strings.escapeNixIdentifier name;
-      option = if field.type == "secret" then "secretFiles.${key}" else "fields.${key}";
+      option = if field.type == "secret" then "${variant.secrets}.${key}" else "${variant.fields}.${key}";
       help = text (field.description or "");
       link = lib.optionalString (field ? helpLink) " [Help](<${field.helpLink}>)";
     in
@@ -57,7 +57,7 @@ let
 in
 implementation: fields: ''
   ??? example "${implementation}"
-      `implementation = ${lib.strings.escapeNixString implementation};`
+      `${variant.discriminator} = ${lib.strings.escapeNixString implementation};`
 
   ${lib.optionalString (fields != { }) ''
         | Option | Type or choices | Description |

@@ -1,5 +1,6 @@
 {
   lib,
+  variant ? { },
   implementations ? { },
 }:
 schema:
@@ -61,18 +62,20 @@ let
       let
         # Keep the selector's own type independent of its value. An existing
         # entry or plugin may have no template at evaluation time.
-        selected = config.implementation or null;
+        hasSelector = variant ? discriminator && builtins.hasAttr variant.discriminator properties;
+        selected = if hasSelector then config.${variant.discriminator} or null else null;
         template = if selected == null then null else implementations.${selected} or null;
         dependent = import ./implementation-options.nix { inherit lib; } template;
       in
       {
         options = lib.mapAttrs option (
           properties
-          // lib.optionalAttrs (properties ? implementation && properties ? fields) {
-            fields = if template == null then properties.fields else dependent.fields;
+          // lib.optionalAttrs hasSelector {
+            ${variant.fields} = if template == null then properties.${variant.fields} else dependent.fields;
           }
-          // lib.optionalAttrs (properties ? implementation && properties ? secretFiles) {
-            secretFiles = if template == null then properties.secretFiles else dependent.secretFiles;
+          // lib.optionalAttrs (hasSelector && variant ? secrets) {
+            ${variant.secrets} =
+              if template == null then properties.${variant.secrets} else dependent.secretFiles;
           }
         );
       }

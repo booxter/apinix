@@ -122,19 +122,16 @@ let
         ) fields
       )}
       ${lib.optionalString (kind == "resources" && api.schema.resources.${key} ? implementations) ''
-        **${
-          if api.schema.resources.${key}.kind == "specifications" then
-            "Conditions"
-          else
-            "Implementation fields"
-        }**
+        **Implementation fields**
 
-        ${lib.optionalString (
-          api.schema.resources.${key}.kind == "specifications"
-        ) "Set these options under `specifications.<name>`."}
+        ${lib.optionalString (api.schema.resources.${key}.variant ? group)
+          "Set these options under `${api.schema.resources.${key}.variant.group}.<name>`."
+        }
 
         ${lib.concatStringsSep "\n" (
-          lib.mapAttrsToList implementation api.schema.resources.${key}.implementations
+          lib.mapAttrsToList (implementation
+            api.schema.resources.${key}.variant
+          ) api.schema.resources.${key}.implementations
         )}
       ''}
     '';

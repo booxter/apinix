@@ -27,6 +27,11 @@ let
           additionalProperties.type = "string";
         };
       };
+      variant = {
+        discriminator = "implementation";
+        fields = "fields";
+        secrets = "secretFiles";
+      };
       implementations = {
         Webhook = {
           url.type = "string";
@@ -57,6 +62,11 @@ let
     import ../options.nix
       {
         inherit lib;
+        variant = {
+          group = "rules";
+          discriminator = "kind";
+          fields = "parameters";
+        };
         implementations.Range.min.type = "integer";
       }
       {
@@ -65,8 +75,8 @@ let
           additionalProperties = {
             type = "object";
             properties = {
-              implementation.type = "string";
-              fields = {
+              kind.type = "string";
+              parameters = {
                 type = "object";
                 additionalProperties = true;
               };
@@ -76,8 +86,8 @@ let
       }
   );
   range.rules.first = {
-    implementation = "Range";
-    fields.min = 0;
+    kind = "Range";
+    parameters.min = 0;
   };
   provider = {
     implementation = "Webhook";
@@ -180,13 +190,13 @@ assert rejects evaluateProvider {
 assert evaluateRules range == range;
 assert rejects evaluateRules {
   rules.first = {
-    implementation = "Range";
-    fields.min = "low";
+    kind = "Range";
+    parameters.min = "low";
   };
 };
 assert rejects evaluateRules {
   rules.first = {
-    implementation = "Range";
+    kind = "Range";
     secretFiles.min = "/run/min";
   };
 };
