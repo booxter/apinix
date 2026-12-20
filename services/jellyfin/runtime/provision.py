@@ -10,8 +10,7 @@ import httpx
 
 from ..client import connect, retry_read
 from ..records import indexed
-
-CLIENT = 'MediaBrowser Client="Apinix", Device="NixOS", DeviceId="apinix", Version="1"'
+from .auth import CLIENT, authorization
 
 
 def setup(client: httpx.Client, administrator: str, password: str, state: Path) -> None:
@@ -47,7 +46,7 @@ def setup(client: httpx.Client, administrator: str, password: str, state: Path) 
         .raise_for_status()
         .json()
     )
-    client.headers["Authorization"] = f'{CLIENT}, Token="{session["AccessToken"]}"'
+    client.headers["Authorization"] = authorization(session["AccessToken"])
     if not info["StartupWizardCompleted"]:
         client.post("/Startup/Complete").raise_for_status()
 

@@ -6,6 +6,7 @@ import httpx
 from ..engine import Service
 from ..manifest import Collection, Manifest
 from ..resources import HttpCollection
+from .auth import authorization
 from .plugins import Plugins
 
 
@@ -20,12 +21,6 @@ class Jellyfin(Service):
 def run(
     url: str, declaration: Manifest, key: str, _state: Path | None, *, preview: bool
 ) -> tuple[list[str], list[str]]:
-    if '"' in key or "\\" in key:
-        raise ValueError("Invalid Jellyfin API key")
-    authorization = (
-        'MediaBrowser Client="Apinix", Device="NixOS", DeviceId="apinix", '
-        f'Version="1", Token="{key}"'
-    )
     return Jellyfin().run(
-        url, {"Authorization": authorization}, declaration, preview=preview
+        url, {"Authorization": authorization(key)}, declaration, preview=preview
     )
