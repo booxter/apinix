@@ -5,6 +5,7 @@ from openapi_pydantic.v3.v3_0 import OpenAPI
 
 from .collections import collections
 from .discovery import discover, specifications
+from .lidarr import delay_fields
 
 
 def extract(
@@ -12,11 +13,14 @@ def extract(
 ) -> Iterator[tuple[int, dict[str, object]]]:
     for version, path in specifications(source, application).items():
         api = OpenAPI.model_validate_json(path.read_bytes())
+        resources = collections(api, version)
+        if application == "Lidarr" and release == "3.1.6.5079":
+            delay_fields(resources["delayprofile"])
         yield (
             version,
             {
                 "version": release,
                 "sections": discover(api, version),
-                "resources": collections(api, version),
+                "resources": resources,
             },
         )

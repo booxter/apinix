@@ -85,6 +85,16 @@ class Change:
     identifier: Identifier | None
 
 
+def identity_values(row: Settings, fields: list[str]) -> Settings:
+    # Multi-valued identity fields are sets. The server can return their
+    # members in a different order from the declaration.
+    result: Settings = {}
+    for field in fields:
+        value = row.get(field)
+        result[field] = frozenset(value) if isinstance(value, list) else value
+    return result
+
+
 def snapshot(resource: CollectionResource, lookup: Lookup) -> dict[str, Settings]:
     model = resource.model
     records = resource.read()
@@ -103,11 +113,11 @@ def snapshot(resource: CollectionResource, lookup: Lookup) -> dict[str, Settings
             raise ValueError(
                 f"{model.name}.{key}: required identity fields: {', '.join(fields)}"
             )
-        identity = {field: desired[field] for field in fields}
+        identity = identity_values(desired, fields)
         if identity in seen:
             raise ValueError(f"{model.name}.{key}: duplicate identity")
         seen.append(identity)
-        matches = [row for row in available if not differences(row, identity)]
+        matches = [row for row in available if identity_values(row, fields) == identity]
         if len(matches) > 1:
             raise ValueError(f"{model.name}.{key}: ambiguous identity")
         if matches:
@@ -126,6 +136,9 @@ class Plan:
     ) -> Settings:
         model = self.resource.model
         desired = resolve_references(model, model.entries[key], lookup)
+        if row is not None and isinstance(model.identity, list):
+            for field in model.identity:
+                desired.pop(field)
         return self.resource.prepare(key, row, desired, lookup, verify=verify)
 
     def apply(self) -> None:

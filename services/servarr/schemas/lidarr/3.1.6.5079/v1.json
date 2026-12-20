@@ -126,6 +126,88 @@
       "template": "/api/v1/customformat/schema",
       "update": true
     },
+    "delayprofile": {
+      "create": true,
+      "identity": [
+        "tags"
+      ],
+      "path": "/api/v1/delayprofile",
+      "pattern": ".+",
+      "references": {
+        "tagNames": {
+          "field": "tags",
+          "many": true,
+          "resource": "tag"
+        }
+      },
+      "settings": {
+        "additionalProperties": false,
+        "properties": {
+          "bypassIfAboveCustomFormatScore": {
+            "type": "boolean"
+          },
+          "bypassIfHighestQuality": {
+            "type": "boolean"
+          },
+          "items": {
+            "items": {
+              "additionalProperties": false,
+              "properties": {
+                "allowed": {
+                  "type": "boolean"
+                },
+                "delay": {
+                  "format": "int32",
+                  "minimum": 0,
+                  "type": "integer"
+                },
+                "name": {
+                  "type": "string"
+                },
+                "protocol": {
+                  "type": "string"
+                }
+              },
+              "required": [
+                "name",
+                "protocol",
+                "allowed",
+                "delay"
+              ],
+              "type": "object"
+            },
+            "type": "array"
+          },
+          "minimumCustomFormatScore": {
+            "format": "int32",
+            "maximum": 2147483647,
+            "minimum": -2147483648,
+            "type": "integer"
+          },
+          "name": {
+            "type": "string"
+          },
+          "tagNames": {
+            "items": {
+              "minLength": 1,
+              "type": "string"
+            },
+            "type": "array",
+            "uniqueItems": true
+          },
+          "tags": {
+            "items": {
+              "format": "int32",
+              "type": "integer"
+            },
+            "type": "array",
+            "uniqueItems": true
+          }
+        },
+        "type": "object"
+      },
+      "update": true
+    },
     "downloadclient": {
       "create": true,
       "identity": "name",

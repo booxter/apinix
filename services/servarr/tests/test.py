@@ -32,6 +32,10 @@ def entry(resource, key):
     def matches(row):
         if isinstance(identity, list):
             expected = resources[resource][key]
+            if identity == ["tags"]:
+                return set(row["tags"]) == {
+                    tags()[name] for name in expected["tagNames"]
+                }
             return all(row[field] == expected[field] for field in identity)
         for part in identity.split("."):
             row = row[part]
@@ -159,6 +163,7 @@ with subtest("managed collection fields match the declaration"):
         "customfilter",
         "releaseprofile",
         "remotepathmapping",
+        "delayprofile",
         "exclusions",
         "importlistexclusion",
     ):
@@ -168,6 +173,9 @@ with subtest("managed collection fields match the declaration"):
             for field, value in expected.items():
                 if field not in fixture["references"][resource]:
                     assert actual[field] == value, (resource, field)
+
+if "delayprofile" in resources:
+    assert entry("delayprofile", "default")["id"] == 1
 
 with subtest("a second run leaves the server converged"):
     machine.succeed(apply_settings)

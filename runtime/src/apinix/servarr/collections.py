@@ -3,6 +3,7 @@ from functools import cached_property
 
 import httpx
 
+from ..client import MissingResource
 from ..collections import Identifier, Lookup
 from ..manifest import Collection
 from ..reconcile import Settings
@@ -21,7 +22,12 @@ class ServarrCollection:
     credentials: Credentials
 
     def read(self) -> object:
-        return read_collection(self.client, self.model.path)
+        entries = read_collection(self.client, self.model.path)
+        if self.model.name == "delayprofile" and not any(
+            row.get("id") == 1 and row.get("tags") == [] for row in entries
+        ):
+            raise MissingResource("Missing built-in delay profile")
+        return entries
 
     def identifier(self, row: Settings) -> int:
         identifier = row.get("id")

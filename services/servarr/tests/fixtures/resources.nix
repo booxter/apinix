@@ -63,6 +63,37 @@ builtins.intersectAttrs schema.resources {
     movieTitle = "Apinix";
     movieYear = 2020;
   };
+  delayprofile = {
+    default = {
+      tagNames = [ ];
+      minimumCustomFormatScore = 13;
+    };
+    tagged = {
+      tagNames = [ "retained" ];
+      minimumCustomFormatScore = 17;
+    }
+    // supported "delayprofile" {
+      enableUsenet = true;
+      enableTorrent = true;
+      preferredProtocol = "usenet";
+      torrentDelay = 8;
+      name = "Apinix";
+      items = [
+        {
+          name = "Usenet";
+          protocol = "UsenetDownloadProtocol";
+          allowed = true;
+          delay = 0;
+        }
+        {
+          name = "Torrent";
+          protocol = "TorrentDownloadProtocol";
+          allowed = true;
+          delay = 8;
+        }
+      ];
+    };
+  };
   tag = {
     apinix-test = { };
     retained = { };

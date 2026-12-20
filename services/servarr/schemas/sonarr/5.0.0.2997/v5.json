@@ -225,6 +225,82 @@
       "template": "/api/v5/customformat/schema",
       "update": true
     },
+    "delayprofile": {
+      "create": true,
+      "identity": [
+        "tags"
+      ],
+      "path": "/api/v5/delayprofile",
+      "pattern": ".+",
+      "references": {
+        "tagNames": {
+          "field": "tags",
+          "many": true,
+          "resource": "tag"
+        }
+      },
+      "settings": {
+        "additionalProperties": false,
+        "properties": {
+          "bypassIfAboveCustomFormatScore": {
+            "type": "boolean"
+          },
+          "bypassIfHighestQuality": {
+            "type": "boolean"
+          },
+          "enableTorrent": {
+            "type": "boolean"
+          },
+          "enableUsenet": {
+            "type": "boolean"
+          },
+          "minimumCustomFormatScore": {
+            "format": "int32",
+            "maximum": 2147483647,
+            "minimum": -2147483648,
+            "type": "integer"
+          },
+          "preferredProtocol": {
+            "enum": [
+              "unknown",
+              "usenet",
+              "torrent"
+            ],
+            "type": "string"
+          },
+          "tagNames": {
+            "items": {
+              "minLength": 1,
+              "type": "string"
+            },
+            "type": "array",
+            "uniqueItems": true
+          },
+          "tags": {
+            "items": {
+              "format": "int32",
+              "type": "integer"
+            },
+            "type": "array",
+            "uniqueItems": true
+          },
+          "torrentDelay": {
+            "format": "int32",
+            "maximum": 2147483647,
+            "minimum": -2147483648,
+            "type": "integer"
+          },
+          "usenetDelay": {
+            "format": "int32",
+            "maximum": 2147483647,
+            "minimum": -2147483648,
+            "type": "integer"
+          }
+        },
+        "type": "object"
+      },
+      "update": true
+    },
     "downloadclient": {
       "create": true,
       "identity": "name",

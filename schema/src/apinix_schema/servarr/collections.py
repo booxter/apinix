@@ -53,12 +53,11 @@ LIBRARY = {
 ACTIONS = {"command", "manualimport", "release", "search"}
 # Sonarr v3 accepts writes but always returns a fixed deprecated profile.
 DEPRECATED = {"languageprofile"}
-PENDING = {
-    "delayprofile",
-}
+PENDING: set[str] = set()
 
 
 COLLECTIONS = {
+    "delayprofile": Policy(("tags",), exclude=("order",)),
     "importlistexclusion": Policy(("tvdbId",), fallback=("foreignId",)),
     # Radarr inherits provider fields here but its mapper only persists movie data.
     "exclusions": Policy(("tmdbId",)),
