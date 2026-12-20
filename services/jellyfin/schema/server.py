@@ -1,3 +1,4 @@
+from http import HTTPStatus
 from pathlib import Path
 from tempfile import TemporaryDirectory
 from time import monotonic, sleep
@@ -31,7 +32,7 @@ def discover(executable: Path) -> OpenAPI:
                 ) as response:
                     return OpenAPI.model_validate_json(response.read())
             except HTTPError as error:
-                if error.code != 503:
+                if error.code != HTTPStatus.SERVICE_UNAVAILABLE:
                     raise
             except URLError as error:
                 if not isinstance(error.reason, ConnectionRefusedError):

@@ -2,7 +2,7 @@ import os
 import signal
 import subprocess
 from collections.abc import Iterator
-from contextlib import contextmanager
+from contextlib import contextmanager, suppress
 from pathlib import Path
 from select import select
 from tempfile import TemporaryDirectory
@@ -15,7 +15,8 @@ def running(
 ) -> Iterator[subprocess.Popen[bytes]]:
     # Swagger starts the host in a child process. Its startup logs may
     # contain credentials generated for the temporary instance.
-    with subprocess.Popen(
+    # The discovery adapter supplies a packaged executable and separate arguments.
+    with subprocess.Popen(  # noqa: S603
         command,
         env=env,
         start_new_session=True,
@@ -25,10 +26,8 @@ def running(
         try:
             yield process
         finally:
-            try:
+            with suppress(ProcessLookupError):
                 os.killpg(process.pid, signal.SIGKILL)
-            except ProcessLookupError:
-                pass
 
 
 def read_output(command: list[str], *arguments: str, timeout: float = 90) -> bytes:

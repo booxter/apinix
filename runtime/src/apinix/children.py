@@ -1,4 +1,4 @@
-from collections.abc import Iterator
+from collections.abc import Iterable, Iterator
 from dataclasses import dataclass
 
 import httpx
@@ -43,10 +43,10 @@ class ChildRecord:
 def records(
     child: Child, desired: Settings, parent: int | str
 ) -> Iterator[ChildRecord]:
-    groups: dict[str | None, object] = {None: desired}
-    if "groupQuery" in child:
-        groups = {name: value for name, value in desired.items()}
-    for group, values in groups.items():
+    groups: Iterable[tuple[str | None, object]] = (
+        desired.items() if "groupQuery" in child else [(None, desired)]
+    )
+    for group, values in groups:
         params = {child["parentQuery"]: str(parent)}
         if group is not None:
             params[child["groupQuery"]] = group

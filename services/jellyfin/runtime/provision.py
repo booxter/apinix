@@ -35,7 +35,7 @@ def setup(client: httpx.Client, administrator: str, password: str, state: Path) 
         )
         # A restart after setting the password returns 403. Verify ownership
         # by authenticating before completing an interrupted wizard.
-        if response.status_code != 403:
+        if response.status_code != httpx.codes.FORBIDDEN:
             response.raise_for_status()
 
     print("Authenticating administrator", flush=True)
@@ -83,6 +83,14 @@ def wait_ready(client: httpx.Client) -> None:
     raise TimeoutError("Jellyfin did not become healthy")
 
 
+def administrator_password() -> str:
+    source = Path(os.environ["CREDENTIALS_DIRECTORY"]) / "password"
+    password = source.read_text().rstrip("\r\n")
+    if not password.strip():
+        raise ValueError("Empty administrator password")
+    return password
+
+
 def main() -> int:
     parser = argparse.ArgumentParser()
     parser.add_argument("administrator")
@@ -90,14 +98,9 @@ def main() -> int:
     args = parser.parse_args()
     state = Path(os.environ["STATE_DIRECTORY"])
     try:
-        password = (
-            (Path(os.environ["CREDENTIALS_DIRECTORY"]) / "password")
-            .read_text()
-            .rstrip("\r\n")
-        )
-        if not password.strip():
-            raise ValueError("Empty administrator password")
-        with subprocess.Popen(
+        password = administrator_password()
+        # The NixOS unit supplies the Jellyfin command as an argument vector.
+        with subprocess.Popen(  # noqa: S603
             args.server, stdout=subprocess.DEVNULL, stderr=subprocess.STDOUT
         ) as server:
             try:

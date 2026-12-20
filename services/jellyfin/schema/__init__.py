@@ -122,17 +122,22 @@ def collection(
     }
 
 
+def object_schema(value: object) -> dict[str, object]:
+    if not isinstance(value, dict):
+        raise TypeError("Expected a Jellyfin schema object")
+    return value
+
+
 def libraries(api: OpenAPI) -> Collection:
     path = "/Library/VirtualFolders"
     body = posted(api, path)
-    properties = body["properties"]
-    assert isinstance(properties, dict)
+    properties = object_schema(body["properties"])
     result = collection(
         path,
         {
             "collectionType": component(api, "CollectionTypeOptions")
             | {"wire": "CollectionType", "immutable": True},
-            "libraryOptions": properties["LibraryOptions"]
+            "libraryOptions": object_schema(properties["LibraryOptions"])
             | {"wire": "LibraryOptions", "lists": {"TypeOptions": "Type"}},
         },
     )
@@ -164,8 +169,7 @@ def libraries(api: OpenAPI) -> Collection:
 
 def display_preferences(api: OpenAPI) -> dict[str, object]:
     preferences = posted(api, "/DisplayPreferences/{displayPreferencesId}")
-    properties = preferences["properties"]
-    assert isinstance(properties, dict)
+    properties = object_schema(preferences["properties"])
     for key in ("Client", "Id"):
         properties.pop(key)
     return {
@@ -193,7 +197,10 @@ def users(api: OpenAPI) -> Collection:
                 "createOnly": True,
                 "type": "string",
                 "pattern": "^/",
-                "description": "Absolute path to the initial password. Only used when creating an account.",
+                "description": (
+                    "Absolute path to the initial password. "
+                    "Only used when creating an account."
+                ),
             },
         },
     )
@@ -230,8 +237,7 @@ def users(api: OpenAPI) -> Collection:
         ("policy", policy, "enabledFolderNames", "EnabledFolders"),
         ("configuration", preferences, "orderedViewNames", "OrderedViews"),
     ]:
-        properties = model["properties"]
-        assert isinstance(properties, dict)
+        properties = object_schema(model["properties"])
         properties[alias] = {
             "type": "array",
             "items": {"type": "string"},
@@ -248,8 +254,7 @@ def users(api: OpenAPI) -> Collection:
 
 def resources(api: OpenAPI) -> dict[str, Collection]:
     triggers = posted(api, "/ScheduledTasks/{taskId}/Triggers")
-    item = triggers["items"]
-    assert isinstance(item, dict)
+    item = object_schema(triggers["items"])
     item["required"] = ["Type"]
     item["allOf"] = [
         {
@@ -262,8 +267,7 @@ def resources(api: OpenAPI) -> dict[str, Collection]:
             "IntervalTrigger": ["IntervalTicks"],
         }.items()
     ]
-    devices = posted(api, "/Devices/Options")["properties"]
-    assert isinstance(devices, dict)
+    devices = object_schema(posted(api, "/Devices/Options")["properties"])
     plugins = collection(
         "/Plugins",
         {
@@ -273,7 +277,10 @@ def resources(api: OpenAPI) -> dict[str, Collection]:
                 "secretFor": "configuration",
                 "type": "string",
                 "pattern": "^/",
-                "description": "Absolute path to a JSON file containing the plugin settings to manage.",
+                "description": (
+                    "Absolute path to a JSON file containing "
+                    "the plugin settings to manage."
+                ),
             },
         },
         identity="Id",
@@ -296,7 +303,7 @@ def resources(api: OpenAPI) -> dict[str, Collection]:
 
     device = collection(
         "/Devices/Options",
-        {"CustomName": devices["CustomName"] | {"minLength": 1}},
+        {"CustomName": object_schema(devices["CustomName"]) | {"minLength": 1}},
         identity="DeviceId",
     )
     device["settings"]["required"] = ["CustomName"]

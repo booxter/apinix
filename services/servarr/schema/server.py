@@ -4,6 +4,7 @@ import secrets
 from collections.abc import Iterator
 from contextlib import contextmanager
 from dataclasses import dataclass
+from http import HTTPStatus
 from http.client import HTTPConnection
 from pathlib import Path
 from tempfile import TemporaryDirectory
@@ -22,7 +23,7 @@ class Server:
         try:
             connection.request("GET", path, headers={"X-Api-Key": self.key})
             response = connection.getresponse()
-            if response.status != 200:
+            if response.status != HTTPStatus.OK:
                 raise RuntimeError(f"GET {path}: HTTP {response.status}")
             return json.load(response)
         finally:

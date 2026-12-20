@@ -22,7 +22,7 @@ class ImplementationField(BaseModel):
     name: str
     type: str
     privacy: str = "normal"
-    is_float: bool = Field(False, alias="isFloat")
+    is_float: bool = Field(default=False, alias="isFloat")
     choices: list[Choice] | None = Field(None, alias="selectOptions")
     help_text: str | None = Field(None, alias="helpText")
     help_link: str | None = Field(None, alias="helpLink")
