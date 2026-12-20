@@ -1,4 +1,4 @@
-from .reconcile import Settings
+from .reconcile import Settings, overlay
 
 
 def mapping(value: object, name: str) -> Settings:
@@ -23,3 +23,11 @@ def indexed(value: object, identity: str = "name") -> dict[str, Settings]:
             raise ValueError(f"Missing or ambiguous {identity}")
         result[key] = row
     return result
+
+def merge_entries(current: object, desired: object, identity: str) -> list[Settings]:
+    """Use declared membership and order, preserving fields by identity."""
+    previous = indexed(current, identity)
+    return [
+        overlay(previous.get(key, {}), entry)
+        for key, entry in indexed(desired, identity).items()
+    ]
