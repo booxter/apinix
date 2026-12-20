@@ -16,6 +16,12 @@ def api_path(definition: Settings, name: str, key: str = "path") -> str:
     return path
 
 
+def bind_path(path: str, identifier: int | str | None) -> str:
+    if identifier is None or identifier in ("", ".", ".."):
+        raise ValueError(f"{path}: missing or invalid identifier")
+    return re.sub(r"\{\w+\}", quote(str(identifier), safe=""), path)
+
+
 def bindings(value: object) -> dict[str, str]:
     result = {}
     for name, field in mapping(value, "bindings").items():
@@ -67,9 +73,7 @@ class Write:
     ) -> httpx.Response:
         path = self.spec["path"]
         if "{" in path:
-            if identifier is None or identifier in ("", ".", ".."):
-                raise ValueError(f"{path}: missing or invalid identifier")
-            path = re.sub(r"\{\w+\}", quote(str(identifier), safe=""), path)
+            path = bind_path(path, identifier)
         params = self.spec.get("constants", {}) | {
             name: str(row[field]) for name, field in self.spec.get("query", {}).items()
         }

@@ -3,6 +3,7 @@ from functools import cached_property
 
 import httpx
 
+from .children import read_children
 from .collections import Identifier, Lookup
 from .contract import Pagination
 from .credentials import resolve_secrets
@@ -75,6 +76,20 @@ class HttpCollection:
         entries = read_collection(
             self.client, model.path, model.envelope, model.pagination
         )
+        if model.children:
+            for row in entries:
+                declared = model.entries.get(
+                    str(row[model.identity]) if isinstance(model.identity, str) else "",
+                    {},
+                )
+                for field, child in model.children.items():
+                    if field in declared:
+                        row[field] = read_children(
+                            self.client,
+                            child,
+                            mapping(declared[field], field),
+                            self.identifier(row),
+                        )
         if model.identity_only:
             # Discard sensitive values returned alongside the names.
             identity = model.identity

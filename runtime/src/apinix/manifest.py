@@ -5,7 +5,8 @@ from pathlib import Path
 
 from jsonschema import Draft7Validator
 
-from .contract import Pagination, Variant
+from .children import load_child
+from .contract import Child, Pagination, Variant
 from .credentials import resolve_secrets
 from .operations import Write, api_path, bindings
 from .reconcile import Settings
@@ -62,6 +63,7 @@ class Collection:
     identifier: str
     insert: Write | None
     write: Write | None
+    children: dict[str, Child]
     parts: dict[str, Write]
     envelope: str | None
     key_query: str | None
@@ -243,6 +245,10 @@ def load_collection(name: str, definition: Settings, value: object) -> Collectio
         identifier=str(definition.get("identifier", identity)),
         insert=Write.load(definition["insert"]) if "insert" in definition else None,
         write=Write.load(definition["write"]) if "write" in definition else None,
+        children={
+            key: load_child(spec)
+            for key, spec in mapping(definition.get("children", {}), name).items()
+        },
         parts={
             field: Write.load(spec)
             for field, spec in mapping(definition.get("parts", {}), name).items()
