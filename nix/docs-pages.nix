@@ -13,6 +13,9 @@ let
     api:
     "options/${api.name}/${if api.version == null then "index" else "v${toString api.version}"}.md";
 
+  apiDirectory =
+    api: "api/${api.name}" + lib.optionalString (api.version != null) "/v${toString api.version}";
+
   servicePage =
     name: apis:
     let
@@ -67,6 +70,11 @@ let
     // builtins.listToAttrs (map (api: lib.nameValuePair (optionPath api) (render api)) apis);
 in
 {
+  specs = builtins.listToAttrs (
+    map (api: lib.nameValuePair "${apiDirectory api}/openapi.json" api.openapi) (
+      lib.concatLists (builtins.attrValues inventory)
+    )
+  );
   pages =
     lib.concatMapAttrs pagesFor inventory
     // lib.mapAttrs' (

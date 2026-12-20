@@ -6,7 +6,7 @@
 let
   site = import ./docs-pages.nix { inherit pkgs module services; };
   generated = pkgs.linkFarm "apinix-reference" (
-    builtins.mapAttrs (path: text: pkgs.writeText (baseNameOf path) text) site.pages
+    builtins.mapAttrs (path: text: pkgs.writeText (baseNameOf path) text) site.pages // site.specs
   );
   scalar = pkgs.callPackage ./scalar.nix { };
   python = pkgs.python3.withPackages (p: [
