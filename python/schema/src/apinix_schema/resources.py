@@ -1,12 +1,13 @@
 import re
 from typing import Unpack
 
-from openapi_pydantic.v3.v3_0 import DataType, OpenAPI, Schema
+from openapi_pydantic.v3.v3_0 import DataType, OpenAPI, Parameter, Schema
 
 from apinix_core.contract import IdentifierType, Write
 from apinix_core.model import Collection, CollectionOptions, FieldSchema, Section
 
-from .openapi import array_item, resolve, response_model
+from .fields import properties
+from .openapi import RequestFields, array_item, resolve, response_model
 
 
 def section(
@@ -20,6 +21,23 @@ def section(
     if lists:
         result["lists"] = lists
     return result
+
+
+def settings_section(
+    fields: RequestFields,
+    path: str,
+    *,
+    write: Write | None = None,
+    component: str | None = None,
+    exclude: tuple[str, ...] = (),
+) -> Section:
+    """Use the request contract unless the adapter supplies a verified model."""
+    operation = write or Write(method="POST", path=path)
+    model = fields.component(component) if component else fields.request(operation)
+    model.pop("required", None)
+    for name in exclude:
+        properties(model).pop(name)
+    return section(path, model, operation)
 
 
 def collection(
@@ -47,9 +65,35 @@ def collection(
     return result
 
 
-def identifier_type(api: OpenAPI, model: Schema, key: str) -> IdentifierType:
+def path_type(api: OpenAPI, write: Write | None) -> DataType | None:
+    if not write or "{" not in write["path"]:
+        return None
+    route = api.paths[write["path"]]
+    operation = route.put if write["method"] == "PUT" else route.post
+    if not operation:
+        return None
+    for param in (operation.parameters or []) + (route.parameters or []):
+        if (
+            isinstance(param, Parameter)
+            and param.param_in == "path"
+            and param.param_schema
+        ):
+            return resolve(api, param.param_schema).type
+    return None
+
+
+def identifier_type(
+    api: OpenAPI, model: Schema, key: str, write: Write | None
+) -> IdentifierType:
     field = resolve(api, (model.properties or {})[key])
-    if field.type == DataType.INTEGER:
+    target = path_type(api, write)
+    # A string path accepts serialized integers, but an integer slot
+    # cannot safely accept arbitrary strings or fractional numbers.
+    if target == DataType.INTEGER and field.type == DataType.STRING:
+        raise ValueError(f"String identifier {key} cannot bind an integer parameter")
+    if field.type == DataType.INTEGER or (
+        field.type == DataType.NUMBER and target == DataType.INTEGER
+    ):
         return "integer"
     if field.type == DataType.STRING:
         return "string"
@@ -71,7 +115,9 @@ def identify(
         parameter = re.search(r"\{(\w+)\}", section["write"]["path"])
         if parameter:
             model = read_model(api, section["path"])
-            section["identifierType"] = identifier_type(api, model, parameter[1])
+            section["identifierType"] = identifier_type(
+                api, model, parameter[1], section["write"]
+            )
 
     for resource in resources.values():
         model = read_model(api, resource["path"])
@@ -82,4 +128,6 @@ def identify(
         key = resource.get("identifier", resource["identity"])
         if not isinstance(key, str):
             raise TypeError(f"{resource['path']}: missing identifier")
-        resource["identifierType"] = identifier_type(api, model, key)
+        resource["identifierType"] = identifier_type(
+            api, model, key, resource.get("write")
+        )

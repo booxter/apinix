@@ -11,6 +11,9 @@ from openapi_pydantic.v3.v3_0 import (
     Schema,
 )
 
+from apinix_core.contract import Write
+
+from .fields import properties as fields_of
 from .fields import secret
 
 
@@ -162,18 +165,11 @@ class RequestFields:
         model = resolve(self.api, definition)
         result: dict[str, object] = {}
         result["additionalProperties"] = False
-        component = (
-            definition.ref.rsplit("/", 1)[1]
-            if isinstance(definition, Reference)
-            else None
-        )
         properties: dict[str, object] = {}
         required = []
         for name, child in writable_properties(self.api, model):
             field = self.field(child, parents)
-            private = (
-                field.get("format") == "password" or (component, name) in self.secrets
-            )
+            private = field.get("format") == "password"
             key = name + "File" if private else name
             if key in properties:
                 raise ValueError(f"Duplicate configuration field: {key}")
@@ -183,6 +179,11 @@ class RequestFields:
         if model.required:
             result["required"] = required
         result["properties"] = properties
+        if isinstance(definition, Reference):
+            component = definition.ref.rsplit("/", 1)[1]
+            for owner, path in sorted(self.secrets):
+                if owner == component:
+                    protect(result, path)
         return result
 
     def component(self, name: str) -> dict[str, object]:
@@ -190,11 +191,36 @@ class RequestFields:
             Reference.model_validate({"$ref": f"#/components/schemas/{name}"})
         )
 
-    def posted(self, path: str) -> dict[str, object]:
-        operation = self.api.paths[path].post
+    def request(self, write: Write) -> dict[str, object]:
+        route = self.api.paths[write["path"]]
+        operation = route.post if write["method"] == "POST" else route.put
         if not operation:
-            raise ValueError(f"{path}: missing POST")
-        # Only the complete request needs every required field.
-        result = self.field(request_schema(self.api, operation))
+            raise ValueError(f"{write['path']}: missing {write['method']}")
+        return self.field(request_schema(self.api, operation))
+
+    def posted(self, path: str) -> dict[str, object]:
+        result = self.request({"path": path, "method": "POST"})
         result.pop("required", None)
         return result
+
+
+def protect(model: dict[str, object], path: str) -> None:
+    """Annotate a credential inside an object or a list of objects."""
+    name, _, rest = path.partition(".")
+    fields = fields_of(model)
+    if rest:
+        nested = fields[name]
+        item = nested.get("items", nested)
+        if not isinstance(item, dict):
+            raise TypeError(f"Invalid credential path: {path}")
+        protect(item, rest)
+        return
+
+    key = name + "File"
+    if key in fields:
+        raise ValueError(f"Duplicate configuration field: {key}")
+    fields.pop(name)
+    fields[key] = secret(name)
+    required = model.get("required")
+    if isinstance(required, list) and name in required:
+        required[required.index(name)] = key

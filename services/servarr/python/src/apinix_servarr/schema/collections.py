@@ -8,6 +8,7 @@ from apinix_core.model import Collection, CollectionOptions, Reference
 from apinix_schema.fields import Fields, add_references, object_schema
 from apinix_schema.openapi import request_model, writable_fields
 from apinix_schema.resources import collection
+from apinix_schema.validation import check_coverage
 
 from .discovery import CollectionRoute, collection_route, writable_collections
 from .profiles import profile_fields, scores
@@ -207,9 +208,11 @@ def collections(api: OpenAPI, version: int) -> dict[str, Collection]:
 
     # Compare the emitted inventory with upstream, including update-only routes.
     candidates = writable_collections(api, version)
-    unknown = candidates - resources.keys() - LIBRARY - ACTIONS
-    if unknown:
-        raise ValueError(
-            f"Unclassified API v{version} collections: {', '.join(sorted(unknown))}"
-        )
+    check_coverage(
+        f"API v{version} collections",
+        candidates,
+        set(resources),
+        set(LIBRARY),
+        set(ACTIONS),
+    )
     return resources

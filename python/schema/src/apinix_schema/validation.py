@@ -11,6 +11,12 @@ from .fields import properties
 from .openapi import request_schema, resolve, wrapped_schema
 
 
+def check_coverage(label: str, candidates: set[str], *classified: set[str]) -> None:
+    unknown = candidates.difference(*classified)
+    if unknown:
+        raise ValueError(f"Unclassified {label}: {', '.join(sorted(unknown))}")
+
+
 def route_for(api: OpenAPI, path: str) -> tuple[str, PathItem]:
     if path in api.paths:
         return path, api.paths[path]

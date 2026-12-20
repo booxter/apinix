@@ -6,7 +6,7 @@ from openapi_pydantic.v3.v3_0 import OpenAPI
 
 from apinix_core.model import Section
 from apinix_schema.openapi import RequestFields
-from apinix_schema.resources import identify, section
+from apinix_schema.resources import identify, settings_section
 from apinix_schema.validation import validate
 
 from .resources import resources
@@ -38,18 +38,16 @@ def sections(api: OpenAPI, stores: dict[str, str]) -> dict[str, Section]:
 
     fields = RequestFields(api, SECRETS)
     result = {
-        name: section(read, fields.posted(write), {"method": "POST", "path": write})
+        name: settings_section(fields, read, write={"method": "POST", "path": write})
         for name, (read, write) in SECTIONS.items()
     }
     for name, model in stores.items():
         if name in SECTIONS:
             continue
         path = f"{ROOT}/{name}"
-        settings = fields.component(model)
-        settings.pop("required", None)
-        result[name] = section(
-            path, settings, {"method": "POST", "path": path}, lists=LISTS.get(name)
-        )
+        result[name] = settings_section(fields, path, component=model)
+        if name in LISTS:
+            result[name]["lists"] = LISTS[name]
     return result
 
 
