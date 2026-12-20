@@ -158,7 +158,11 @@ with subtest("implementation fields match the installed service"):
                     item = option.get("items", option)
                     assert item["enum"] == [choice["value"] for choice in choices]
                     assert item["enumNames"] == [choice["name"] for choice in choices]
-                if field["privacy"] != "normal" or field["type"] == "password":
+                if (
+                    field["privacy"] != "normal"
+                    or field["type"] == "password"
+                    or field["name"].casefold() == "apikey"
+                ):
                     assert fields[field["name"]]["type"] == "secret", (
                         resource,
                         implementation,

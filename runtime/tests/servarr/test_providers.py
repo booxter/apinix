@@ -70,6 +70,14 @@ def test_tracker_definition_selects_one_indexer() -> None:
         select_template(templates, desired, indexer=True)
 
 
+def test_api_key_is_private_even_when_the_template_says_otherwise() -> None:
+    provider: Settings = {"fields": [{"name": "apiKey", "privacy": "normal"}]}
+    with pytest.raises(ValueError, match="secretFiles"):
+        provider_settings(
+            "test", provider, {"fields": {"apiKey": "bad"}}, Credentials(None, b"key")
+        )
+
+
 def test_masked_credentials_and_rotation(tmp_path: Path) -> None:
     source = tmp_path / "password"
     source.write_text("first-secret\n")

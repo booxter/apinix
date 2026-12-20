@@ -12,6 +12,7 @@ def test_implementation_fields() -> None:
         {"name": "enabled", "type": "checkbox"},
         {"name": "tags", "type": "select", "value": []},
         {"name": "server", "type": "select"},
+        {"name": "apiKey", "type": "textbox", "privacy": "normal"},
         {"name": "password", "type": "password"},
         {"name": "key", "type": "textbox", "privacy": "apiKey", "value": "private"},
     ]
@@ -24,6 +25,7 @@ def test_implementation_fields() -> None:
             "enabled": {"type": "boolean"},
             "tags": {"type": "array", "items": {"type": "any"}},
             "server": {"type": "any"},
+            "apiKey": {"type": "secret"},
             "password": {"type": "secret"},
             "key": {"type": "secret"},
         }

@@ -57,6 +57,7 @@ def update_fields(resource: Settings, desired: Settings) -> dict[str, Settings]:
         if (
             field.get("privacy", "normal") != "normal"
             or field.get("type") == "password"
+            or key.casefold() == "apikey"
         ):
             raise ValueError(f"Use secretFiles for {key}")
         if field.get("type") == "checkbox" and not isinstance(value, bool):

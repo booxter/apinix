@@ -48,6 +48,17 @@ let
         // lib.optionalAttrs (definition.kind == "provider") {
           secretFiles = lib.mapAttrs (_: _: "/run/secret") private;
         };
+      rejectsKey =
+        implementation: fields:
+        let
+          invalid = evaluateOption option {
+            test = {
+              inherit implementation;
+              fields.apiKey = "inline";
+            };
+          };
+        in
+        !(fields ? apiKey) || !(builtins.tryEval (builtins.deepSeq invalid true)).success;
       templates = lib.mapAttrs entry definition.implementations;
       entries =
         if definition.kind == "specifications" then
@@ -57,7 +68,9 @@ let
         else
           templates;
     in
-    templates != { } && evaluateOption option entries == entries;
+    templates != { }
+    && evaluateOption option entries == entries
+    && lib.all lib.id (lib.mapAttrsToList rejectsKey definition.implementations);
 
   checkSchema =
     file:

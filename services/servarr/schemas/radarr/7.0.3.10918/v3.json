@@ -4906,7 +4906,7 @@
         "MailGun": {
           "apiKey": {
             "description": "The API key generated from MailGun",
-            "type": "string"
+            "type": "secret"
           },
           "from": {
             "type": "string"

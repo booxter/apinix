@@ -28,7 +28,12 @@ class ImplementationField(BaseModel):
         return result
 
     def value_schema(self) -> FieldSchema:
-        if self.privacy != "normal" or self.type == "password":
+        # Several providers report their API key as a normal textbox.
+        if (
+            self.privacy != "normal"
+            or self.type == "password"
+            or self.name.casefold() == "apikey"
+        ):
             return {"type": "secret"}
         if self.type == "checkbox":
             return {"type": "boolean"}
