@@ -1,0 +1,39 @@
+import json
+import os
+from pathlib import Path
+
+import pytest
+from openapi_spec_validator import validate
+
+from apinix_seerr.openapi import child, discover
+
+
+@pytest.mark.parametrize("source", Path(os.environ["SEERR_UPSTREAM"]).glob("v*"))
+def test_discovered_api(source: Path) -> None:
+    api = discover(source)
+    validate(api)
+    upstream = json.loads((source / "openapi.json").read_bytes())
+    paths = child(api, "paths")
+    assert paths.keys() == upstream["paths"].keys()
+    assert (
+        child(paths, "/settings/main", "post")
+        == upstream["paths"]["/settings/main"]["post"]
+    )
+    assert paths["/status"] == upstream["paths"]["/status"]
+    schemas = child(api, "components", "schemas")
+    assert "DiscoveredAllSettings" not in schemas
+    assert "defaultQuotas" in child(schemas, "DiscoveredMainSettings", "properties")
+    assert "embedPoster" in child(
+        schemas, "DiscoveredNotificationAgentTelegram", "properties"
+    )
+    network = child(paths, "/settings/network", "get", "responses", "200")
+    assert child(network, "content", "application/json", "schema") == {
+        "$ref": "#/components/schemas/DiscoveredNetworkSettings"
+    }
+    origin = child(schemas, "DiscoveredNetworkSettings", "x-apinix-source")
+    assert origin["symbol"] == "NetworkSettings"
+
+    metadata = child(paths, "/settings/metadatas", "put", "requestBody")
+    ref = child(metadata, "content", "application/json", "schema")["$ref"]
+    assert isinstance(ref, str)
+    assert set(child(schemas, ref.split("/")[-1], "properties")) == {"tv", "anime"}

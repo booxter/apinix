@@ -61,7 +61,7 @@ let
     };
 in
 {
-  inherit environments;
+  inherit build environments;
   runtime = commands "runtime" [
     engines.schema
     engines.discovery

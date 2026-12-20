@@ -16,7 +16,7 @@ ignore = [
 [lint.isort]
 known-first-party = [
   "apinix", "apinix_core", "apinix_discovery", "apinix_jellyfin",
-  "apinix_schema", "apinix_servarr",
+  "apinix_schema", "apinix_seerr", "apinix_servarr",
 ]
 
 [lint.per-file-ignores]
