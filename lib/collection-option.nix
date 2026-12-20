@@ -2,7 +2,10 @@
 resource: definition:
 let
   identity = lib.concatStringsSep " and " (lib.toList definition.identity);
-  entry = import ./options.nix { inherit lib; } definition.settings;
+  entry = import ./options.nix {
+    inherit lib;
+    implementations = definition.implementations or { };
+  } definition.settings;
 in
 lib.mkOption {
   type = lib.types.attrsOf entry.type;

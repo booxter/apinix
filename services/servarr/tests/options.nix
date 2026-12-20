@@ -11,6 +11,8 @@ let
     field:
     if field == true || field == { } then
       "sample"
+    else if field.pattern or null == "^/" then
+      "/run/secret"
     else if field.type == "array" then
       [ (sample field.items) ]
     else if field.type == "object" && field ? properties then

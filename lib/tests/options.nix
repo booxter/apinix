@@ -12,6 +12,38 @@ let
       settings.properties = { };
     }
   );
+  evaluateProvider = evaluateOption (
+    import ../collection-option.nix { inherit lib; } "provider" {
+      identity = "name";
+      pattern = ".+";
+      settings.properties = {
+        implementation.type = "string";
+        fields = {
+          type = "object";
+          additionalProperties = true;
+        };
+        secretFiles = {
+          type = "object";
+          additionalProperties.type = "string";
+        };
+      };
+      implementations = {
+        Webhook = {
+          url = "string";
+          password = "secret";
+        };
+        Client = {
+          port = "integer";
+          enabled = "boolean";
+        };
+      };
+    }
+  );
+  provider = {
+    implementation = "Webhook";
+    fields.url = "https://example.org";
+    secretFiles.password = "/run/password";
+  };
   nested = evaluateSection {
     settings.properties.items = {
       type = "array";
@@ -53,6 +85,38 @@ let
     mode = "auto";
   };
 in
+assert evaluateProvider { local = provider; } == { local = provider; };
+assert rejects evaluateProvider {
+  local = provider // {
+    fields.urll = "typo";
+  };
+};
+assert rejects evaluateProvider {
+  local = provider // {
+    fields.password = "inline";
+  };
+};
+assert rejects evaluateProvider {
+  local = provider // {
+    secretFiles.password = "relative";
+  };
+};
+assert rejects evaluateProvider {
+  local = provider // {
+    secretFiles.unknown = "/run/secret";
+  };
+};
+assert rejects evaluateProvider {
+  local = provider // {
+    implementation = "Client";
+  };
+};
+assert rejects evaluateProvider {
+  local = {
+    implementation = "Client";
+    fields.port = "80";
+  };
+};
 assert nested { items = [ { allowed = false; } ]; } == { items = [ { allowed = false; } ]; };
 assert rejects nested { items = [ { allowed = "yes"; } ]; };
 assert evaluateLabels { work-1 = { }; } == { work-1 = { }; };
