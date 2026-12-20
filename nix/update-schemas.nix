@@ -1,31 +1,45 @@
 { pkgs, schemas }:
 name:
 let
-  sync = { package, directory, ... }: ''
-    # Only replace generated files in the selected artifact directory.
+  inherit (pkgs) lib;
+  sync = version: directory: package: ''
     rsync -rcp --mkpath --chmod=u+w --delete \
-      --include='*/' --include='openapi.json' --include='routes.json' --include='stores.json' --include='templates.json' \
-      --include='settings.json' --include='models/*.json' --include='schema.json' --include='v[0-9]*.json' --exclude='*' \
-      ${package}/ ${pkgs.lib.escapeShellArg directory}/
+      --include='*/' --include='*.json' --exclude='*' \
+      ${package}/${version}/ ${lib.escapeShellArg "${directory}/${version}"}/
   '';
   commands =
-    schema:
-    pkgs.lib.optionalString (name != "update-schemas") (sync schema.upstream)
-    + pkgs.lib.optionalString (schema ? translate && name != "update-upstream") (
-      # The combined update must translate the fresh capture.
-      sync (
-        if name == "update" then
-          schema
-          // {
-            package = schema.translate schema.packageVersion schema.upstream.package;
-          }
-        else
-          schema
-      )
+    schema: version:
+    let
+      capture = schema.upstream.package;
+      source = if name == "update" then capture else ../. + "/${schema.upstream.directory}";
+    in
+    lib.optionalString (name != "update-schemas") (sync version schema.upstream.directory capture)
+    + lib.optionalString (schema ? translate && name != "update-upstream") (
+      sync version schema.directory (schema.translate version source)
     );
+  application =
+    service: schema:
+    let
+      versions = if name == "update-schemas" then schema.versions else [ schema.packageVersion ];
+    in
+    lib.concatMapStringsSep "\n" (version: ''
+      if [[ "''${1:-${service}}" == ${lib.escapeShellArg service} && "''${2:-${version}}" == ${lib.escapeShellArg version} ]]; then
+        matched=true
+        ${commands schema version}
+      fi
+    '') versions;
 in
 pkgs.writeShellApplication {
   inherit name;
   runtimeInputs = [ pkgs.rsync ];
-  text = pkgs.lib.concatMapStringsSep "\n" commands (builtins.attrValues schemas);
+  text = ''
+    matched=false
+    if (( $# <= 2 )); then
+      ${lib.concatStringsSep "\n" (lib.mapAttrsToList application schemas)}
+    fi
+    if ! "$matched"; then
+      echo "Expected ${name} [application [package-version]] with a known release" >&2
+      exit 1
+    fi
+  '';
 }

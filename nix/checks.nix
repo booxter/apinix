@@ -66,6 +66,7 @@ let
 in
 {
   inherit lint;
+  update = import ./tests/update.nix { inherit pkgs schemas; };
   runtime = packages.apinix;
   inherit (packages) docs;
   docs-openapi = pkgs.runCommand "check-published-openapi" { } ''
