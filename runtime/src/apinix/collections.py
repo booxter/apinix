@@ -4,7 +4,7 @@ from dataclasses import dataclass
 from graphlib import TopologicalSorter
 from typing import Protocol
 
-from .client import MissingResource, retry_read
+from .client import MissingResourceError, retry_read
 from .manifest import Collection, reference_parent
 from .reconcile import Settings, differences
 from .records import indexed, mapping, rows
@@ -48,7 +48,7 @@ class Catalog:
     def lookup(self, target: str, key: str) -> Identifier:
         row = self.rows[target].get(key)
         if row is None:
-            raise MissingResource(f"Unknown {target}: {key}")
+            raise MissingResourceError(f"Unknown {target}: {key}")
         return self.resources[target].identifier(row)
 
     def preview(self, target: str, key: str) -> Identifier | PendingReference:
@@ -185,7 +185,7 @@ def plan_collection(resource: CollectionResource, catalog: Catalog) -> Plan:
         label = f"{model.name}.{key}"
         row = plan.current.get(key)
         if row is None and not model.create:
-            raise MissingResource(f"{label}: missing and cannot be created")
+            raise MissingResourceError(f"{label}: missing and cannot be created")
 
         fields = plan.prepare(key, row, catalog.preview)
         if row is None:

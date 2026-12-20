@@ -1,13 +1,15 @@
 import json
-from collections.abc import Callable
 from pathlib import Path
+from typing import Protocol
 
 import pytest
 from pytest_httpserver import HTTPServer
 
 from apinix.cli import main
 
-type Run = Callable[[object, bool], int]
+
+class Run(Protocol):
+    def __call__(self, declaration: object, *, preview: bool) -> int: ...
 
 
 @pytest.fixture
@@ -61,7 +63,7 @@ def run(httpserver: HTTPServer, tmp_path: Path) -> Run:
         str(key),
     ]
 
-    def invoke(declaration: object, preview: bool) -> int:
+    def invoke(declaration: object, *, preview: bool) -> int:
         manifest.write_text(json.dumps(declaration))
         return main([*args, "--preview"] if preview else args)
 
@@ -75,7 +77,10 @@ def test_validate_before_writing(
     capsys: pytest.CaptureFixture[str],
     invalid: object,
 ) -> None:
-    assert run({"settings": {"ui": {"enabled": True}, "indexer": invalid}}, False) == 1
+    assert (
+        run({"settings": {"ui": {"enabled": True}, "indexer": invalid}}, preview=False)
+        == 1
+    )
     assert "indexer" in capsys.readouterr().err
     assert not httpserver.log
 
@@ -89,12 +94,17 @@ def test_preview(
         ).respond_with_json({"id": 1, "enabled": False})
 
     assert (
-        run({"settings": {"ui": {"enabled": True}, "indexer": {"enabled": True}}}, True)
+        run(
+            {"settings": {"ui": {"enabled": True}, "indexer": {"enabled": True}}},
+            preview=True,
+        )
         == 0
     )
     assert capsys.readouterr().out == "Would update ui.enabled, indexer.enabled\n"
 
-    assert run({"settings": {"ui": {"enabled": False}, "naming": {}}}, False) == 0
+    assert (
+        run({"settings": {"ui": {"enabled": False}, "naming": {}}}, preview=False) == 0
+    )
     assert capsys.readouterr().out == "No changes\n"
 
 
@@ -109,12 +119,14 @@ def test_apply_leaves_undeclared_sections_untouched(
     )
     httpserver.expect_request("/ui", method="GET").respond_with_json(after)
 
-    assert run({"settings": {"ui": {"enabled": True}, "naming": {}}}, False) == 0
+    assert (
+        run({"settings": {"ui": {"enabled": True}, "naming": {}}}, preview=False) == 0
+    )
     assert {request.path for request, _ in httpserver.log} == {"/ui", "/ui/1"}
 
 
 def test_unknown_section(run: Run, capsys: pytest.CaptureFixture[str]) -> None:
-    assert run({"settings": {"host": {}}}, False) == 1
+    assert run({"settings": {"host": {}}}, preview=False) == 1
     assert "host" in capsys.readouterr().err
 
 
@@ -125,7 +137,7 @@ def test_rejected_write(
     httpserver.expect_oneshot_request("/ui/1", method="PUT").respond_with_data(
         status=503
     )
-    assert run({"settings": {"ui": {"enabled": True}}}, False) == 1
+    assert run({"settings": {"ui": {"enabled": True}}}, preview=False) == 1
     error = capsys.readouterr().err
     assert "ui:" in error
     assert "503" in error
@@ -139,7 +151,7 @@ def test_invalid_collection_prevents_all_writes(
     run: Run, httpserver: HTTPServer, entries: object
 ) -> None:
     declaration = {"settings": {"ui": {"enabled": True}}, "resources": {"tag": entries}}
-    assert run(declaration, False) == 1
+    assert run(declaration, preview=False) == 1
     assert not httpserver.log
 
 
@@ -150,7 +162,7 @@ def test_preview_missing_tags(
         [{"label": "old"}]
     )
     declaration: dict[str, object] = {"resources": {"tag": {"old": {}, "new": {}}}}
-    assert run(declaration, True) == 0
+    assert run(declaration, preview=True) == 0
     assert capsys.readouterr().out == "Would create tag.new\n"
 
 
@@ -163,7 +175,7 @@ def test_ambiguous_tag_prevents_writes(
         "settings": {"ui": {"enabled": True}},
         "resources": {"tag": {"new": {}}},
     }
-    assert run(declaration, False) == 1
+    assert run(declaration, preview=False) == 1
     assert "ambiguous label" in capsys.readouterr().err
 
 
@@ -174,7 +186,7 @@ def test_missing_after_creation(
     httpserver.expect_request(
         "/tag", method="POST", json={"label": "new"}
     ).respond_with_data(status=201)
-    assert run({"resources": {"tag": {"new": {}}}}, False) == 1
+    assert run({"resources": {"tag": {"new": {}}}}, preview=False) == 1
     assert "missing after creation" in capsys.readouterr().err
 
 
@@ -189,14 +201,14 @@ def test_create_then_stop_managing_a_tag(
         [{"label": "new"}]
     )
 
-    assert run({"resources": {"tag": {"new": {}}}}, False) == 0
+    assert run({"resources": {"tag": {"new": {}}}}, preview=False) == 0
     assert capsys.readouterr().out == "Created tag.new\n"
-    assert run({"resources": {"tag": {}}}, False) == 0
+    assert run({"resources": {"tag": {}}}, preview=False) == 0
     assert capsys.readouterr().out == "No changes\n"
 
 
 def test_empty_collection_needs_no_requests(run: Run, httpserver: HTTPServer) -> None:
-    assert run({"resources": {"tag": {}}}, False) == 0
+    assert run({"resources": {"tag": {}}}, preview=False) == 0
     assert not httpserver.log
 
 
@@ -209,8 +221,8 @@ def test_update_existing_resource(run: Run, httpserver: HTTPServer) -> None:
     ).respond_with_json(desired)
     httpserver.expect_request("/source", method="GET").respond_with_json([desired])
     declaration = {"resources": {"source": {"one": {"enabled": True}}}}
-    assert run(declaration, False) == 0
-    assert run(declaration, False) == 0
+    assert run(declaration, preview=False) == 0
+    assert run(declaration, preview=False) == 0
 
 
 def test_update_only_missing(
@@ -218,7 +230,7 @@ def test_update_only_missing(
 ) -> None:
     httpserver.expect_request("/source", method="GET").respond_with_json([])
     declaration = {"resources": {"source": {"one": {"enabled": True}}}}
-    assert run(declaration, False) == 1
+    assert run(declaration, preview=False) == 1
     assert "cannot be created" in capsys.readouterr().err
 
 
@@ -234,7 +246,7 @@ def test_startup_with_partially_populated_collection(
         [{"id": 1, "name": "ready", "enabled": True}]
     )
     declaration = {"resources": {"source": {"ready": {"enabled": True}}}}
-    assert run(declaration, False) == 0
+    assert run(declaration, preview=False) == 0
     assert capsys.readouterr().out == "No changes\n"
 
 
@@ -245,7 +257,8 @@ def test_failed_later_read_blocks_earlier_write(
     httpserver.expect_request("/indexer").respond_with_data(status=403)
     assert (
         run(
-            {"settings": {"ui": {"enabled": True}, "indexer": {"enabled": True}}}, False
+            {"settings": {"ui": {"enabled": True}, "indexer": {"enabled": True}}},
+            preview=False,
         )
         == 1
     )

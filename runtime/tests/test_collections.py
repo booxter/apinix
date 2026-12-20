@@ -1,15 +1,16 @@
 from dataclasses import dataclass
+from typing import override
 
 import pytest
 
-from apinix.client import MissingResource
-from apinix.collections import Lookup, plan_collections
+from apinix.client import MissingResourceError
+from apinix.collections import CollectionResource, Lookup, plan_collections
 from apinix.manifest import Collection, Reference, load_collection
 from apinix.reconcile import Settings, overlay
 
 
 @dataclass
-class Directory:
+class Directory(CollectionResource):
     model: Collection
     records: dict[str, Settings]
 
@@ -19,6 +20,7 @@ class Directory:
     def identifier(self, row: Settings) -> str:
         return str(row["uid"])
 
+    @override
     def prepare(
         self,
         key: str,
@@ -97,7 +99,7 @@ def test_unknown_reference_blocks_the_whole_plan() -> None:
         {"ops": {"members": ["amy", "unknown"]}},
         members={"resource": "people", "field": "roster", "many": True},
     )
-    with pytest.raises(MissingResource, match="unknown"):
+    with pytest.raises(MissingResourceError, match="unknown"):
         plan_collections([teams, people])
     assert not people.records
     assert not teams.records

@@ -25,7 +25,9 @@ def test_bad_adapter_blocks_the_entire_plan(
     first = load_collection("first", model, {"ok": {}})
     second = load_collection("second", model | invalid, {"later": {}})
     with pytest.raises(ValueError, match="second"):
-        Service().run(httpserver.url_for("/"), {}, Manifest([], [first, second]), False)
+        Service().run(
+            httpserver.url_for("/"), {}, Manifest([], [first, second]), preview=False
+        )
     assert not httpserver.log
 
 
@@ -135,9 +137,9 @@ def test_reconcile_project_with_owner_and_preferences(
 
     service = Service()
     url = httpserver.url_for("/")
-    assert service.run(url, {}, declaration, True) == ([], ["projects.docs"])
+    assert service.run(url, {}, declaration, preview=True) == ([], ["projects.docs"])
     assert not projects
-    assert service.run(url, {}, declaration, False) == ([], ["projects.docs"])
+    assert service.run(url, {}, declaration, preview=False) == ([], ["projects.docs"])
     assert projects == [
         {
             "uid": "assigned",
@@ -149,7 +151,7 @@ def test_reconcile_project_with_owner_and_preferences(
     assert preferences == {"theme": "dark", "language": "de"}
 
     preferences["theme"] = "light"
-    assert service.run(url, {}, declaration, False) == (["projects.docs"], [])
+    assert service.run(url, {}, declaration, preview=False) == (["projects.docs"], [])
     assert preferences == {"theme": "dark", "language": "de"}
-    assert service.run(url, {}, declaration, False) == ([], [])
+    assert service.run(url, {}, declaration, preview=False) == ([], [])
     assert len(projects) == 1

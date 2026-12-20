@@ -1,10 +1,11 @@
 from dataclasses import dataclass
 from functools import cached_property
+from typing import override
 
 import httpx
 
 from .children import read_children, write_children
-from .collections import Identifier, Lookup
+from .collections import CollectionResource, Identifier, Lookup
 from .contract import Pagination
 from .credentials import resolve_secrets
 from .manifest import Collection, validate
@@ -50,7 +51,7 @@ def read_collection(
 
 
 @dataclass
-class HttpCollection:
+class HttpCollection(CollectionResource):
     client: httpx.Client
     model: Collection
     credentials: Credentials | None = None
@@ -89,17 +90,22 @@ class HttpCollection:
             result = []
             for key in model.entries:
                 response = self.client.get(model.path, params={model.key_query: key})
-                if response.status_code != 404:
+                if response.status_code != httpx.codes.NOT_FOUND:
                     result.append(mapping(response.raise_for_status().json(), key))
             return result
 
         entries = read_collection(
             self.client, model.path, model.envelope, model.pagination
         )
-        if model.children:
-            assert isinstance(model.identity, str)
+        if model.children or model.identity_only:
+            identity = model.identity
+            if not isinstance(identity, str):
+                raise TypeError(f"{model.name}: expected a single identity field")
+            if model.identity_only:
+                # Discard sensitive values returned alongside the names.
+                return [{identity: item[identity]} for item in entries]
             for row in entries:
-                declared = model.entries.get(str(row[model.identity]), {})
+                declared = model.entries.get(str(row[identity]), {})
                 for field, child in model.children.items():
                     if field in declared:
                         row[field] = read_children(
@@ -108,23 +114,17 @@ class HttpCollection:
                             mapping(declared[field], field),
                             self.identifier(row),
                         )
-        if model.identity_only:
-            # Discard sensitive values returned alongside the names.
-            identity = model.identity
-            assert isinstance(identity, str)
-            return [{identity: item[identity]} for item in entries]
         return entries
 
     def identifier(self, row: Settings) -> Identifier:
         value = row.get(self.model.identifier)
-        if (
-            type(value) is int
-            or isinstance(value, str)
-            and value not in ("", ".", "..")
+        if type(value) is int or (
+            isinstance(value, str) and value not in ("", ".", "..")
         ):
             return value
         raise ValueError(f"{self.model.name}: missing resource ID")
 
+    @override
     def prepare(
         self,
         key: str,

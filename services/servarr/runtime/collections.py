@@ -1,4 +1,6 @@
-from ..client import MissingResource
+from typing import override
+
+from ..client import MissingResourceError
 from ..collections import Lookup
 from ..reconcile import Settings
 from ..records import mapping
@@ -18,7 +20,7 @@ class DelayProfiles(ServarrCollection):
     def read(self) -> list[Settings]:
         entries = super().read()
         if not any(row.get("id") == 1 and row.get("tags") == [] for row in entries):
-            raise MissingResource("Missing built-in delay profile")
+            raise MissingResourceError("Missing built-in delay profile")
         return entries
 
     def fields(self, key: str, current: Settings | None, desired: Settings) -> Settings:
@@ -28,6 +30,7 @@ class DelayProfiles(ServarrCollection):
 
 
 class Profiles(ServarrCollection):
+    @override
     def prepare(
         self,
         key: str,

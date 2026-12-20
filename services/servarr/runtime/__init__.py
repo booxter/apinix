@@ -29,13 +29,13 @@ class Servarr(Service):
             check_field=check_field,
         )
 
-    def finalizers(self, plans: list[Plan]) -> Finalizers:
+    def finalizers(self, plans: list[Plan], /) -> Finalizers:
         order = plan_order(plans)
         return {"delayprofile.order": order.apply} if order else {}
 
 
 def run(
-    url: str, declaration: Manifest, key: str, preview: bool, state: Path | None
+    url: str, declaration: Manifest, key: str, state: Path | None, *, preview: bool
 ) -> tuple[list[str], list[str]]:
     service = Servarr(Credentials(state, key.encode()))
-    return service.run(url, {"X-Api-Key": key}, declaration, preview)
+    return service.run(url, {"X-Api-Key": key}, declaration, preview=preview)

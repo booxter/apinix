@@ -21,7 +21,7 @@ def connect(url: str, headers: dict[str, str]) -> httpx.Client:
     )
 
 
-class MissingResource(ValueError):
+class MissingResourceError(ValueError):
     """A required existing entry may still be initializing."""
 
 
@@ -32,9 +32,12 @@ def retry_read[T](read: Callable[[], T]) -> T:
         try:
             return read()
         except httpx.HTTPStatusError as error:
-            if error.request.method != "GET" or error.response.status_code != 503:
+            if (
+                error.request.method != "GET"
+                or error.response.status_code != httpx.codes.SERVICE_UNAVAILABLE
+            ):
                 raise
-        except MissingResource:
+        except MissingResourceError:
             pass
         sleep(delay)
     return read()

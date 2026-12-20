@@ -5,7 +5,7 @@ from pathlib import Path
 import pytest
 from pytest_httpserver import HTTPServer
 
-from apinix.client import MissingResource
+from apinix.client import MissingResourceError
 from apinix.jellyfin import run
 from apinix.manifest import Manifest, Section, load_collection
 from apinix.operations import Write
@@ -50,13 +50,13 @@ def test_missing_library_prevents_all_writes(
         "/Library/VirtualFolders", method="GET"
     ).respond_with_json([])
     httpserver.expect_request("/Users", method="GET").respond_with_json([])
-    with pytest.raises(MissingResource, match="Movies"):
+    with pytest.raises(MissingResourceError, match="Movies"):
         run(
             httpserver.url_for("/"),
             declaration(tmp_path / "missing"),
             "key",
-            False,
             None,
+            preview=False,
         )
     assert all(request.method == "GET" for request, _ in httpserver.log)
 
@@ -103,8 +103,8 @@ def test_new_user_preserves_server_defaults(
     ).respond_with_json(updated)
     model = declaration(password)
     url = httpserver.url_for("/")
-    assert run(url, model, "key", False, None) == ([], ["users.alice"])
-    assert run(url, model, "key", True, None) == ([], [])
+    assert run(url, model, "key", None, preview=False) == ([], ["users.alice"])
+    assert run(url, model, "key", None, preview=True) == ([], [])
 
 
 def test_preview_server_resources(httpserver: HTTPServer) -> None:
@@ -125,7 +125,7 @@ def test_preview_server_resources(httpserver: HTTPServer) -> None:
     httpserver.expect_request("/Devices/Options").respond_with_data(status=404)
     httpserver.expect_request("/Auth/Keys").respond_with_json({"Items": []})
     manifest = Manifest([], [tasks, devices, keys])
-    changes, created = run(httpserver.url_for("/"), manifest, "key", True, None)
+    changes, created = run(httpserver.url_for("/"), manifest, "key", None, preview=True)
     assert changes == ["scheduledTasks.Scan"]
     assert set(created) == {"devices.tv", "apiKeys.Client"}
     assert all(request.method == "GET" for request, _ in httpserver.log)
@@ -149,7 +149,7 @@ def test_library_type_is_immutable(httpserver: HTTPServer) -> None:
         [{"Name": "Films", "CollectionType": "tvshows", "ItemId": "3"}]
     )
     with pytest.raises(ValueError, match="cannot change collectionType"):
-        run(httpserver.url_for("/"), Manifest([], [model]), "key", False, None)
+        run(httpserver.url_for("/"), Manifest([], [model]), "key", None, preview=False)
 
 
 @pytest.mark.parametrize("view", ["", ".", "..", "a/b"])
@@ -166,5 +166,5 @@ def test_required_initial_password(httpserver: HTTPServer) -> None:
     model = load_collection("users", resources["users"], {"alice": {}})
     httpserver.expect_request("/Users", method="GET").respond_with_json([])
     with pytest.raises(ValueError, match="missing passwordFile"):
-        run(httpserver.url_for("/"), Manifest([], [model]), "key", False, None)
+        run(httpserver.url_for("/"), Manifest([], [model]), "key", None, preview=False)
     assert all(request.method == "GET" for request, _ in httpserver.log)

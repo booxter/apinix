@@ -10,6 +10,13 @@ from .manifest import load_manifest
 ADAPTERS = distribution("apinix").entry_points.select(group="apinix.runtime")
 
 
+def read_api_key(path: Path) -> str:
+    key = path.read_text().strip()
+    if not key or not key.isprintable() or not key.isascii():
+        raise ValueError("Invalid API key file")
+    return key
+
+
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description="Reconcile application settings")
     parser.add_argument("adapter", choices=sorted(ADAPTERS.names))
@@ -24,12 +31,10 @@ def main(argv: list[str] | None = None) -> int:
     try:
         declaration = load_manifest(args.schema, args.manifest)
         if declaration.sections or declaration.collections:
-            key = args.api_key_file.read_text().strip()
-            if not key or not key.isprintable() or not key.isascii():
-                raise ValueError("Invalid API key file")
+            key = read_api_key(args.api_key_file)
             adapter = ADAPTERS[args.adapter].load()
             changes, created = adapter.run(
-                args.url, declaration, key, args.preview, args.state
+                args.url, declaration, key, args.state, preview=args.preview
             )
         else:
             changes, created = [], []

@@ -16,7 +16,7 @@ class Jellyfin(Service):
 
 
 def run(
-    url: str, declaration: Manifest, key: str, preview: bool, state: Path | None
+    url: str, declaration: Manifest, key: str, _state: Path | None, *, preview: bool
 ) -> tuple[list[str], list[str]]:
     if '"' in key or "\\" in key:
         raise ValueError("Invalid Jellyfin API key")
@@ -24,4 +24,6 @@ def run(
         'MediaBrowser Client="Apinix", Device="NixOS", DeviceId="apinix", '
         f'Version="1", Token="{key}"'
     )
-    return Jellyfin().run(url, {"Authorization": authorization}, declaration, preview)
+    return Jellyfin().run(
+        url, {"Authorization": authorization}, declaration, preview=preview
+    )

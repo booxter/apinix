@@ -47,14 +47,15 @@ def test_plugin_settings_preserve_defaults(
         status=204
     )
     httpserver.expect_request(path, method="GET").respond_with_json(updated)
-    assert run(httpserver.url_for("/"), manifest, "key", False, None) == (
+    assert run(httpserver.url_for("/"), manifest, "key", None, preview=False) == (
         ["plugins.plugin"],
         [],
     )
 
 
 @pytest.mark.parametrize(
-    "status,action", [(None, "Install"), ("Disabled", "Enable"), ("Active", "Disable")]
+    ("status", "action"),
+    [(None, "Install"), ("Disabled", "Enable"), ("Active", "Disable")],
 )
 def test_plugin_lifecycle_requires_restart(
     httpserver: HTTPServer, status: str | None, action: str
@@ -77,4 +78,4 @@ def test_plugin_lifecycle_requires_restart(
     )
     manifest = plugins({"name": "Example", "enabled": action != "Disable"})
     with pytest.raises(ValueError, match="restart Jellyfin"):
-        run(httpserver.url_for("/"), manifest, "key", False, None)
+        run(httpserver.url_for("/"), manifest, "key", None, preview=False)

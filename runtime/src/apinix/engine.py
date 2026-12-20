@@ -75,7 +75,7 @@ class Service:
             raise ValueError(f"{model.name}: unsupported adapter {model.kind}")
         return HttpCollection(client, model, credentials=self.credentials)
 
-    def finalizers(self, plans: list[Plan]) -> Finalizers:
+    def finalizers(self, _plans: list[Plan], /) -> Finalizers:
         return {}
 
     def plan(self, client: httpx.Client, declaration: Manifest) -> Reconciliation:
@@ -98,7 +98,7 @@ class Service:
         return Reconciliation(settings, collections, self.finalizers(collections))
 
     def run(
-        self, url: str, headers: dict[str, str], declaration: Manifest, preview: bool
+        self, url: str, headers: dict[str, str], declaration: Manifest, *, preview: bool
     ) -> tuple[list[str], list[str]]:
         with connect(url, headers) as client:
             plan = self.plan(client, declaration)
