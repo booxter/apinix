@@ -3,7 +3,7 @@ from pathlib import Path
 import httpx
 
 from ..client import connect, retry_read
-from ..collections import plan_collections
+from ..collections import apply_plans, plan_collections
 from ..manifest import Manifest
 from ..reconcile import reconcile
 from .client import SettingsResource
@@ -39,19 +39,12 @@ def run(
                 raise ValueError(f"{section.name}: {error}") from error
             changes.extend(f"{section.name}.{field}" for field in fields)
 
+        updated, created = apply_plans(plans, preview=preview)
         if not preview:
-            for plan in plans:
-                plan.apply()
             if order:
                 order.apply(client)
             credentials.save()
         if order:
             changes.append("delayprofile.order")
 
-    created: list[str] = []
-    for plan in plans:
-        for change in plan.changes:
-            labels = created if change.identifier is None else changes
-            labels.append(f"{plan.resource.model.name}.{change.key}")
-
-    return changes, created
+    return changes + updated, created
