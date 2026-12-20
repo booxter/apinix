@@ -1,6 +1,5 @@
 from copy import deepcopy
 
-from ..client import MissingResource
 from ..reconcile import Settings
 from ..records import indexed, mapping
 from .providers import select_template, update_fields
@@ -32,17 +31,3 @@ def format_settings(
         spec.update(settings)
     result["specifications"] = list(specifications.values())
     return result
-
-
-def apply_scores(
-    profile: Settings, scores: Settings, formats: Settings
-) -> list[Settings]:
-    existing = deepcopy(profile.get("formatItems", []))
-    entries = indexed(existing)
-    for name, score in scores.items():
-        if name not in formats:
-            raise MissingResource(f"Unknown custom format: {name}")
-        if name not in entries:
-            entries[name] = {"format": formats[name], "name": name}
-        entries[name]["score"] = score
-    return list(entries.values())

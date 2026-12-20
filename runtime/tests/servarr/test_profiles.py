@@ -1,7 +1,7 @@
 import pytest
 
 from apinix.reconcile import Settings
-from apinix.servarr.profiles import profile_settings
+from apinix.servarr.profiles import prepare_profile, profile_choices
 
 
 def test_preserve_other_choices_and_resolve_group_cutoff() -> None:
@@ -9,12 +9,29 @@ def test_preserve_other_choices_and_resolve_group_cutoff() -> None:
     other = {"quality": {"id": 1, "name": "SD"}, "allowed": True}
     profile: Settings = {"items": [other, group]}
     change: Settings = {"items": [{"name": "HD", "allowed": True}], "cutoff": "HD"}
-    assert profile_settings(profile, change) == {
+    assert profile_choices(profile, change) == {
         "cutoff": 5,
         "items": [other, group | {"allowed": True, "items": [{"allowed": True}]}],
     }
     assert group["allowed"] is False
     with pytest.raises(ValueError, match="Unknown cutoff"):
-        profile_settings(profile, {"cutoff": "missing"})
+        profile_choices(profile, {"cutoff": "missing"})
     with pytest.raises(ValueError, match="duplicate"):
-        profile_settings(profile, {"items": [{"name": "SD"}, {"name": "SD"}]})
+        profile_choices(profile, {"items": [{"name": "SD"}, {"name": "SD"}]})
+
+
+def test_scores_preserve_unmanaged_formats() -> None:
+    other = {"format": 1, "name": "other", "score": 20}
+    current: Settings = {"formatItems": [other]}
+    desired: Settings = {"scores": {"new": -10}}
+    catalog = {"formats": {"new": 2}}
+
+    def lookup(resource: str, name: str) -> int:
+        return catalog[resource][name]
+
+    result = prepare_profile(current, desired, {"scores": "formats"}, lookup)
+    assert result["formatItems"] == [
+        other,
+        {"format": 2, "name": "new", "score": -10},
+    ]
+    assert current["formatItems"] == [other]

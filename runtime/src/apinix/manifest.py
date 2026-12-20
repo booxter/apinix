@@ -33,9 +33,17 @@ class Collection:
     update: bool
     template: str | None
     references: dict[str, Reference]
-    dependencies: set[str]
+    requires: dict[str, str]
     after: set[str]
     kind: str | None
+
+    @property
+    def dependencies(self) -> set[str]:
+        fields = {key for entry in self.entries.values() for key in entry}
+        targets = {
+            ref.resource for key, ref in self.references.items() if key in fields
+        }
+        return targets | {self.requires[key] for key in fields & self.requires.keys()}
 
 
 @dataclass(frozen=True)
@@ -88,7 +96,12 @@ def load_collection(name: str, definition: Settings, value: object) -> Collectio
         key: load_reference(value)
         for key, value in mapping(definition.get("references", {}), name).items()
     }
-    requires = mapping(definition.get("requires", {}), name)
+    requires = {}
+    for field, target in mapping(definition.get("requires", {}), name).items():
+        if not isinstance(target, str):
+            raise TypeError(f"{name}: invalid dependency for {field}")
+        requires[field] = target
+
     after = definition.get("after", [])
     kind = definition.get("kind")
     if not isinstance(after, list) or not all(isinstance(item, str) for item in after):
@@ -96,11 +109,6 @@ def load_collection(name: str, definition: Settings, value: object) -> Collectio
     if kind is not None and not isinstance(kind, str):
         raise TypeError(f"{name}: invalid collection kind")
 
-    fields = {key for entry in entries.values() for key in entry}
-    dependencies = {ref.resource for key, ref in references.items() if key in fields}
-    dependencies.update(
-        str(target) for key, target in requires.items() if key in fields
-    )
     return Collection(
         name=name,
         path=api_path(definition, name),
@@ -112,7 +120,7 @@ def load_collection(name: str, definition: Settings, value: object) -> Collectio
         if "template" in definition
         else None,
         references=references,
-        dependencies=dependencies,
+        requires=requires,
         after=set(after),
         kind=kind,
     )

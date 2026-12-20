@@ -8,8 +8,8 @@ from ..manifest import Collection
 from ..reconcile import Settings
 from ..records import mapping
 from .credentials import Credentials
-from .formats import apply_scores, format_settings
-from .profiles import profile_settings
+from .formats import format_settings
+from .profiles import prepare_profile
 from .providers import provider_settings, select_template
 
 
@@ -46,16 +46,6 @@ class ServarrCollection:
         response.raise_for_status()
         return response.json()
 
-    def new_row(self, key: str, desired: Settings) -> Settings:
-        base: Settings = {}
-        if self.model.kind == "provider":
-            base = select_template(self.template, desired)
-        elif self.model.kind == "profile":
-            base = mapping(self.template, self.model.name).copy()
-        base.pop("id", None)
-        base[self.model.identity] = key
-        return base
-
     def prepare(
         self,
         key: str,
@@ -65,9 +55,12 @@ class ServarrCollection:
         *,
         verify: bool,
     ) -> Settings:
-        base = current if current is not None else self.new_row(key, desired)
+        base = current if current is not None else {}
         match self.model.kind:
             case "provider":
+                if current is None:
+                    base = select_template(self.template, desired)
+                    base.pop("id", None)
                 label = f"{self.model.name}.{key}"
                 fields = provider_settings(
                     label, base, desired, self.credentials, verify=verify
@@ -75,13 +68,13 @@ class ServarrCollection:
             case "customformat":
                 fields = format_settings(base, desired, self.template)
             case "profile":
-                fields = profile_settings(base, desired)
-                if "scores" in fields:
-                    scores = mapping(fields.pop("scores"), "scores")
-                    formats: Settings = {
-                        name: lookup("customformat", name) for name in scores
-                    }
-                    fields["formatItems"] = apply_scores(base, scores, formats)
+                if current is None:
+                    base = mapping(self.template, self.model.name).copy()
+                fields = prepare_profile(base, desired, self.model.requires, lookup)
             case _:
                 fields = desired
-        return base | fields if current is None else fields
+        if current is not None:
+            return fields
+
+        base.pop("id", None)
+        return base | {self.model.identity: key} | fields

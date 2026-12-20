@@ -1,7 +1,8 @@
 from copy import deepcopy
 
+from ..collections import Lookup
 from ..reconcile import Settings
-from ..records import mapping, rows
+from ..records import indexed, mapping, rows
 
 
 def choice(item: Settings) -> Settings:
@@ -22,7 +23,7 @@ def choices(items: list[Settings]) -> dict[str, Settings]:
     return result
 
 
-def profile_settings(current: Settings, desired: Settings) -> Settings:
+def profile_choices(current: Settings, desired: Settings) -> Settings:
     """Keep upstream group IDs and undeclared choices when editing a profile."""
     result = desired.copy()
     if "cutoff" in desired:
@@ -56,3 +57,21 @@ def profile_settings(current: Settings, desired: Settings) -> Settings:
         # Only a complete quality list specifies an ordering.
         result[field] = selected if field == "items" and not available else items
     return result
+
+
+def prepare_profile(
+    current: Settings, desired: Settings, requires: dict[str, str], lookup: Lookup
+) -> Settings:
+    fields = profile_choices(current, desired)
+    if "scores" not in fields:
+        return fields
+
+    scores = mapping(fields.pop("scores"), "scores")
+    entries = indexed(deepcopy(current.get("formatItems", [])))
+    for name, score in scores.items():
+        identifier = lookup(requires["scores"], name)
+        if name not in entries:
+            entries[name] = {"format": identifier, "name": name}
+        entries[name]["score"] = score
+    fields["formatItems"] = list(entries.values())
+    return fields
