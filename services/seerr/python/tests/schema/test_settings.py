@@ -30,8 +30,15 @@ def test_private_options(source: Path) -> None:
     assert not network.is_valid({"proxy": {"password": "plain"}})
 
 
-def test_unclassified_settings_write(source: Path) -> None:
+def test_unclassified_route(source: Path) -> None:
     api = OpenAPI.model_validate(discover(source))
-    api.paths["/settings/other"] = api.paths["/settings/main"]
-    with pytest.raises(ValueError, match="POST other"):
+    api.paths["/other"] = api.paths["/settings/main"]
+    with pytest.raises(ValueError, match="POST /other"):
+        extract(api, source.parent.name)
+
+
+def test_removed_route(source: Path) -> None:
+    api = OpenAPI.model_validate(discover(source))
+    del api.paths["/settings/discover/reset"]
+    with pytest.raises(ValueError, match=r"Stale.*GET /settings/discover/reset"):
         extract(api, source.parent.name)
