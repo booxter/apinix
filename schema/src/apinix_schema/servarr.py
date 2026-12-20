@@ -26,15 +26,17 @@ def specifications(source: Path, application: str) -> dict[int, Path]:
 
 
 def discover(api: OpenAPI, version: int) -> dict[str, Section]:
-    prefix = f"/api/v{version}/config/"
+    prefix = f"/api/v{version}/"
     sections: dict[str, Section] = {}
     for path, route in api.paths.items():
         if not path.startswith(prefix) or not route.get:
             continue
 
-        name = path.removeprefix(prefix)
-        # Host settings include credentials and can change our connection.
-        if not name or "/" in name or name == "host":
+        group, _, name = path.removeprefix(prefix).partition("/")
+        if group not in {"config", "settings"} or not name or "/" in name:
+            continue
+        # Both names cover credentials and settings that can sever our connection.
+        if name in {"host", "general"}:
             continue
 
         update_path = path + "/{id}"
@@ -49,15 +51,21 @@ def discover(api: OpenAPI, version: int) -> dict[str, Section]:
 
         # The ID comes from the live resource and selects the PUT target.
         fields.pop("id", None)
-        if fields:
-            sections[name] = {
-                "path": path,
-                "settings": {
-                    "type": "object",
-                    "properties": fields,
-                    "additionalProperties": False,
-                },
-            }
+        if not fields:
+            continue
+        if name in sections:
+            raise ValueError(
+                f"Conflicting settings routes: {sections[name]['path']} and {path}"
+            )
+
+        sections[name] = {
+            "path": path,
+            "settings": {
+                "type": "object",
+                "properties": fields,
+                "additionalProperties": False,
+            },
+        }
 
     if not sections:
         raise ValueError(f"No writable settings found under {prefix}")

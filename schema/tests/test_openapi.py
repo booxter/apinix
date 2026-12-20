@@ -48,12 +48,21 @@ def document(paths: dict[str, object]) -> dict[str, object]:
 def test_discover_writable_sections() -> None:
     paths = routes("/api/v1/config/ui") | routes("/api/v1/config/new")
     paths.update(routes("/api/v1/config/host"))
+    paths.update(routes("/api/v1/settings/general"))
+    paths.update(routes("/api/v1/settings/metadata"))
+    paths.update(routes("/api/v1/unrelated/other"))
     paths.update(routes("/api/v1/config/empty", "Empty"))
     paths.update(routes("/api/v1/config/ui/nested"))
     paths.update(routes("/api/v2/config/other"))
     paths["/api/v1/config/readonly"] = {"get": {"responses": {}}}
     api = OpenAPI.model_validate(document(paths))
-    assert set(discover(api, 1)) == {"ui", "new"}
+    assert set(discover(api, 1)) == {"ui", "new", "metadata"}
+
+
+def test_conflicting_routes() -> None:
+    paths = routes("/api/v1/config/ui") | routes("/api/v1/settings/ui")
+    with pytest.raises(ValueError, match="Conflicting settings routes"):
+        discover(OpenAPI.model_validate(document(paths)), 1)
 
 
 def test_bundled_versions(tmp_path: Path) -> None:
@@ -101,5 +110,5 @@ def test_missing_model_reports_endpoint() -> None:
 
 def test_no_compatible_sections() -> None:
     api = OpenAPI.model_validate(document(routes("/api/v2/config/ui")))
-    with pytest.raises(ValueError, match="/api/v1/config/"):
+    with pytest.raises(ValueError, match="/api/v1/"):
         discover(api, 1)
