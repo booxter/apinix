@@ -16,6 +16,14 @@ let
       drift.copyUsingHardlinks = true;
       unmanaged.minimumFreeSpaceWhenImporting = 321;
     };
+    ui = {
+      managed = {
+        showRelativeDates = false;
+        firstDayOfWeek = 1;
+      };
+      drift.showRelativeDates = true;
+      unmanaged.enableColorImpairedMode = true;
+    };
   };
   test = cases.${section};
 in
