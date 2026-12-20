@@ -1,5 +1,5 @@
 const fs = require('node:fs');
-const [, , compiler, config, output] = process.argv;
+const [, , compiler, config, output, registryFile] = process.argv;
 const ts = require(compiler);
 
 const entry = 'backend/routes/api.ts';
@@ -23,6 +23,18 @@ function response(type) {
   };
 }
 
+function describe(operation) {
+  const input = field(operation, 'input');
+  const targets = input.getProperties().map(property => [
+    property.name,
+    request.schema(field(input, property.name)),
+  ]);
+  return {
+    input: Object.fromEntries(targets),
+    responses: variants(operation).map(response),
+  };
+}
+
 const routes = {};
 for (const group of variants(mounted)) {
   for (const path of group.getProperties()) {
@@ -30,16 +42,17 @@ for (const group of variants(mounted)) {
     for (const method of methods.getProperties()) {
       const operation = field(methods, method.name);
       const key = method.name.slice(1).toUpperCase() + ' ' + path.name;
-      if (routes[key]) throw new Error('Duplicate operation ' + key);
-      const input = field(operation, 'input');
-      routes[key] = {
-        input: Object.fromEntries(input.getProperties().map(p => [p.name, request.schema(field(input, p.name))])),
-        responses: variants(operation).map(response),
-      };
+      if (routes[key]) {
+        throw new Error('Duplicate operation ' + key);
+      }
+      routes[key] = describe(operation);
     }
   }
 }
-if (!Object.keys(routes).length) throw new Error('Missing Hono route schema');
+if (!Object.keys(routes).length) {
+  throw new Error('Missing Hono route schema');
+}
+
 fs.writeFileSync(output, JSON.stringify(routes, null, 2) + '\n');
 const registry = require('./registry.cjs')(ts, program, checker);
-fs.writeFileSync(process.argv[5], JSON.stringify(registry, null, 2) + '\n');
+fs.writeFileSync(registryFile, JSON.stringify(registry, null, 2) + '\n');

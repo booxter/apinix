@@ -6,13 +6,22 @@ module.exports = function registry(ts, program, checker) {
       return literal(node.arguments[0]);
     }
     if (ts.isObjectLiteralExpression(node)) {
-      return Object.fromEntries(node.properties.map(p => [p.name.text, literal(p.initializer)]));
+      return Object.fromEntries(node.properties.map(property => [
+        property.name.text, literal(property.initializer),
+      ]));
     }
-    if (ts.isArrayLiteralExpression(node)) return node.elements.map(literal);
-    if (ts.isStringLiteral(node)) return node.text;
-    if (ts.isNumericLiteral(node)) return Number(node.text);
-    if (node.kind === ts.SyntaxKind.TrueKeyword) return true;
-    if (node.kind === ts.SyntaxKind.FalseKeyword) return false;
+    if (ts.isArrayLiteralExpression(node)) {
+      return node.elements.map(literal);
+    }
+    if (ts.isStringLiteral(node)) {
+      return node.text;
+    }
+    if (ts.isNumericLiteral(node)) {
+      return Number(node.text);
+    }
+    if (node.kind === ts.SyntaxKind.TrueKeyword || node.kind === ts.SyntaxKind.FalseKeyword) {
+      return node.kind === ts.SyntaxKind.TrueKeyword;
+    }
     if (ts.isIdentifier(node)) {
       const symbol = checker.getSymbolAtLocation(node);
       const target = symbol.flags & ts.SymbolFlags.Alias ? checker.getAliasedSymbol(symbol) : symbol;
@@ -25,7 +34,11 @@ module.exports = function registry(ts, program, checker) {
     const source = program.getSourceFile(file);
     const declarations = source.statements.filter(ts.isVariableStatement)
       .flatMap(s => s.declarationList.declarations);
-    return literal(declarations.find(d => d.name.text === name).initializer);
+    const declaration = declarations.find(d => d.name.text === name);
+    if (!declaration?.initializer) {
+      throw new Error(`Missing ${name} in ${file}`);
+    }
+    return literal(declaration.initializer);
   }
 
   return {
