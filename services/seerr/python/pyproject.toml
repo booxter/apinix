@@ -6,10 +6,24 @@ build-backend = "setuptools.build_meta"
 name = "apinix-seerr"
 version = "0.1.0"
 requires-python = ">=3.13"
-dependencies = ["apinix-schema"]
+dependencies = ["apinix-core"]
+
+[project.optional-dependencies]
+runtime = ["apinix", "httpx"]
+schema = ["apinix-schema", "openapi-pydantic"]
+
+[project.entry-points."apinix.runtime"]
+seerr = "apinix_seerr.runtime"
+
+[project.entry-points."apinix.schema"]
+seerr = "apinix_seerr.schema"
 
 [project.scripts]
-apinix-seerr-openapi = "apinix_seerr.openapi:main"
+apinix-seerr-openapi = "apinix_seerr.schema.openapi:main"
 
 [dependency-groups]
-test = ["pytest", "openapi-spec-validator"]
+test = ["pytest", "pytest-httpserver", "jsonschema", "openapi-spec-validator"]
+
+[tool.pytest.ini_options]
+addopts = "--import-mode=importlib"
+testpaths = ["tests"]

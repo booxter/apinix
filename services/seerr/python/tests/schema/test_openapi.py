@@ -5,10 +5,12 @@ from pathlib import Path
 import pytest
 from openapi_spec_validator import validate
 
-from apinix_seerr.openapi import child, discover
+from apinix_seerr.schema.openapi import child, discover
 
 
-@pytest.mark.parametrize("source", Path(os.environ["SEERR_UPSTREAM"]).glob("v*"))
+@pytest.mark.parametrize(
+    "source", sorted(Path(os.environ["SEERR_UPSTREAM"]).glob("*/v*"))
+)
 def test_discovered_api(source: Path) -> None:
     api = discover(source)
     validate(api)

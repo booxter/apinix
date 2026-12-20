@@ -1,1 +1,1 @@
-"""Seerr API discovery."""
+"""Seerr settings and API discovery."""
