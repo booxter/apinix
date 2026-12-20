@@ -129,8 +129,8 @@ if "qualityprofile" in resources:
 
 with subtest("providers match their live implementation templates"):
     for resource in fixture["providers"]:
-        provider = entry(resource, "Apinix")
-        expected = resources[resource]["Apinix"]
+        ((key, expected),) = resources[resource].items()
+        provider = entry(resource, key)
         check_references(resource, provider, expected)
         assert provider["implementation"] == expected["implementation"], resource
         values = {field["name"]: field.get("value") for field in provider["fields"]}

@@ -438,6 +438,63 @@
       "template": "/api/v5/indexer/schema",
       "update": true
     },
+    "metadata": {
+      "create": true,
+      "identity": "name",
+      "kind": "provider",
+      "path": "/api/v5/metadata",
+      "pattern": ".+",
+      "references": {
+        "tagNames": {
+          "field": "tags",
+          "many": true,
+          "resource": "tag"
+        }
+      },
+      "settings": {
+        "additionalProperties": false,
+        "properties": {
+          "enable": {
+            "type": "boolean"
+          },
+          "fields": {
+            "additionalProperties": true,
+            "type": "object"
+          },
+          "implementation": {
+            "type": "string"
+          },
+          "secretFiles": {
+            "additionalProperties": {
+              "pattern": "^/",
+              "type": "string"
+            },
+            "type": "object"
+          },
+          "tagNames": {
+            "items": {
+              "minLength": 1,
+              "type": "string"
+            },
+            "type": "array",
+            "uniqueItems": true
+          },
+          "tags": {
+            "items": {
+              "format": "int32",
+              "maximum": 2147483647,
+              "minimum": -2147483648,
+              "type": "integer"
+            },
+            "type": "array",
+            "uniqueItems": true
+          }
+        },
+        "type": "object"
+      },
+      "template": "/api/v5/metadata/schema",
+      "update": true
+    },
     "qualitydefinition": {
       "create": false,
       "identity": "quality.name",

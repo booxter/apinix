@@ -16,6 +16,10 @@ let
     secretFiles.password = "/run/apinix-password";
   };
   fixtures = {
+    metadata = {
+      implementation = "XbmcMetadata";
+      enable = true;
+    };
     notification = webhook;
     connection = webhook;
     downloadclient = {
@@ -73,6 +77,12 @@ let
       };
   };
 in
-lib.mapAttrs (resource: _: { Apinix = fixtures.${resource}; }) (
-  lib.filterAttrs (_: spec: spec.kind or null == "provider") schema.resources
-)
+lib.mapAttrs (
+  resource: _:
+  let
+    key = if resource == "metadata" then "Kodi (XBMC) / Emby" else "Apinix";
+  in
+  {
+    ${key} = fixtures.${resource};
+  }
+) (lib.filterAttrs (_: spec: spec.kind or null == "provider") schema.resources)
