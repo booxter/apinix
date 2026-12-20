@@ -7,10 +7,11 @@ import msgspec
 from openapi_pydantic.v3.v3_0 import OpenAPI
 
 from apinix_core.contract import Write
-from apinix_core.model import FieldSchema, Section
+from apinix_core.model import Collection, FieldSchema, Section
 from apinix_schema.fields import object_schema, properties
 from apinix_schema.openapi import RequestFields, protect
 from apinix_schema.resources import (
+    collection,
     identify,
     read_model,
     section,
@@ -121,6 +122,31 @@ def worker_settings(fields: RequestFields) -> Section:
     return section(path, model, write)
 
 
+def users(fields: RequestFields, server_settings: Section) -> Collection:
+    update = Write(method="PATCH", path="/users/{id}")
+    model = fields.request(update)
+    options = properties(model)
+    options.pop("currentPassword")
+    options.pop("password")
+    # Aurral uses the same permission map for account defaults and users.
+    security = properties(server_settings["settings"])["security"]
+    options["permissions"] = properties(security)["defaultPermissions"]
+    initial = properties(fields.posted("/users"))
+    options["password"] = initial["password"]
+    protect(model, "password")
+    options["passwordFile"]["createOnly"] = True
+    model["onCreate"] = {"required": ["passwordFile"]}
+    return collection(
+        "/users",
+        "username",
+        model,
+        identifier="id",
+        partial=True,
+        insert=Write(method="POST", path="/users", omit=["status"]),
+        write=update,
+    )
+
+
 def translate(source: Path) -> Iterator[tuple[str, dict[str, object]]]:
     api = OpenAPI.model_validate(discover(source))
     fields = RequestFields(api)
@@ -132,7 +158,18 @@ def translate(source: Path) -> Iterator[tuple[str, dict[str, object]]]:
         "playlistWorker": worker_settings(fields),
     }
     sections["playlistWorker"]["partial"] = True
-    resources = {"plugins": plugins(fields, source)}
+    resources = {
+        "plugins": plugins(fields, source),
+        "users": users(fields, sections["server"]),
+        "libraryFolders": collection(
+            "/library/files/read-only-folders",
+            "path",
+            object_schema({}),
+            envelope="folders",
+            identityOnly=True,
+            insert=Write(method="POST", path="/library/files/read-only-folders"),
+        ),
+    }
     identify(api, sections, resources)
     validate(api, sections, resources, adapters=frozenset({"plugins"}))
     yield (
