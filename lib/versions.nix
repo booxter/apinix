@@ -19,7 +19,14 @@ let
       match = builtins.match "v([0-9]+)\\.json" file;
     in
     lib.optional (match != null) (lib.toInt (builtins.head match));
-  available = lib.sort builtins.lessThan (lib.concatMap versionOf files);
+  numbered = lib.sort builtins.lessThan (lib.concatMap versionOf files);
+  available =
+    if !(builtins.elem "schema.json" files) then
+      numbered
+    else if numbered == [ ] then
+      [ null ]
+    else
+      throw "Mixed versioned and unversioned schemas for ${name} ${packageVersion}.";
   tested = lib.subtractLists untested available;
 in
 {
@@ -32,7 +39,7 @@ in
   schemaFile =
     version:
     if builtins.elem version available then
-      release + "/v${toString version}.json"
+      release + (if version == null then "/schema.json" else "/v${toString version}.json")
     else
       throw "No API v${toString version} for ${name} ${packageVersion}. Available versions: ${
         lib.concatMapStringsSep ", " toString available
