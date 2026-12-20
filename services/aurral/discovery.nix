@@ -1,4 +1,10 @@
-{ aurral, aurralPlugins, callPackage, stdenvNoCC, jq }:
+{
+  aurral,
+  aurralPlugins,
+  callPackage,
+  stdenvNoCC,
+  jq,
+}:
 let
   capture = callPackage ../../lib/capture.nix { };
 in
@@ -6,7 +12,13 @@ in
 # install omits @types/node, which turns entire Hono responses into any.
 stdenvNoCC.mkDerivation {
   pname = "aurral-upstream";
-  inherit (aurral) version src pnpmDeps nativeBuildInputs postPatch;
+  inherit (aurral)
+    version
+    src
+    pnpmDeps
+    nativeBuildInputs
+    postPatch
+    ;
   dontBuild = true;
   installPhase = ''
     dest="$out/${aurral.version}"
