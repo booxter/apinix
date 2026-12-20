@@ -27,6 +27,16 @@ class Collection:
     references: dict[str, str]
     provider: bool = False
 
+    @property
+    def dependencies(self) -> set[str]:
+        fields = {key for entry in self.entries.values() for key in entry}
+        targets = {
+            target for field, target in self.references.items() if field in fields
+        }
+        if "scores" in fields:
+            targets.add("customformat")
+        return targets
+
 
 @dataclass(frozen=True)
 class Manifest:
@@ -54,6 +64,34 @@ def validate(settings: object, desired: object, name: str) -> Settings:
     return desired
 
 
+def load_collection(name: str, definition: Settings, value: object) -> Collection:
+    identity = definition.get("identity")
+    pattern = definition.get("pattern")
+    if not isinstance(identity, str) or not isinstance(pattern, str):
+        raise TypeError(f"{name}: missing collection identity or pattern")
+
+    entries = {}
+    for key, fields in mapping(value, name).items():
+        if not re.fullmatch(pattern, key):
+            raise ValueError(f"{name}: invalid {identity} {key!r}")
+        entries[key] = validate(definition.get("settings"), fields, f"{name}.{key}")
+
+    references = mapping(definition.get("references", {}), name)
+    return Collection(
+        name=name,
+        path=api_path(definition, name),
+        identity=identity,
+        entries=entries,
+        create=definition.get("create") is True,
+        update=definition.get("update") is True,
+        template=api_path(definition, name, "template")
+        if "template" in definition
+        else None,
+        references={key: str(target) for key, target in references.items()},
+        provider=definition.get("provider") is True,
+    )
+
+
 def load_manifest(schema: Path, manifest: Path) -> Manifest:
     """Validate the entire declaration before allowing any writes."""
     model = mapping(json.loads(schema.read_bytes()), "schema")
@@ -69,58 +107,18 @@ def load_manifest(schema: Path, manifest: Path) -> Manifest:
         if desired:
             sections.append(Section(name, api_path(definition, name), desired))
 
-    collections = []
     resources = mapping(model.get("resources", {}), "resources")
+    collections = {}
+    dependencies = set()
     for name, value in mapping(declared.get("resources", {}), "resources").items():
-        definition = mapping(resources.get(name), name)
-        identity = definition.get("identity")
-        pattern = definition.get("pattern")
-        if not isinstance(identity, str) or not isinstance(pattern, str):
-            raise TypeError(f"{name}: missing collection identity or pattern")
+        collection = load_collection(name, mapping(resources.get(name), name), value)
+        if collection.entries:
+            collections[name] = collection
+            dependencies.update(collection.dependencies)
 
-        entries = {}
-        for key, fields in mapping(value, name).items():
-            if not re.fullmatch(pattern, key):
-                raise ValueError(f"{name}: invalid {identity} {key!r}")
-            entries[key] = validate(definition.get("settings"), fields, f"{name}.{key}")
-
-        references = mapping(definition.get("references", {}), name)
-        if entries:
-            collections.append(
-                Collection(
-                    name,
-                    api_path(definition, name),
-                    identity,
-                    entries,
-                    definition.get("create") is True,
-                    definition.get("update") is True,
-                    api_path(definition, name, "template")
-                    if "template" in definition
-                    else None,
-                    {key: str(target) for key, target in references.items()},
-                    provider=definition.get("provider") is True,
-                )
-            )
-
-    declared_names = {collection.name for collection in collections}
-    for collection in collections.copy():
-        for field, target in collection.references.items():
-            if target in declared_names or not any(
-                field in entry for entry in collection.entries.values()
-            ):
-                continue
-            definition = mapping(resources.get(target), target)
-            collections.append(
-                Collection(
-                    target,
-                    api_path(definition, target),
-                    str(definition["identity"]),
-                    {},
-                    False,
-                    False,
-                    None,
-                    {},
-                )
-            )
-            declared_names.add(target)
-    return Manifest(sections, collections)
+    # References may select an existing resource we don't manage.
+    for target in sorted(dependencies - collections.keys()):
+        collections[target] = load_collection(
+            target, mapping(resources.get(target), target), {}
+        )
+    return Manifest(sections, list(collections.values()))

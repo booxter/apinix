@@ -4,6 +4,7 @@ from graphlib import TopologicalSorter
 import httpx
 
 from .credentials import Credentials
+from .formats import apply_scores, format_settings
 from .manifest import Collection, mapping
 from .profiles import profile_settings
 from .providers import provider_settings, select_template
@@ -48,6 +49,9 @@ def resolve_references(
         if row is None or type(row.get("id")) is not int:
             raise ValueError(f"Unknown {target}: {name}")
         result[field + "Id"] = row["id"]
+    if "scores" in result:
+        scores = mapping(result.pop("scores"), "scores")
+        result["formatItems"] = apply_scores(result, scores, catalog["customformat"])
     return result
 
 
@@ -65,6 +69,24 @@ class Plan:
     catalog: Catalog
     credentials: Credentials
 
+    template: object = None
+
+    def prepare(self, key: str, base: Settings, *, verify: bool = False) -> Settings:
+        desired = self.collection.entries[key]
+        if self.collection.provider:
+            label = f"{self.collection.name}.{key}"
+            return provider_settings(
+                label, base, desired, self.credentials, verify=verify
+            )
+        if self.collection.name == "customformat":
+            return format_settings(base, desired, self.template)
+        if self.collection.template:
+            result = profile_settings(base, desired)
+            if "scores" in result:
+                result["formatItems"] = base.get("formatItems", [])
+            return result
+        return desired
+
     def apply(self, client: httpx.Client) -> None:
         if not self.changes:
             return
@@ -80,17 +102,12 @@ class Plan:
 
         actual = snapshot(client, self.collection)
         self.catalog[self.collection.name] = actual
-        for key, desired in self.collection.entries.items():
+        for key in self.collection.entries:
             label = f"{self.collection.name}.{key}"
             if key not in actual:
                 raise ValueError(f"{label}: missing after creation or update")
-            expected = resolve_references(self.collection, desired, self.catalog)
-            if self.collection.provider:
-                expected = provider_settings(
-                    label, actual[key], expected, self.credentials, verify=True
-                )
-            elif self.collection.template:
-                expected = profile_settings(actual[key], expected)
+            fields = self.prepare(key, actual[key], verify=True)
+            expected = resolve_references(self.collection, fields, self.catalog)
             remaining = differences(actual[key], expected)
             if remaining:
                 raise ValueError(
@@ -105,8 +122,15 @@ def plan_collection(
     credentials: Credentials,
 ) -> Plan:
     current = catalog[collection.name]
-    changes = []
     template = None
+    if collection.template and (
+        collection.name == "customformat" or collection.entries.keys() - current.keys()
+    ):
+        response = client.get(collection.template)
+        response.raise_for_status()
+        template = response.json()
+
+    plan = Plan(collection, [], catalog, credentials, template)
     for key, desired in collection.entries.items():
         label = f"{collection.name}.{key}"
         row = current.get(key)
@@ -114,23 +138,14 @@ def plan_collection(
             raise ValueError(f"{label}: missing and cannot be created")
 
         base = row or {collection.identity: key}
-        if collection.template and row is None:
-            if template is None:
-                response = client.get(collection.template)
-                response.raise_for_status()
-                template = response.json()
+        if row is None and collection.template:
             if collection.provider:
                 base = select_template(template, desired) | base
-            else:
+            elif collection.name != "customformat":
                 base = mapping(template, label) | base
             base.pop("id", None)
 
-        if collection.provider:
-            fields = provider_settings(label, base, desired, credentials)
-        elif collection.template:
-            fields = profile_settings(base, desired)
-        else:
-            fields = desired
+        fields = plan.prepare(key, base)
         resolved = resolve_references(collection, fields, catalog)
         # A name replaces the numeric ID in the template or existing row.
         body = base.copy()
@@ -139,7 +154,7 @@ def plan_collection(
         body.update(fields)
 
         if row is None:
-            changes.append(Change(key, body))
+            plan.changes.append(Change(key, body))
             # A planned creation has no server ID until its collection is applied.
             current[key] = {"id": -1}
             continue
@@ -151,9 +166,9 @@ def plan_collection(
         identifier = row.get("id")
         if type(identifier) is not int:
             raise ValueError(f"{label}: missing resource ID")
-        changes.append(Change(key, body, identifier))
+        plan.changes.append(Change(key, body, identifier))
 
-    return Plan(collection, changes, catalog, credentials)
+    return plan
 
 
 def plan_collections(
@@ -161,10 +176,7 @@ def plan_collections(
 ) -> list[Plan]:
     models = {collection.name: collection for collection in collections}
     catalog = {name: snapshot(client, model) for name, model in models.items()}
-    dependencies = {
-        name: set(model.references.values()) & models.keys()
-        for name, model in models.items()
-    }
+    dependencies = {name: model.dependencies for name, model in models.items()}
     if "importlist" in models and "rootfolder" in models:
         dependencies["importlist"].add("rootfolder")
     order = TopologicalSorter(dependencies).static_order()
