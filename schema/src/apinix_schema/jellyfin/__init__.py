@@ -88,13 +88,20 @@ def sections(api: OpenAPI, stores: dict[str, str]) -> dict[str, object]:
     return result
 
 
-def collection(path: str, properties: dict[str, object]) -> dict[str, object]:
+def collection(
+    path: str,
+    properties: dict[str, object],
+    *,
+    identity: str = "Name",
+    create: bool = True,
+    update: bool = True,
+) -> dict[str, object]:
     return {
         "path": path,
-        "identity": "Name",
+        "identity": identity,
         "pattern": ".+",
-        "create": True,
-        "update": True,
+        "create": create,
+        "update": update,
         "settings": {
             "type": "object",
             "additionalProperties": False,
@@ -117,6 +124,19 @@ def libraries(api: OpenAPI) -> dict[str, object]:
     )
 
 
+def display_preferences(api: OpenAPI) -> dict[str, object]:
+    preferences = posted(api, "/DisplayPreferences/{displayPreferencesId}")
+    properties = preferences["properties"]
+    assert isinstance(properties, dict)
+    for key in ("Client", "Id"):
+        properties.pop(key)
+    return {
+        "type": "object",
+        "description": "Display preferences keyed by client and then view ID.",
+        "additionalProperties": {"type": "object", "additionalProperties": preferences},
+    }
+
+
 def users(api: OpenAPI) -> dict[str, object]:
     policy = posted(api, "/Users/{userId}/Policy")
     preferences = posted(api, "/Users/Configuration")
@@ -125,6 +145,7 @@ def users(api: OpenAPI) -> dict[str, object]:
         {
             "policy": policy,
             "configuration": preferences,
+            "displayPreferences": display_preferences(api),
             "passwordFile": {
                 "type": "string",
                 "pattern": "^/",
@@ -153,6 +174,43 @@ def users(api: OpenAPI) -> dict[str, object]:
     return result
 
 
+def resources(api: OpenAPI) -> dict[str, object]:
+    triggers = posted(api, "/ScheduledTasks/{taskId}/Triggers")
+    devices = posted(api, "/Devices/Options")["properties"]
+    assert isinstance(devices, dict)
+    plugins = collection(
+        "/Plugins",
+        {
+            "name": {"type": "string", "description": "Package name for installation."},
+            "enabled": {"type": "boolean"},
+            "configurationFile": {
+                "type": "string",
+                "pattern": "^/",
+                "description": "Absolute path to a JSON file containing the plugin settings to manage.",
+            },
+        },
+        identity="Id",
+    )
+    plugins["pattern"] = "[0-9a-f]{32}"
+    return {
+        "libraries": libraries(api),
+        "users": users(api),
+        "scheduledTasks": collection(
+            "/ScheduledTasks",
+            {"triggers": triggers},
+            identity="Key",
+            create=False,
+        ),
+        "devices": collection(
+            "/Devices/Options",
+            {"CustomName": devices["CustomName"]},
+            identity="DeviceId",
+        ),
+        "apiKeys": collection("/Auth/Keys", {}, identity="AppName", update=False),
+        "plugins": plugins,
+    }
+
+
 def generate(
     executable: Path, release: str, stores: Path
 ) -> Iterator[tuple[str, dict[str, object]]]:
@@ -162,6 +220,6 @@ def generate(
         {
             "version": release,
             "sections": sections(api, json.loads(stores.read_bytes())),
-            "resources": {"libraries": libraries(api), "users": users(api)},
+            "resources": resources(api),
         },
     )

@@ -1,5 +1,34 @@
 {
   "resources": {
+    "apiKeys": {
+      "create": true,
+      "identity": "AppName",
+      "path": "/Auth/Keys",
+      "pattern": ".+",
+      "settings": {
+        "additionalProperties": false,
+        "properties": {},
+        "type": "object"
+      },
+      "update": false
+    },
+    "devices": {
+      "create": true,
+      "identity": "DeviceId",
+      "path": "/Devices/Options",
+      "pattern": ".+",
+      "settings": {
+        "additionalProperties": false,
+        "properties": {
+          "CustomName": {
+            "description": "Gets or sets the custom name.",
+            "type": "string"
+          }
+        },
+        "type": "object"
+      },
+      "update": true
+    },
     "libraries": {
       "create": true,
       "identity": "Name",
@@ -309,6 +338,92 @@
       },
       "update": true
     },
+    "plugins": {
+      "create": true,
+      "identity": "Id",
+      "path": "/Plugins",
+      "pattern": "[0-9a-f]{32}",
+      "settings": {
+        "additionalProperties": false,
+        "properties": {
+          "configurationFile": {
+            "description": "Absolute path to a JSON file containing the plugin settings to manage.",
+            "pattern": "^/",
+            "type": "string"
+          },
+          "enabled": {
+            "type": "boolean"
+          },
+          "name": {
+            "description": "Package name for installation.",
+            "type": "string"
+          }
+        },
+        "type": "object"
+      },
+      "update": true
+    },
+    "scheduledTasks": {
+      "create": false,
+      "identity": "Key",
+      "path": "/ScheduledTasks",
+      "pattern": ".+",
+      "settings": {
+        "additionalProperties": false,
+        "properties": {
+          "triggers": {
+            "items": {
+              "additionalProperties": false,
+              "description": "Class TaskTriggerInfo.",
+              "properties": {
+                "DayOfWeek": {
+                  "description": "Gets or sets the day of week.",
+                  "enum": [
+                    "Sunday",
+                    "Monday",
+                    "Tuesday",
+                    "Wednesday",
+                    "Thursday",
+                    "Friday",
+                    "Saturday"
+                  ],
+                  "type": "string"
+                },
+                "IntervalTicks": {
+                  "description": "Gets or sets the interval.",
+                  "format": "int64",
+                  "type": "integer"
+                },
+                "MaxRuntimeTicks": {
+                  "description": "Gets or sets the maximum runtime ticks.",
+                  "format": "int64",
+                  "type": "integer"
+                },
+                "TimeOfDayTicks": {
+                  "description": "Gets or sets the time of day.",
+                  "format": "int64",
+                  "type": "integer"
+                },
+                "Type": {
+                  "description": "Gets or sets the type.",
+                  "enum": [
+                    "DailyTrigger",
+                    "WeeklyTrigger",
+                    "IntervalTrigger",
+                    "StartupTrigger"
+                  ],
+                  "type": "string"
+                }
+              },
+              "type": "object"
+            },
+            "type": "array"
+          }
+        },
+        "type": "object"
+      },
+      "update": true
+    },
     "users": {
       "create": true,
       "identity": "Name",
@@ -417,6 +532,86 @@
                 "type": "array"
               }
             },
+            "type": "object"
+          },
+          "displayPreferences": {
+            "additionalProperties": {
+              "additionalProperties": {
+                "additionalProperties": false,
+                "description": "Defines the display preferences for any item that supports them (usually Folders).",
+                "properties": {
+                  "CustomPrefs": {
+                    "additionalProperties": {
+                      "nullable": true,
+                      "type": "string"
+                    },
+                    "description": "Gets or sets the custom prefs.",
+                    "type": "object"
+                  },
+                  "IndexBy": {
+                    "description": "Gets or sets the index by.",
+                    "type": "string"
+                  },
+                  "PrimaryImageHeight": {
+                    "description": "Gets or sets the height of the primary image.",
+                    "format": "int32",
+                    "maximum": 2147483647,
+                    "minimum": -2147483648,
+                    "type": "integer"
+                  },
+                  "PrimaryImageWidth": {
+                    "description": "Gets or sets the width of the primary image.",
+                    "format": "int32",
+                    "maximum": 2147483647,
+                    "minimum": -2147483648,
+                    "type": "integer"
+                  },
+                  "RememberIndexing": {
+                    "description": "Gets or sets a value indicating whether [remember indexing].",
+                    "type": "boolean"
+                  },
+                  "RememberSorting": {
+                    "description": "Gets or sets a value indicating whether [remember sorting].",
+                    "type": "boolean"
+                  },
+                  "ScrollDirection": {
+                    "description": "Gets or sets the scroll direction.",
+                    "enum": [
+                      "Horizontal",
+                      "Vertical"
+                    ],
+                    "type": "string"
+                  },
+                  "ShowBackdrop": {
+                    "description": "Gets or sets a value indicating whether to show backdrops on this item.",
+                    "type": "boolean"
+                  },
+                  "ShowSidebar": {
+                    "description": "Gets or sets a value indicating whether [show sidebar].",
+                    "type": "boolean"
+                  },
+                  "SortBy": {
+                    "description": "Gets or sets the sort by.",
+                    "type": "string"
+                  },
+                  "SortOrder": {
+                    "description": "Gets or sets the sort order.",
+                    "enum": [
+                      "Ascending",
+                      "Descending"
+                    ],
+                    "type": "string"
+                  },
+                  "ViewType": {
+                    "description": "Gets or sets the type of the view.",
+                    "type": "string"
+                  }
+                },
+                "type": "object"
+              },
+              "type": "object"
+            },
+            "description": "Display preferences keyed by client and then view ID.",
             "type": "object"
           },
           "passwordFile": {

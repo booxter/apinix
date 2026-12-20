@@ -109,6 +109,8 @@ def test_user_policy_can_be_partially_declared() -> None:
         "type": "object",
         "required": ["AuthenticationProviderId"],
         "properties": {
+            "Client": {"type": "string"},
+            "Id": {"type": "string"},
             "AuthenticationProviderId": {"type": "string"},
             "EnabledFolders": {"type": "array", "items": {"type": "string"}},
         },
@@ -123,7 +125,11 @@ def test_user_policy_can_be_partially_declared() -> None:
         {
             "openapi": "3.0.4",
             "info": {"title": "Test", "version": "1"},
-            "paths": {"/Users/{userId}/Policy": post, "/Users/Configuration": post},
+            "paths": {
+                "/Users/{userId}/Policy": post,
+                "/Users/Configuration": post,
+                "/DisplayPreferences/{displayPreferencesId}": post,
+            },
         }
     )
     settings = users(api)["settings"]
