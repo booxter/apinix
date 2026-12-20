@@ -1,0 +1,70 @@
+{ pkgs, module }:
+pkgs.testers.runNixOSTest {
+  name = "apinix-aurral";
+  containers.machine = { lib, ... }: {
+    imports = [ module ];
+    environment.systemPackages = [ pkgs.jq ];
+    services.aurral = {
+      enable = true;
+      environment.LIBRARY_FOLDER = "/var/lib/aurral-music";
+      environmentFile = "/run/aurral.env";
+    };
+    systemd.services.apinix-aurral.wantedBy = lib.mkForce [ ];
+    systemd.services.aurral.wantedBy = lib.mkForce [ ];
+    apinix.aurral = {
+      enable = true;
+      apiKeyFile = "/run/key";
+      settings = {
+        server = {
+          dateTimeFormat = "day-first";
+          qualityProfile.intervalDays = 6;
+          inbox.news = false;
+          integrations = {
+            ytdlp.priority = 42;
+            prowlarr.apiKeyFile = "/run/connection";
+          };
+        };
+        playlistWorker.concurrency = 2;
+      };
+    };
+  };
+  testScript = ''
+    import json
+    import shlex
+
+    start_all()
+    machine.wait_for_unit("multi-user.target")
+    machine.succeed(
+        "umask 077; cat /proc/sys/kernel/random/uuid > /run/key",
+        "cat /proc/sys/kernel/random/uuid > /run/connection",
+        "sed 's/^/AURRAL_API_KEY=/' /run/key > /run/aurral.env",
+        "sed 's/^/X-Api-Key: /' /run/key > /run/header",
+        "systemctl start aurral",
+    )
+    api = "http://127.0.0.1:3001/api"
+    machine.wait_until_succeeds(f"curl -fsS {api}/health/bootstrap")
+    curl = "curl -fsS -H @/run/header"
+
+    def post(path, data):
+        body = shlex.quote(json.dumps(data))
+        machine.succeed(f"{curl} --json {body} {api}/{path} >/dev/null")
+
+    def apply():
+        machine.succeed("systemctl start apinix-aurral")
+        assert "No changes" in machine.succeed("apinix-aurral-preview")
+
+    post("onboarding/complete", {"authUser": "owner", "authPassword": "test-password"})
+    post("settings", {"inbox": {"shows": False}})
+    assert "server." in machine.succeed("apinix-aurral-preview")
+    apply()
+    post("settings", {"dateTimeFormat": "browser"})
+    machine.succeed("cat /proc/sys/kernel/random/uuid > /run/connection")
+    preview = machine.succeed("apinix-aurral-preview")
+    assert "server.dateTimeFormat" in preview and "server.integrations" in preview
+    apply()
+    machine.succeed(
+        f"{curl} {api}/settings | jq -e --rawfile key /run/connection " +
+        """'.inbox.shows == false and .inbox.news == false and .integrations.prowlarr.apiKey == ($key|rtrimstr("\n"))'"""
+    )
+  '';
+}
