@@ -20,6 +20,12 @@ let
       implementation = "XbmcMetadata";
       enable = true;
     };
+    # An untagged proxy is disabled, so validation needs no external service.
+    indexerproxy = {
+      implementation = "Http";
+      fields.host = "127.0.0.1";
+      fields.port = 8383;
+    };
     notification = webhook;
     connection = webhook;
     downloadclient = {
