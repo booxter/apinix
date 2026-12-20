@@ -18,6 +18,8 @@ let
 in
 runCommand "${name}-upstream-${package.version}"
   {
+    # Swagger loads the assembly directly, bypassing the server wrapper.
+    LD_LIBRARY_PATH = lib.makeLibraryPath package.dotnetRuntimeDeps;
     nativeBuildInputs = [
       extractor
       cli

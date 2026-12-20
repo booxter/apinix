@@ -22,6 +22,7 @@ let
     framework = "net8.0";
   };
   releases = {
+    "6.6.2" = net8 "sha256-66syxi9qW9Hg5heZy7nqFkdo3/mDjzA4iVefEQEuHzI=";
     "8.1.4" = net8 "sha256-oaQ32g0mkUr1XKC68pAye5grUC8qtFoR1ZEbbCg+MXw=";
     "9.0.6" = net8 "sha256-8zBhYnm1KlMfhbvXZuwFFg7cpp7Fo9Ee7aDib1Hh2Bw=";
     "10.3.1" = {
@@ -47,8 +48,11 @@ buildDotnetModule {
     tag = "v${version}";
     inherit hash;
   };
+  # The CLI predates "list". Read the same SwaggerDocs registry used by
+  # the document provider without assuming a particular API version.
+  patches = if version == "6.6.2" then [ ./swagger/6.6.2-list.patch ] else [ ];
   # The solution's coverage tools aren't needed to build the CLI.
-  postPatch = "rm .config/dotnet-tools.json";
+  postPatch = "rm -f .config/dotnet-tools.json";
   projectFile = "src/Swashbuckle.AspNetCore.Cli/Swashbuckle.AspNetCore.Cli.csproj";
   nugetDeps = ./swagger + "/${version}.json";
   dotnet-sdk = sdk;
