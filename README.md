@@ -8,15 +8,15 @@ the application. Apinix owns only the settings you declare.
 
 ## Supported settings
 
-Each application links to its generated schema. The installed version
-must match the version in that file.
+Use `apinix.<application>.settings.<section>.<field>`. The generated
+schemas list the available sections and fields for [Lidarr](services/servarr/schemas/lidarr.json),
+[Prowlarr](services/servarr/schemas/prowlarr.json), [Radarr](services/servarr/schemas/radarr.json)
+and [Sonarr](services/servarr/schemas/sonarr.json). Each installed application
+must match the version in its schema.
 
-| Application | API | Nix option |
-| --- | --- | --- |
-| [Lidarr](services/servarr/schemas/lidarr.json) | v1 | `apinix.lidarr.settings.mediamanagement` |
-| [Prowlarr](services/servarr/schemas/prowlarr.json) | v1 | `apinix.prowlarr.settings.ui` |
-| [Radarr](services/servarr/schemas/radarr.json) | v3 | `apinix.radarr.settings.mediamanagement` |
-| [Sonarr](services/servarr/schemas/sonarr.json) | v3 | `apinix.sonarr.settings.mediamanagement` |
+Schema regeneration discovers Servarr configuration sections with both
+read and update endpoints. Apinix skips sections without writable fields
+and excludes `host` because it contains credentials and connection settings.
 
 ## NixOS example
 
@@ -36,6 +36,7 @@ apinix.nixosModules.default
   apinix.radarr = {
     enable = true;
     apiKeyFile = "/run/secrets/radarr-api-key";
+    settings.ui.showRelativeDates = false;
     settings.mediamanagement = {
       copyUsingHardlinks = true;
       recycleBinCleanupDays = 14;
@@ -64,3 +65,7 @@ systemctl start apinix-radarr.service
 
 Omit a setting or set it to `null` to leave its current value alone.
 Removing a declaration does not reset the setting.
+
+Apinix validates the full declaration before writing. It applies sections
+one at a time and checks each update by reading it back. If the server
+rejects a later update, earlier changes remain in effect.
