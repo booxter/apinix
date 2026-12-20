@@ -88,6 +88,11 @@ in
 assert evaluateProvider { local = provider; } == { local = provider; };
 assert rejects evaluateProvider {
   local = provider // {
+    secretFiles.url = "/run/url";
+  };
+};
+assert rejects evaluateProvider {
+  local = provider // {
     fields.urll = "typo";
   };
 };

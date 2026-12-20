@@ -13,9 +13,15 @@ lib.mkOption {
   description = "Manage ${resource} entries by ${identity}.";
   apply = lib.mapAttrs (
     key: fields:
+    let
+      values = entry.apply fields;
+      duplicates = builtins.intersectAttrs (values.fields or { }) (values.secretFiles or { });
+    in
     if builtins.match definition.pattern key == null then
       throw "Invalid ${resource} ${identity} '${key}', expected ${definition.pattern}"
+    else if definition ? implementations && duplicates != { } then
+      throw "${resource}.${key}: choose fields or secretFiles for ${lib.concatStringsSep ", " (builtins.attrNames duplicates)}"
     else
-      entry.apply fields
+      values
   );
 }
