@@ -1,6 +1,7 @@
 {
   lib,
   formats,
+  callPackage,
   python3,
   ruff,
   ty,
@@ -47,7 +48,6 @@ python3.pkgs.buildPythonApplication {
     ];
   };
   postUnpack = ''
-    cp ${../shared/contract.py} "$sourceRoot/src/${package}/contract.py"
     cp ${../ruff.toml} "$sourceRoot/ruff.toml"
     cp ${metadata} "$sourceRoot/pyproject.toml"
   ''
@@ -68,7 +68,7 @@ python3.pkgs.buildPythonApplication {
   ) (builtins.attrNames services);
 
   build-system = [ python3.pkgs.setuptools ];
-  inherit dependencies;
+  dependencies = dependencies ++ [ (callPackage ../python/core { }) ];
   env = familyOptions "checkEnv";
   __darwinAllowLocalNetworking = localNetworking;
   nativeCheckInputs =

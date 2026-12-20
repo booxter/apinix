@@ -4,9 +4,10 @@ from typing import override
 
 import httpx
 
+from apinix_core.contract import Pagination
+
 from .children import read_children, write_children
 from .collections import CollectionResource, Identifier, Lookup
-from .contract import Pagination
 from .credentials import resolve_secrets
 from .manifest import Collection, validate
 from .masked import Credentials, MaskedFields

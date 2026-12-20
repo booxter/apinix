@@ -4,7 +4,8 @@ from urllib.parse import quote
 
 import httpx
 
-from .contract import Write as WriteSpec
+from apinix_core.contract import Write as WriteSpec
+
 from .reconcile import Settings
 from .records import mapping
 

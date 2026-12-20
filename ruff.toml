@@ -16,11 +16,10 @@ ignore = [
 ]
 
 [lint.isort]
-known-first-party = ["apinix", "apinix_schema"]
+known-first-party = ["apinix", "apinix_core", "apinix_schema"]
 
 [lint.per-file-ignores]
 # Copied into both packages at build time.
-"shared/contract.py" = ["INP001"]
 "services/*/shared.py" = ["INP001"]
 # Pytest and NixOS scripts use assertions and literal fixture values.
 "**/tests/**" = ["S101", "PLR2004", "INP001"]

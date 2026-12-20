@@ -3,7 +3,8 @@ from graphlib import TopologicalSorter
 
 from openapi_pydantic.v3.v3_0 import OpenAPI, Operation, Parameter, PathItem
 
-from .contract import Child, Write
+from apinix_core.contract import Child, Write
+
 from .fields import properties
 from .model import Collection, Section
 from .openapi import request_schema, resolve

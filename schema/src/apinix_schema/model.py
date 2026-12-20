@@ -1,6 +1,6 @@
 from typing import NotRequired, TypedDict
 
-from .contract import Child, Pagination, Variant, Write
+from apinix_core.contract import Child, Pagination, Variant, Write
 
 type FieldSchema = dict[str, object]
 type Implementations = dict[str, dict[str, FieldSchema]]

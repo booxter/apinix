@@ -3,7 +3,8 @@ from typing import Literal
 
 from openapi_pydantic.v3.v3_0 import OpenAPI
 
-from ..contract import Variant, Write
+from apinix_core.contract import Variant, Write
+
 from ..fields import Fields, reference_field
 from ..model import Collection, CollectionOptions, Reference
 from ..openapi import request_model, writable_fields

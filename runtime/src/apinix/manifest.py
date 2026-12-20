@@ -5,8 +5,9 @@ from pathlib import Path
 
 from jsonschema import Draft7Validator
 
+from apinix_core.contract import Child, Pagination, Variant
+
 from .children import load_child
-from .contract import Child, Pagination, Variant
 from .credentials import resolve_secrets
 from .operations import Write, api_path, bindings
 from .reconcile import Settings

@@ -1,4 +1,5 @@
-from ..contract import Write
+from apinix_core.contract import Write
+
 from ..fields import object_schema, properties, reference_field, secret
 from ..model import Collection, FieldSchema, Reference
 from ..openapi import RequestFields

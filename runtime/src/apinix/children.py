@@ -3,7 +3,8 @@ from dataclasses import dataclass
 
 import httpx
 
-from .contract import Child
+from apinix_core.contract import Child
+
 from .operations import api_path, bind_path
 from .reconcile import Settings, overlay
 from .records import mapping

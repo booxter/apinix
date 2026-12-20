@@ -1,7 +1,8 @@
 from collections.abc import Callable
 from copy import deepcopy
 
-from .contract import Variant
+from apinix_core.contract import Variant
+
 from .masked import MaskedFields
 from .reconcile import Settings
 from .records import indexed, mapping, rows

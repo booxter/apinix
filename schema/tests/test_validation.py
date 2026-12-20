@@ -6,7 +6,7 @@ from openapi_pydantic.v3.v3_0 import OpenAPI
 from apinix_schema.validation import validate
 
 if TYPE_CHECKING:
-    from apinix_schema.contract import Write
+    from apinix_core.contract import Write
     from apinix_schema.model import Collection
 
 

@@ -3,9 +3,9 @@ from typing import TYPE_CHECKING
 
 import pytest
 
-from apinix.contract import Variant
 from apinix.masked import Credentials, MaskedFields
 from apinix.variants import merge_fields, select_template
+from apinix_core.contract import Variant
 
 if TYPE_CHECKING:
     from apinix.reconcile import Settings

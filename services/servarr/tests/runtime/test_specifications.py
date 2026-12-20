@@ -1,7 +1,7 @@
 from typing import TYPE_CHECKING
 
-from apinix.contract import Variant
 from apinix.variants import merge_group
+from apinix_core.contract import Variant
 
 if TYPE_CHECKING:
     from apinix.reconcile import Settings

@@ -2,11 +2,11 @@ from pathlib import Path
 
 import pytest
 
-from apinix.contract import Variant
 from apinix.masked import Credentials, MaskedFields
 from apinix.reconcile import Settings
 from apinix.servarr.providers import check_field, named_fields, tracker_templates
 from apinix.variants import merge_fields, select_template
+from apinix_core.contract import Variant
 
 variant: Variant = {
     "discriminator": "implementation",

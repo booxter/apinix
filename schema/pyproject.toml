@@ -6,7 +6,7 @@ build-backend = "setuptools.build_meta"
 name = "apinix-schema"
 version = "0.1.0"
 requires-python = ">=3.13"
-dependencies = ["openapi-pydantic", "pydantic"]
+dependencies = ["apinix-core", "openapi-pydantic", "pydantic"]
 
 [project.scripts]
 apinix-schema = "apinix_schema.cli:main"

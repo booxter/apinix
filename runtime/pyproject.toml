@@ -6,7 +6,7 @@ build-backend = "setuptools.build_meta"
 name = "apinix"
 version = "0.1.0"
 requires-python = ">=3.13"
-dependencies = ["httpx", "jsonschema"]
+dependencies = ["apinix-core", "httpx", "jsonschema"]
 
 [project.scripts]
 apinix = "apinix.cli:main"

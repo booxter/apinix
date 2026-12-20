@@ -1,6 +1,7 @@
 from typing import Unpack
 
-from .contract import Write
+from apinix_core.contract import Write
+
 from .fields import Fields, object_schema
 from .model import Collection, CollectionOptions, FieldSchema, Section
 
