@@ -37,7 +37,7 @@ def select_template(templates: object, desired: Settings) -> Settings:
             candidates = [
                 entry
                 for entry in candidates
-                if entry.get("definitionName") == implementation
+                if entry.get("name") == f"Generic {implementation}"
             ]
     if len(candidates) != 1:
         raise ValueError(f"Missing or ambiguous template for {implementation}")

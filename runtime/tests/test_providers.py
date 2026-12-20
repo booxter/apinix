@@ -32,6 +32,12 @@ def test_provider_template() -> None:
         provider_settings("test", base, {"fields": {"enabled": 1}}, credentials)
 
 
+def test_generic_indexer_excludes_tracker_presets() -> None:
+    tracker = {"implementation": "Newznab", "name": "Example"}
+    generic = tracker | {"name": "Generic Newznab"}
+    assert select_template([tracker, generic], {"implementation": "Newznab"}) == generic
+
+
 def test_masked_credentials_and_rotation(tmp_path: Path) -> None:
     source = tmp_path / "password"
     source.write_text("first-secret\n")
