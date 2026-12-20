@@ -107,10 +107,16 @@ def test_conflicting_routes() -> None:
 
 def test_versioned_settings() -> None:
     result = extract(
-        OpenAPI.model_validate(document(routes("/api/v1/config/ui"))), 1, "7"
+        OpenAPI.model_validate(document(routes("/api/v1/config/ui"))),
+        1,
+        "7",
+        lambda _: [],
     )
     newer = extract(
-        OpenAPI.model_validate(document(routes("/api/v2/settings/ui"))), 2, "7"
+        OpenAPI.model_validate(document(routes("/api/v2/settings/ui"))),
+        2,
+        "7",
+        lambda _: [],
     )
     assert isinstance(result["sections"], dict)
     assert isinstance(newer["sections"], dict)

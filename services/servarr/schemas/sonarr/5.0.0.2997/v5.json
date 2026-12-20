@@ -66,6 +66,201 @@
     "connection": {
       "create": true,
       "identity": "name",
+      "implementations": {
+        "Apprise": {
+          "authPassword": "secret",
+          "authUsername": "secret",
+          "configurationKey": "string",
+          "includePoster": "boolean",
+          "notificationType": "integer",
+          "serverUrl": "string",
+          "statelessUrls": "string",
+          "tags": "array"
+        },
+        "CustomScript": {
+          "arguments": "string",
+          "path": "string"
+        },
+        "Discord": {
+          "author": "string",
+          "avatar": "string",
+          "grabFields": "array",
+          "importFields": "array",
+          "manualInteractionFields": "array",
+          "username": "secret",
+          "webHookUrl": "string"
+        },
+        "Email": {
+          "bcc": "array",
+          "cc": "array",
+          "from": "string",
+          "password": "secret",
+          "port": "integer",
+          "server": "string",
+          "to": "array",
+          "useEncryption": "integer",
+          "username": "secret"
+        },
+        "Gotify": {
+          "appToken": "secret",
+          "includeSeriesPoster": "boolean",
+          "metadataLinks": "array",
+          "preferredMetadataLink": "integer",
+          "priority": "integer",
+          "server": "string"
+        },
+        "Join": {
+          "apiKey": "string",
+          "deviceIds": "string",
+          "deviceNames": "string",
+          "priority": "integer"
+        },
+        "MailGun": {
+          "apiKey": "string",
+          "from": "string",
+          "recipients": "array",
+          "senderDomain": "string",
+          "useEuEndpoint": "boolean"
+        },
+        "MediaBrowser": {
+          "apiKey": "secret",
+          "host": "string",
+          "mapFrom": "string",
+          "mapTo": "string",
+          "notify": "boolean",
+          "port": "integer",
+          "updateLibrary": "boolean",
+          "urlBase": "string",
+          "useSsl": "boolean"
+        },
+        "Notifiarr": {
+          "apiKey": "secret"
+        },
+        "Ntfy": {
+          "accessToken": "secret",
+          "clickUrl": "string",
+          "headers": "array",
+          "password": "secret",
+          "priority": "integer",
+          "serverUrl": "string",
+          "tags": "array",
+          "topics": "array",
+          "userName": "secret"
+        },
+        "PlexServer": {
+          "authToken": "secret",
+          "host": "string",
+          "mapFrom": "string",
+          "mapTo": "string",
+          "port": "integer",
+          "server": "any",
+          "signIn": "string",
+          "updateLibrary": "boolean",
+          "urlBase": "string",
+          "useSsl": "boolean"
+        },
+        "Prowl": {
+          "apiKey": "secret",
+          "priority": "integer"
+        },
+        "PushBullet": {
+          "apiKey": "secret",
+          "channelTags": "array",
+          "deviceIds": "array",
+          "senderId": "string"
+        },
+        "Pushcut": {
+          "apiKey": "secret",
+          "includePoster": "boolean",
+          "metadataLinks": "array",
+          "notificationName": "string",
+          "timeSensitive": "boolean"
+        },
+        "Pushover": {
+          "apiKey": "secret",
+          "devices": "array",
+          "encryptionKey": "secret",
+          "expire": "integer",
+          "priority": "integer",
+          "retry": "integer",
+          "sound": "string",
+          "ttl": "integer",
+          "userKey": "secret"
+        },
+        "SendGrid": {
+          "apiKey": "string",
+          "from": "string",
+          "recipients": "array"
+        },
+        "Signal": {
+          "authPassword": "secret",
+          "authUsername": "secret",
+          "host": "string",
+          "port": "integer",
+          "receiverId": "string",
+          "senderNumber": "secret",
+          "useSsl": "boolean"
+        },
+        "Simplepush": {
+          "event": "string",
+          "key": "secret"
+        },
+        "Slack": {
+          "channel": "string",
+          "icon": "string",
+          "username": "secret",
+          "webHookUrl": "string"
+        },
+        "SynologyIndexer": {
+          "updateLibrary": "boolean"
+        },
+        "Telegram": {
+          "botToken": "secret",
+          "chatId": "string",
+          "includeAppNameInTitle": "boolean",
+          "includeInstanceNameInTitle": "boolean",
+          "linkPreview": "integer",
+          "metadataLinks": "array",
+          "sendSilently": "boolean",
+          "topicId": "string"
+        },
+        "Trakt": {
+          "accessToken": "string",
+          "authUser": "string",
+          "expires": "string",
+          "refreshToken": "string",
+          "signIn": "string"
+        },
+        "Twitter": {
+          "accessToken": "secret",
+          "accessTokenSecret": "secret",
+          "authorizeNotification": "string",
+          "consumerKey": "secret",
+          "consumerSecret": "secret",
+          "directMessage": "boolean",
+          "mention": "string"
+        },
+        "Webhook": {
+          "headers": "array",
+          "method": "integer",
+          "password": "secret",
+          "url": "string",
+          "username": "secret"
+        },
+        "Xbmc": {
+          "alwaysUpdate": "boolean",
+          "cleanLibrary": "boolean",
+          "displayTime": "integer",
+          "host": "string",
+          "notify": "boolean",
+          "password": "secret",
+          "port": "integer",
+          "updateLibrary": "boolean",
+          "urlBase": "string",
+          "useSsl": "boolean",
+          "username": "secret"
+        }
+      },
       "kind": "provider",
       "path": "/api/v5/connection",
       "pattern": ".+",
@@ -316,6 +511,222 @@
     "downloadclient": {
       "create": true,
       "identity": "name",
+      "implementations": {
+        "Aria2": {
+          "directory": "string",
+          "host": "string",
+          "port": "integer",
+          "rpcPath": "string",
+          "secretToken": "secret",
+          "useSsl": "boolean"
+        },
+        "Deluge": {
+          "addPaused": "boolean",
+          "completedDirectory": "string",
+          "downloadDirectory": "string",
+          "host": "string",
+          "olderTvPriority": "integer",
+          "password": "secret",
+          "port": "integer",
+          "recentTvPriority": "integer",
+          "tvCategory": "string",
+          "tvImportedCategory": "string",
+          "urlBase": "string",
+          "useSsl": "boolean"
+        },
+        "Flood": {
+          "additionalTags": "array",
+          "destination": "string",
+          "host": "string",
+          "password": "secret",
+          "port": "integer",
+          "postImportTags": "array",
+          "startOnAdd": "boolean",
+          "tags": "array",
+          "urlBase": "string",
+          "useSsl": "boolean",
+          "username": "secret"
+        },
+        "Hadouken": {
+          "category": "string",
+          "host": "string",
+          "password": "secret",
+          "port": "integer",
+          "urlBase": "string",
+          "useSsl": "boolean",
+          "username": "secret"
+        },
+        "NzbVortex": {
+          "apiKey": "secret",
+          "host": "string",
+          "olderTvPriority": "integer",
+          "port": "integer",
+          "recentTvPriority": "integer",
+          "tvCategory": "string",
+          "urlBase": "string"
+        },
+        "Nzbget": {
+          "addPaused": "boolean",
+          "host": "string",
+          "olderTvPriority": "integer",
+          "password": "secret",
+          "port": "integer",
+          "recentTvPriority": "integer",
+          "tvCategory": "string",
+          "urlBase": "string",
+          "useSsl": "boolean",
+          "username": "secret"
+        },
+        "Pneumatic": {
+          "nzbFolder": "string",
+          "strmFolder": "string"
+        },
+        "QBittorrent": {
+          "addSeriesTags": "boolean",
+          "apiKey": "secret",
+          "contentLayout": "integer",
+          "firstAndLast": "boolean",
+          "host": "string",
+          "initialState": "integer",
+          "olderTvPriority": "integer",
+          "password": "secret",
+          "port": "integer",
+          "recentTvPriority": "integer",
+          "seedTimeType": "integer",
+          "sequentialOrder": "boolean",
+          "tvCategory": "string",
+          "tvImportedCategory": "string",
+          "urlBase": "string",
+          "useSsl": "boolean",
+          "username": "secret"
+        },
+        "RQBit": {
+          "host": "string",
+          "port": "integer",
+          "urlBase": "string",
+          "useSsl": "boolean"
+        },
+        "RTorrent": {
+          "addStopped": "boolean",
+          "host": "string",
+          "olderTvPriority": "integer",
+          "password": "secret",
+          "port": "integer",
+          "recentTvPriority": "integer",
+          "tvCategory": "string",
+          "tvDirectory": "string",
+          "tvImportedCategory": "string",
+          "urlBase": "string",
+          "useSsl": "boolean",
+          "username": "secret"
+        },
+        "Sabnzbd": {
+          "apiKey": "secret",
+          "host": "string",
+          "olderTvPriority": "integer",
+          "password": "secret",
+          "port": "integer",
+          "recentTvPriority": "integer",
+          "tvCategory": "string",
+          "urlBase": "string",
+          "useSsl": "boolean",
+          "username": "secret"
+        },
+        "TorrentBlackhole": {
+          "magnetFileExtension": "string",
+          "readOnly": "boolean",
+          "saveMagnetFiles": "boolean",
+          "torrentFolder": "string",
+          "watchFolder": "string"
+        },
+        "TorrentDownloadStation": {
+          "host": "string",
+          "password": "secret",
+          "port": "integer",
+          "tvCategory": "string",
+          "tvDirectory": "string",
+          "useSsl": "boolean",
+          "username": "secret"
+        },
+        "TorrentFreeboxDownload": {
+          "addPaused": "boolean",
+          "apiUrl": "string",
+          "appId": "string",
+          "appToken": "secret",
+          "category": "string",
+          "destinationDirectory": "string",
+          "host": "string",
+          "olderPriority": "integer",
+          "port": "integer",
+          "recentPriority": "integer",
+          "useSsl": "boolean"
+        },
+        "Transmission": {
+          "addPaused": "boolean",
+          "host": "string",
+          "olderTvPriority": "integer",
+          "password": "secret",
+          "port": "integer",
+          "recentTvPriority": "integer",
+          "tvCategory": "string",
+          "tvDirectory": "string",
+          "tvImportedCategory": "string",
+          "urlBase": "string",
+          "useSsl": "boolean",
+          "username": "secret"
+        },
+        "TriblerDownloadClient": {
+          "anonymityLevel": "integer",
+          "apiKey": "secret",
+          "host": "string",
+          "port": "integer",
+          "safeSeeding": "boolean",
+          "tvCategory": "string",
+          "tvDirectory": "string",
+          "urlBase": "string",
+          "useSsl": "boolean"
+        },
+        "UTorrent": {
+          "host": "string",
+          "intialState": "integer",
+          "olderTvPriority": "integer",
+          "password": "secret",
+          "port": "integer",
+          "recentTvPriority": "integer",
+          "tvCategory": "string",
+          "tvImportedCategory": "string",
+          "urlBase": "string",
+          "useSsl": "boolean",
+          "username": "secret"
+        },
+        "UsenetBlackhole": {
+          "nzbFolder": "string",
+          "watchFolder": "string"
+        },
+        "UsenetDownloadStation": {
+          "host": "string",
+          "password": "secret",
+          "port": "integer",
+          "tvCategory": "string",
+          "tvDirectory": "string",
+          "useSsl": "boolean",
+          "username": "secret"
+        },
+        "Vuze": {
+          "addPaused": "boolean",
+          "host": "string",
+          "olderTvPriority": "integer",
+          "password": "secret",
+          "port": "integer",
+          "recentTvPriority": "integer",
+          "tvCategory": "string",
+          "tvDirectory": "string",
+          "tvImportedCategory": "string",
+          "urlBase": "string",
+          "useSsl": "boolean",
+          "username": "secret"
+        }
+      },
       "kind": "provider",
       "path": "/api/v5/downloadclient",
       "pattern": ".+",
@@ -388,6 +799,154 @@
       ],
       "create": true,
       "identity": "name",
+      "implementations": {
+        "AniListImport": {
+          "accessToken": "string",
+          "expires": "string",
+          "importCancelled": "boolean",
+          "importCompleted": "boolean",
+          "importCurrent": "boolean",
+          "importDropped": "boolean",
+          "importFinished": "boolean",
+          "importHiatus": "boolean",
+          "importPaused": "boolean",
+          "importPlanning": "boolean",
+          "importReleasing": "boolean",
+          "importRepeating": "boolean",
+          "importUnreleased": "boolean",
+          "refreshToken": "string",
+          "signIn": "string",
+          "username": "string"
+        },
+        "CustomImport": {
+          "baseUrl": "string"
+        },
+        "MyAnimeListImport": {
+          "accessToken": "string",
+          "expires": "string",
+          "listStatus": "integer",
+          "minimumScore": "integer",
+          "refreshToken": "string",
+          "signIn": "string"
+        },
+        "PlexImport": {
+          "accessToken": "string",
+          "signIn": "string"
+        },
+        "PlexRssImport": {
+          "url": "string"
+        },
+        "SimklUserImport": {
+          "accessToken": "string",
+          "authUser": "string",
+          "expires": "string",
+          "listType": "integer",
+          "refreshToken": "string",
+          "showType": "integer",
+          "signIn": "string"
+        },
+        "SonarrImport": {
+          "apiKey": "string",
+          "baseUrl": "string",
+          "languageProfileIds": "array",
+          "profileIds": "array",
+          "rootFolderPaths": "array",
+          "syncSeasonMonitoring": "boolean",
+          "tagIds": "array"
+        },
+        "TmdbAccountImport": {
+          "accountId": "string",
+          "accountListType": "integer",
+          "authToken": "secret",
+          "signIn": "string"
+        },
+        "TmdbDiscoverImport": {
+          "accountId": "string",
+          "airDateMaximumDays": "integer",
+          "airDateMinimumDays": "integer",
+          "authToken": "secret",
+          "includeNullFirstAirDates": "boolean",
+          "originalLanguage": "integer",
+          "signIn": "string",
+          "sortByType": "integer",
+          "voteAverageMinimum": "string",
+          "voteCountMinimum": "string",
+          "withCompanies": "string",
+          "withGenreTypes": "array",
+          "withKeywords": "string",
+          "withNetworks": "string"
+        },
+        "TmdbListImport": {
+          "accountId": "string",
+          "accountListId": "integer",
+          "authToken": "secret",
+          "listId": "integer",
+          "signIn": "string"
+        },
+        "TmdbPersonImport": {
+          "accountId": "string",
+          "authToken": "secret",
+          "includeDepartmentTypes": "array",
+          "includingCastCredits": "boolean",
+          "personId": "integer",
+          "signIn": "string"
+        },
+        "TraktListImport": {
+          "accessToken": "string",
+          "authUser": "string",
+          "expires": "string",
+          "genres": "string",
+          "limit": "integer",
+          "listname": "string",
+          "rating": "string",
+          "refreshToken": "string",
+          "signIn": "string",
+          "traktAdditionalParameters": "string",
+          "username": "string",
+          "years": "string"
+        },
+        "TraktPopularImport": {
+          "accessToken": "string",
+          "authUser": "string",
+          "expires": "string",
+          "genres": "string",
+          "limit": "integer",
+          "rating": "string",
+          "refreshToken": "string",
+          "signIn": "string",
+          "traktAdditionalParameters": "string",
+          "traktListType": "integer",
+          "years": "string"
+        },
+        "TraktSmartListImport": {
+          "accessToken": "string",
+          "authUser": "string",
+          "expires": "string",
+          "genres": "string",
+          "limit": "integer",
+          "rating": "string",
+          "refreshToken": "string",
+          "signIn": "string",
+          "smartListId": "string",
+          "traktAdditionalParameters": "string"
+        },
+        "TraktUserImport": {
+          "accessToken": "string",
+          "authUser": "string",
+          "expires": "string",
+          "genres": "string",
+          "limit": "integer",
+          "rating": "string",
+          "refreshToken": "string",
+          "signIn": "string",
+          "traktAdditionalParameters": "string",
+          "traktListType": "integer",
+          "traktWatchSorting": "integer",
+          "traktWatchedListType": "integer",
+          "username": "string",
+          "years": "string"
+        }
+      },
       "kind": "provider",
       "path": "/api/v5/importlist",
       "pattern": ".+",
@@ -549,6 +1108,150 @@
     "indexer": {
       "create": true,
       "identity": "name",
+      "implementations": {
+        "BroadcastheNet": {
+          "apiKey": "secret",
+          "baseUrl": "string",
+          "failDownloads": "array",
+          "minimumSeeders": "integer",
+          "multiLanguages": "array",
+          "rejectBlocklistedTorrentHashesWhileGrabbing": "boolean",
+          "rejectTorrentFilesWithBlockedExtensionsWhileGrabbing": "boolean",
+          "seedCriteria.seasonPackSeedGoal": "integer",
+          "seedCriteria.seasonPackSeedRatio": "number",
+          "seedCriteria.seasonPackSeedTime": "integer",
+          "seedCriteria.seedRatio": "number",
+          "seedCriteria.seedTime": "integer"
+        },
+        "Fanzub": {
+          "animeStandardFormatSearch": "boolean",
+          "baseUrl": "string",
+          "failDownloads": "array",
+          "multiLanguages": "array"
+        },
+        "FileList": {
+          "animeCategories": "array",
+          "baseUrl": "string",
+          "categories": "array",
+          "failDownloads": "array",
+          "minimumSeeders": "integer",
+          "multiLanguages": "array",
+          "passkey": "secret",
+          "rejectBlocklistedTorrentHashesWhileGrabbing": "boolean",
+          "rejectTorrentFilesWithBlockedExtensionsWhileGrabbing": "boolean",
+          "seedCriteria.seasonPackSeedGoal": "integer",
+          "seedCriteria.seasonPackSeedRatio": "number",
+          "seedCriteria.seasonPackSeedTime": "integer",
+          "seedCriteria.seedRatio": "number",
+          "seedCriteria.seedTime": "integer",
+          "username": "secret"
+        },
+        "HDBits": {
+          "apiKey": "secret",
+          "baseUrl": "string",
+          "categories": "array",
+          "codecs": "array",
+          "failDownloads": "array",
+          "mediums": "array",
+          "minimumSeeders": "integer",
+          "multiLanguages": "array",
+          "rejectBlocklistedTorrentHashesWhileGrabbing": "boolean",
+          "rejectTorrentFilesWithBlockedExtensionsWhileGrabbing": "boolean",
+          "seedCriteria.seasonPackSeedGoal": "integer",
+          "seedCriteria.seasonPackSeedRatio": "number",
+          "seedCriteria.seasonPackSeedTime": "integer",
+          "seedCriteria.seedRatio": "number",
+          "seedCriteria.seedTime": "integer",
+          "username": "secret"
+        },
+        "IPTorrents": {
+          "baseUrl": "string",
+          "failDownloads": "array",
+          "minimumSeeders": "integer",
+          "multiLanguages": "array",
+          "rejectBlocklistedTorrentHashesWhileGrabbing": "boolean",
+          "rejectTorrentFilesWithBlockedExtensionsWhileGrabbing": "boolean",
+          "seedCriteria.seasonPackSeedGoal": "integer",
+          "seedCriteria.seasonPackSeedRatio": "number",
+          "seedCriteria.seasonPackSeedTime": "integer",
+          "seedCriteria.seedRatio": "number",
+          "seedCriteria.seedTime": "integer"
+        },
+        "Newznab": {
+          "additionalParameters": "string",
+          "animeCategories": "array",
+          "animeStandardFormatSearch": "boolean",
+          "apiKey": "secret",
+          "apiPath": "string",
+          "baseUrl": "string",
+          "categories": "array",
+          "failDownloads": "array",
+          "multiLanguages": "array"
+        },
+        "Nyaa": {
+          "additionalParameters": "string",
+          "animeStandardFormatSearch": "boolean",
+          "baseUrl": "string",
+          "failDownloads": "array",
+          "minimumSeeders": "integer",
+          "multiLanguages": "array",
+          "rejectBlocklistedTorrentHashesWhileGrabbing": "boolean",
+          "rejectTorrentFilesWithBlockedExtensionsWhileGrabbing": "boolean",
+          "seedCriteria.seasonPackSeedGoal": "integer",
+          "seedCriteria.seasonPackSeedRatio": "number",
+          "seedCriteria.seasonPackSeedTime": "integer",
+          "seedCriteria.seedRatio": "number",
+          "seedCriteria.seedTime": "integer"
+        },
+        "TorrentRssIndexer": {
+          "allowZeroSize": "boolean",
+          "baseUrl": "string",
+          "cookie": "string",
+          "failDownloads": "array",
+          "minimumSeeders": "integer",
+          "multiLanguages": "array",
+          "rejectBlocklistedTorrentHashesWhileGrabbing": "boolean",
+          "rejectTorrentFilesWithBlockedExtensionsWhileGrabbing": "boolean",
+          "seedCriteria.seasonPackSeedGoal": "integer",
+          "seedCriteria.seasonPackSeedRatio": "number",
+          "seedCriteria.seasonPackSeedTime": "integer",
+          "seedCriteria.seedRatio": "number",
+          "seedCriteria.seedTime": "integer"
+        },
+        "Torrentleech": {
+          "apiKey": "secret",
+          "baseUrl": "string",
+          "failDownloads": "array",
+          "minimumSeeders": "integer",
+          "multiLanguages": "array",
+          "rejectBlocklistedTorrentHashesWhileGrabbing": "boolean",
+          "rejectTorrentFilesWithBlockedExtensionsWhileGrabbing": "boolean",
+          "seedCriteria.seasonPackSeedGoal": "integer",
+          "seedCriteria.seasonPackSeedRatio": "number",
+          "seedCriteria.seasonPackSeedTime": "integer",
+          "seedCriteria.seedRatio": "number",
+          "seedCriteria.seedTime": "integer"
+        },
+        "Torznab": {
+          "additionalParameters": "string",
+          "animeCategories": "array",
+          "animeStandardFormatSearch": "boolean",
+          "apiKey": "secret",
+          "apiPath": "string",
+          "baseUrl": "string",
+          "categories": "array",
+          "failDownloads": "array",
+          "minimumSeeders": "integer",
+          "multiLanguages": "array",
+          "rejectBlocklistedTorrentHashesWhileGrabbing": "boolean",
+          "rejectTorrentFilesWithBlockedExtensionsWhileGrabbing": "boolean",
+          "seedCriteria.seasonPackSeedGoal": "integer",
+          "seedCriteria.seasonPackSeedRatio": "number",
+          "seedCriteria.seasonPackSeedTime": "integer",
+          "seedCriteria.seedRatio": "number",
+          "seedCriteria.seedTime": "integer"
+        }
+      },
       "kind": "provider",
       "path": "/api/v5/indexer",
       "pattern": ".+",
@@ -639,6 +1342,34 @@
     "metadata": {
       "create": true,
       "identity": "name",
+      "implementations": {
+        "PlexMetadata": {
+          "episodeMappings": "boolean",
+          "seriesPlexMatchFile": "boolean"
+        },
+        "RoksboxMetadata": {
+          "episodeImages": "boolean",
+          "episodeMetadata": "boolean",
+          "seasonImages": "boolean",
+          "seriesImages": "boolean"
+        },
+        "WdtvMetadata": {
+          "episodeImages": "boolean",
+          "episodeMetadata": "boolean",
+          "seasonImages": "boolean",
+          "seriesImages": "boolean"
+        },
+        "XbmcMetadata": {
+          "episodeImageThumb": "boolean",
+          "episodeImages": "boolean",
+          "episodeMetadata": "boolean",
+          "seasonImages": "boolean",
+          "seriesImages": "boolean",
+          "seriesMetadata": "boolean",
+          "seriesMetadataEpisodeGuide": "boolean",
+          "seriesMetadataUrl": "boolean"
+        }
+      },
       "kind": "provider",
       "path": "/api/v5/metadata",
       "pattern": ".+",

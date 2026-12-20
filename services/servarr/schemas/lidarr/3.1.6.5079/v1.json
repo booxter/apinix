@@ -218,6 +218,203 @@
     "downloadclient": {
       "create": true,
       "identity": "name",
+      "implementations": {
+        "Aria2": {
+          "directory": "string",
+          "host": "string",
+          "port": "integer",
+          "rpcPath": "string",
+          "secretToken": "secret",
+          "useSsl": "boolean"
+        },
+        "Deluge": {
+          "addPaused": "boolean",
+          "completedDirectory": "string",
+          "downloadDirectory": "string",
+          "host": "string",
+          "musicCategory": "string",
+          "musicImportedCategory": "string",
+          "olderMusicPriority": "integer",
+          "password": "secret",
+          "port": "integer",
+          "recentMusicPriority": "integer",
+          "urlBase": "string",
+          "useSsl": "boolean"
+        },
+        "Flood": {
+          "addPaused": "boolean",
+          "additionalTags": "array",
+          "destination": "string",
+          "host": "string",
+          "password": "secret",
+          "port": "integer",
+          "postImportTags": "array",
+          "tags": "array",
+          "urlBase": "string",
+          "useSsl": "boolean",
+          "username": "secret"
+        },
+        "Hadouken": {
+          "category": "string",
+          "host": "string",
+          "password": "secret",
+          "port": "integer",
+          "urlBase": "string",
+          "useSsl": "boolean",
+          "username": "secret"
+        },
+        "NzbVortex": {
+          "apiKey": "secret",
+          "host": "string",
+          "musicCategory": "string",
+          "olderMusicPriority": "integer",
+          "port": "integer",
+          "recentMusicPriority": "integer",
+          "urlBase": "string"
+        },
+        "Nzbget": {
+          "addPaused": "boolean",
+          "host": "string",
+          "musicCategory": "string",
+          "olderMusicPriority": "integer",
+          "password": "secret",
+          "port": "integer",
+          "recentMusicPriority": "integer",
+          "urlBase": "string",
+          "useSsl": "boolean",
+          "username": "secret"
+        },
+        "Pneumatic": {
+          "nzbFolder": "string",
+          "strmFolder": "string"
+        },
+        "QBittorrent": {
+          "apiKey": "secret",
+          "contentLayout": "integer",
+          "firstAndLast": "boolean",
+          "host": "string",
+          "initialState": "integer",
+          "musicCategory": "string",
+          "musicImportedCategory": "string",
+          "olderMusicPriority": "integer",
+          "password": "secret",
+          "port": "integer",
+          "recentMusicPriority": "integer",
+          "sequentialOrder": "boolean",
+          "urlBase": "string",
+          "useSsl": "boolean",
+          "username": "secret"
+        },
+        "RTorrent": {
+          "addStopped": "boolean",
+          "host": "string",
+          "musicCategory": "string",
+          "musicDirectory": "string",
+          "musicImportedCategory": "string",
+          "olderMusicPriority": "integer",
+          "password": "secret",
+          "port": "integer",
+          "recentMusicPriority": "integer",
+          "urlBase": "string",
+          "useSsl": "boolean",
+          "username": "secret"
+        },
+        "Sabnzbd": {
+          "apiKey": "secret",
+          "host": "string",
+          "musicCategory": "string",
+          "olderMusicPriority": "integer",
+          "password": "secret",
+          "port": "integer",
+          "recentMusicPriority": "integer",
+          "urlBase": "string",
+          "useSsl": "boolean",
+          "username": "secret"
+        },
+        "TorrentBlackhole": {
+          "magnetFileExtension": "string",
+          "readOnly": "boolean",
+          "saveMagnetFiles": "boolean",
+          "torrentFolder": "string",
+          "watchFolder": "string"
+        },
+        "TorrentDownloadStation": {
+          "host": "string",
+          "musicCategory": "string",
+          "musicDirectory": "string",
+          "password": "secret",
+          "port": "integer",
+          "useSsl": "boolean",
+          "username": "secret"
+        },
+        "TorrentFreeboxDownload": {
+          "addPaused": "boolean",
+          "apiUrl": "string",
+          "appId": "string",
+          "appToken": "secret",
+          "category": "string",
+          "destinationDirectory": "string",
+          "host": "string",
+          "olderPriority": "integer",
+          "port": "integer",
+          "recentPriority": "integer",
+          "useSsl": "boolean"
+        },
+        "Transmission": {
+          "addPaused": "boolean",
+          "host": "string",
+          "musicCategory": "string",
+          "musicDirectory": "string",
+          "musicImportedCategory": "string",
+          "olderMusicPriority": "integer",
+          "password": "secret",
+          "port": "integer",
+          "recentMusicPriority": "integer",
+          "urlBase": "string",
+          "useSsl": "boolean",
+          "username": "secret"
+        },
+        "UTorrent": {
+          "host": "string",
+          "intialState": "integer",
+          "musicCategory": "string",
+          "musicImportedCategory": "string",
+          "olderMusicPriority": "integer",
+          "password": "secret",
+          "port": "integer",
+          "recentMusicPriority": "integer",
+          "urlBase": "string",
+          "useSsl": "boolean",
+          "username": "secret"
+        },
+        "UsenetBlackhole": {
+          "nzbFolder": "string",
+          "watchFolder": "string"
+        },
+        "UsenetDownloadStation": {
+          "host": "string",
+          "musicCategory": "string",
+          "musicDirectory": "string",
+          "password": "secret",
+          "port": "integer",
+          "useSsl": "boolean",
+          "username": "secret"
+        },
+        "Vuze": {
+          "addPaused": "boolean",
+          "host": "string",
+          "musicCategory": "string",
+          "musicDirectory": "string",
+          "musicImportedCategory": "string",
+          "olderMusicPriority": "integer",
+          "password": "secret",
+          "port": "integer",
+          "recentMusicPriority": "integer",
+          "urlBase": "string",
+          "useSsl": "boolean",
+          "username": "secret"
+        }
+      },
       "kind": "provider",
       "path": "/api/v1/downloadclient",
       "pattern": ".+",
@@ -290,6 +487,57 @@
       ],
       "create": true,
       "identity": "name",
+      "implementations": {
+        "CustomImport": {
+          "baseUrl": "string"
+        },
+        "HeadphonesImport": {
+          "apiKey": "string",
+          "baseUrl": "string"
+        },
+        "LastFmTag": {
+          "count": "integer",
+          "tagId": "string"
+        },
+        "LastFmUser": {
+          "count": "integer",
+          "method": "integer",
+          "period": "integer",
+          "userId": "string"
+        },
+        "LidarrImport": {
+          "apiKey": "secret",
+          "baseUrl": "string",
+          "profileIds": "array",
+          "rootFolderPaths": "array",
+          "tagIds": "array"
+        },
+        "LidarrLists": {
+          "listId": "string"
+        },
+        "MusicBrainzSeries": {
+          "seriesId": "string"
+        },
+        "SpotifyFollowedArtists": {
+          "accessToken": "string",
+          "expires": "string",
+          "refreshToken": "string",
+          "signIn": "string"
+        },
+        "SpotifyPlaylist": {
+          "accessToken": "string",
+          "expires": "string",
+          "playlistIds": "array",
+          "refreshToken": "string",
+          "signIn": "string"
+        },
+        "SpotifySavedAlbums": {
+          "accessToken": "string",
+          "expires": "string",
+          "refreshToken": "string",
+          "signIn": "string"
+        }
+      },
       "kind": "provider",
       "path": "/api/v1/importlist",
       "pattern": ".+",
@@ -423,6 +671,111 @@
     "indexer": {
       "create": true,
       "identity": "name",
+      "implementations": {
+        "FileList": {
+          "baseUrl": "string",
+          "categories": "array",
+          "earlyReleaseLimit": "integer",
+          "minimumSeeders": "integer",
+          "passkey": "secret",
+          "rejectBlocklistedTorrentHashesWhileGrabbing": "boolean",
+          "seedCriteria.discographySeedTime": "string",
+          "seedCriteria.seedRatio": "number",
+          "seedCriteria.seedTime": "integer",
+          "username": "secret"
+        },
+        "Gazelle": {
+          "baseUrl": "string",
+          "earlyReleaseLimit": "integer",
+          "minimumSeeders": "integer",
+          "password": "secret",
+          "rejectBlocklistedTorrentHashesWhileGrabbing": "boolean",
+          "seedCriteria.discographySeedTime": "string",
+          "seedCriteria.seedRatio": "number",
+          "seedCriteria.seedTime": "integer",
+          "useFreeleechToken": "boolean",
+          "username": "secret"
+        },
+        "Headphones": {
+          "categories": "array",
+          "earlyReleaseLimit": "integer",
+          "password": "secret",
+          "username": "string"
+        },
+        "IPTorrents": {
+          "baseUrl": "string",
+          "earlyReleaseLimit": "integer",
+          "minimumSeeders": "integer",
+          "rejectBlocklistedTorrentHashesWhileGrabbing": "boolean",
+          "seedCriteria.discographySeedTime": "string",
+          "seedCriteria.seedRatio": "number",
+          "seedCriteria.seedTime": "integer"
+        },
+        "Newznab": {
+          "additionalParameters": "string",
+          "apiKey": "secret",
+          "apiPath": "string",
+          "baseUrl": "string",
+          "categories": "array",
+          "earlyReleaseLimit": "integer"
+        },
+        "Nyaa": {
+          "additionalParameters": "string",
+          "baseUrl": "string",
+          "earlyReleaseLimit": "integer",
+          "minimumSeeders": "integer",
+          "rejectBlocklistedTorrentHashesWhileGrabbing": "boolean",
+          "seedCriteria.discographySeedTime": "string",
+          "seedCriteria.seedRatio": "number",
+          "seedCriteria.seedTime": "integer"
+        },
+        "Redacted": {
+          "apiKey": "secret",
+          "baseUrl": "string",
+          "categories": "array",
+          "earlyReleaseLimit": "integer",
+          "minimumSeeders": "integer",
+          "rejectBlocklistedTorrentHashesWhileGrabbing": "boolean",
+          "seedCriteria.discographySeedTime": "string",
+          "seedCriteria.seedRatio": "number",
+          "seedCriteria.seedTime": "integer",
+          "useFreeleechToken": "boolean"
+        },
+        "TorrentRssIndexer": {
+          "allowZeroSize": "boolean",
+          "baseUrl": "string",
+          "cookie": "string",
+          "earlyReleaseLimit": "integer",
+          "minimumSeeders": "integer",
+          "rejectBlocklistedTorrentHashesWhileGrabbing": "boolean",
+          "seedCriteria.discographySeedTime": "string",
+          "seedCriteria.seedRatio": "number",
+          "seedCriteria.seedTime": "integer"
+        },
+        "Torrentleech": {
+          "apiKey": "secret",
+          "baseUrl": "string",
+          "earlyReleaseLimit": "integer",
+          "minimumSeeders": "integer",
+          "rejectBlocklistedTorrentHashesWhileGrabbing": "boolean",
+          "seedCriteria.discographySeedTime": "string",
+          "seedCriteria.seedRatio": "number",
+          "seedCriteria.seedTime": "integer"
+        },
+        "Torznab": {
+          "additionalParameters": "string",
+          "apiKey": "secret",
+          "apiPath": "string",
+          "baseUrl": "string",
+          "categories": "array",
+          "earlyReleaseLimit": "integer",
+          "minimumSeeders": "integer",
+          "rejectBlocklistedTorrentHashesWhileGrabbing": "boolean",
+          "seedCriteria.discographySeedTime": "string",
+          "seedCriteria.seedRatio": "number",
+          "seedCriteria.seedTime": "integer"
+        }
+      },
       "kind": "provider",
       "path": "/api/v1/indexer",
       "pattern": ".+",
@@ -507,6 +860,22 @@
     "metadata": {
       "create": true,
       "identity": "name",
+      "implementations": {
+        "RoksboxMetadata": {
+          "albumImages": "boolean",
+          "artistImages": "boolean",
+          "trackMetadata": "boolean"
+        },
+        "WdtvMetadata": {
+          "trackMetadata": "boolean"
+        },
+        "XbmcMetadata": {
+          "albumImages": "boolean",
+          "albumMetadata": "boolean",
+          "artistImages": "boolean",
+          "artistMetadata": "boolean"
+        }
+      },
       "kind": "provider",
       "path": "/api/v1/metadata",
       "pattern": ".+",
@@ -639,6 +1008,189 @@
     "notification": {
       "create": true,
       "identity": "name",
+      "implementations": {
+        "Apprise": {
+          "authPassword": "secret",
+          "authUsername": "secret",
+          "configurationKey": "string",
+          "notificationType": "integer",
+          "serverUrl": "string",
+          "statelessUrls": "string",
+          "tags": "array"
+        },
+        "CustomScript": {
+          "arguments": "string",
+          "path": "string"
+        },
+        "Discord": {
+          "author": "string",
+          "avatar": "string",
+          "grabFields": "array",
+          "importFields": "array",
+          "username": "secret",
+          "webHookUrl": "string"
+        },
+        "Email": {
+          "bcc": "array",
+          "cc": "array",
+          "from": "string",
+          "password": "secret",
+          "port": "integer",
+          "requireEncryption": "boolean",
+          "server": "string",
+          "to": "array",
+          "username": "secret"
+        },
+        "Gotify": {
+          "appToken": "secret",
+          "includeArtistPoster": "boolean",
+          "priority": "integer",
+          "server": "string"
+        },
+        "Join": {
+          "apiKey": "string",
+          "deviceIds": "string",
+          "deviceNames": "string",
+          "priority": "integer"
+        },
+        "MailGun": {
+          "apiKey": "string",
+          "from": "string",
+          "recipients": "array",
+          "senderDomain": "string",
+          "useEuEndpoint": "boolean"
+        },
+        "MediaBrowser": {
+          "apiKey": "secret",
+          "host": "string",
+          "notify": "boolean",
+          "port": "integer",
+          "updateLibrary": "boolean",
+          "urlBase": "string",
+          "useSsl": "boolean"
+        },
+        "Notifiarr": {
+          "aPIKey": "secret"
+        },
+        "Ntfy": {
+          "accessToken": "secret",
+          "clickUrl": "string",
+          "password": "secret",
+          "priority": "integer",
+          "serverUrl": "string",
+          "tags": "array",
+          "topics": "array",
+          "userName": "secret"
+        },
+        "PlexServer": {
+          "authToken": "secret",
+          "host": "string",
+          "mapFrom": "string",
+          "mapTo": "string",
+          "port": "integer",
+          "signIn": "string",
+          "updateLibrary": "boolean",
+          "urlBase": "string",
+          "useSsl": "boolean"
+        },
+        "Prowl": {
+          "apiKey": "secret",
+          "priority": "integer"
+        },
+        "PushBullet": {
+          "apiKey": "secret",
+          "channelTags": "array",
+          "deviceIds": "array",
+          "senderId": "string"
+        },
+        "Pushcut": {
+          "apiKey": "secret",
+          "notificationName": "string",
+          "timeSensitive": "boolean"
+        },
+        "Pushover": {
+          "apiKey": "secret",
+          "devices": "array",
+          "expire": "integer",
+          "priority": "integer",
+          "retry": "integer",
+          "sound": "string",
+          "userKey": "secret"
+        },
+        "SendGrid": {
+          "apiKey": "string",
+          "from": "string",
+          "recipients": "array"
+        },
+        "Signal": {
+          "authPassword": "secret",
+          "authUsername": "secret",
+          "host": "string",
+          "port": "integer",
+          "receiverId": "string",
+          "senderNumber": "secret",
+          "useSsl": "boolean"
+        },
+        "Simplepush": {
+          "event": "string",
+          "key": "secret"
+        },
+        "Slack": {
+          "channel": "string",
+          "icon": "string",
+          "username": "secret",
+          "webHookUrl": "string"
+        },
+        "Subsonic": {
+          "host": "string",
+          "notify": "boolean",
+          "password": "secret",
+          "port": "integer",
+          "updateLibrary": "boolean",
+          "urlBase": "string",
+          "useSsl": "boolean",
+          "username": "string"
+        },
+        "SynologyIndexer": {
+          "updateLibrary": "boolean"
+        },
+        "Telegram": {
+          "botToken": "secret",
+          "chatId": "string",
+          "includeAppNameInTitle": "boolean",
+          "sendSilently": "boolean",
+          "topicId": "string"
+        },
+        "Twitter": {
+          "accessToken": "secret",
+          "accessTokenSecret": "secret",
+          "authorizeNotification": "string",
+          "consumerKey": "secret",
+          "consumerSecret": "secret",
+          "directMessage": "boolean",
+          "mention": "string"
+        },
+        "Webhook": {
+          "headers": "array",
+          "method": "integer",
+          "password": "secret",
+          "url": "string",
+          "username": "secret"
+        },
+        "Xbmc": {
+          "alwaysUpdate": "boolean",
+          "cleanLibrary": "boolean",
+          "displayTime": "integer",
+          "host": "string",
+          "notify": "boolean",
+          "password": "secret",
+          "port": "integer",
+          "updateLibrary": "boolean",
+          "urlBase": "string",
+          "useSsl": "boolean",
+          "username": "secret"
+        }
+      },
       "kind": "provider",
       "path": "/api/v1/notification",
       "pattern": ".+",

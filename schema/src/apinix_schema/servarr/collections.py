@@ -23,6 +23,7 @@ class Collection(Section):
     update: bool
     template: NotRequired[str]
     kind: NotRequired[str]
+    implementations: NotRequired[dict[str, dict[str, str]]]
     references: NotRequired[dict[str, Reference]]
     requires: NotRequired[dict[str, str]]
     after: NotRequired[list[str]]
