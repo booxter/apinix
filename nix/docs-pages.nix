@@ -6,6 +6,9 @@
 let
   inherit (pkgs) lib;
   inventory = import ./options-doc.nix { inherit pkgs module services; };
+  examples = lib.concatMapAttrs (
+    _: family: builtins.mapAttrs (name: _: family.examples + "/${name}.nix") (family.releases pkgs)
+  ) services;
   render = import ./reference.nix lib;
   title = lib.strings.toSentenceCase;
   servicePath = name: "services/${name}.md";
@@ -30,6 +33,15 @@ let
     in
     ''
       # ${title name}
+
+      [Import Apinix](../getting-started.md) first. Save this module as
+      `${name}.nix` and change the key file path to match your machine.
+
+      ```nix
+      ${lib.removeSuffix "\n" (builtins.readFile examples.${name})}
+      ```
+
+      After rebuilding, run `sudo apinix-${name}-preview` to check the result.
 
       ## NixOS options
 

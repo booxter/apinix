@@ -32,5 +32,6 @@ in
     }) applications;
 
   inherit releases;
+  examples = ./docs/examples;
   checks = import ./checks.nix releases;
 }
