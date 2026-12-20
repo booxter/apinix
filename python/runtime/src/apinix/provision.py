@@ -2,7 +2,7 @@
 
 import os
 import subprocess
-from collections.abc import Iterator
+from collections.abc import Generator
 from contextlib import contextmanager
 from pathlib import Path
 from tempfile import NamedTemporaryFile
@@ -39,7 +39,7 @@ def save_key(state: Path, key: object) -> None:
 
 
 @contextmanager
-def temporary_server(command: list[str]) -> Iterator[None]:
+def temporary_server(command: list[str]) -> Generator[None]:
     # NixOS supplies a fixed argument vector. Server logs can contain secrets.
     with subprocess.Popen(  # noqa: S603
         command, stdout=subprocess.DEVNULL, stderr=subprocess.STDOUT
