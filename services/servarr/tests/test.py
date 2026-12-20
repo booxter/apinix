@@ -32,6 +32,7 @@ def check(section, expected):
 
 
 with subtest("boot applies all declared sections"):
+    assert sections.keys() == urls.keys()
     initial = {
         section: check(section, test["managed"]) for section, test in sections.items()
     }
@@ -43,30 +44,29 @@ with subtest("a second run leaves the server converged"):
         assert read(section) == initial[section]
 
 with subtest("preview reports drift across sections without writing"):
+    drifted = {}
     for section, test in sections.items():
-        update(section, test["drift"] | test["unmanaged"])
-
-    # Prowlarr has only two writable sections, both declared above.
-    if name != "prowlarr":
-        update("indexer", {"retention": 27})
-        untouched = check("indexer", {"retention": 27})
+        update(section, test["drift"])
+        drifted[section] = check(section, test["drift"])
 
     report = machine.succeed(preview)
-    for section, test in sections.items():
-        for field in test["drift"]:
-            assert f"{section}.{field}" in report
-        check(section, test["drift"] | test["unmanaged"])
+    assert report.startswith("Would update "), report
+    assert set(report.removeprefix("Would update ").strip().split(", ")) == {
+        f"{section}.{field}"
+        for section, test in sections.items()
+        for field in test["drift"]
+    }
+    for section in sections:
+        assert read(section) == drifted[section], section
 
-with subtest("reconciliation preserves unmanaged fields and sections"):
+with subtest("reconciliation preserves unmanaged fields"):
     machine.succeed(apply_settings)
-    expected = {}
     for section, test in sections.items():
-        expected[section] = check(section, test["managed"] | test["unmanaged"])
-    if name != "prowlarr":
-        assert read("indexer") == untouched
+        check(section, drifted[section] | test["managed"])
+    assert machine.succeed(preview).strip() == "No changes"
 
 with subtest("settings persist across restart"):
     machine.succeed(f"systemctl restart {name}")
     machine.wait_until_succeeds(shlex.join([*curl, urls["ui"]]))
-    for section in sections:
-        assert read(section) == expected[section]
+    for section, test in sections.items():
+        check(section, drifted[section] | test["managed"])

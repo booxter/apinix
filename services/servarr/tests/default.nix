@@ -6,38 +6,7 @@ let
   key = "apinix-${name}-test-key";
   port = 8787;
 
-  ui = {
-    managed = {
-      showRelativeDates = false;
-      firstDayOfWeek = 1;
-    }
-    // pkgs.lib.optionalAttrs (schema.sections.ui.settings.properties ? headerColor) {
-      headerColor = "gradient";
-    };
-    drift.showRelativeDates = true;
-    unmanaged.enableColorImpairedMode = true;
-  };
-
-  mediamanagement = {
-    managed = {
-      copyUsingHardlinks = false;
-      recycleBinCleanupDays = 17;
-    }
-    // pkgs.lib.optionalAttrs (name == "sonarr") {
-      seasonPackUpgradeThreshold = 87.5;
-    };
-    drift.copyUsingHardlinks = true;
-    unmanaged.minimumFreeSpaceWhenImporting = 321;
-  };
-
-  development = {
-    managed.logRotate = 12;
-    drift.logRotate = 24;
-    unmanaged.logSql = true;
-  };
-
-  sections =
-    if name == "prowlarr" then { inherit ui development; } else { inherit ui mediamanagement; };
+  sections = import ./fixtures.nix { inherit (pkgs) lib; } name schema;
 in
 pkgs.testers.runNixOSTest {
   name = "apinix-${name}-v${toString apiVersion}";

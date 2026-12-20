@@ -71,6 +71,21 @@ def test_preview(
     assert capsys.readouterr().out == "No changes\n"
 
 
+def test_apply_leaves_undeclared_sections_untouched(
+    run: Run, httpserver: HTTPServer
+) -> None:
+    before = {"id": 1, "enabled": False}
+    after = {"id": 1, "enabled": True}
+    httpserver.expect_oneshot_request("/ui", method="GET").respond_with_json(before)
+    httpserver.expect_request("/ui/1", method="PUT", json=after).respond_with_json(
+        after
+    )
+    httpserver.expect_request("/ui", method="GET").respond_with_json(after)
+
+    assert run({"ui": {"enabled": True}, "naming": {}}, False) == 0
+    assert {request.path for request, _ in httpserver.log} == {"/ui", "/ui/1"}
+
+
 def test_unknown_section(run: Run, capsys: pytest.CaptureFixture[str]) -> None:
     assert run({"host": {}}, False) == 1
     assert "host" in capsys.readouterr().err
