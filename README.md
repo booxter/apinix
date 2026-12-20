@@ -1,13 +1,24 @@
 # Apinix
 
 Apinix turns upstream API schemas into typed NixOS settings and applies
-declared values to running applications. The first target is Radarr's
-media management configuration.
+declared values to running applications.
 
 The NixOS service module remains responsible for installing and starting
 the application. Apinix owns only the settings you declare.
 
-## Radarr
+## Supported settings
+
+Each application links to its generated schema. The installed version
+must match the version in that file.
+
+| Application | API | Nix option |
+| --- | --- | --- |
+| [Lidarr](services/servarr/schemas/lidarr.json) | v1 | `apinix.lidarr.settings.mediamanagement` |
+| [Prowlarr](services/servarr/schemas/prowlarr.json) | v1 | `apinix.prowlarr.settings.ui` |
+| [Radarr](services/servarr/schemas/radarr.json) | v3 | `apinix.radarr.settings.mediamanagement` |
+| [Sonarr](services/servarr/schemas/sonarr.json) | v3 | `apinix.sonarr.settings.mediamanagement` |
+
+## NixOS example
 
 Add a local checkout to your flake inputs, adjusting the path as needed.
 
@@ -30,16 +41,21 @@ apinix.nixosModules.default
       recycleBinCleanupDays = 14;
     };
   };
+
+  services.prowlarr.enable = true;
+  apinix.prowlarr = {
+    enable = true;
+    apiKeyFile = "/run/secrets/prowlarr-api-key";
+    settings.ui.showRelativeDates = false;
+  };
 }
 ```
 
-Provision Radarr's existing API key as a plain text file at runtime.
-The module expects the Radarr version recorded in the
-[generated schema](services/servarr/schemas/radarr.json) and connects over loopback
-on the configured port.
+Provision each application's existing API key as a plain text file at
+runtime. Apinix connects over loopback on the service's configured port.
 
 Apinix applies settings at boot. To check for drift and apply changes
-on demand, run these commands as a user with access to the key and service.
+on demand, substitute the application name in these Radarr commands.
 
 ```sh
 apinix-radarr-preview
