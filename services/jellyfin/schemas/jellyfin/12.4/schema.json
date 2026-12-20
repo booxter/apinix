@@ -723,6 +723,55 @@
         "additionalProperties": false,
         "description": "Options to configure jellyfins managed database.",
         "properties": {
+          "CustomProviderOptions": {
+            "additionalProperties": false,
+            "description": "Gets or sets the options required to use a custom database provider.",
+            "properties": {
+              "ConnectionStringFile": {
+                "description": "Absolute path to a file containing ConnectionString.",
+                "pattern": "^/",
+                "secretFor": "ConnectionString",
+                "type": "string"
+              },
+              "Options": {
+                "description": "Gets or sets the list of extra options for the custom provider.",
+                "items": {
+                  "additionalProperties": false,
+                  "description": "The custom value option for custom database providers.",
+                  "properties": {
+                    "Key": {
+                      "description": "Gets or sets the key of the value.",
+                      "type": "string"
+                    },
+                    "Value": {
+                      "description": "Gets or sets the value.",
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "Key",
+                    "Value"
+                  ],
+                  "type": "object"
+                },
+                "type": "array"
+              },
+              "PluginAssembly": {
+                "description": "Gets or sets the plugin assembly to search for providers.",
+                "type": "string"
+              },
+              "PluginName": {
+                "description": "Gets or sets the Plugin name to search for database providers.",
+                "type": "string"
+              }
+            },
+            "required": [
+              "ConnectionStringFile",
+              "PluginAssembly",
+              "PluginName"
+            ],
+            "type": "object"
+          },
           "DatabaseType": {
             "description": "Gets or Sets the type of database jellyfin should use.",
             "type": "string"
@@ -1056,6 +1105,101 @@
             "minimum": -2147483648,
             "type": "integer"
           },
+          "ListingProviders": {
+            "items": {
+              "additionalProperties": false,
+              "properties": {
+                "ChannelMappings": {
+                  "items": {
+                    "additionalProperties": false,
+                    "properties": {
+                      "Name": {
+                        "description": "Gets or sets the name.",
+                        "type": "string"
+                      },
+                      "Value": {
+                        "description": "Gets or sets the value.",
+                        "type": "string"
+                      }
+                    },
+                    "type": "object"
+                  },
+                  "type": "array"
+                },
+                "Country": {
+                  "type": "string"
+                },
+                "EnableAllTuners": {
+                  "type": "boolean"
+                },
+                "EnabledTuners": {
+                  "items": {
+                    "type": "string"
+                  },
+                  "type": "array"
+                },
+                "Id": {
+                  "type": "string"
+                },
+                "KidsCategories": {
+                  "items": {
+                    "type": "string"
+                  },
+                  "type": "array"
+                },
+                "ListingsId": {
+                  "type": "string"
+                },
+                "MovieCategories": {
+                  "items": {
+                    "type": "string"
+                  },
+                  "type": "array"
+                },
+                "MoviePrefix": {
+                  "type": "string"
+                },
+                "NewsCategories": {
+                  "items": {
+                    "type": "string"
+                  },
+                  "type": "array"
+                },
+                "PasswordFile": {
+                  "description": "Absolute path to a file containing Password.",
+                  "pattern": "^/",
+                  "secretFor": "Password",
+                  "type": "string"
+                },
+                "Path": {
+                  "type": "string"
+                },
+                "PreferredLanguage": {
+                  "type": "string"
+                },
+                "SportsCategories": {
+                  "items": {
+                    "type": "string"
+                  },
+                  "type": "array"
+                },
+                "Type": {
+                  "type": "string"
+                },
+                "UserAgent": {
+                  "type": "string"
+                },
+                "Username": {
+                  "type": "string"
+                },
+                "ZipCode": {
+                  "type": "string"
+                }
+              },
+              "type": "object"
+            },
+            "type": "array"
+          },
           "MediaLocationsCreated": {
             "items": {
               "type": "string"
@@ -1186,6 +1330,12 @@
           },
           "BaseUrl": {
             "description": "Gets or sets a value used to specify the URL prefix that your Jellyfin instance can be accessed at.",
+            "type": "string"
+          },
+          "CertificatePasswordFile": {
+            "description": "Absolute path to a file containing CertificatePassword.",
+            "pattern": "^/",
+            "secretFor": "CertificatePassword",
             "type": "string"
           },
           "CertificatePath": {

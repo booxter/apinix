@@ -21,11 +21,24 @@ def field(api: OpenAPI, definition: Schema | Reference) -> dict[str, object]:
     result = normalize(model)
     if model.properties:
         result["additionalProperties"] = False
-        result["properties"] = {
-            name: field(api, child)
-            for name, child in model.properties.items()
-            if not resolve(api, child).readOnly
-        }
+        properties: dict[str, object] = {}
+        for name, child in model.properties.items():
+            if resolve(api, child).readOnly:
+                continue
+            if name in {"ConnectionString", "CertificatePassword", "Password"}:
+                properties[name + "File"] = {
+                    "type": "string",
+                    "pattern": "^/",
+                    "secretFor": name,
+                    "description": f"Absolute path to a file containing {name}.",
+                }
+            else:
+                properties[name] = field(api, child)
+        if model.required:
+            result["required"] = [
+                key if key in properties else key + "File" for key in model.required
+            ]
+        result["properties"] = properties
     if isinstance(model.items, (Schema, Reference)):
         result["items"] = field(api, model.items)
     return result
@@ -64,15 +77,6 @@ def sections(api: OpenAPI, stores: dict[str, str]) -> dict[str, object]:
             continue
         settings = component(api, model)
         settings.pop("required", None)
-        properties = settings["properties"]
-        assert isinstance(properties, dict)
-        # These settings can contain credentials. Never put them in a manifest.
-        if name == "database":
-            properties.pop("CustomProviderOptions")
-        if name == "network":
-            properties.pop("CertificatePassword")
-        if name == "livetv":
-            properties.pop("ListingProviders")
         result[name] = {"path": f"{root}/{name}", "settings": settings}
 
     result["system"] = {"path": root, "settings": posted(api, root)}

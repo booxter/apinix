@@ -45,6 +45,10 @@ for name, section in sections.items():
         current["TrickplayOptions"].update(ProcessThreads=2, TileWidth=8)
     api(section["writePath"], current | section["drift"])
 
+certificate = secrets.token_hex()
+secret = Path("/run/certificate-secret")
+secret.touch(mode=0o600)
+secret.write_text(certificate)
 password = secrets.token_hex()
 password_file = Path("/run/alice")
 password_file.touch(mode=0o600)
@@ -52,6 +56,7 @@ password_file.write_text(password)
 report = preview()
 assert "users.alice" in report and password not in report
 assert not any(user["Name"] == "alice" for user in api("/Users"))
+assert certificate not in report
 assert "libraries.Movies" in report
 assert not api("/Library/VirtualFolders")
 for name, section in sections.items():
@@ -61,6 +66,7 @@ for name, section in sections.items():
 apply()
 for name, section in sections.items():
     assert section["managed"].items() <= api(section["path"]).items(), name
+assert api("/System/Configuration/network")["CertificatePassword"] == certificate
 options = api("/System/Configuration")["TrickplayOptions"]
 assert options["ProcessThreads"] == 4 and options["TileWidth"] == 8
 apply()

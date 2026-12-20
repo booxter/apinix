@@ -36,6 +36,21 @@ let
     settings = nonempty cfg.settings;
     resources = nonempty cfg.resources;
   };
+  # Follow declared values only, including credentials inside lists of objects.
+  secretPaths =
+    model: value:
+    if model ? secretFor then
+      [ value ]
+    else if model ? items then
+      lib.concatMap (secretPaths model.items) value
+    else if model ? properties then
+      lib.concatLists (lib.mapAttrsToList (name: item: secretPaths model.properties.${name} item) value)
+    else
+      [ ];
+  settingsCredentials = lib.concatLists (
+    lib.mapAttrsToList (key: value: secretPaths schema.sections.${key}.settings value) cfg.settings
+  );
+
   command = [
     (lib.getExe runtime)
     adapter
@@ -120,7 +135,9 @@ in
         LoadCredential = [
           "api-key:${cfg.apiKeyFile}"
         ]
-        ++ map (path: "${builtins.hashString "sha256" path}:${path}") (lib.unique credentials);
+        ++ map (path: "${builtins.hashString "sha256" path}:${path}") (
+          lib.unique (credentials ++ settingsCredentials)
+        );
         ExecStart = utils.escapeSystemdExecArgs command + " %d/api-key";
       };
     };

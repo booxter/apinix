@@ -73,7 +73,7 @@ def test_configuration_credentials_stay_out_of_settings() -> None:
                     "EncodingOptions": settings("Preset"),
                     "MetadataConfiguration": settings("Default"),
                     "NetworkConfiguration": settings("BaseUrl", "CertificatePassword"),
-                    "LiveTvOptions": settings("RecordingPath", "ListingProviders"),
+                    "LiveTvOptions": settings("RecordingPath", "Password"),
                     "XbmcMetadataOptions": settings("ReleaseDateFormat"),
                 }
             },
@@ -88,10 +88,13 @@ def test_configuration_credentials_stay_out_of_settings() -> None:
         },
     )
     assert "custom" in models
-    for section, allowed in [("network", "BaseUrl"), ("livetv", "RecordingPath")]:
+    for section, allowed in [
+        ("network", {"BaseUrl", "CertificatePasswordFile"}),
+        ("livetv", {"RecordingPath", "PasswordFile"}),
+    ]:
         entry = models[section]
         assert isinstance(entry, dict)
-        assert set(entry["settings"]["properties"]) == {allowed}
+        assert set(entry["settings"]["properties"]) == allowed
 
 
 def test_failed_startup() -> None:

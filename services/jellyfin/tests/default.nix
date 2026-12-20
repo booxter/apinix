@@ -66,6 +66,9 @@ pkgs.testers.runNixOSTest {
         };
       };
       settings = (builtins.mapAttrs (_: section: section.managed) sections) // {
+        network = sections.network.managed // {
+          CertificatePasswordFile = "/run/certificate-secret";
+        };
         system = sections.system.managed // {
           TrickplayOptions.ProcessThreads = 4;
         };

@@ -5,6 +5,7 @@ from pathlib import Path
 
 from jsonschema import Draft7Validator
 
+from .credentials import resolve_secrets
 from .reconcile import Settings
 from .records import mapping
 
@@ -192,6 +193,7 @@ def load_manifest(schema: Path, manifest: Path) -> Manifest:
         definition = mapping(definitions.get(name), name)
         desired = validate(definition.get("settings"), value, name)
         if desired:
+            desired = resolve_secrets(mapping(definition["settings"], name), desired)
             write_path = (
                 api_path(definition, name, "writePath")
                 if "writePath" in definition
