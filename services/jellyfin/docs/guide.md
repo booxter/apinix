@@ -57,6 +57,7 @@ to the listed libraries. If you already have library IDs, use
 
 Apinix uses `passwordFile` only when creating the account. You can omit it
 for an existing user. Changing the file won't reset their password.
+
 ## Scheduled tasks
 
 This runs the cache cleanup at 03:00. Jellyfin counts time in ticks
@@ -84,8 +85,10 @@ If Jellyfin requests a restart, restart Jellyfin and reapply the settings.
 
 Use `network.CertificatePasswordFile` and
 `database.CustomProviderOptions.ConnectionStringFile` under `settings`.
-Live TV listing providers accept `PasswordFile` and `ChannelMappings`.
-Supply the password value in the format Jellyfin stores for that provider.
+Give each entry in `settings.livetv.ListingProviders` and `TunerHosts`
+a stable `Id`. Include all entries you want to keep. Listing providers
+accept `PasswordFile` and `ChannelMappings`. Supply the password value
+in the format Jellyfin stores for that provider.
 
 Declare `resources.apiKeys.Example = { };` to create a key for Example.
 Retrieve the token in the dashboard. Apinix won't print or revoke it.

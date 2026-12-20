@@ -1,3 +1,4 @@
+from collections.abc import Callable
 from typing import Protocol
 
 type Settings = dict[str, object]
@@ -28,15 +29,24 @@ def differences(current: Settings, desired: Settings) -> list[str]:
     )
 
 
-def reconcile(resource: Resource, desired: Settings, *, preview: bool) -> list[str]:
+def reconcile(
+    resource: Resource,
+    desired: Settings,
+    *,
+    preview: bool,
+    prepare: Callable[[Settings, Settings], Settings] | None = None,
+) -> list[str]:
     current = resource.read()
-    changes = differences(current, desired)
+    fields = prepare(current, desired) if prepare else desired
+    changes = differences(current, fields)
     if preview or not changes:
         return changes
 
-    # PUT replaces the resource, including settings outside our declaration.
-    resource.write(overlay(current, desired))
-    remaining = differences(resource.read(), desired)
+    resource.write(overlay(current, fields))
+    # Recalculate against the server's defaults for newly created list entries.
+    actual = resource.read()
+    expected = prepare(actual, desired) if prepare else desired
+    remaining = differences(actual, expected)
     if remaining:
         raise ValueError(f"Settings differ after update: {', '.join(remaining)}")
     return changes

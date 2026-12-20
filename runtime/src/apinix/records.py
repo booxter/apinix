@@ -32,3 +32,13 @@ def merge_entries(current: object, desired: object, identity: str) -> list[Setti
         overlay(previous.get(key, {}), entry)
         for key, entry in indexed(desired, identity).items()
     ]
+
+
+def merge_lists(
+    current: Settings, desired: Settings, identities: dict[str, str]
+) -> Settings:
+    result = desired.copy()
+    for name, identity in identities.items():
+        if name in desired:
+            result[name] = merge_entries(current.get(name, []), desired[name], identity)
+    return result

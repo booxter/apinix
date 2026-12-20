@@ -1,5 +1,5 @@
 from ..reconcile import Settings, overlay
-from ..records import mapping, merge_entries
+from ..records import mapping, merge_lists
 from .resources import Resource
 
 
@@ -8,7 +8,7 @@ class Libraries(Resource):
 
     def fields(self, key: str, current: Settings | None, desired: Settings) -> Settings:
         kind = desired.get("collectionType")
-        options = mapping(desired.get("libraryOptions", {}), key).copy()
+        options = mapping(desired.get("libraryOptions", {}), key)
         if current is None:
             if not kind or not options.get("PathInfos"):
                 raise ValueError(
@@ -17,11 +17,8 @@ class Libraries(Resource):
         elif kind and current.get("CollectionType") != kind:
             raise ValueError(f"{key}: cannot change library type")
 
-        if "TypeOptions" in options:
-            previous = mapping((current or {}).get("LibraryOptions", {}), key)
-            options["TypeOptions"] = merge_entries(
-                previous.get("TypeOptions", []), options["TypeOptions"], "Type"
-            )
+        previous = mapping((current or {}).get("LibraryOptions", {}), key)
+        options = merge_lists(previous, options, {"TypeOptions": "Type"})
 
         if current is None:
             return {"Name": key, "CollectionType": kind, "LibraryOptions": options}

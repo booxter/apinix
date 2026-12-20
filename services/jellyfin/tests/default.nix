@@ -78,6 +78,22 @@ pkgs.testers.runNixOSTest {
         };
       };
       settings = (builtins.mapAttrs (_: section: section.managed) sections) // {
+        livetv = sections.livetv.managed // {
+          ListingProviders = [
+            {
+              Id = "test";
+              Type = "xmltv";
+              Path = "/srv/guide.xml";
+              PasswordFile = "/run/guide-secret";
+              ChannelMappings = [
+                {
+                  Name = "tuner";
+                  Value = "provider";
+                }
+              ];
+            }
+          ];
+        };
         network = sections.network.managed // {
           CertificatePasswordFile = "/run/certificate-secret";
         };

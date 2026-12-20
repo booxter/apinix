@@ -48,6 +48,10 @@ for name, section in sections.items():
 plugin = "/Plugins/a629c0dafac54c7e931a7174223f14c8/Configuration"
 replace_album = not api(plugin)["ReplaceAlbumName"]
 Path("/run/audiodb.json").write_text(json.dumps({"ReplaceAlbumName": replace_album}))
+guide = secrets.token_hex()
+provider_file = Path("/run/guide-secret")
+provider_file.touch(mode=0o600)
+provider_file.write_text(guide)
 certificate = secrets.token_hex()
 secret = Path("/run/certificate-secret")
 secret.touch(mode=0o600)
@@ -61,7 +65,7 @@ assert "users.alice" in report and password not in report
 assert not any(user["Name"] == "alice" for user in api("/Users"))
 assert "scheduledTasks.DeleteCacheFiles" in report
 assert "apiKeys.Example" in report
-assert certificate not in report
+assert guide not in report and certificate not in report
 assert "libraries.Movies" in report
 assert not api("/Library/VirtualFolders")
 for name, section in sections.items():
@@ -71,6 +75,9 @@ for name, section in sections.items():
 apply()
 for name, section in sections.items():
     assert section["managed"].items() <= api(section["path"]).items(), name
+(provider,) = api("/System/Configuration/livetv")["ListingProviders"]
+assert provider["Password"] == guide
+assert provider["ChannelMappings"] == [{"Name": "tuner", "Value": "provider"}]
 assert api("/System/Configuration/network")["CertificatePassword"] == certificate
 options = api("/System/Configuration")["TrickplayOptions"]
 assert options["ProcessThreads"] == 4 and options["TileWidth"] == 8

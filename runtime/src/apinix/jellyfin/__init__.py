@@ -1,5 +1,6 @@
 from collections.abc import Callable
 from dataclasses import dataclass
+from functools import partial
 from pathlib import Path
 
 import httpx
@@ -8,7 +9,7 @@ from ..client import connect, retry_read
 from ..collections import CollectionResource, apply_plans, plan_collections
 from ..manifest import Collection, Manifest, Section
 from ..reconcile import Settings, reconcile
-from ..records import mapping
+from ..records import mapping, merge_lists
 from .libraries import Libraries
 from .plugins import Plugins
 from .resources import ApiKeys, Devices, ScheduledTasks
@@ -21,6 +22,13 @@ COLLECTIONS: dict[str, Callable[[httpx.Client, Collection], CollectionResource]]
     "scheduledTasks": ScheduledTasks,
     "libraries": Libraries,
     "users": Users,
+}
+
+
+PREPARE = {
+    "livetv": partial(
+        merge_lists, identities={"ListingProviders": "Id", "TunerHosts": "Id"}
+    ),
 }
 
 
@@ -59,7 +67,12 @@ def run(
         )
         for section in declaration.sections:
             resource = Configuration(client, section)
-            fields = reconcile(resource, section.desired, preview=preview)
+            fields = reconcile(
+                resource,
+                section.desired,
+                preview=preview,
+                prepare=PREPARE.get(section.name),
+            )
             changes.extend(f"{section.name}.{field}" for field in fields)
         updated, created = apply_plans(plans, preview=preview)
     return changes + updated, created
