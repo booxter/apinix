@@ -6,13 +6,12 @@
   ...
 }:
 let
+  inherit ((import ./applications.nix).radarr) section;
   cfg = config.apinix.radarr;
   server = config.services.radarr;
   schema = builtins.fromJSON (builtins.readFile ./schemas/radarr.json);
   runtime = pkgs.callPackage ../../runtime { };
-  manifest =
-    (pkgs.formats.json { }).generate "radarr-media-management.json"
-      cfg.settings.mediamanagement;
+  manifest = (pkgs.formats.json { }).generate "radarr-media-management.json" cfg.settings.${section};
   command = [
     (lib.getExe runtime)
     "--url"
@@ -31,7 +30,7 @@ in
       type = lib.types.strMatching "/.*";
       description = "Absolute path to a runtime file containing Radarr's API key.";
     };
-    settings.mediamanagement = import ../../lib/options.nix { inherit lib; } schema.settings;
+    settings.${section} = import ../../lib/options.nix { inherit lib; } schema.settings;
   };
 
   config = lib.mkIf cfg.enable {
