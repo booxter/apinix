@@ -94,6 +94,25 @@ def check_write(
             raise ValueError(f"{path}: missing request fields {sorted(absent)}")
 
 
+def check_variant(name: str, resource: Collection) -> None:
+    if "variant" not in resource:
+        if "implementations" in resource:
+            raise ValueError(f"{name}: missing variant")
+        return
+    variant = resource["variant"]
+    if not resource.get("implementations") or not resource.get("template"):
+        raise ValueError(f"{name}: missing templates")
+    fields = properties(resource["settings"])
+    if "group" in variant:
+        group = fields.get(variant["group"], {})
+        fields = properties(group.get("additionalProperties", {}))
+    names = [variant["discriminator"], variant["fields"]]
+    if "secrets" in variant:
+        names.append(variant["secrets"])
+    if len(set(names)) != len(names) or set(names) - fields.keys():
+        raise ValueError(f"{name}: invalid variant fields")
+
+
 def check_collection(name: str, resource: Collection) -> None:
     insert = "insert" in resource
     update = "write" in resource or bool(resource.get("parts"))
@@ -148,6 +167,13 @@ def validate(
         for operation in resource.get("parts", {}).values():
             check_write(api, operation, fields)
         targets = {ref["resource"] for ref in resource.get("references", {}).values()}
+        check_variant(name, resource)
+        targets.update(
+            str(field["reference"])
+            for template in resource.get("implementations", {}).values()
+            for field in template.values()
+            if "reference" in field
+        )
         targets.update(resource.get("after", []))
         targets.update(resource.get("requires", {}).values())
         if missing := targets - resources.keys():

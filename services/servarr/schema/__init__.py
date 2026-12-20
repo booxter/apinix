@@ -34,18 +34,7 @@ def discover_templates(
         if resource is None:
             raise ValueError(f"Missing resource for template: {path}")
         if resource.get("kind") in {"provider", "specifications"}:
-            templates = implementations(get(path))
-            targets = {
-                str(field["reference"])
-                for fields in templates.values()
-                for field in fields.values()
-                if "reference" in field
-            }
-            if missing := targets - resources.keys():
-                raise ValueError(
-                    f"{path}: missing reference targets: {sorted(missing)}"
-                )
-            resource["implementations"] = templates
+            resource["implementations"] = implementations(get(path))
         elif resource.get("kind") == "profile":
             resource["choices"] = profile_choices(get(path))
         elif name == "delayprofile":

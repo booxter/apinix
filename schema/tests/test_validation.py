@@ -50,6 +50,13 @@ def test_invalid_operations() -> None:
     with pytest.raises(ValueError, match="cycle"):
         validate(api, {}, {"rows": rows})
     del rows["after"]
+    rows["implementations"] = {"Type": {}}
+    with pytest.raises(ValueError, match="missing variant"):
+        validate(api, {}, {"rows": rows})
+    rows["variant"] = {"discriminator": "type", "fields": "values"}
+    rows["template"] = "/rows"
+    with pytest.raises(ValueError, match="invalid variant fields"):
+        validate(api, {}, {"rows": rows})
     write["method"] = "PUT"
     with pytest.raises(ValueError, match="Missing PUT"):
         validate(api, {}, {"rows": rows})
