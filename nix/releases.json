@@ -14,6 +14,10 @@
     }
   },
   "lidarr": {
+    "3.1.0.4875": {
+      "narHash": "sha256-fiPJ88izTVucjeo2EQ3jk4aWmLg03I1D4vxnX2QjEgE=",
+      "rev": "0bb2eedc20e4739f29e8045034f2828ad7054f8f"
+    },
     "3.1.6.5079": {
       "narHash": "sha256-q39haHvxf/fBpIedCMBbrw4p21r7ten01l6hA0ajIbU=",
       "rev": "2e0fad7ab0a68d9bf55984e003f2e525a2bf1843",
@@ -21,6 +25,14 @@
     }
   },
   "prowlarr": {
+    "2.3.5.5327": {
+      "narHash": "sha256-md8WlXOlfnIeHeOScMTTHFyf2d6iaTwPl2apR5EQ3P4=",
+      "rev": "9ae611a455b90cf061d8f332b977e387bda8e1ca"
+    },
+    "2.4.0.5397": {
+      "narHash": "sha256-m0pDuRJG7EDo9ri+4Ksu83VsI+PlxNC9lNBfydejce4=",
+      "rev": "624af665418d3c65d544145b4d34ad696439570e"
+    },
     "3.1.0.5799": {
       "narHash": "sha256-q39haHvxf/fBpIedCMBbrw4p21r7ten01l6hA0ajIbU=",
       "rev": "2e0fad7ab0a68d9bf55984e003f2e525a2bf1843",
