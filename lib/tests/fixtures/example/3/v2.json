@@ -1,0 +1,15 @@
+{
+  "version": "3",
+  "sections": {
+    "ui": {
+      "settings": {
+        "properties": {
+          "renamed": {
+            "type": "boolean"
+          }
+        }
+      }
+    }
+  },
+  "resources": {}
+}

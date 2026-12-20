@@ -1,1 +1,15 @@
-{}
+{
+  "version": "1",
+  "sections": {
+    "ui": {
+      "settings": {
+        "properties": {
+          "legacy": {
+            "type": "boolean"
+          }
+        }
+      }
+    }
+  },
+  "resources": {}
+}
