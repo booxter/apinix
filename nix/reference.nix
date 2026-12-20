@@ -90,7 +90,9 @@ let
   # Fail the build if NixOS drops a section or one of its schema fields.
   itemPath =
     kind: definition:
-    lib.optionalString (kind == "resources") (if definition.ordered or false then ".*" else ".<name>");
+    lib.optionalString (kind == "resources" && !(definition.keyed or false)) (
+      if definition.ordered or false then ".*" else ".<name>"
+    );
   expected =
     kind: definitions:
     lib.concatLists (

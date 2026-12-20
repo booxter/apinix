@@ -13,7 +13,9 @@ let
     inherit lib variant implementations;
   } definition.settings;
 in
-if definition.ordered or false then
+if definition.keyed or false then
+  entry
+else if definition.ordered or false then
   lib.mkOption {
     type = lib.types.listOf entry.type;
     default = [ ];

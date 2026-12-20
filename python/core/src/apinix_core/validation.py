@@ -65,6 +65,10 @@ def check_identity(name: str, result: Collection) -> None:
 
 
 def check_read_mode(name: str, result: Collection) -> None:
+    if result.get("keyed") and (
+        result.get("ordered") or not isinstance(result["identity"], str)
+    ):
+        raise ValueError(f"{name}: keyed entries require a single named identity")
     if result.get("ordered") and (
         not isinstance(result["identity"], list)
         or not result.get("write")

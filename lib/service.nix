@@ -69,11 +69,14 @@ let
         model = schema.resources.${key};
         variant = model.variant or { };
       in
-      lib.concatMap (
-        entry:
-        secretPaths model.settings entry
-        ++ lib.optionals (variant ? secrets) (builtins.attrValues (entry.${variant.secrets} or { }))
-      ) (if builtins.isList entries then entries else builtins.attrValues entries)
+      if model.keyed or false then
+        secretPaths model.settings entries
+      else
+        lib.concatMap (
+          entry:
+          secretPaths model.settings entry
+          ++ lib.optionals (variant ? secrets) (builtins.attrValues (entry.${variant.secrets} or { }))
+        ) (if builtins.isList entries then entries else builtins.attrValues entries)
     ) cfg.resources
   );
 

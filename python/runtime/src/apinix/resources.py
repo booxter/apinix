@@ -199,11 +199,10 @@ class HttpCollection(CollectionResource):
 
     def fields(self, key: str, current: Settings | None, desired: Settings) -> Settings:
         model = self.model
-        if current is None and "onCreate" in model.settings:
-            validate(
-                model.settings["onCreate"], desired, f"{model.name}.{key} creation"
-            )
-        properties = mapping(model.settings.get("properties", {}), model.name)
+        schema = model.entry_schema(key)
+        if current is None and "onCreate" in schema:
+            validate(schema["onCreate"], desired, f"{model.name}.{key} creation")
+        properties = mapping(schema.get("properties", {}), model.name)
         fields: Settings = {}
         if current is None and isinstance(model.identity, str):
             fields[model.identity] = key
@@ -225,7 +224,7 @@ class HttpCollection(CollectionResource):
                 )
             else:
                 fields[wire] = declared
-        return resolve_secrets(model.settings, fields)
+        return resolve_secrets(schema, fields)
 
     @override
     def write(self, current: Settings | None, fields: Settings) -> None:
@@ -248,7 +247,8 @@ class HttpCollection(CollectionResource):
             self.read_parts(current, fields)
             row = overlay(current, row)
         elif model.write and any(row[key] != current.get(key) for key in row):
-            model.write.send(self.client, row, self.identifier(current))
+            body = {key: row[key] for key in fields} if model.partial else row
+            model.write.send(self.client, body, self.identifier(current))
         elif not model.write and not model.parts and not children:
             raise ValueError(f"{model.name}: missing write operation")
 

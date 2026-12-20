@@ -72,8 +72,15 @@ class Collection:
     optional_identity: frozenset[str]
     ordered: bool
     identity_only: bool
+    keyed: bool
+    partial: bool
     pagination: Pagination | None
     identifier_type: IdentifierType | None = None
+
+    def entry_schema(self, key: str) -> Settings:
+        if self.keyed:
+            return mapping(mapping(self.settings["properties"], self.name)[key], key)
+        return self.settings
 
     @property
     def dependencies(self) -> set[str]:
@@ -152,12 +159,19 @@ def load_collection(name: str, raw: object, value: object) -> Collection:
 
     entries = {}
     ordered = definition.get("ordered", False)
+    keyed = definition.get("keyed", False)
+    if keyed:
+        value = validate(definition["settings"], value, name)
     if ordered:
         value = {str(index): row for index, row in enumerate(rows(value, name), 1)}
     for key, fields in mapping(value, name).items():
         if not re.fullmatch(pattern, key):
             raise ValueError(f"{name}: invalid {identity} {key!r}")
-        entries[key] = validate(definition.get("settings"), fields, f"{name}.{key}")
+        entries[key] = (
+            mapping(fields, key)
+            if keyed
+            else validate(definition["settings"], fields, f"{name}.{key}")
+        )
 
     variant = definition.get("variant")
     return Collection(
@@ -165,6 +179,8 @@ def load_collection(name: str, raw: object, value: object) -> Collection:
         path=definition["path"],
         identity=identity,
         ordered=ordered,
+        keyed=keyed,
+        partial=definition.get("partial", False),
         entries=entries,
         create=definition["create"],
         update=definition["update"],

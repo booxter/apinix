@@ -31,6 +31,7 @@ class Reference(TypedDict):
 
 
 class CollectionOptions(TypedDict, total=False):
+    keyed: bool
     identifier: str
     insert: Write
     children: dict[str, Child]
