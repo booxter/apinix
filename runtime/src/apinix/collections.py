@@ -1,5 +1,6 @@
 from dataclasses import dataclass
 from graphlib import TopologicalSorter
+from time import sleep
 
 import httpx
 
@@ -13,9 +14,25 @@ from .records import indexed, mapping
 
 
 def snapshot(client: httpx.Client, collection: Collection) -> dict[str, Settings]:
-    response = client.get(collection.path)
-    response.raise_for_status()
-    return indexed(response.json(), collection.identity)
+    # Servarr clears its startup flag before seeding built-in profiles and
+    # qualities. An early GET can therefore succeed with an empty list.
+    seeded = collection.name in {
+        "qualitydefinition",
+        "qualityprofile",
+        "metadataprofile",
+    }
+    for delay in (0, 0.25, 0.5, 1, 2, 4):
+        if delay:
+            sleep(delay)
+        response = client.get(collection.path)
+        if response.status_code == 503:
+            continue
+        response.raise_for_status()
+        result = indexed(response.json(), collection.identity)
+        if result or not seeded:
+            return result
+
+    raise ValueError(f"{collection.name}: collection not ready after startup")
 
 
 type Catalog = dict[str, dict[str, Settings]]

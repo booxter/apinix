@@ -25,6 +25,13 @@ def run(httpserver: HTTPServer, tmp_path: Path) -> Run:
         for name in ("ui", "indexer", "naming")
     }
     resources = {
+        "qualitydefinition": {
+            "path": "/qualitydefinition",
+            "identity": "quality.name",
+            "pattern": ".+",
+            "settings": model,
+            "update": True,
+        },
         "source": {
             "path": "/source",
             "identity": "name",
@@ -209,3 +216,17 @@ def test_update_only_missing(
     declaration = {"resources": {"source": {"one": {"enabled": True}}}}
     assert run(declaration, False) == 1
     assert "cannot be created" in capsys.readouterr().err
+
+
+def test_startup_before_qualities_are_seeded(
+    run: Run, httpserver: HTTPServer, capsys: pytest.CaptureFixture[str]
+) -> None:
+    path = "/qualitydefinition"
+    httpserver.expect_oneshot_request(path, method="GET").respond_with_data(status=503)
+    httpserver.expect_oneshot_request(path, method="GET").respond_with_json([])
+    httpserver.expect_request(path, method="GET").respond_with_json(
+        [{"id": 1, "quality": {"name": "HD"}, "enabled": True}]
+    )
+    declaration = {"resources": {"qualitydefinition": {"HD": {"enabled": True}}}}
+    assert run(declaration, False) == 0
+    assert capsys.readouterr().out == "No changes\n"
