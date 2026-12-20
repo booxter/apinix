@@ -158,7 +158,13 @@ def check_collection(name: str, resource: Collection, *, custom: bool) -> None:
             raise ValueError(f"{name}: invalid reference {alias}")
 
 
-def check_operations(api: OpenAPI, name: str, resource: Collection) -> None:
+def check_reads(api: OpenAPI, name: str, resource: Collection) -> None:
+    if "template" in resource:
+        path = resource["template"]
+        template = api.paths.get(path)
+        if not template or not template.get:
+            raise ValueError(f"{name}: missing template GET {path}")
+        check_parameters(path, template, template.get, set())
     route = api.paths.get(resource["path"])
     if not route or not route.get:
         raise ValueError(f"{name}: missing collection read")
@@ -167,6 +173,9 @@ def check_operations(api: OpenAPI, name: str, resource: Collection) -> None:
         query.add(resource["pagination"]["query"])
     check_parameters(resource["path"], route, route.get, query)
 
+
+def check_operations(api: OpenAPI, name: str, resource: Collection) -> None:
+    check_reads(api, name, resource)
     fields = wire_fields(resource)
     if isinstance(resource["identity"], str):
         fields.add(resource["identity"])
@@ -195,6 +204,7 @@ def validate(
     sections: dict[str, Section],
     resources: dict[str, Collection],
     *,
+    adapters: frozenset[str] = frozenset(),
     custom_writes: frozenset[str] = frozenset(),
 ) -> None:
     for name, section in sections.items():
@@ -209,6 +219,9 @@ def validate(
         check_write(api, section["write"], wire_fields(section))
 
     for name, resource in resources.items():
+        kind = resource.get("kind")
+        if kind is not None and kind not in adapters and kind not in custom_writes:
+            raise ValueError(f"{name}: unsupported adapter {kind}")
         check_operations(api, name, resource)
         targets = {ref["resource"] for ref in resource.get("references", {}).values()}
         check_variant(name, resource)
@@ -222,7 +235,7 @@ def validate(
         targets.update(resource.get("requires", {}).values())
         if missing := targets - resources.keys():
             raise ValueError(f"{name}: unknown reference targets {sorted(missing)}")
-        check_collection(name, resource, custom=name in custom_writes)
+        check_collection(name, resource, custom=kind in custom_writes)
     TopologicalSorter(
         {name: set(resource.get("after", [])) for name, resource in resources.items()}
     ).prepare()

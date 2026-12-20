@@ -152,12 +152,8 @@ def variant() -> Variant:
 def add_template(
     api: OpenAPI, resource: Collection, route: CollectionRoute, fields: Fields
 ) -> None:
-    path = resource["path"]
     kind = resource["kind"]
-    template = path + "/schema"
-    if template not in api.paths or not api.paths[template].get:
-        raise ValueError(f"Missing resource template: {template}")
-    resource["template"] = template
+    resource["template"] = resource["path"] + "/schema"
     model = request_model(api, route.write)
     if kind == "specifications":
         resource["variant"] = {

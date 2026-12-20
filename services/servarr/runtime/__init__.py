@@ -10,6 +10,7 @@ from ..masked import Credentials
 from .collections import Profiles, ServarrCollection
 from .delay import DelayProfiles, plan_order
 from .providers import check_field, tracker_templates
+from .shared import VARIANTS
 
 
 class Servarr(Service):
@@ -19,7 +20,7 @@ class Servarr(Service):
             return Profiles(client, model)
         if model.kind == "delay":
             return DelayProfiles(client, model)
-        if model.kind not in (None, "provider", "specifications", "indexer"):
+        if model.kind is not None and model.kind not in VARIANTS:
             raise ValueError(f"{model.name}: unsupported adapter {model.kind}")
         if model.kind and not model.variant:
             raise ValueError(f"{model.name}: missing variant definition")

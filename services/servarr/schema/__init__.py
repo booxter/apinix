@@ -11,6 +11,7 @@ from .discovery import discover
 from .implementations import implementations
 from .profiles import profile_choices, protocols
 from .server import serve
+from .shared import ADAPTERS
 from .swagger import documents
 
 
@@ -49,7 +50,7 @@ def extract(
     resources = collections(api, version)
     discover_templates(api, version, resources, get)
     sections = discover(api, version)
-    validate(api, sections, resources)
+    validate(api, sections, resources, adapters=ADAPTERS)
     return {
         "version": release,
         "sections": inline_references(api, sections),
