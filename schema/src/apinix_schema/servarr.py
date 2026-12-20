@@ -26,8 +26,15 @@ class Policy:
     exclude: tuple[str, ...] = ()
 
 
-# Servarr stores labels in lowercase. Use the common portable alphabet.
-COLLECTIONS = {"tag": Policy("label", "[a-z0-9-]+")}
+COLLECTIONS = {
+    # Servarr stores labels in lowercase. Use the common portable alphabet.
+    "tag": Policy("label", "[a-z0-9-]+"),
+    "rootfolder": Policy(
+        "path",
+        "/[^/]+(/[^/]+)*",
+        exclude=("accessible", "freeSpace", "totalSpace", "unmappedFolders", "isEmpty"),
+    ),
+}
 
 
 def collections(api: OpenAPI, version: int) -> dict[str, Collection]:

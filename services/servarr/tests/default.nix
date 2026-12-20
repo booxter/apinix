@@ -7,9 +7,19 @@ let
   port = 8787;
 
   sections = import ./fixtures.nix { inherit (pkgs) lib; } name schema;
-  resources.tag = {
-    apinix-test = { };
-    retained = { };
+  root = "/srv/apinix";
+  resources = {
+    tag = {
+      apinix-test = { };
+      retained = { };
+    };
+  }
+  // pkgs.lib.optionalAttrs (schema.resources ? rootfolder) {
+    rootfolder.${root} = pkgs.lib.optionalAttrs schema.resources.rootfolder.update {
+      name = "Music";
+      defaultMetadataProfileId = 1;
+      defaultQualityProfileId = 1;
+    };
   };
 in
 assert builtins.attrNames resources == builtins.attrNames schema.resources;
@@ -17,6 +27,7 @@ pkgs.testers.runNixOSTest {
   name = "apinix-${name}-v${toString apiVersion}";
   containers.machine = {
     imports = [ module ];
+    systemd.tmpfiles.rules = pkgs.lib.optional (resources ? rootfolder) "d ${root} 0755 ${name} - -";
     services.${name} = {
       enable = true;
       settings.auth.apiKey = key;
@@ -30,8 +41,15 @@ pkgs.testers.runNixOSTest {
       inherit resources;
     };
     environment.etc."test.json".text = builtins.toJSON {
-      inherit name key sections;
-      tagUrl = "http://127.0.0.1:${toString port}${schema.resources.tag.path}";
+      inherit
+        name
+        key
+        sections
+        resources
+        ;
+      collections = builtins.mapAttrs (
+        _: resource: "http://127.0.0.1:${toString port}${resource.path}"
+      ) schema.resources;
       urls = builtins.mapAttrs (
         _: section: "http://127.0.0.1:${toString port}${section.path}"
       ) schema.sections;

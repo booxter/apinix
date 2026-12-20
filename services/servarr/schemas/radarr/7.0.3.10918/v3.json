@@ -1,5 +1,17 @@
 {
   "resources": {
+    "rootfolder": {
+      "create": true,
+      "identity": "path",
+      "path": "/api/v3/rootfolder",
+      "pattern": "/[^/]+(/[^/]+)*",
+      "settings": {
+        "additionalProperties": false,
+        "properties": {},
+        "type": "object"
+      },
+      "update": false
+    },
     "tag": {
       "create": true,
       "identity": "label",

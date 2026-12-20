@@ -11,13 +11,28 @@ sections = fixture["sections"]
 curl = ["curl", "-fsS", "-H", f"X-Api-Key: {fixture['key']}"]
 apply_settings = f"systemctl start apinix-{name}"
 preview = f"apinix-{name}-preview"
-tag_url = fixture["tagUrl"]
+collections = fixture["collections"]
+resources = fixture["resources"]
+tag_url = collections["tag"]
+
+
+def rows(resource):
+    return json.loads(machine.succeed(shlex.join([*curl, collections[resource]])))
+
+
+def check_root():
+    path, expected = next(iter(resources["rootfolder"].items()))
+    (root,) = [row for row in rows("rootfolder") if row["path"] == path]
+    assert root["accessible"], root
+    for field, value in expected.items():
+        assert root[field] == value, (field, root)
+    return root
 
 
 def tags():
-    rows = json.loads(machine.succeed(shlex.join([*curl, tag_url])))
-    result = {row["label"]: row["id"] for row in rows}
-    assert len(result) == len(rows), rows
+    entries = rows("tag")
+    result = {row["label"]: row["id"] for row in entries}
+    assert len(result) == len(entries), entries
     return result
 
 
@@ -48,6 +63,17 @@ with subtest("boot applies all declared sections"):
 with subtest("boot creates declared tags"):
     original = tags()
     assert {"apinix-test", "retained"} <= original.keys(), original
+
+if "rootfolder" in resources:
+    with subtest("root folder exists and is writable"):
+        root = check_root()
+        if "name" in root:
+            target = f"{collections['rootfolder']}/{root['id']}"
+            body = json.dumps(root | {"name": "Other"})
+            machine.succeed(shlex.join([*curl, "-X", "PUT", "--json", body, target]))
+            assert "Would update rootfolder." in machine.succeed(preview)
+            machine.succeed(apply_settings)
+            assert check_root()["id"] == root["id"]
 
 with subtest("a second run leaves the server converged"):
     machine.succeed(apply_settings)
@@ -98,5 +124,7 @@ with subtest("settings and tags persist across restart"):
     machine.succeed(f"systemctl restart {name}")
     machine.wait_until_succeeds(shlex.join([*curl, urls["ui"]]))
     assert tags() == restored
+    if "rootfolder" in resources:
+        check_root()
     for section, test in sections.items():
         check(section, drifted[section] | test["managed"])

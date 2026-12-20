@@ -1,5 +1,62 @@
 {
   "resources": {
+    "rootfolder": {
+      "create": true,
+      "identity": "path",
+      "path": "/api/v1/rootfolder",
+      "pattern": "/[^/]+(/[^/]+)*",
+      "settings": {
+        "additionalProperties": false,
+        "properties": {
+          "defaultMetadataProfileId": {
+            "format": "int32",
+            "maximum": 2147483647,
+            "minimum": -2147483648,
+            "type": "integer"
+          },
+          "defaultMonitorOption": {
+            "enum": [
+              "all",
+              "future",
+              "missing",
+              "existing",
+              "latest",
+              "first",
+              "none",
+              "unknown"
+            ],
+            "type": "string"
+          },
+          "defaultNewItemMonitorOption": {
+            "enum": [
+              "all",
+              "none",
+              "new"
+            ],
+            "type": "string"
+          },
+          "defaultQualityProfileId": {
+            "format": "int32",
+            "maximum": 2147483647,
+            "minimum": -2147483648,
+            "type": "integer"
+          },
+          "defaultTags": {
+            "items": {
+              "format": "int32",
+              "type": "integer"
+            },
+            "type": "array",
+            "uniqueItems": true
+          },
+          "name": {
+            "type": "string"
+          }
+        },
+        "type": "object"
+      },
+      "update": true
+    },
     "tag": {
       "create": true,
       "identity": "label",

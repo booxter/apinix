@@ -35,6 +35,18 @@ Use lowercase ASCII letters, digits and hyphens. Apinix creates missing
 tags and leaves other tags alone. Renaming a declaration creates the new
 tag and keeps the old one. Removing a declaration leaves the tag in place.
 
+## Root folders
+
+Declare existing writable directories by their absolute paths. Radarr and
+Sonarr can register a directory. Lidarr can also update folder settings.
+Supply a name and valid metadata and quality profiles for a new Lidarr folder.
+
+```nix
+apinix.radarr.resources.rootfolder."/media/movies" = { };
+```
+
+Apinix never deletes folders or moves files when declarations change.
+
 ## API versions
 
 Apinix uses the schemas for the exact version of `services.<application>.package`.
@@ -102,5 +114,5 @@ Omit a setting or set it to `null` to leave its current value alone.
 Removing a declaration does not reset the setting.
 
 Apinix validates the full declaration before writing. It updates settings
-first, then creates missing tags. It reads back changes to verify them.
+first, then applies collections. It reads back changes to verify them.
 If the server rejects a later write, earlier changes remain in effect.
