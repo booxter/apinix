@@ -58,7 +58,7 @@ pkgs.testers.runNixOSTest {
         "C /run/admin 0600 root root - /etc/machine-id"
         "d /srv/movies 0755 jellyfin jellyfin -"
       ];
-      # The owner must sign in once before API key authentication works.
+      # Check preview before applying the declaration.
       services.apinix-seerr.wantedBy = lib.mkForce [ ];
       services.media-endpoints = {
         wantedBy = [ "multi-user.target" ];
@@ -88,7 +88,10 @@ pkgs.testers.runNixOSTest {
     };
     apinix.seerr = {
       enable = true;
-      apiKeyFile = "/run/seerr-key";
+      provision.jellyfin = {
+        administrator = "owner";
+        passwordFile = "/run/admin";
+      };
       settings = lib.recursiveUpdate (builtins.mapAttrs (_: _: { embedPoster = false; }) agents) {
         main.applicationTitle = "Requests";
         network.trustProxy = true;
@@ -157,16 +160,11 @@ pkgs.testers.runNixOSTest {
     machine.wait_until_succeeds("apinix-jellyfin-preview | grep 'No changes'")
     api = "http://127.0.0.1:5055/api/v1"
     machine.wait_until_succeeds(f"curl -fsS {api}/status")
+    key = "/var/lib/apinix-seerr-setup/api-key"
     machine.succeed(
-        "jq -n --rawfile password /run/admin "
-        """'{username:"owner",password:($password|rtrimstr("\\n")),hostname:"127.0.0.1",port:8096,useSsl:false,urlBase:"",serverType:2,email:"owner@example.org"}' """
-        f"| curl --fail-with-body -sS -H 'Content-Type: application/json' -d @- {api}/auth/jellyfin >/dev/null"
-    )
-    machine.succeed(
-        "umask 077; jq -er .main.apiKey /var/lib/seerr/settings.json > /run/seerr-key",
+        f"curl -fsS {api}/settings/public | jq -e .initialized",
         "umask 077; cat /proc/sys/kernel/random/uuid > /run/connection",
-        """umask 077; echo "X-Api-Key: $(cat /run/seerr-key)" > /run/header""",
-        f"curl -fsS -H @/run/header -X POST {api}/settings/initialize >/dev/null",
+        f"""umask 077; echo "X-Api-Key: $(cat {key})" > /run/header""",
     )
 
     def invocation():
@@ -194,11 +192,28 @@ pkgs.testers.runNixOSTest {
             """'select(length == 1) | {resources:{($name):{(.[0].id):{enabled:true}}}}' > /run/library.json"""
         )
         command = (
-            f"apinix seerr --url {api} --api-key-file /run/seerr-key "
+            f"apinix seerr --url {api} --api-key-file {key} "
             "--schema /etc/seerr-schema.json --manifest /run/library.json"
         )
         assert "Updated" in machine.succeed(command)
         assert "No changes" in machine.succeed(command + " --preview")
+
+    # Change a managed action and an unmanaged one on the same rule.
+    curl = "curl -fsS -H @/run/header"
+    rule = machine.succeed(f"{curl} {api}/overrideRule | jq -er 'select(length==1) | .[0].id'").strip()
+    machine.succeed(
+        f"{curl} {api}/overrideRule | jq " +
+        """'.[0] | .rootFolder = "/changed" | .tags = "7"' """ +
+        f"| {curl} -X PUT -H 'Content-Type: application/json' -d @- {api}/overrideRule/{rule} >/dev/null",
+        f"{curl} {api}/settings/discover | jq -e " +
+        """'length > 2 and .[0].type == 4 and .[0].enabled == false and .[1].title == "Classics"'""",
+    )
+    assert "overrideRules.anime" in machine.succeed("apinix-seerr-preview")
+    apply()
+    machine.succeed(
+        f"{curl} {api}/overrideRule | jq -e --argjson id {rule} " +
+        """'length == 1 and .[0].id == $id and .[0].rootFolder == "/anime" and .[0].tags == "7"'"""
+    )
 
     # Rotate the secret, forcing replacement of existing connections by ID.
     machine.succeed("cat /proc/sys/kernel/random/uuid > /run/connection")
