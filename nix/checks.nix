@@ -8,16 +8,19 @@
 }:
 let
   familyChecks = pkgs.lib.concatMapAttrs (_: family: family.checks { inherit pkgs module; }) services;
+  checkOptions = import ../lib/tests/schema.nix { inherit (pkgs) lib; };
   checkSchema =
     schema:
     let
+      directory = ../. + "/${schema.directory}";
       # A distinct derivation forces a second discovery with fresh application state.
       repeat = schema.package.overrideAttrs (old: {
         name = "${old.name}-repeat";
       });
     in
+    assert checkOptions directory;
     ''
-      diff -ru ${../. + "/${schema.directory}"} ${schema.package}
+      diff -ru ${directory} ${schema.package}
       diff -ru ${schema.package} ${repeat}
     '';
 in

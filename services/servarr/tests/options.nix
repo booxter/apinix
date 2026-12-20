@@ -4,32 +4,7 @@
 }:
 let
   evaluateOption = import ../../../lib/tests/evaluate.nix { inherit lib; };
-  evaluateSection =
-    section: evaluateOption (import ../../../lib/options.nix { inherit lib; } section.settings);
-  values = import ../../../lib/tests/values.nix;
-  sample =
-    field:
-    if field == true || field == { } then
-      "sample"
-    else if field.type == "any" then
-      "example"
-    else if field.pattern or null == "^/" then
-      "/run/secret"
-    else if field.type == "array" then
-      [ (sample field.items) ]
-    else if field.type == "object" && field ? properties then
-      builtins.mapAttrs (_: sample) field.properties
-    else if field.type == "object" then
-      { example = sample field.additionalProperties; }
-    else
-      builtins.head (values field);
-
-  checkSection =
-    section:
-    let
-      settings = sample section.settings;
-    in
-    evaluateSection section settings == settings;
+  sample = import ../../../lib/tests/sample.nix;
 
   checkImplementations =
     resource: definition:
@@ -84,10 +59,7 @@ let
         ]
       ) model.resources;
     in
-    lib.all lib.id (lib.mapAttrsToList checkImplementations templated)
-    && builtins.all checkSection (
-      builtins.attrValues model.sections ++ builtins.attrValues model.resources
-    );
+    lib.all lib.id (lib.mapAttrsToList checkImplementations templated);
 
   schemas = builtins.filter (lib.hasSuffix ".json") (lib.filesystem.listFilesRecursive ../schemas);
 
