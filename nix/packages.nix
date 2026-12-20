@@ -27,7 +27,7 @@ let
     }
   ) schemas;
   docs = import ./docs.nix {
-    inherit pkgs module;
+    inherit pkgs module apis;
     services = catalog.configured;
   };
   generated = lib.concatMapAttrs (

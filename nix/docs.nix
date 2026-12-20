@@ -2,9 +2,17 @@
   pkgs,
   services,
   module,
+  apis,
 }:
 let
-  site = import ./docs-pages.nix { inherit pkgs module services; };
+  site = import ./docs-pages.nix {
+    inherit
+      pkgs
+      module
+      services
+      apis
+      ;
+  };
   generated = pkgs.linkFarm "apinix-reference" (
     builtins.mapAttrs (path: text: pkgs.writeText (baseNameOf path) text) site.pages // site.specs
   );

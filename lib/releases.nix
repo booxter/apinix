@@ -25,12 +25,6 @@ in
       release
       // {
         inherit family;
-        openapiFile =
-          version:
-          ../.
-          + "/${upstreamDirectory name}/${packageVersion}"
-          + pkgs.lib.optionalString (version != null) "/v${toString version}"
-          + "/openapi.json";
       }
     ) applications;
 
