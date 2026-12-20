@@ -88,6 +88,7 @@ builtins.intersectAttrs schema.resources {
       };
     };
   };
+  languageprofile.Deprecated.upgradeAllowed = true;
   releaseprofile.Apinix = {
     enabled = true;
     required = [ "Apinix" ];

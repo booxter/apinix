@@ -712,7 +712,7 @@
           "order": {
             "format": "int32",
             "maximum": 2147483647,
-            "minimum": 1,
+            "minimum": -2147483648,
             "type": "integer"
           },
           "preferredProtocol": {
@@ -754,6 +754,9 @@
         },
         "type": "object"
       },
+      "unorderedIdentity": [
+        "tags"
+      ],
       "update": true,
       "write": {
         "method": "PUT",
@@ -1671,6 +1674,9 @@
       "settings": {
         "additionalProperties": false,
         "properties": {
+          "configContract": {
+            "type": "string"
+          },
           "enable": {
             "type": "boolean"
           },
@@ -1681,11 +1687,234 @@
           "implementation": {
             "type": "string"
           },
+          "implementationName": {
+            "type": "string"
+          },
+          "infoLink": {
+            "type": "string"
+          },
+          "message": {
+            "additionalProperties": false,
+            "properties": {
+              "message": {
+                "nullable": true,
+                "type": "string"
+              },
+              "type": {
+                "enum": [
+                  "info",
+                  "warning",
+                  "error"
+                ],
+                "type": "string"
+              }
+            },
+            "type": "object"
+          },
+          "presets": {
+            "items": {
+              "additionalProperties": false,
+              "properties": {
+                "configContract": {
+                  "nullable": true,
+                  "type": "string"
+                },
+                "enable": {
+                  "type": "boolean"
+                },
+                "fields": {
+                  "items": {
+                    "additionalProperties": false,
+                    "properties": {
+                      "advanced": {
+                        "type": "boolean"
+                      },
+                      "helpLink": {
+                        "nullable": true,
+                        "type": "string"
+                      },
+                      "helpText": {
+                        "nullable": true,
+                        "type": "string"
+                      },
+                      "helpTextWarning": {
+                        "nullable": true,
+                        "type": "string"
+                      },
+                      "hidden": {
+                        "nullable": true,
+                        "type": "string"
+                      },
+                      "isFloat": {
+                        "type": "boolean"
+                      },
+                      "label": {
+                        "nullable": true,
+                        "type": "string"
+                      },
+                      "name": {
+                        "nullable": true,
+                        "type": "string"
+                      },
+                      "order": {
+                        "format": "int32",
+                        "type": "integer"
+                      },
+                      "placeholder": {
+                        "nullable": true,
+                        "type": "string"
+                      },
+                      "privacy": {
+                        "enum": [
+                          "normal",
+                          "password",
+                          "apiKey",
+                          "userName"
+                        ],
+                        "type": "string"
+                      },
+                      "section": {
+                        "nullable": true,
+                        "type": "string"
+                      },
+                      "selectOptions": {
+                        "items": {
+                          "additionalProperties": false,
+                          "properties": {
+                            "dividerAfter": {
+                              "type": "boolean"
+                            },
+                            "hint": {
+                              "nullable": true,
+                              "type": "string"
+                            },
+                            "name": {
+                              "nullable": true,
+                              "type": "string"
+                            },
+                            "order": {
+                              "format": "int32",
+                              "type": "integer"
+                            },
+                            "value": {
+                              "format": "int32",
+                              "type": "integer"
+                            }
+                          },
+                          "type": "object"
+                        },
+                        "nullable": true,
+                        "type": "array"
+                      },
+                      "selectOptionsProviderAction": {
+                        "nullable": true,
+                        "type": "string"
+                      },
+                      "type": {
+                        "nullable": true,
+                        "type": "string"
+                      },
+                      "unit": {
+                        "nullable": true,
+                        "type": "string"
+                      },
+                      "value": {}
+                    },
+                    "type": "object"
+                  },
+                  "nullable": true,
+                  "type": "array"
+                },
+                "id": {
+                  "format": "int32",
+                  "type": "integer"
+                },
+                "implementation": {
+                  "nullable": true,
+                  "type": "string"
+                },
+                "implementationName": {
+                  "nullable": true,
+                  "type": "string"
+                },
+                "infoLink": {
+                  "nullable": true,
+                  "type": "string"
+                },
+                "message": {
+                  "additionalProperties": false,
+                  "properties": {
+                    "message": {
+                      "nullable": true,
+                      "type": "string"
+                    },
+                    "type": {
+                      "enum": [
+                        "info",
+                        "warning",
+                        "error"
+                      ],
+                      "type": "string"
+                    }
+                  },
+                  "type": "object"
+                },
+                "name": {
+                  "nullable": true,
+                  "type": "string"
+                },
+                "presets": {
+                  "items": {
+                    "type": "object"
+                  },
+                  "nullable": true,
+                  "type": "array"
+                },
+                "priority": {
+                  "format": "int32",
+                  "type": "integer"
+                },
+                "protocol": {
+                  "enum": [
+                    "unknown",
+                    "usenet",
+                    "torrent"
+                  ],
+                  "type": "string"
+                },
+                "removeCompletedDownloads": {
+                  "type": "boolean"
+                },
+                "removeFailedDownloads": {
+                  "type": "boolean"
+                },
+                "tags": {
+                  "items": {
+                    "format": "int32",
+                    "type": "integer"
+                  },
+                  "nullable": true,
+                  "type": "array",
+                  "uniqueItems": true
+                }
+              },
+              "type": "object"
+            },
+            "type": "array"
+          },
           "priority": {
             "format": "int32",
             "maximum": 2147483647,
             "minimum": -2147483648,
             "type": "integer"
+          },
+          "protocol": {
+            "enum": [
+              "unknown",
+              "usenet",
+              "torrent"
+            ],
+            "type": "string"
           },
           "removeCompletedDownloads": {
             "type": "boolean"
@@ -1711,8 +1940,6 @@
           "tags": {
             "items": {
               "format": "int32",
-              "maximum": 2147483647,
-              "minimum": -2147483648,
               "type": "integer"
             },
             "type": "array",
@@ -1748,9 +1975,148 @@
       },
       "path": "/api/v3/exclusions",
       "pattern": ".+",
+      "references": {
+        "tagNames": {
+          "field": "tags",
+          "many": true,
+          "resource": "tag"
+        }
+      },
       "settings": {
         "additionalProperties": false,
         "properties": {
+          "configContract": {
+            "type": "string"
+          },
+          "fields": {
+            "items": {
+              "additionalProperties": false,
+              "properties": {
+                "advanced": {
+                  "type": "boolean"
+                },
+                "helpLink": {
+                  "nullable": true,
+                  "type": "string"
+                },
+                "helpText": {
+                  "nullable": true,
+                  "type": "string"
+                },
+                "helpTextWarning": {
+                  "nullable": true,
+                  "type": "string"
+                },
+                "hidden": {
+                  "nullable": true,
+                  "type": "string"
+                },
+                "isFloat": {
+                  "type": "boolean"
+                },
+                "label": {
+                  "nullable": true,
+                  "type": "string"
+                },
+                "name": {
+                  "nullable": true,
+                  "type": "string"
+                },
+                "order": {
+                  "format": "int32",
+                  "type": "integer"
+                },
+                "placeholder": {
+                  "nullable": true,
+                  "type": "string"
+                },
+                "privacy": {
+                  "enum": [
+                    "normal",
+                    "password",
+                    "apiKey",
+                    "userName"
+                  ],
+                  "type": "string"
+                },
+                "section": {
+                  "nullable": true,
+                  "type": "string"
+                },
+                "selectOptions": {
+                  "items": {
+                    "additionalProperties": false,
+                    "properties": {
+                      "dividerAfter": {
+                        "type": "boolean"
+                      },
+                      "hint": {
+                        "nullable": true,
+                        "type": "string"
+                      },
+                      "name": {
+                        "nullable": true,
+                        "type": "string"
+                      },
+                      "order": {
+                        "format": "int32",
+                        "type": "integer"
+                      },
+                      "value": {
+                        "format": "int32",
+                        "type": "integer"
+                      }
+                    },
+                    "type": "object"
+                  },
+                  "nullable": true,
+                  "type": "array"
+                },
+                "selectOptionsProviderAction": {
+                  "nullable": true,
+                  "type": "string"
+                },
+                "type": {
+                  "nullable": true,
+                  "type": "string"
+                },
+                "unit": {
+                  "nullable": true,
+                  "type": "string"
+                },
+                "value": {}
+              },
+              "type": "object"
+            },
+            "type": "array"
+          },
+          "implementation": {
+            "type": "string"
+          },
+          "implementationName": {
+            "type": "string"
+          },
+          "infoLink": {
+            "type": "string"
+          },
+          "message": {
+            "additionalProperties": false,
+            "properties": {
+              "message": {
+                "nullable": true,
+                "type": "string"
+              },
+              "type": {
+                "enum": [
+                  "info",
+                  "warning",
+                  "error"
+                ],
+                "type": "string"
+              }
+            },
+            "type": "object"
+          },
           "movieTitle": {
             "type": "string"
           },
@@ -1759,6 +2125,207 @@
             "maximum": 2147483647,
             "minimum": -2147483648,
             "type": "integer"
+          },
+          "name": {
+            "type": "string"
+          },
+          "presets": {
+            "items": {
+              "additionalProperties": false,
+              "properties": {
+                "configContract": {
+                  "nullable": true,
+                  "type": "string"
+                },
+                "fields": {
+                  "items": {
+                    "additionalProperties": false,
+                    "properties": {
+                      "advanced": {
+                        "type": "boolean"
+                      },
+                      "helpLink": {
+                        "nullable": true,
+                        "type": "string"
+                      },
+                      "helpText": {
+                        "nullable": true,
+                        "type": "string"
+                      },
+                      "helpTextWarning": {
+                        "nullable": true,
+                        "type": "string"
+                      },
+                      "hidden": {
+                        "nullable": true,
+                        "type": "string"
+                      },
+                      "isFloat": {
+                        "type": "boolean"
+                      },
+                      "label": {
+                        "nullable": true,
+                        "type": "string"
+                      },
+                      "name": {
+                        "nullable": true,
+                        "type": "string"
+                      },
+                      "order": {
+                        "format": "int32",
+                        "type": "integer"
+                      },
+                      "placeholder": {
+                        "nullable": true,
+                        "type": "string"
+                      },
+                      "privacy": {
+                        "enum": [
+                          "normal",
+                          "password",
+                          "apiKey",
+                          "userName"
+                        ],
+                        "type": "string"
+                      },
+                      "section": {
+                        "nullable": true,
+                        "type": "string"
+                      },
+                      "selectOptions": {
+                        "items": {
+                          "additionalProperties": false,
+                          "properties": {
+                            "dividerAfter": {
+                              "type": "boolean"
+                            },
+                            "hint": {
+                              "nullable": true,
+                              "type": "string"
+                            },
+                            "name": {
+                              "nullable": true,
+                              "type": "string"
+                            },
+                            "order": {
+                              "format": "int32",
+                              "type": "integer"
+                            },
+                            "value": {
+                              "format": "int32",
+                              "type": "integer"
+                            }
+                          },
+                          "type": "object"
+                        },
+                        "nullable": true,
+                        "type": "array"
+                      },
+                      "selectOptionsProviderAction": {
+                        "nullable": true,
+                        "type": "string"
+                      },
+                      "type": {
+                        "nullable": true,
+                        "type": "string"
+                      },
+                      "unit": {
+                        "nullable": true,
+                        "type": "string"
+                      },
+                      "value": {}
+                    },
+                    "type": "object"
+                  },
+                  "nullable": true,
+                  "type": "array"
+                },
+                "id": {
+                  "format": "int32",
+                  "type": "integer"
+                },
+                "implementation": {
+                  "nullable": true,
+                  "type": "string"
+                },
+                "implementationName": {
+                  "nullable": true,
+                  "type": "string"
+                },
+                "infoLink": {
+                  "nullable": true,
+                  "type": "string"
+                },
+                "message": {
+                  "additionalProperties": false,
+                  "properties": {
+                    "message": {
+                      "nullable": true,
+                      "type": "string"
+                    },
+                    "type": {
+                      "enum": [
+                        "info",
+                        "warning",
+                        "error"
+                      ],
+                      "type": "string"
+                    }
+                  },
+                  "type": "object"
+                },
+                "movieTitle": {
+                  "nullable": true,
+                  "type": "string"
+                },
+                "movieYear": {
+                  "format": "int32",
+                  "type": "integer"
+                },
+                "name": {
+                  "nullable": true,
+                  "type": "string"
+                },
+                "presets": {
+                  "items": {
+                    "type": "object"
+                  },
+                  "nullable": true,
+                  "type": "array"
+                },
+                "tags": {
+                  "items": {
+                    "format": "int32",
+                    "type": "integer"
+                  },
+                  "nullable": true,
+                  "type": "array",
+                  "uniqueItems": true
+                },
+                "tmdbId": {
+                  "format": "int32",
+                  "type": "integer"
+                }
+              },
+              "type": "object"
+            },
+            "type": "array"
+          },
+          "tagNames": {
+            "items": {
+              "minLength": 1,
+              "type": "string"
+            },
+            "type": "array",
+            "uniqueItems": true
+          },
+          "tags": {
+            "items": {
+              "format": "int32",
+              "type": "integer"
+            },
+            "type": "array",
+            "uniqueItems": true
           },
           "tmdbId": {
             "format": "int32",
@@ -2346,6 +2913,9 @@
       "settings": {
         "additionalProperties": false,
         "properties": {
+          "configContract": {
+            "type": "string"
+          },
           "enableAuto": {
             "type": "boolean"
           },
@@ -2357,6 +2927,52 @@
             "type": "object"
           },
           "implementation": {
+            "type": "string"
+          },
+          "implementationName": {
+            "type": "string"
+          },
+          "infoLink": {
+            "type": "string"
+          },
+          "listOrder": {
+            "format": "int32",
+            "maximum": 2147483647,
+            "minimum": -2147483648,
+            "type": "integer"
+          },
+          "listType": {
+            "enum": [
+              "program",
+              "tmdb",
+              "trakt",
+              "plex",
+              "simkl",
+              "other",
+              "advanced"
+            ],
+            "type": "string"
+          },
+          "message": {
+            "additionalProperties": false,
+            "properties": {
+              "message": {
+                "nullable": true,
+                "type": "string"
+              },
+              "type": {
+                "enum": [
+                  "info",
+                  "warning",
+                  "error"
+                ],
+                "type": "string"
+              }
+            },
+            "type": "object"
+          },
+          "minRefreshInterval": {
+            "format": "date-span",
             "type": "string"
           },
           "minimumAvailability": {
@@ -2376,6 +2992,231 @@
               "none"
             ],
             "type": "string"
+          },
+          "presets": {
+            "items": {
+              "additionalProperties": false,
+              "properties": {
+                "configContract": {
+                  "nullable": true,
+                  "type": "string"
+                },
+                "enableAuto": {
+                  "type": "boolean"
+                },
+                "enabled": {
+                  "type": "boolean"
+                },
+                "fields": {
+                  "items": {
+                    "additionalProperties": false,
+                    "properties": {
+                      "advanced": {
+                        "type": "boolean"
+                      },
+                      "helpLink": {
+                        "nullable": true,
+                        "type": "string"
+                      },
+                      "helpText": {
+                        "nullable": true,
+                        "type": "string"
+                      },
+                      "helpTextWarning": {
+                        "nullable": true,
+                        "type": "string"
+                      },
+                      "hidden": {
+                        "nullable": true,
+                        "type": "string"
+                      },
+                      "isFloat": {
+                        "type": "boolean"
+                      },
+                      "label": {
+                        "nullable": true,
+                        "type": "string"
+                      },
+                      "name": {
+                        "nullable": true,
+                        "type": "string"
+                      },
+                      "order": {
+                        "format": "int32",
+                        "type": "integer"
+                      },
+                      "placeholder": {
+                        "nullable": true,
+                        "type": "string"
+                      },
+                      "privacy": {
+                        "enum": [
+                          "normal",
+                          "password",
+                          "apiKey",
+                          "userName"
+                        ],
+                        "type": "string"
+                      },
+                      "section": {
+                        "nullable": true,
+                        "type": "string"
+                      },
+                      "selectOptions": {
+                        "items": {
+                          "additionalProperties": false,
+                          "properties": {
+                            "dividerAfter": {
+                              "type": "boolean"
+                            },
+                            "hint": {
+                              "nullable": true,
+                              "type": "string"
+                            },
+                            "name": {
+                              "nullable": true,
+                              "type": "string"
+                            },
+                            "order": {
+                              "format": "int32",
+                              "type": "integer"
+                            },
+                            "value": {
+                              "format": "int32",
+                              "type": "integer"
+                            }
+                          },
+                          "type": "object"
+                        },
+                        "nullable": true,
+                        "type": "array"
+                      },
+                      "selectOptionsProviderAction": {
+                        "nullable": true,
+                        "type": "string"
+                      },
+                      "type": {
+                        "nullable": true,
+                        "type": "string"
+                      },
+                      "unit": {
+                        "nullable": true,
+                        "type": "string"
+                      },
+                      "value": {}
+                    },
+                    "type": "object"
+                  },
+                  "nullable": true,
+                  "type": "array"
+                },
+                "id": {
+                  "format": "int32",
+                  "type": "integer"
+                },
+                "implementation": {
+                  "nullable": true,
+                  "type": "string"
+                },
+                "implementationName": {
+                  "nullable": true,
+                  "type": "string"
+                },
+                "infoLink": {
+                  "nullable": true,
+                  "type": "string"
+                },
+                "listOrder": {
+                  "format": "int32",
+                  "type": "integer"
+                },
+                "listType": {
+                  "enum": [
+                    "program",
+                    "tmdb",
+                    "trakt",
+                    "plex",
+                    "simkl",
+                    "other",
+                    "advanced"
+                  ],
+                  "type": "string"
+                },
+                "message": {
+                  "additionalProperties": false,
+                  "properties": {
+                    "message": {
+                      "nullable": true,
+                      "type": "string"
+                    },
+                    "type": {
+                      "enum": [
+                        "info",
+                        "warning",
+                        "error"
+                      ],
+                      "type": "string"
+                    }
+                  },
+                  "type": "object"
+                },
+                "minRefreshInterval": {
+                  "format": "date-span",
+                  "type": "string"
+                },
+                "minimumAvailability": {
+                  "enum": [
+                    "tba",
+                    "announced",
+                    "inCinemas",
+                    "released",
+                    "deleted"
+                  ],
+                  "type": "string"
+                },
+                "monitor": {
+                  "enum": [
+                    "movieOnly",
+                    "movieAndCollection",
+                    "none"
+                  ],
+                  "type": "string"
+                },
+                "name": {
+                  "nullable": true,
+                  "type": "string"
+                },
+                "presets": {
+                  "items": {
+                    "type": "object"
+                  },
+                  "nullable": true,
+                  "type": "array"
+                },
+                "qualityProfileId": {
+                  "format": "int32",
+                  "type": "integer"
+                },
+                "rootFolderPath": {
+                  "nullable": true,
+                  "type": "string"
+                },
+                "searchOnAdd": {
+                  "type": "boolean"
+                },
+                "tags": {
+                  "items": {
+                    "format": "int32",
+                    "type": "integer"
+                  },
+                  "nullable": true,
+                  "type": "array",
+                  "uniqueItems": true
+                }
+              },
+              "type": "object"
+            },
+            "type": "array"
           },
           "qualityProfile": {
             "minLength": 1,
@@ -2411,8 +3252,6 @@
           "tags": {
             "items": {
               "format": "int32",
-              "maximum": 2147483647,
-              "minimum": -2147483648,
               "type": "integer"
             },
             "type": "array",
@@ -4383,6 +5222,9 @@
       "settings": {
         "additionalProperties": false,
         "properties": {
+          "configContract": {
+            "type": "string"
+          },
           "downloadClient": {
             "minLength": 1,
             "type": "string"
@@ -4409,11 +5251,244 @@
           "implementation": {
             "type": "string"
           },
+          "implementationName": {
+            "type": "string"
+          },
+          "infoLink": {
+            "type": "string"
+          },
+          "message": {
+            "additionalProperties": false,
+            "properties": {
+              "message": {
+                "nullable": true,
+                "type": "string"
+              },
+              "type": {
+                "enum": [
+                  "info",
+                  "warning",
+                  "error"
+                ],
+                "type": "string"
+              }
+            },
+            "type": "object"
+          },
+          "presets": {
+            "items": {
+              "additionalProperties": false,
+              "properties": {
+                "configContract": {
+                  "nullable": true,
+                  "type": "string"
+                },
+                "downloadClientId": {
+                  "format": "int32",
+                  "type": "integer"
+                },
+                "enableAutomaticSearch": {
+                  "type": "boolean"
+                },
+                "enableInteractiveSearch": {
+                  "type": "boolean"
+                },
+                "enableRss": {
+                  "type": "boolean"
+                },
+                "fields": {
+                  "items": {
+                    "additionalProperties": false,
+                    "properties": {
+                      "advanced": {
+                        "type": "boolean"
+                      },
+                      "helpLink": {
+                        "nullable": true,
+                        "type": "string"
+                      },
+                      "helpText": {
+                        "nullable": true,
+                        "type": "string"
+                      },
+                      "helpTextWarning": {
+                        "nullable": true,
+                        "type": "string"
+                      },
+                      "hidden": {
+                        "nullable": true,
+                        "type": "string"
+                      },
+                      "isFloat": {
+                        "type": "boolean"
+                      },
+                      "label": {
+                        "nullable": true,
+                        "type": "string"
+                      },
+                      "name": {
+                        "nullable": true,
+                        "type": "string"
+                      },
+                      "order": {
+                        "format": "int32",
+                        "type": "integer"
+                      },
+                      "placeholder": {
+                        "nullable": true,
+                        "type": "string"
+                      },
+                      "privacy": {
+                        "enum": [
+                          "normal",
+                          "password",
+                          "apiKey",
+                          "userName"
+                        ],
+                        "type": "string"
+                      },
+                      "section": {
+                        "nullable": true,
+                        "type": "string"
+                      },
+                      "selectOptions": {
+                        "items": {
+                          "additionalProperties": false,
+                          "properties": {
+                            "dividerAfter": {
+                              "type": "boolean"
+                            },
+                            "hint": {
+                              "nullable": true,
+                              "type": "string"
+                            },
+                            "name": {
+                              "nullable": true,
+                              "type": "string"
+                            },
+                            "order": {
+                              "format": "int32",
+                              "type": "integer"
+                            },
+                            "value": {
+                              "format": "int32",
+                              "type": "integer"
+                            }
+                          },
+                          "type": "object"
+                        },
+                        "nullable": true,
+                        "type": "array"
+                      },
+                      "selectOptionsProviderAction": {
+                        "nullable": true,
+                        "type": "string"
+                      },
+                      "type": {
+                        "nullable": true,
+                        "type": "string"
+                      },
+                      "unit": {
+                        "nullable": true,
+                        "type": "string"
+                      },
+                      "value": {}
+                    },
+                    "type": "object"
+                  },
+                  "nullable": true,
+                  "type": "array"
+                },
+                "id": {
+                  "format": "int32",
+                  "type": "integer"
+                },
+                "implementation": {
+                  "nullable": true,
+                  "type": "string"
+                },
+                "implementationName": {
+                  "nullable": true,
+                  "type": "string"
+                },
+                "infoLink": {
+                  "nullable": true,
+                  "type": "string"
+                },
+                "message": {
+                  "additionalProperties": false,
+                  "properties": {
+                    "message": {
+                      "nullable": true,
+                      "type": "string"
+                    },
+                    "type": {
+                      "enum": [
+                        "info",
+                        "warning",
+                        "error"
+                      ],
+                      "type": "string"
+                    }
+                  },
+                  "type": "object"
+                },
+                "name": {
+                  "nullable": true,
+                  "type": "string"
+                },
+                "presets": {
+                  "items": {
+                    "type": "object"
+                  },
+                  "nullable": true,
+                  "type": "array"
+                },
+                "priority": {
+                  "format": "int32",
+                  "type": "integer"
+                },
+                "protocol": {
+                  "enum": [
+                    "unknown",
+                    "usenet",
+                    "torrent"
+                  ],
+                  "type": "string"
+                },
+                "supportsRss": {
+                  "type": "boolean"
+                },
+                "supportsSearch": {
+                  "type": "boolean"
+                },
+                "tags": {
+                  "items": {
+                    "format": "int32",
+                    "type": "integer"
+                  },
+                  "nullable": true,
+                  "type": "array",
+                  "uniqueItems": true
+                }
+              },
+              "type": "object"
+            },
+            "type": "array"
+          },
           "priority": {
             "format": "int32",
             "maximum": 2147483647,
             "minimum": -2147483648,
             "type": "integer"
+          },
+          "protocol": {
+            "enum": [
+              "unknown",
+              "usenet",
+              "torrent"
+            ],
+            "type": "string"
           },
           "secretFiles": {
             "additionalProperties": {
@@ -4421,6 +5496,12 @@
               "type": "string"
             },
             "type": "object"
+          },
+          "supportsRss": {
+            "type": "boolean"
+          },
+          "supportsSearch": {
+            "type": "boolean"
           },
           "tagNames": {
             "items": {
@@ -4433,8 +5514,6 @@
           "tags": {
             "items": {
               "format": "int32",
-              "maximum": 2147483647,
-              "minimum": -2147483648,
               "type": "integer"
             },
             "type": "array",
@@ -4650,6 +5729,9 @@
       "settings": {
         "additionalProperties": false,
         "properties": {
+          "configContract": {
+            "type": "string"
+          },
           "enable": {
             "type": "boolean"
           },
@@ -4659,6 +5741,203 @@
           },
           "implementation": {
             "type": "string"
+          },
+          "implementationName": {
+            "type": "string"
+          },
+          "infoLink": {
+            "type": "string"
+          },
+          "message": {
+            "additionalProperties": false,
+            "properties": {
+              "message": {
+                "nullable": true,
+                "type": "string"
+              },
+              "type": {
+                "enum": [
+                  "info",
+                  "warning",
+                  "error"
+                ],
+                "type": "string"
+              }
+            },
+            "type": "object"
+          },
+          "presets": {
+            "items": {
+              "additionalProperties": false,
+              "properties": {
+                "configContract": {
+                  "nullable": true,
+                  "type": "string"
+                },
+                "enable": {
+                  "type": "boolean"
+                },
+                "fields": {
+                  "items": {
+                    "additionalProperties": false,
+                    "properties": {
+                      "advanced": {
+                        "type": "boolean"
+                      },
+                      "helpLink": {
+                        "nullable": true,
+                        "type": "string"
+                      },
+                      "helpText": {
+                        "nullable": true,
+                        "type": "string"
+                      },
+                      "helpTextWarning": {
+                        "nullable": true,
+                        "type": "string"
+                      },
+                      "hidden": {
+                        "nullable": true,
+                        "type": "string"
+                      },
+                      "isFloat": {
+                        "type": "boolean"
+                      },
+                      "label": {
+                        "nullable": true,
+                        "type": "string"
+                      },
+                      "name": {
+                        "nullable": true,
+                        "type": "string"
+                      },
+                      "order": {
+                        "format": "int32",
+                        "type": "integer"
+                      },
+                      "placeholder": {
+                        "nullable": true,
+                        "type": "string"
+                      },
+                      "privacy": {
+                        "enum": [
+                          "normal",
+                          "password",
+                          "apiKey",
+                          "userName"
+                        ],
+                        "type": "string"
+                      },
+                      "section": {
+                        "nullable": true,
+                        "type": "string"
+                      },
+                      "selectOptions": {
+                        "items": {
+                          "additionalProperties": false,
+                          "properties": {
+                            "dividerAfter": {
+                              "type": "boolean"
+                            },
+                            "hint": {
+                              "nullable": true,
+                              "type": "string"
+                            },
+                            "name": {
+                              "nullable": true,
+                              "type": "string"
+                            },
+                            "order": {
+                              "format": "int32",
+                              "type": "integer"
+                            },
+                            "value": {
+                              "format": "int32",
+                              "type": "integer"
+                            }
+                          },
+                          "type": "object"
+                        },
+                        "nullable": true,
+                        "type": "array"
+                      },
+                      "selectOptionsProviderAction": {
+                        "nullable": true,
+                        "type": "string"
+                      },
+                      "type": {
+                        "nullable": true,
+                        "type": "string"
+                      },
+                      "unit": {
+                        "nullable": true,
+                        "type": "string"
+                      },
+                      "value": {}
+                    },
+                    "type": "object"
+                  },
+                  "nullable": true,
+                  "type": "array"
+                },
+                "id": {
+                  "format": "int32",
+                  "type": "integer"
+                },
+                "implementation": {
+                  "nullable": true,
+                  "type": "string"
+                },
+                "implementationName": {
+                  "nullable": true,
+                  "type": "string"
+                },
+                "infoLink": {
+                  "nullable": true,
+                  "type": "string"
+                },
+                "message": {
+                  "additionalProperties": false,
+                  "properties": {
+                    "message": {
+                      "nullable": true,
+                      "type": "string"
+                    },
+                    "type": {
+                      "enum": [
+                        "info",
+                        "warning",
+                        "error"
+                      ],
+                      "type": "string"
+                    }
+                  },
+                  "type": "object"
+                },
+                "name": {
+                  "nullable": true,
+                  "type": "string"
+                },
+                "presets": {
+                  "items": {
+                    "type": "object"
+                  },
+                  "nullable": true,
+                  "type": "array"
+                },
+                "tags": {
+                  "items": {
+                    "format": "int32",
+                    "type": "integer"
+                  },
+                  "nullable": true,
+                  "type": "array",
+                  "uniqueItems": true
+                }
+              },
+              "type": "object"
+            },
+            "type": "array"
           },
           "secretFiles": {
             "additionalProperties": {
@@ -4678,8 +5957,6 @@
           "tags": {
             "items": {
               "format": "int32",
-              "maximum": 2147483647,
-              "minimum": -2147483648,
               "type": "integer"
             },
             "type": "array",
@@ -5662,6 +6939,9 @@
       "settings": {
         "additionalProperties": false,
         "properties": {
+          "configContract": {
+            "type": "string"
+          },
           "fields": {
             "additionalProperties": true,
             "type": "object"
@@ -5669,11 +6949,35 @@
           "implementation": {
             "type": "string"
           },
+          "implementationName": {
+            "type": "string"
+          },
           "includeHealthWarnings": {
             "type": "boolean"
           },
+          "infoLink": {
+            "type": "string"
+          },
           "link": {
             "type": "string"
+          },
+          "message": {
+            "additionalProperties": false,
+            "properties": {
+              "message": {
+                "nullable": true,
+                "type": "string"
+              },
+              "type": {
+                "enum": [
+                  "info",
+                  "warning",
+                  "error"
+                ],
+                "type": "string"
+              }
+            },
+            "type": "object"
           },
           "onApplicationUpdate": {
             "type": "boolean"
@@ -5711,12 +7015,301 @@
           "onUpgrade": {
             "type": "boolean"
           },
+          "presets": {
+            "items": {
+              "additionalProperties": false,
+              "properties": {
+                "configContract": {
+                  "nullable": true,
+                  "type": "string"
+                },
+                "fields": {
+                  "items": {
+                    "additionalProperties": false,
+                    "properties": {
+                      "advanced": {
+                        "type": "boolean"
+                      },
+                      "helpLink": {
+                        "nullable": true,
+                        "type": "string"
+                      },
+                      "helpText": {
+                        "nullable": true,
+                        "type": "string"
+                      },
+                      "helpTextWarning": {
+                        "nullable": true,
+                        "type": "string"
+                      },
+                      "hidden": {
+                        "nullable": true,
+                        "type": "string"
+                      },
+                      "isFloat": {
+                        "type": "boolean"
+                      },
+                      "label": {
+                        "nullable": true,
+                        "type": "string"
+                      },
+                      "name": {
+                        "nullable": true,
+                        "type": "string"
+                      },
+                      "order": {
+                        "format": "int32",
+                        "type": "integer"
+                      },
+                      "placeholder": {
+                        "nullable": true,
+                        "type": "string"
+                      },
+                      "privacy": {
+                        "enum": [
+                          "normal",
+                          "password",
+                          "apiKey",
+                          "userName"
+                        ],
+                        "type": "string"
+                      },
+                      "section": {
+                        "nullable": true,
+                        "type": "string"
+                      },
+                      "selectOptions": {
+                        "items": {
+                          "additionalProperties": false,
+                          "properties": {
+                            "dividerAfter": {
+                              "type": "boolean"
+                            },
+                            "hint": {
+                              "nullable": true,
+                              "type": "string"
+                            },
+                            "name": {
+                              "nullable": true,
+                              "type": "string"
+                            },
+                            "order": {
+                              "format": "int32",
+                              "type": "integer"
+                            },
+                            "value": {
+                              "format": "int32",
+                              "type": "integer"
+                            }
+                          },
+                          "type": "object"
+                        },
+                        "nullable": true,
+                        "type": "array"
+                      },
+                      "selectOptionsProviderAction": {
+                        "nullable": true,
+                        "type": "string"
+                      },
+                      "type": {
+                        "nullable": true,
+                        "type": "string"
+                      },
+                      "unit": {
+                        "nullable": true,
+                        "type": "string"
+                      },
+                      "value": {}
+                    },
+                    "type": "object"
+                  },
+                  "nullable": true,
+                  "type": "array"
+                },
+                "id": {
+                  "format": "int32",
+                  "type": "integer"
+                },
+                "implementation": {
+                  "nullable": true,
+                  "type": "string"
+                },
+                "implementationName": {
+                  "nullable": true,
+                  "type": "string"
+                },
+                "includeHealthWarnings": {
+                  "type": "boolean"
+                },
+                "infoLink": {
+                  "nullable": true,
+                  "type": "string"
+                },
+                "link": {
+                  "nullable": true,
+                  "type": "string"
+                },
+                "message": {
+                  "additionalProperties": false,
+                  "properties": {
+                    "message": {
+                      "nullable": true,
+                      "type": "string"
+                    },
+                    "type": {
+                      "enum": [
+                        "info",
+                        "warning",
+                        "error"
+                      ],
+                      "type": "string"
+                    }
+                  },
+                  "type": "object"
+                },
+                "name": {
+                  "nullable": true,
+                  "type": "string"
+                },
+                "onApplicationUpdate": {
+                  "type": "boolean"
+                },
+                "onDownload": {
+                  "type": "boolean"
+                },
+                "onGrab": {
+                  "type": "boolean"
+                },
+                "onHealthIssue": {
+                  "type": "boolean"
+                },
+                "onHealthRestored": {
+                  "type": "boolean"
+                },
+                "onManualInteractionRequired": {
+                  "type": "boolean"
+                },
+                "onMovieAdded": {
+                  "type": "boolean"
+                },
+                "onMovieDelete": {
+                  "type": "boolean"
+                },
+                "onMovieFileDelete": {
+                  "type": "boolean"
+                },
+                "onMovieFileDeleteForUpgrade": {
+                  "type": "boolean"
+                },
+                "onRename": {
+                  "type": "boolean"
+                },
+                "onUpgrade": {
+                  "type": "boolean"
+                },
+                "presets": {
+                  "items": {
+                    "type": "object"
+                  },
+                  "nullable": true,
+                  "type": "array"
+                },
+                "supportsOnApplicationUpdate": {
+                  "type": "boolean"
+                },
+                "supportsOnDownload": {
+                  "type": "boolean"
+                },
+                "supportsOnGrab": {
+                  "type": "boolean"
+                },
+                "supportsOnHealthIssue": {
+                  "type": "boolean"
+                },
+                "supportsOnHealthRestored": {
+                  "type": "boolean"
+                },
+                "supportsOnManualInteractionRequired": {
+                  "type": "boolean"
+                },
+                "supportsOnMovieAdded": {
+                  "type": "boolean"
+                },
+                "supportsOnMovieDelete": {
+                  "type": "boolean"
+                },
+                "supportsOnMovieFileDelete": {
+                  "type": "boolean"
+                },
+                "supportsOnMovieFileDeleteForUpgrade": {
+                  "type": "boolean"
+                },
+                "supportsOnRename": {
+                  "type": "boolean"
+                },
+                "supportsOnUpgrade": {
+                  "type": "boolean"
+                },
+                "tags": {
+                  "items": {
+                    "format": "int32",
+                    "type": "integer"
+                  },
+                  "nullable": true,
+                  "type": "array",
+                  "uniqueItems": true
+                },
+                "testCommand": {
+                  "nullable": true,
+                  "type": "string"
+                }
+              },
+              "type": "object"
+            },
+            "type": "array"
+          },
           "secretFiles": {
             "additionalProperties": {
               "pattern": "^/",
               "type": "string"
             },
             "type": "object"
+          },
+          "supportsOnApplicationUpdate": {
+            "type": "boolean"
+          },
+          "supportsOnDownload": {
+            "type": "boolean"
+          },
+          "supportsOnGrab": {
+            "type": "boolean"
+          },
+          "supportsOnHealthIssue": {
+            "type": "boolean"
+          },
+          "supportsOnHealthRestored": {
+            "type": "boolean"
+          },
+          "supportsOnManualInteractionRequired": {
+            "type": "boolean"
+          },
+          "supportsOnMovieAdded": {
+            "type": "boolean"
+          },
+          "supportsOnMovieDelete": {
+            "type": "boolean"
+          },
+          "supportsOnMovieFileDelete": {
+            "type": "boolean"
+          },
+          "supportsOnMovieFileDeleteForUpgrade": {
+            "type": "boolean"
+          },
+          "supportsOnRename": {
+            "type": "boolean"
+          },
+          "supportsOnUpgrade": {
+            "type": "boolean"
           },
           "tagNames": {
             "items": {
@@ -5729,12 +7322,13 @@
           "tags": {
             "items": {
               "format": "int32",
-              "maximum": 2147483647,
-              "minimum": -2147483648,
               "type": "integer"
             },
             "type": "array",
             "uniqueItems": true
+          },
+          "testCommand": {
+            "type": "string"
           }
         },
         "type": "object"
@@ -5775,8 +7369,58 @@
             "format": "double",
             "type": "number"
           },
+          "quality": {
+            "additionalProperties": false,
+            "properties": {
+              "id": {
+                "format": "int32",
+                "type": "integer"
+              },
+              "modifier": {
+                "enum": [
+                  "none",
+                  "regional",
+                  "screener",
+                  "rawhd",
+                  "brdisk",
+                  "remux"
+                ],
+                "type": "string"
+              },
+              "name": {
+                "nullable": true,
+                "type": "string"
+              },
+              "resolution": {
+                "format": "int32",
+                "type": "integer"
+              },
+              "source": {
+                "enum": [
+                  "unknown",
+                  "cam",
+                  "telesync",
+                  "telecine",
+                  "workprint",
+                  "dvd",
+                  "tv",
+                  "webdl",
+                  "webrip",
+                  "bluray"
+                ],
+                "type": "string"
+              }
+            },
+            "type": "object"
+          },
           "title": {
             "type": "string"
+          },
+          "weight": {
+            "format": "int32",
+            "maximum": 2147483647,
+            "minimum": -2147483648,
+            "type": "integer"
           }
         },
         "type": "object"
@@ -5942,12 +7586,7 @@
           "enabled": {
             "type": "boolean"
           },
-          "ignored": {
-            "items": {
-              "type": "string"
-            },
-            "type": "array"
-          },
+          "ignored": {},
           "indexer": {
             "minLength": 1,
             "type": "string"
@@ -5958,12 +7597,7 @@
             "minimum": -2147483648,
             "type": "integer"
           },
-          "required": {
-            "items": {
-              "type": "string"
-            },
-            "type": "array"
-          },
+          "required": {},
           "tagNames": {
             "items": {
               "minLength": 1,
@@ -6034,10 +7668,39 @@
         "path": "/api/v3/rootfolder"
       },
       "path": "/api/v3/rootfolder",
-      "pattern": "/[^/]+(/[^/]+)*",
+      "pattern": ".+",
       "settings": {
         "additionalProperties": false,
-        "properties": {},
+        "properties": {
+          "accessible": {
+            "type": "boolean"
+          },
+          "freeSpace": {
+            "format": "int64",
+            "type": "integer"
+          },
+          "unmappedFolders": {
+            "items": {
+              "additionalProperties": false,
+              "properties": {
+                "name": {
+                  "nullable": true,
+                  "type": "string"
+                },
+                "path": {
+                  "nullable": true,
+                  "type": "string"
+                },
+                "relativePath": {
+                  "nullable": true,
+                  "type": "string"
+                }
+              },
+              "type": "object"
+            },
+            "type": "array"
+          }
+        },
         "type": "object"
       },
       "update": false
@@ -6052,7 +7715,7 @@
         "path": "/api/v3/tag"
       },
       "path": "/api/v3/tag",
-      "pattern": "[a-z0-9-]+",
+      "pattern": ".+",
       "settings": {
         "additionalProperties": false,
         "properties": {},

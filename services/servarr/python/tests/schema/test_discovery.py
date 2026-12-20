@@ -262,6 +262,7 @@ def test_provider_fields_are_keyed_by_name() -> None:
             "fields": {"type": "array", "items": {"type": "object"}},
             "tags": {"type": "array", "items": {"type": "integer"}},
             "supportsSearch": {"type": "boolean"},
+            "status": {"type": "string", "readOnly": True},
         },
     )
     resource = collections(OpenAPI.model_validate(document(paths)), 1)["indexer"]
@@ -273,9 +274,20 @@ def test_provider_fields_are_keyed_by_name() -> None:
     }
     fields = resource["settings"]["properties"]
     assert isinstance(fields, dict)
-    assert "supportsSearch" not in fields
+    assert fields["supportsSearch"] == {"type": "boolean"}
+    assert "status" not in fields
     assert fields["fields"]["type"] == "object"
     assert fields["secretFiles"]["additionalProperties"]["pattern"] == "^/"
+
+
+def test_release_profile_preserves_unspecified_and_explicit_types() -> None:
+    fields: dict[str, object] = {
+        "required": {},
+        "ignored": {"type": "string", "minLength": 2},
+    }
+    paths = collection_routes("releaseprofile", fields)
+    resource = collections(OpenAPI.model_validate(document(paths)), 1)["releaseprofile"]
+    assert resource["settings"]["properties"] == fields
 
 
 def test_format_choices_and_scores() -> None:

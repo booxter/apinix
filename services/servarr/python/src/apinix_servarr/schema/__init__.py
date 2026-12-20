@@ -9,7 +9,7 @@ from apinix_schema.resources import identify
 from apinix_schema.validation import validate
 from apinix_servarr.shared import ADAPTERS, VARIANTS
 
-from .collections import COLLECTIONS, DEPRECATED, collections
+from .collections import COLLECTIONS, collections
 from .discovery import discover
 from .implementations import implementations
 from .profiles import profile_choices, protocols
@@ -48,8 +48,6 @@ def discover_templates(
             continue
 
         name = path.removeprefix(prefix).removesuffix("/schema")
-        if name in DEPRECATED:
-            continue
         resource = resources.get(name)
         if resource is None:
             raise ValueError(f"Missing resource for template: {path}")

@@ -1,4 +1,4 @@
-from dataclasses import dataclass, field
+from dataclasses import dataclass
 from typing import Literal
 
 from openapi_pydantic.v3.v3_0 import OpenAPI
@@ -18,17 +18,13 @@ from .specifications import specification_fields
 @dataclass(frozen=True)
 class Policy:
     identity: str | tuple[str, ...]
-    pattern: str = ".+"
     fallback: tuple[str, ...] = ()
     kind: (
         Literal["provider", "profile", "specifications", "delay", "indexer"] | None
     ) = None
+    unordered: tuple[str, ...] = ()
     defaults_only: bool = False
     after: tuple[str, ...] = ()
-    exclude: tuple[str, ...] = ()
-    include: tuple[str, ...] = ()
-    constraints: Fields = field(default_factory=dict)
-    defaults: Fields = field(default_factory=dict)
 
 
 # Library contents and operational actions are outside configuration management.
@@ -44,35 +40,19 @@ LIBRARY = {
     "episodefile",
 }
 ACTIONS = {"command", "manualimport", "release", "search"}
-# Sonarr v3 accepts writes but always returns a fixed deprecated profile.
-DEPRECATED = {"languageprofile"}
 
 
 COLLECTIONS = {
-    "delayprofile": Policy(
-        ("tags",), kind="delay", constraints={"order": {"minimum": 1}}
-    ),
+    "delayprofile": Policy(("tags",), kind="delay", unordered=("tags",)),
+    "languageprofile": Policy("name", defaults_only=True),
     "importlistexclusion": Policy(("tvdbId",), fallback=("foreignId",)),
-    # Radarr inherits provider fields here but its mapper only persists movie data.
-    "exclusions": Policy(("tmdbId",), include=("tmdbId", "movieTitle", "movieYear")),
+    "exclusions": Policy(("tmdbId",)),
     "remotepathmapping": Policy(("host", "remotePath")),
-    # Older APIs accept strings here but return arrays.
-    "releaseprofile": Policy(
-        "name",
-        fallback=("required", "ignored"),
-        defaults={
-            key: {"type": "array", "items": {"type": "string"}}
-            for key in ("required", "ignored")
-        },
-    ),
+    "releaseprofile": Policy("name", fallback=("required", "ignored")),
     "autotagging": Policy("name", kind="specifications"),
     "customfilter": Policy(("type", "label")),
     "appprofile": Policy("name", defaults_only=True),
-    "indexerproxy": Policy(
-        "name",
-        kind="provider",
-        exclude=("link", "onHealthIssue", "includeHealthWarnings"),
-    ),
+    "indexerproxy": Policy("name", kind="provider"),
     "metadata": Policy("name", kind="provider"),
     "downloadclient": Policy("name", kind="provider"),
     "notification": Policy("name", kind="provider"),
@@ -80,18 +60,12 @@ COLLECTIONS = {
     "indexer": Policy("name", kind="indexer"),
     "applications": Policy("name", kind="provider"),
     "importlist": Policy("name", kind="provider", after=("rootfolder",)),
-    # Servarr stores labels in lowercase. Use the common portable alphabet.
-    "tag": Policy("label", "[a-z0-9-]+"),
-    # Title is editable and weight is derived from the built-in quality.
-    "qualitydefinition": Policy("quality.name", exclude=("quality", "weight")),
+    "tag": Policy("label"),
+    "qualitydefinition": Policy("quality.name"),
     "qualityprofile": Policy("name", kind="profile"),
     "customformat": Policy("name", kind="specifications"),
     "metadataprofile": Policy("name", kind="profile"),
-    "rootfolder": Policy(
-        "path",
-        "/[^/]+(/[^/]+)*",
-        exclude=("accessible", "freeSpace", "totalSpace", "unmappedFolders", "isEmpty"),
-    ),
+    "rootfolder": Policy("path"),
 }
 
 
@@ -133,19 +107,6 @@ def collection_identity(
     return identity if isinstance(identity, str) else list(identity)
 
 
-def adjust_fields(policy: Policy, fields: Fields) -> Fields:
-    if policy.include:
-        fields = {key: fields[key] for key in policy.include}
-    for key in ("id", *policy.exclude):
-        fields.pop(key, None)
-    for key, constraints in policy.constraints.items():
-        fields[key].update(constraints)
-    for key, default in policy.defaults.items():
-        if fields.get(key) == {}:
-            fields[key] = default.copy()
-    return fields
-
-
 def variant() -> Variant:
     return {
         "discriminator": "implementation",
@@ -174,7 +135,7 @@ def add_template(
             **variant(),
             "secrets": "secretFiles",
         }
-        provider_fields(api, model, fields)
+        provider_fields(fields)
     elif kind == "profile":
         profile_fields(api, model, fields)
         if "formatItems" in fields:
@@ -187,13 +148,16 @@ def describe_collection(
     api: OpenAPI, path: str, policy: Policy, route: CollectionRoute
 ) -> Collection:
     identity = collection_identity(path, route, policy)
-    fields = adjust_fields(policy, writable_fields(api, route.write))
+    fields = writable_fields(api, route.write)
+    fields.pop("id", None)
     if isinstance(identity, str):
         if route.create and fields.get(identity, {}).get("type") != "string":
             raise ValueError(f"{path}: missing string identity {identity}")
         fields.pop(identity, None)
 
     options = CollectionOptions(identifier="id")
+    if policy.unordered:
+        options["unorderedIdentity"] = list(policy.unordered)
     if route.create:
         options["insert"] = {"method": "POST", "path": path}
     write = Write(method="PUT", path=path + "/{id}") if route.update else None
@@ -201,7 +165,6 @@ def describe_collection(
         path,
         identity,
         object_schema(fields),
-        pattern=policy.pattern,
         write=write,
         **options,
     )
@@ -238,7 +201,7 @@ def collections(api: OpenAPI, version: int) -> dict[str, Collection]:
 
     # Compare the emitted inventory with upstream, including update-only routes.
     candidates = writable_collections(api, version)
-    unknown = candidates - resources.keys() - LIBRARY - ACTIONS - DEPRECATED
+    unknown = candidates - resources.keys() - LIBRARY - ACTIONS
     if unknown:
         raise ValueError(
             f"Unclassified API v{version} collections: {', '.join(sorted(unknown))}"
