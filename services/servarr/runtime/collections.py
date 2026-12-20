@@ -7,20 +7,27 @@ from .profiles import prepare_profile
 
 
 class ServarrCollection(HttpCollection):
-    def read(self) -> list[Settings]:
-        entries = super().read()
-        if self.model.name == "delayprofile" and not any(
-            row.get("id") == 1 and row.get("tags") == [] for row in entries
-        ):
-            raise MissingResource("Missing built-in delay profile")
-        return entries
-
     def identifier(self, row: Settings) -> int:
-        identifier = row.get("id")
+        identifier = super().identifier(row)
         if type(identifier) is not int:
             raise ValueError(f"{self.model.name}: missing resource ID")
         return identifier
 
+
+class DelayProfiles(ServarrCollection):
+    def read(self) -> list[Settings]:
+        entries = super().read()
+        if not any(row.get("id") == 1 and row.get("tags") == [] for row in entries):
+            raise MissingResource("Missing built-in delay profile")
+        return entries
+
+    def fields(self, key: str, current: Settings | None, desired: Settings) -> Settings:
+        # Apply order after the server assigns IDs to new profiles.
+        desired.pop("order", None)
+        return super().fields(key, current, desired)
+
+
+class Profiles(ServarrCollection):
     def prepare(
         self,
         key: str,
@@ -30,18 +37,11 @@ class ServarrCollection(HttpCollection):
         *,
         verify: bool,
     ) -> Settings:
-        base = current if current is not None else {}
-        # Order is applied after the server assigns IDs to new profiles.
-        if self.model.name == "delayprofile":
-            desired.pop("order", None)
-        match self.model.kind:
-            case "profile":
-                if current is None:
-                    base = mapping(self.template, self.model.name).copy()
-                    base.pop("id", None)
-                fields = prepare_profile(base, desired, self.model.requires, lookup)
-            case _:
-                return super().prepare(key, current, desired, lookup, verify=verify)
+        base = current
+        if base is None:
+            base = mapping(self.template, self.model.name).copy()
+            base.pop(self.model.identifier, None)
+        fields = prepare_profile(base, desired, self.model.requires, lookup)
         if current is not None:
             return fields
 
