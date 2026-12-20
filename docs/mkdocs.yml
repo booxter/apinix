@@ -39,3 +39,12 @@ markdown_extensions:
   - pymdownx.superfences
   - toc:
       permalink: true
+validation:
+  nav:
+    omitted_files: warn
+    not_found: warn
+  links:
+    not_found: warn
+    anchors: warn
+    unrecognized_links: warn
+    absolute_links: relative_to_docs

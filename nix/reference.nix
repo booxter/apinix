@@ -63,6 +63,23 @@ let
       ++ lib.mapAttrsToList dependency (resource.requires or { })
     );
 
+  # Fail the build if NixOS drops a section or one of its schema fields.
+  expected =
+    kind: definitions:
+    lib.concatLists (
+      lib.mapAttrsToList (
+        key: definition:
+        let
+          parent = "${prefix}.${kind}.${key}";
+          path = parent + lib.optionalString (kind == "resources") ".<name>";
+        in
+        [ parent ] ++ map (field: "${path}.${field}") (builtins.attrNames definition.settings.properties)
+      ) definitions
+    );
+  missing = lib.filter (path: !(builtins.hasAttr path options)) (
+    expected "settings" api.schema.sections ++ expected "resources" api.schema.resources
+  );
+
   group =
     kind: key:
     let
@@ -99,6 +116,9 @@ let
       builtins.attrValues parents
     );
 in
+assert lib.assertMsg (
+  missing == [ ]
+) "Missing API v${toString version} options: ${lib.concatStringsSep ", " missing}";
 ''
   # ${title} · API v${toString version}
 

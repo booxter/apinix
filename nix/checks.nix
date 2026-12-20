@@ -15,6 +15,7 @@ in
 {
   inherit lint;
   runtime = packages.apinix;
+  inherit (packages) docs;
   options = pkgs.callPackage ../lib/tests/options.nix { };
   versions = pkgs.callPackage ../lib/tests/versions.nix { };
 
