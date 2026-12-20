@@ -1,0 +1,65 @@
+{
+  pkgs,
+  module,
+  services,
+}:
+let
+  inherit (pkgs) lib;
+  inventory = import ./options-doc.nix { inherit pkgs module services; };
+  render = import ./reference.nix lib;
+  title = lib.strings.toSentenceCase;
+  servicePath = name: "services/${name}.md";
+  optionPath = api: "options/${api.name}/v${toString api.version}.md";
+
+  servicePage =
+    name: apis:
+    let
+      row =
+        api:
+        let
+          version = "v${toString api.version}";
+          status =
+            if api.isDefault then
+              "Default"
+            else if api.tested then
+              "Tested"
+            else
+              "Untested";
+        in
+        "| [${version} options](../${optionPath api}) | ${api.schema.version} | ${status} |";
+    in
+    ''
+      # ${title name}
+
+      ## NixOS options
+
+      | API | Package version | Status |
+      | --- | --- | --- |
+      ${lib.concatMapStringsSep "\n" row apis}
+    '';
+
+  pagesFor =
+    name: apis:
+    {
+      "${servicePath name}" = servicePage name apis;
+    }
+    // builtins.listToAttrs (map (api: lib.nameValuePair (optionPath api) (render api)) apis);
+in
+{
+  pages = lib.concatMapAttrs pagesFor inventory;
+  navigation = [
+    {
+      Services = lib.mapAttrsToList (name: _: { "${title name}" = servicePath name; }) inventory;
+    }
+    {
+      "NixOS options" = lib.concatLists (
+        lib.mapAttrsToList (
+          name: apis:
+          map (api: {
+            "${title name} v${toString api.version}" = optionPath api;
+          }) apis
+        ) inventory
+      );
+    }
+  ];
+}
