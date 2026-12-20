@@ -13,6 +13,7 @@ extra_css:
   - assets/theme.css
 theme:
   name: material
+  custom_dir: overrides
   font: false
   logo: assets/apinix.svg
   favicon: assets/apinix.svg

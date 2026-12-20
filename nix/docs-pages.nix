@@ -16,6 +16,18 @@ let
   apiDirectory =
     api: "api/${api.name}" + lib.optionalString (api.version != null) "/v${toString api.version}";
 
+  apiPath = api: "${apiDirectory api}/index.md";
+  apiTitle =
+    api: title api.name + lib.optionalString (api.version != null) " v${toString api.version}";
+  apiPage = api: ''
+    ---
+    template: api.html
+    title: ${apiTitle api} API
+    ---
+
+    **${apiTitle api}**
+  '';
+
   servicePage =
     name: apis:
     let
@@ -67,7 +79,16 @@ let
     {
       "${servicePath name}" = servicePage name apis;
     }
-    // builtins.listToAttrs (map (api: lib.nameValuePair (optionPath api) (render api)) apis);
+    // lib.mergeAttrsList (
+      map (api: {
+        "${optionPath api}" = render api;
+        "${apiPath api}" = apiPage api;
+      }) apis
+    );
+
+  referenceNav =
+    path:
+    map (api: { "${apiTitle api}" = path api; }) (lib.concatLists (builtins.attrValues inventory));
 in
 {
   specs = builtins.listToAttrs (
@@ -96,16 +117,7 @@ in
     {
       Services = lib.mapAttrsToList (name: _: { "${title name}" = servicePath name; }) inventory;
     }
-    {
-      "NixOS options" = lib.concatLists (
-        lib.mapAttrsToList (
-          name: apis:
-          map (api: {
-            "${title name}${lib.optionalString (api.version != null) " v${toString api.version}"}" =
-              optionPath api;
-          }) apis
-        ) inventory
-      );
-    }
+    { "NixOS options" = referenceNav optionPath; }
+    { "Upstream API" = referenceNav apiPath; }
   ];
 }
