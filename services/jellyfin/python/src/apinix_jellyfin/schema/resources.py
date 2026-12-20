@@ -8,15 +8,8 @@ from apinix_schema.resources import collection
 def libraries(fields: RequestFields) -> Collection:
     path = "/Library/VirtualFolders"
     options = properties(fields.posted(path))["LibraryOptions"]
-    on_create: FieldSchema = {
-        "required": ["collectionType", "libraryOptions"],
-        "properties": {
-            "libraryOptions": {
-                "required": ["PathInfos"],
-                "properties": {"PathInfos": {"minItems": 1}},
-            }
-        },
-    }
+    # Both values are bound directly into the creation request.
+    on_create: FieldSchema = {"required": ["collectionType", "libraryOptions"]}
     return collection(
         path,
         "Name",
@@ -129,22 +122,7 @@ def users(fields: RequestFields) -> Collection:
 def scheduled_tasks(fields: RequestFields) -> Collection:
     path = "/ScheduledTasks/{taskId}/Triggers"
     triggers = fields.posted(path)
-    item = triggers["items"]
-    if not isinstance(item, dict):
-        raise TypeError("Expected scheduled task triggers")
-    conditions = [
-        {
-            "if": {"properties": {"Type": {"const": kind}}},
-            "then": {"required": required},
-        }
-        for kind, required in {
-            "DailyTrigger": ["TimeOfDayTicks"],
-            "WeeklyTrigger": ["TimeOfDayTicks", "DayOfWeek"],
-            "IntervalTrigger": ["IntervalTicks"],
-        }.items()
-    ]
-    trigger = item | {"required": ["Type"], "allOf": conditions}
-    settings = {"triggers": triggers | {"wire": "Triggers", "items": trigger}}
+    settings = {"triggers": triggers | {"wire": "Triggers"}}
     return collection(
         "/ScheduledTasks",
         "Key",
@@ -161,7 +139,7 @@ def devices(fields: RequestFields) -> Collection:
     return collection(
         path,
         "DeviceId",
-        object_schema({"CustomName": name | {"minLength": 1}}, required=["CustomName"]),
+        object_schema({"CustomName": name}),
         keyQuery="id",
         insert=save,
         write=save,

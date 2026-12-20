@@ -158,6 +158,11 @@ def test_user_policy_can_be_partially_declared() -> None:
         }
     )
     collections = resources(RequestFields(api, SECRETS))
+    tasks = collections["scheduledTasks"]["settings"]["properties"]
+    assert isinstance(tasks, dict)
+    assert tasks["triggers"]["items"]["required"] == ["AuthenticationProviderId"]
+    devices = collections["devices"]["settings"]["properties"]
+    assert devices == {"CustomName": {"type": "string"}}
     settings = collections["users"]["settings"]
     assert isinstance(settings, dict)
     properties = settings["properties"]

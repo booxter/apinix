@@ -131,16 +131,6 @@ def test_preview_server_resources(httpserver: HTTPServer) -> None:
     assert all(request.method == "GET" for request, _ in httpserver.log)
 
 
-@pytest.mark.parametrize("kind", ["DailyTrigger", "IntervalTrigger", "WeeklyTrigger"])
-def test_incomplete_trigger(kind: str) -> None:
-    with pytest.raises(ValueError, match=r"scheduledTasks\.Scan\.triggers\.0: missing"):
-        load_collection(
-            "scheduledTasks",
-            resources["scheduledTasks"],
-            {"Scan": {"triggers": [{"Type": kind}]}},
-        )
-
-
 def test_library_type_is_immutable(httpserver: HTTPServer) -> None:
     model = load_collection(
         "libraries", resources["libraries"], {"Films": {"collectionType": "movies"}}

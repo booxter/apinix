@@ -42,13 +42,9 @@
         "properties": {
           "CustomName": {
             "description": "Gets or sets the custom name.",
-            "minLength": 1,
             "type": "string"
           }
         },
-        "required": [
-          "CustomName"
-        ],
         "type": "object"
       },
       "update": true,
@@ -84,18 +80,6 @@
       "settings": {
         "additionalProperties": false,
         "onCreate": {
-          "properties": {
-            "libraryOptions": {
-              "properties": {
-                "PathInfos": {
-                  "minItems": 1
-                }
-              },
-              "required": [
-                "PathInfos"
-              ]
-            }
-          },
           "required": [
             "collectionType",
             "libraryOptions"
@@ -458,51 +442,6 @@
           "triggers": {
             "items": {
               "additionalProperties": false,
-              "allOf": [
-                {
-                  "if": {
-                    "properties": {
-                      "Type": {
-                        "const": "DailyTrigger"
-                      }
-                    }
-                  },
-                  "then": {
-                    "required": [
-                      "TimeOfDayTicks"
-                    ]
-                  }
-                },
-                {
-                  "if": {
-                    "properties": {
-                      "Type": {
-                        "const": "WeeklyTrigger"
-                      }
-                    }
-                  },
-                  "then": {
-                    "required": [
-                      "TimeOfDayTicks",
-                      "DayOfWeek"
-                    ]
-                  }
-                },
-                {
-                  "if": {
-                    "properties": {
-                      "Type": {
-                        "const": "IntervalTrigger"
-                      }
-                    }
-                  },
-                  "then": {
-                    "required": [
-                      "IntervalTicks"
-                    ]
-                  }
-                }
-              ],
               "description": "Class TaskTriggerInfo.",
               "properties": {
                 "DayOfWeek": {
@@ -544,9 +483,6 @@
                   "type": "string"
                 }
               },
-              "required": [
-                "Type"
-              ],
               "type": "object"
             },
             "type": "array",
