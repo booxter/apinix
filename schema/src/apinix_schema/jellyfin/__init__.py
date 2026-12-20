@@ -1,0 +1,94 @@
+from collections.abc import Iterator
+from pathlib import Path
+
+from openapi_pydantic.v3.v3_0 import OpenAPI, Reference, RequestBody, Schema
+
+from ..openapi import normalize, resolve
+from .server import discover
+
+# Jellyfin publishes these models but leaves the body of /{key} untyped.
+NAMED = {
+    "encoding": "EncodingOptions",
+    "metadata": "MetadataConfiguration",
+    "network": "NetworkConfiguration",
+    "livetv": "LiveTvOptions",
+    "xbmcmetadata": "XbmcMetadataOptions",
+}
+
+
+def field(api: OpenAPI, definition: Schema | Reference) -> dict[str, object]:
+    model = resolve(api, definition)
+    if model.allOf:
+        # Swashbuckle wraps a referenced type to attach a field description.
+        (base,) = model.allOf
+        result = field(api, base)
+        if model.description:
+            result["description"] = model.description
+        return result
+
+    result = normalize(model)
+    if model.properties:
+        result["additionalProperties"] = False
+        result["properties"] = {
+            name: field(api, child)
+            for name, child in model.properties.items()
+            if not resolve(api, child).readOnly
+        }
+    if isinstance(model.items, (Schema, Reference)):
+        result["items"] = field(api, model.items)
+    return result
+
+
+def component(api: OpenAPI, name: str) -> dict[str, object]:
+    return field(
+        api, Reference.model_validate({"$ref": f"#/components/schemas/{name}"})
+    )
+
+
+def posted(api: OpenAPI, path: str) -> dict[str, object]:
+    operation = api.paths[path].post
+    if not operation or not isinstance(operation.requestBody, RequestBody):
+        raise ValueError(f"{path}: missing POST body")
+    body = operation.requestBody.content["application/json"].media_type_schema
+    if not body:
+        raise ValueError(f"{path}: missing JSON schema")
+    return field(api, body)
+
+
+def sections(api: OpenAPI) -> dict[str, object]:
+    root = "/System/Configuration"
+    route = api.paths[root + "/{key}"]
+    if not route.get or not route.post:
+        raise ValueError("Jellyfin no longer supports named configurations")
+
+    result: dict[str, object] = {}
+    for name, model in NAMED.items():
+        settings = component(api, model)
+        properties = settings["properties"]
+        assert isinstance(properties, dict)
+        # These settings can contain credentials. Never put them in a manifest.
+        if name == "network":
+            properties.pop("CertificatePassword")
+        if name == "livetv":
+            properties.pop("ListingProviders")
+        result[name] = {"path": f"{root}/{name}", "settings": settings}
+
+    result["system"] = {"path": root, "settings": posted(api, root)}
+    result["branding"] = {
+        "path": "/Branding/Configuration",
+        "writePath": root + "/Branding",
+        "settings": posted(api, root + "/Branding"),
+    }
+    return result
+
+
+def generate(executable: Path, release: str) -> Iterator[tuple[str, dict[str, object]]]:
+    api = discover(executable)
+    yield (
+        "schema.json",
+        {
+            "version": release,
+            "sections": sections(api),
+            "resources": {},
+        },
+    )

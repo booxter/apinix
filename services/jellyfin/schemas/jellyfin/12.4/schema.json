@@ -1,0 +1,1114 @@
+{
+  "resources": {},
+  "sections": {
+    "branding": {
+      "path": "/Branding/Configuration",
+      "settings": {
+        "additionalProperties": false,
+        "description": "The branding options DTO for API use.\nThis DTO excludes SplashscreenLocation to prevent it from being updated via API.",
+        "properties": {
+          "CustomCss": {
+            "description": "Gets or sets the custom CSS.",
+            "type": "string"
+          },
+          "LoginDisclaimer": {
+            "description": "Gets or sets the login disclaimer.",
+            "type": "string"
+          },
+          "SplashscreenEnabled": {
+            "description": "Gets or sets a value indicating whether to enable the splashscreen.",
+            "type": "boolean"
+          }
+        },
+        "type": "object"
+      },
+      "writePath": "/System/Configuration/Branding"
+    },
+    "encoding": {
+      "path": "/System/Configuration/encoding",
+      "settings": {
+        "additionalProperties": false,
+        "description": "Class EncodingOptions.",
+        "properties": {
+          "AllowAv1Encoding": {
+            "description": "Gets or sets a value indicating whether AV1 encoding is enabled.",
+            "type": "boolean"
+          },
+          "AllowHevcEncoding": {
+            "description": "Gets or sets a value indicating whether HEVC encoding is enabled.",
+            "type": "boolean"
+          },
+          "AllowOnDemandMetadataBasedKeyframeExtractionForExtensions": {
+            "description": "Gets or sets the file extensions on-demand metadata based keyframe extraction is enabled for.",
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          },
+          "DeinterlaceDoubleRate": {
+            "description": "Gets or sets a value indicating whether the framerate is doubled when deinterlacing.",
+            "type": "boolean"
+          },
+          "DeinterlaceMethod": {
+            "description": "Gets or sets the deinterlace method.",
+            "enum": [
+              "yadif",
+              "bwdif"
+            ],
+            "type": "string"
+          },
+          "DownMixAudioBoost": {
+            "description": "Gets or sets the audio boost applied when downmixing audio.",
+            "format": "double",
+            "type": "number"
+          },
+          "DownMixStereoAlgorithm": {
+            "description": "Gets or sets the algorithm used for downmixing audio to stereo.",
+            "enum": [
+              "None",
+              "Dave750",
+              "NightmodeDialogue",
+              "Rfc7845",
+              "Ac4"
+            ],
+            "type": "string"
+          },
+          "EnableAudioVbr": {
+            "description": "Gets or sets a value indicating whether audio VBR is enabled.",
+            "type": "boolean"
+          },
+          "EnableDecodingColorDepth10Hevc": {
+            "description": "Gets or sets a value indicating whether 10bit HEVC decoding is enabled.",
+            "type": "boolean"
+          },
+          "EnableDecodingColorDepth10HevcRext": {
+            "description": "Gets or sets a value indicating whether 8/10bit HEVC RExt decoding is enabled.",
+            "type": "boolean"
+          },
+          "EnableDecodingColorDepth10Vp9": {
+            "description": "Gets or sets a value indicating whether 10bit VP9 decoding is enabled.",
+            "type": "boolean"
+          },
+          "EnableDecodingColorDepth12HevcRext": {
+            "description": "Gets or sets a value indicating whether 12bit HEVC RExt decoding is enabled.",
+            "type": "boolean"
+          },
+          "EnableEnhancedNvdecDecoder": {
+            "description": "Gets or sets a value indicating whether the enhanced NVDEC is enabled.",
+            "type": "boolean"
+          },
+          "EnableFallbackFont": {
+            "description": "Gets or sets a value indicating whether to use the fallback font.",
+            "type": "boolean"
+          },
+          "EnableHardwareEncoding": {
+            "description": "Gets or sets a value indicating whether hardware encoding is enabled.",
+            "type": "boolean"
+          },
+          "EnableIntelLowPowerH264HwEncoder": {
+            "description": "Gets or sets a value indicating whether the Intel H264 low-power hardware encoder should be used.",
+            "type": "boolean"
+          },
+          "EnableIntelLowPowerHevcHwEncoder": {
+            "description": "Gets or sets a value indicating whether the Intel HEVC low-power hardware encoder should be used.",
+            "type": "boolean"
+          },
+          "EnableSegmentDeletion": {
+            "description": "Gets or sets a value indicating whether segment deletion is enabled.",
+            "type": "boolean"
+          },
+          "EnableSubtitleExtraction": {
+            "description": "Gets or sets a value indicating whether subtitle extraction is enabled.",
+            "type": "boolean"
+          },
+          "EnableThrottling": {
+            "description": "Gets or sets a value indicating whether throttling is enabled.",
+            "type": "boolean"
+          },
+          "EnableTonemapping": {
+            "description": "Gets or sets a value indicating whether tonemapping is enabled.",
+            "type": "boolean"
+          },
+          "EnableVideoToolboxTonemapping": {
+            "description": "Gets or sets a value indicating whether videotoolbox tonemapping is enabled.",
+            "type": "boolean"
+          },
+          "EnableVppTonemapping": {
+            "description": "Gets or sets a value indicating whether VPP tonemapping is enabled.",
+            "type": "boolean"
+          },
+          "EncoderAppPath": {
+            "description": "Gets or sets the FFmpeg path as set by the user via the UI.",
+            "type": "string"
+          },
+          "EncoderAppPathDisplay": {
+            "description": "Gets or sets the current FFmpeg path being used by the system and displayed on the transcode page.",
+            "type": "string"
+          },
+          "EncoderPreset": {
+            "description": "Gets or sets the encoder preset.",
+            "enum": [
+              "auto",
+              "placebo",
+              "veryslow",
+              "slower",
+              "slow",
+              "medium",
+              "fast",
+              "faster",
+              "veryfast",
+              "superfast",
+              "ultrafast"
+            ],
+            "type": "string"
+          },
+          "EncodingThreadCount": {
+            "description": "Gets or sets the thread count used for encoding.",
+            "format": "int32",
+            "maximum": 2147483647,
+            "minimum": -2147483648,
+            "type": "integer"
+          },
+          "FallbackFontPath": {
+            "description": "Gets or sets the path to the fallback font.",
+            "type": "string"
+          },
+          "H264Crf": {
+            "description": "Gets or sets the H264 CRF.",
+            "format": "int32",
+            "maximum": 2147483647,
+            "minimum": -2147483648,
+            "type": "integer"
+          },
+          "H265Crf": {
+            "description": "Gets or sets the H265 CRF.",
+            "format": "int32",
+            "maximum": 2147483647,
+            "minimum": -2147483648,
+            "type": "integer"
+          },
+          "HardwareAccelerationType": {
+            "description": "Gets or sets the hardware acceleration type.",
+            "enum": [
+              "none",
+              "amf",
+              "qsv",
+              "nvenc",
+              "v4l2m2m",
+              "vaapi",
+              "videotoolbox",
+              "rkmpp"
+            ],
+            "type": "string"
+          },
+          "HardwareDecodingCodecs": {
+            "description": "Gets or sets the codecs hardware encoding is used for.",
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          },
+          "HlsAudioSeekStrategy": {
+            "description": "Gets or sets the method used for audio seeking in HLS.",
+            "enum": [
+              "TrimCopiedAudio",
+              "TranscodeAudio"
+            ],
+            "type": "string"
+          },
+          "MaxMuxingQueueSize": {
+            "description": "Gets or sets the maximum size of the muxing queue.",
+            "format": "int32",
+            "maximum": 2147483647,
+            "minimum": -2147483648,
+            "type": "integer"
+          },
+          "PreferSystemNativeHwDecoder": {
+            "description": "Gets or sets a value indicating whether the system native hardware decoder should be used.",
+            "type": "boolean"
+          },
+          "QsvDevice": {
+            "description": "Gets or sets the QSV device.",
+            "type": "string"
+          },
+          "SegmentKeepSeconds": {
+            "description": "Gets or sets seconds for which segments should be kept before being deleted.",
+            "format": "int32",
+            "maximum": 2147483647,
+            "minimum": -2147483648,
+            "type": "integer"
+          },
+          "SubtitleExtractionTimeoutMinutes": {
+            "description": "Gets or sets the timeout for subtitle extraction in minutes.",
+            "format": "int32",
+            "maximum": 2147483647,
+            "minimum": -2147483648,
+            "type": "integer"
+          },
+          "ThrottleDelaySeconds": {
+            "description": "Gets or sets the delay after which throttling happens.",
+            "format": "int32",
+            "maximum": 2147483647,
+            "minimum": -2147483648,
+            "type": "integer"
+          },
+          "TonemappingAlgorithm": {
+            "description": "Gets or sets the tone-mapping algorithm.",
+            "enum": [
+              "none",
+              "clip",
+              "linear",
+              "gamma",
+              "reinhard",
+              "hable",
+              "mobius",
+              "bt2390"
+            ],
+            "type": "string"
+          },
+          "TonemappingDesat": {
+            "description": "Gets or sets the tone-mapping desaturation.",
+            "format": "double",
+            "type": "number"
+          },
+          "TonemappingMode": {
+            "description": "Gets or sets the tone-mapping mode.",
+            "enum": [
+              "auto",
+              "max",
+              "rgb",
+              "lum",
+              "itp"
+            ],
+            "type": "string"
+          },
+          "TonemappingParam": {
+            "description": "Gets or sets the tone-mapping parameters.",
+            "format": "double",
+            "type": "number"
+          },
+          "TonemappingPeak": {
+            "description": "Gets or sets the tone-mapping peak.",
+            "format": "double",
+            "type": "number"
+          },
+          "TonemappingRange": {
+            "description": "Gets or sets the tone-mapping range.",
+            "enum": [
+              "auto",
+              "tv",
+              "pc"
+            ],
+            "type": "string"
+          },
+          "TranscodingTempPath": {
+            "description": "Gets or sets the temporary transcoding path.",
+            "type": "string"
+          },
+          "VaapiDevice": {
+            "description": "Gets or sets the VA-API device.",
+            "type": "string"
+          },
+          "VppTonemappingBrightness": {
+            "description": "Gets or sets the VPP tone-mapping brightness.",
+            "format": "double",
+            "type": "number"
+          },
+          "VppTonemappingContrast": {
+            "description": "Gets or sets the VPP tone-mapping contrast.",
+            "format": "double",
+            "type": "number"
+          }
+        },
+        "type": "object"
+      }
+    },
+    "livetv": {
+      "path": "/System/Configuration/livetv",
+      "settings": {
+        "additionalProperties": false,
+        "properties": {
+          "EnableOriginalAudioWithEncodedRecordings": {
+            "type": "boolean"
+          },
+          "EnableRecordingSubfolders": {
+            "type": "boolean"
+          },
+          "GuideDays": {
+            "format": "int32",
+            "maximum": 2147483647,
+            "minimum": -2147483648,
+            "type": "integer"
+          },
+          "MediaLocationsCreated": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          },
+          "MovieRecordingPath": {
+            "type": "string"
+          },
+          "PostPaddingSeconds": {
+            "format": "int32",
+            "maximum": 2147483647,
+            "minimum": -2147483648,
+            "type": "integer"
+          },
+          "PrePaddingSeconds": {
+            "format": "int32",
+            "maximum": 2147483647,
+            "minimum": -2147483648,
+            "type": "integer"
+          },
+          "RecordingPath": {
+            "type": "string"
+          },
+          "RecordingPostProcessor": {
+            "type": "string"
+          },
+          "RecordingPostProcessorArguments": {
+            "type": "string"
+          },
+          "SaveRecordingImages": {
+            "type": "boolean"
+          },
+          "SaveRecordingNFO": {
+            "type": "boolean"
+          },
+          "SeriesRecordingPath": {
+            "type": "string"
+          },
+          "TunerHosts": {
+            "items": {
+              "additionalProperties": false,
+              "properties": {
+                "AllowFmp4TranscodingContainer": {
+                  "type": "boolean"
+                },
+                "AllowHWTranscoding": {
+                  "type": "boolean"
+                },
+                "AllowStreamSharing": {
+                  "type": "boolean"
+                },
+                "DeviceId": {
+                  "type": "string"
+                },
+                "EnableStreamLooping": {
+                  "type": "boolean"
+                },
+                "FallbackMaxStreamingBitrate": {
+                  "format": "int32",
+                  "maximum": 2147483647,
+                  "minimum": -2147483648,
+                  "type": "integer"
+                },
+                "FriendlyName": {
+                  "type": "string"
+                },
+                "Id": {
+                  "type": "string"
+                },
+                "IgnoreDts": {
+                  "type": "boolean"
+                },
+                "ImportFavoritesOnly": {
+                  "type": "boolean"
+                },
+                "ReadAtNativeFramerate": {
+                  "type": "boolean"
+                },
+                "Source": {
+                  "type": "string"
+                },
+                "TunerCount": {
+                  "format": "int32",
+                  "maximum": 2147483647,
+                  "minimum": -2147483648,
+                  "type": "integer"
+                },
+                "Type": {
+                  "type": "string"
+                },
+                "Url": {
+                  "type": "string"
+                },
+                "UserAgent": {
+                  "type": "string"
+                }
+              },
+              "type": "object"
+            },
+            "type": "array"
+          }
+        },
+        "type": "object"
+      }
+    },
+    "metadata": {
+      "path": "/System/Configuration/metadata",
+      "settings": {
+        "additionalProperties": false,
+        "properties": {
+          "UseFileCreationTimeForDateAdded": {
+            "type": "boolean"
+          }
+        },
+        "type": "object"
+      }
+    },
+    "network": {
+      "path": "/System/Configuration/network",
+      "settings": {
+        "additionalProperties": false,
+        "description": "Defines the MediaBrowser.Common.Net.NetworkConfiguration.",
+        "properties": {
+          "AutoDiscovery": {
+            "description": "Gets or sets a value indicating whether Autodiscovery is enabled.",
+            "type": "boolean"
+          },
+          "BaseUrl": {
+            "description": "Gets or sets a value used to specify the URL prefix that your Jellyfin instance can be accessed at.",
+            "type": "string"
+          },
+          "CertificatePath": {
+            "description": "Gets or sets the filesystem path of an X.509 certificate to use for SSL.",
+            "type": "string"
+          },
+          "EnableHttps": {
+            "description": "Gets or sets a value indicating whether to use HTTPS.",
+            "type": "boolean"
+          },
+          "EnableIPv4": {
+            "description": "Gets or sets a value indicating whether IPv6 is enabled.",
+            "type": "boolean"
+          },
+          "EnableIPv6": {
+            "description": "Gets or sets a value indicating whether IPv6 is enabled.",
+            "type": "boolean"
+          },
+          "EnablePublishedServerUriByRequest": {
+            "description": "Gets or sets a value indicating whether the published server uri is based on information in HTTP requests.",
+            "type": "boolean"
+          },
+          "EnableRemoteAccess": {
+            "description": "Gets or sets a value indicating whether access from outside of the LAN is permitted.",
+            "type": "boolean"
+          },
+          "EnableUPnP": {
+            "deprecated": true,
+            "description": "Gets or sets a value indicating whether to enable automatic port forwarding.",
+            "type": "boolean"
+          },
+          "IgnoreVirtualInterfaces": {
+            "description": "Gets or sets a value indicating whether address names that match MediaBrowser.Common.Net.NetworkConfiguration.VirtualInterfaceNames should be ignored for the purposes of binding.",
+            "type": "boolean"
+          },
+          "InternalHttpPort": {
+            "description": "Gets or sets the internal HTTP server port.",
+            "format": "int32",
+            "maximum": 2147483647,
+            "minimum": -2147483648,
+            "type": "integer"
+          },
+          "InternalHttpsPort": {
+            "description": "Gets or sets the internal HTTPS server port.",
+            "format": "int32",
+            "maximum": 2147483647,
+            "minimum": -2147483648,
+            "type": "integer"
+          },
+          "IsRemoteIPFilterBlacklist": {
+            "description": "Gets or sets a value indicating whether <seealso cref=\"P:MediaBrowser.Common.Net.NetworkConfiguration.RemoteIPFilter\" /> contains a blacklist or a whitelist. Default is a whitelist.",
+            "type": "boolean"
+          },
+          "KnownProxies": {
+            "description": "Gets or sets the known proxies.",
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          },
+          "LocalNetworkAddresses": {
+            "description": "Gets or sets the interface addresses which Jellyfin will bind to. If empty, all interfaces will be used.",
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          },
+          "LocalNetworkSubnets": {
+            "description": "Gets or sets the subnets that are deemed to make up the LAN.",
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          },
+          "PublicHttpPort": {
+            "description": "Gets or sets the public HTTP port.",
+            "format": "int32",
+            "maximum": 2147483647,
+            "minimum": -2147483648,
+            "type": "integer"
+          },
+          "PublicHttpsPort": {
+            "description": "Gets or sets the public HTTPS port.",
+            "format": "int32",
+            "maximum": 2147483647,
+            "minimum": -2147483648,
+            "type": "integer"
+          },
+          "PublishedServerUriBySubnet": {
+            "description": "Gets or sets the PublishedServerUriBySubnet\nGets or sets PublishedServerUri to advertise for specific subnets.",
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          },
+          "RemoteIPFilter": {
+            "description": "Gets or sets the filter for remote IP connectivity. Used in conjunction with <seealso cref=\"P:MediaBrowser.Common.Net.NetworkConfiguration.IsRemoteIPFilterBlacklist\" />.",
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          },
+          "RequireHttps": {
+            "description": "Gets or sets a value indicating whether the server should force connections over HTTPS.",
+            "type": "boolean"
+          },
+          "VirtualInterfaceNames": {
+            "description": "Gets or sets a value indicating the interface name prefixes that should be ignored. The list can be comma separated and values are case-insensitive. <seealso cref=\"P:MediaBrowser.Common.Net.NetworkConfiguration.IgnoreVirtualInterfaces\" />.",
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          }
+        },
+        "type": "object"
+      }
+    },
+    "system": {
+      "path": "/System/Configuration",
+      "settings": {
+        "additionalProperties": false,
+        "description": "Represents the server configuration.",
+        "properties": {
+          "ActivityLogRetentionDays": {
+            "description": "Gets or sets the number of days we should retain activity logs.",
+            "format": "int32",
+            "maximum": 2147483647,
+            "minimum": -2147483648,
+            "type": "integer"
+          },
+          "AllowClientLogUpload": {
+            "description": "Gets or sets a value indicating whether clients should be allowed to upload logs.",
+            "type": "boolean"
+          },
+          "CachePath": {
+            "description": "Gets or sets the cache path.",
+            "type": "string"
+          },
+          "CacheSize": {
+            "description": "Gets or sets the maximum amount of items to cache.",
+            "format": "int32",
+            "maximum": 2147483647,
+            "minimum": -2147483648,
+            "type": "integer"
+          },
+          "CastReceiverApplications": {
+            "description": "Gets or sets the list of cast receiver applications.",
+            "items": {
+              "additionalProperties": false,
+              "description": "The cast receiver application model.",
+              "properties": {
+                "Id": {
+                  "description": "Gets or sets the cast receiver application id.",
+                  "type": "string"
+                },
+                "Name": {
+                  "description": "Gets or sets the cast receiver application name.",
+                  "type": "string"
+                }
+              },
+              "required": [
+                "Id",
+                "Name"
+              ],
+              "type": "object"
+            },
+            "type": "array"
+          },
+          "ChapterImageResolution": {
+            "description": "Gets or sets the chapter image resolution.",
+            "enum": [
+              "MatchSource",
+              "P144",
+              "P240",
+              "P360",
+              "P480",
+              "P720",
+              "P1080",
+              "P1440",
+              "P2160"
+            ],
+            "type": "string"
+          },
+          "CodecsUsed": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          },
+          "ContentTypes": {
+            "items": {
+              "additionalProperties": false,
+              "properties": {
+                "Name": {
+                  "description": "Gets or sets the name.",
+                  "type": "string"
+                },
+                "Value": {
+                  "description": "Gets or sets the value.",
+                  "type": "string"
+                }
+              },
+              "type": "object"
+            },
+            "type": "array"
+          },
+          "CorsHosts": {
+            "description": "Gets or sets the cors hosts.",
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          },
+          "DisableLiveTvChannelUserDataName": {
+            "type": "boolean"
+          },
+          "DisplaySpecialsWithinSeasons": {
+            "type": "boolean"
+          },
+          "DummyChapterDuration": {
+            "description": "Gets or sets the dummy chapter duration in seconds, use 0 (zero) or less to disable generation altogether.",
+            "format": "int32",
+            "maximum": 2147483647,
+            "minimum": -2147483648,
+            "type": "integer"
+          },
+          "EnableCaseSensitiveItemIds": {
+            "description": "Gets or sets a value indicating whether [enable case-sensitive item ids].",
+            "type": "boolean"
+          },
+          "EnableExternalContentInSuggestions": {
+            "type": "boolean"
+          },
+          "EnableFolderView": {
+            "type": "boolean"
+          },
+          "EnableGroupingMoviesIntoCollections": {
+            "type": "boolean"
+          },
+          "EnableGroupingShowsIntoCollections": {
+            "type": "boolean"
+          },
+          "EnableLegacyAuthorization": {
+            "description": "Gets or sets a value indicating whether old authorization methods are allowed.",
+            "type": "boolean"
+          },
+          "EnableMetrics": {
+            "description": "Gets or sets a value indicating whether to enable prometheus metrics exporting.",
+            "type": "boolean"
+          },
+          "EnableNormalizedItemByNameIds": {
+            "type": "boolean"
+          },
+          "EnableSlowResponseWarning": {
+            "description": "Gets or sets a value indicating whether slow server responses should be logged as a warning.",
+            "type": "boolean"
+          },
+          "ImageExtractionTimeoutMs": {
+            "format": "int32",
+            "maximum": 2147483647,
+            "minimum": -2147483648,
+            "type": "integer"
+          },
+          "ImageSavingConvention": {
+            "description": "Gets or sets the image saving convention.",
+            "enum": [
+              "Legacy",
+              "Compatible"
+            ],
+            "type": "string"
+          },
+          "InactiveSessionThreshold": {
+            "description": "Gets or sets the threshold in minutes after a inactive session gets closed automatically.\nIf set to 0 the check for inactive sessions gets disabled.",
+            "format": "int32",
+            "maximum": 2147483647,
+            "minimum": -2147483648,
+            "type": "integer"
+          },
+          "IsPortAuthorized": {
+            "description": "Gets or sets a value indicating whether this instance is port authorized.",
+            "type": "boolean"
+          },
+          "IsStartupWizardCompleted": {
+            "description": "Gets or sets a value indicating whether this instance is first run.",
+            "type": "boolean"
+          },
+          "LibraryMetadataRefreshConcurrency": {
+            "description": "Gets or sets the how many metadata refreshes can run concurrently.",
+            "format": "int32",
+            "maximum": 2147483647,
+            "minimum": -2147483648,
+            "type": "integer"
+          },
+          "LibraryMonitorDelay": {
+            "description": "Gets or sets the delay in seconds that we will wait after a file system change to try and discover what has been added/removed\nSome delay is necessary with some items because their creation is not atomic.  It involves the creation of several\ndifferent directories and files.",
+            "format": "int32",
+            "maximum": 2147483647,
+            "minimum": -2147483648,
+            "type": "integer"
+          },
+          "LibraryScanFanoutConcurrency": {
+            "description": "Gets or sets the how the library scan fans out.",
+            "format": "int32",
+            "maximum": 2147483647,
+            "minimum": -2147483648,
+            "type": "integer"
+          },
+          "LibraryUpdateDuration": {
+            "description": "Gets or sets the duration in seconds that we will wait after a library updated event before executing the library changed notification.",
+            "format": "int32",
+            "maximum": 2147483647,
+            "minimum": -2147483648,
+            "type": "integer"
+          },
+          "LogFileRetentionDays": {
+            "description": "Gets or sets the number of days we should retain log files.",
+            "format": "int32",
+            "maximum": 2147483647,
+            "minimum": -2147483648,
+            "type": "integer"
+          },
+          "MaxAudiobookResume": {
+            "description": "Gets or sets the remaining minutes of a book that can be played while still saving playstate. If this percentage is crossed playstate will be reset to the beginning and the item will be marked watched.",
+            "format": "int32",
+            "maximum": 2147483647,
+            "minimum": -2147483648,
+            "type": "integer"
+          },
+          "MaxResumePct": {
+            "description": "Gets or sets the maximum percentage of an item that can be played while still saving playstate. If this percentage is crossed playstate will be reset to the beginning and the item will be marked watched.",
+            "format": "int32",
+            "maximum": 2147483647,
+            "minimum": -2147483648,
+            "type": "integer"
+          },
+          "MetadataCountryCode": {
+            "description": "Gets or sets the metadata country code.",
+            "type": "string"
+          },
+          "MetadataOptions": {
+            "items": {
+              "additionalProperties": false,
+              "description": "Class MetadataOptions.",
+              "properties": {
+                "DisabledImageFetchers": {
+                  "items": {
+                    "type": "string"
+                  },
+                  "type": "array"
+                },
+                "DisabledMetadataFetchers": {
+                  "items": {
+                    "type": "string"
+                  },
+                  "type": "array"
+                },
+                "DisabledMetadataSavers": {
+                  "items": {
+                    "type": "string"
+                  },
+                  "type": "array"
+                },
+                "ImageFetcherOrder": {
+                  "items": {
+                    "type": "string"
+                  },
+                  "type": "array"
+                },
+                "ItemType": {
+                  "type": "string"
+                },
+                "LocalMetadataReaderOrder": {
+                  "items": {
+                    "type": "string"
+                  },
+                  "type": "array"
+                },
+                "MetadataFetcherOrder": {
+                  "items": {
+                    "type": "string"
+                  },
+                  "type": "array"
+                }
+              },
+              "type": "object"
+            },
+            "type": "array"
+          },
+          "MetadataPath": {
+            "description": "Gets or sets the metadata path.",
+            "type": "string"
+          },
+          "MinAudiobookResume": {
+            "description": "Gets or sets the minimum minutes of a book that must be played in order for playstate to be updated.",
+            "format": "int32",
+            "maximum": 2147483647,
+            "minimum": -2147483648,
+            "type": "integer"
+          },
+          "MinResumeDurationSeconds": {
+            "description": "Gets or sets the minimum duration that an item must have in order to be eligible for playstate updates..",
+            "format": "int32",
+            "maximum": 2147483647,
+            "minimum": -2147483648,
+            "type": "integer"
+          },
+          "MinResumePct": {
+            "description": "Gets or sets the minimum percentage of an item that must be played in order for playstate to be updated.",
+            "format": "int32",
+            "maximum": 2147483647,
+            "minimum": -2147483648,
+            "type": "integer"
+          },
+          "ParallelImageEncodingLimit": {
+            "description": "Gets or sets the limit for parallel image encoding.",
+            "format": "int32",
+            "maximum": 2147483647,
+            "minimum": -2147483648,
+            "type": "integer"
+          },
+          "PathSubstitutions": {
+            "items": {
+              "additionalProperties": false,
+              "description": "Defines the MediaBrowser.Model.Configuration.PathSubstitution.",
+              "properties": {
+                "From": {
+                  "description": "Gets or sets the value to substitute.",
+                  "type": "string"
+                },
+                "To": {
+                  "description": "Gets or sets the value to substitution with.",
+                  "type": "string"
+                }
+              },
+              "type": "object"
+            },
+            "type": "array"
+          },
+          "PluginRepositories": {
+            "items": {
+              "additionalProperties": false,
+              "description": "Class RepositoryInfo.",
+              "properties": {
+                "Enabled": {
+                  "description": "Gets or sets a value indicating whether the repository is enabled.",
+                  "type": "boolean"
+                },
+                "Name": {
+                  "description": "Gets or sets the name.",
+                  "type": "string"
+                },
+                "Url": {
+                  "description": "Gets or sets the URL.",
+                  "type": "string"
+                }
+              },
+              "type": "object"
+            },
+            "type": "array"
+          },
+          "PreferredMetadataLanguage": {
+            "description": "Gets or sets the preferred metadata language.",
+            "type": "string"
+          },
+          "PreviousVersion": {
+            "description": "Gets or sets the last known version that was ran using the configuration.",
+            "type": "string"
+          },
+          "PreviousVersionStr": {
+            "description": "Gets or sets the stringified PreviousVersion to be stored/loaded,\nbecause System.Version itself isn't xml-serializable.",
+            "type": "string"
+          },
+          "QuickConnectAvailable": {
+            "description": "Gets or sets a value indicating whether quick connect is available for use on this server.",
+            "type": "boolean"
+          },
+          "RemoteClientBitrateLimit": {
+            "format": "int32",
+            "maximum": 2147483647,
+            "minimum": -2147483648,
+            "type": "integer"
+          },
+          "SaveMetadataHidden": {
+            "type": "boolean"
+          },
+          "ServerName": {
+            "type": "string"
+          },
+          "SkipDeserializationForBasicTypes": {
+            "type": "boolean"
+          },
+          "SlowResponseThresholdMs": {
+            "description": "Gets or sets the threshold for the slow response time warning in ms.",
+            "format": "int64",
+            "type": "integer"
+          },
+          "SortRemoveCharacters": {
+            "description": "Gets or sets characters to be removed from strings to create a sort name.",
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          },
+          "SortRemoveWords": {
+            "description": "Gets or sets words to be removed from strings to create a sort name.",
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          },
+          "SortReplaceCharacters": {
+            "description": "Gets or sets characters to be replaced with a ' ' in strings to create a sort name.",
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          },
+          "TrickplayOptions": {
+            "additionalProperties": false,
+            "description": "Gets or sets the trickplay options.",
+            "properties": {
+              "EnableHwAcceleration": {
+                "description": "Gets or sets a value indicating whether or not to use HW acceleration.",
+                "type": "boolean"
+              },
+              "EnableHwEncoding": {
+                "description": "Gets or sets a value indicating whether or not to use HW accelerated MJPEG encoding.",
+                "type": "boolean"
+              },
+              "EnableKeyFrameOnlyExtraction": {
+                "description": "Gets or sets a value indicating whether to only extract key frames.\nSignificantly faster, but is not compatible with all decoders and/or video files.",
+                "type": "boolean"
+              },
+              "Interval": {
+                "description": "Gets or sets the interval, in ms, between each new trickplay image.",
+                "format": "int32",
+                "maximum": 2147483647,
+                "minimum": -2147483648,
+                "type": "integer"
+              },
+              "JpegQuality": {
+                "description": "Gets or sets the jpeg quality to use for image tiles.",
+                "format": "int32",
+                "maximum": 2147483647,
+                "minimum": -2147483648,
+                "type": "integer"
+              },
+              "ProcessPriority": {
+                "description": "Gets or sets the process priority for the ffmpeg process.",
+                "enum": [
+                  "Normal",
+                  "Idle",
+                  "High",
+                  "RealTime",
+                  "BelowNormal",
+                  "AboveNormal"
+                ],
+                "type": "string"
+              },
+              "ProcessThreads": {
+                "description": "Gets or sets the number of threads to be used by ffmpeg.",
+                "format": "int32",
+                "maximum": 2147483647,
+                "minimum": -2147483648,
+                "type": "integer"
+              },
+              "Qscale": {
+                "description": "Gets or sets the ffmpeg output quality level.",
+                "format": "int32",
+                "maximum": 2147483647,
+                "minimum": -2147483648,
+                "type": "integer"
+              },
+              "ScanBehavior": {
+                "description": "Gets or sets the behavior used by trickplay provider on library scan/update.",
+                "enum": [
+                  "Blocking",
+                  "NonBlocking"
+                ],
+                "type": "string"
+              },
+              "TileHeight": {
+                "description": "Gets or sets number of tile images to allow in Y dimension.",
+                "format": "int32",
+                "maximum": 2147483647,
+                "minimum": -2147483648,
+                "type": "integer"
+              },
+              "TileWidth": {
+                "description": "Gets or sets number of tile images to allow in X dimension.",
+                "format": "int32",
+                "maximum": 2147483647,
+                "minimum": -2147483648,
+                "type": "integer"
+              },
+              "WidthResolutions": {
+                "description": "Gets or sets the target width resolutions, in px, to generates preview images for.",
+                "items": {
+                  "format": "int32",
+                  "maximum": 2147483647,
+                  "minimum": -2147483648,
+                  "type": "integer"
+                },
+                "type": "array"
+              }
+            },
+            "type": "object"
+          },
+          "UICulture": {
+            "type": "string"
+          }
+        },
+        "type": "object"
+      }
+    },
+    "xbmcmetadata": {
+      "path": "/System/Configuration/xbmcmetadata",
+      "settings": {
+        "additionalProperties": false,
+        "properties": {
+          "EnableExtraThumbsDuplication": {
+            "type": "boolean"
+          },
+          "EnablePathSubstitution": {
+            "type": "boolean"
+          },
+          "ReleaseDateFormat": {
+            "type": "string"
+          },
+          "SaveImagePathsInNfo": {
+            "type": "boolean"
+          },
+          "UserId": {
+            "type": "string"
+          }
+        },
+        "type": "object"
+      }
+    }
+  },
+  "version": "12.4"
+}

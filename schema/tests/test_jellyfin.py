@@ -1,0 +1,93 @@
+import shutil
+from pathlib import Path
+
+import pytest
+from openapi_pydantic.v3.v3_0 import OpenAPI
+
+from apinix_schema.jellyfin import posted, sections
+from apinix_schema.jellyfin.server import discover
+
+
+def test_wrapped_request_and_nested_settings() -> None:
+    body = {
+        "application/json": {
+            "schema": {"allOf": [{"$ref": "#/components/schemas/Settings"}]}
+        }
+    }
+    model = {
+        "type": "object",
+        "properties": {
+            "ReadOnly": {"type": "string", "readOnly": True},
+            "Paths": {"type": "array", "items": {"type": "string"}},
+        },
+    }
+    api = OpenAPI.model_validate(
+        {
+            "openapi": "3.0.4",
+            "info": {"title": "Test", "version": "1"},
+            "paths": {
+                "/settings": {
+                    "post": {
+                        "requestBody": {"content": body},
+                        "responses": {"204": {"description": "Updated"}},
+                    }
+                }
+            },
+            "components": {"schemas": {"Settings": model}},
+        }
+    )
+    assert posted(api, "/settings") == {
+        "type": "object",
+        "additionalProperties": False,
+        "properties": {"Paths": {"type": "array", "items": {"type": "string"}}},
+    }
+
+
+def test_configuration_credentials_stay_out_of_settings() -> None:
+    def settings(*names: str) -> dict[str, object]:
+        return {
+            "type": "object",
+            "properties": {name: {"type": "string"} for name in names},
+        }
+
+    responses = {"responses": {"200": {"description": "OK"}}}
+    update = {
+        "post": responses
+        | {
+            "requestBody": {
+                "content": {"application/json": {"schema": settings("Name")}}
+            }
+        }
+    }
+    api = OpenAPI.model_validate(
+        {
+            "openapi": "3.0.4",
+            "info": {"title": "Test", "version": "1"},
+            "paths": {
+                "/System/Configuration": update,
+                "/System/Configuration/Branding": update,
+                "/System/Configuration/{key}": {"get": responses, "post": responses},
+            },
+            "components": {
+                "schemas": {
+                    "EncodingOptions": settings("Preset"),
+                    "MetadataConfiguration": settings("Default"),
+                    "NetworkConfiguration": settings("BaseUrl", "CertificatePassword"),
+                    "LiveTvOptions": settings("RecordingPath", "ListingProviders"),
+                    "XbmcMetadataOptions": settings("ReleaseDateFormat"),
+                }
+            },
+        }
+    )
+    models = sections(api)
+    for section, allowed in [("network", "BaseUrl"), ("livetv", "RecordingPath")]:
+        entry = models[section]
+        assert isinstance(entry, dict)
+        assert set(entry["settings"]["properties"]) == {allowed}
+
+
+def test_failed_startup() -> None:
+    executable = shutil.which("false")
+    assert executable
+    with pytest.raises(RuntimeError, match="exited during startup"):
+        discover(Path(executable))
