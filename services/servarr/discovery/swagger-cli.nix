@@ -12,16 +12,18 @@ let
     aspnetcore_10_0
     combinePackages
     ;
+  net8 = hash: {
+    inherit hash;
+    sdk = combinePackages [
+      sdk_10_0
+      sdk_8_0
+    ];
+    runtime = aspnetcore_8_0;
+    framework = "net8.0";
+  };
   releases = {
-    "9.0.6" = {
-      hash = "sha256-8zBhYnm1KlMfhbvXZuwFFg7cpp7Fo9Ee7aDib1Hh2Bw=";
-      sdk = combinePackages [
-        sdk_10_0
-        sdk_8_0
-      ];
-      runtime = aspnetcore_8_0;
-      framework = "net8.0";
-    };
+    "8.1.4" = net8 "sha256-oaQ32g0mkUr1XKC68pAye5grUC8qtFoR1ZEbbCg+MXw=";
+    "9.0.6" = net8 "sha256-8zBhYnm1KlMfhbvXZuwFFg7cpp7Fo9Ee7aDib1Hh2Bw=";
     "10.3.1" = {
       hash = "sha256-UBmmdtNTCDPDzO+M2fcXLuFUcLVMRoOQWmEtgvOuQJo=";
       sdk = sdk_10_0;
@@ -53,6 +55,7 @@ buildDotnetModule {
   dotnet-runtime = runtime;
   dotnetFlags = [
     "-p:DefaultTargetFrameworks=${framework}"
+    "-p:TargetFrameworks=${framework}"
     "-p:TargetFramework=${framework}"
     "-p:EnableAotAnalyzer=false"
   ];
