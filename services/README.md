@@ -1,0 +1,32 @@
+# Adding a service
+
+Register the family in [default.nix](default.nix). Use
+[lib/releases.nix](../lib/releases.nix) for package versions and schema builds.
+The family supplies its NixOS module, checks, guide and examples.
+
+## Discovery
+
+Use the packaged server to obtain OpenAPI and any missing metadata.
+Keep launch arguments, authentication and upstream conventions in the family.
+Use the shared [server](../schema/src/apinix_schema/server.py) for local probes.
+
+In `schema/`, declare [sections and collections](../schema/src/apinix_schema/resources.py).
+Choose stable identities, describe writes and references, then call `validate`
+before emitting each schema. Classify newly discovered endpoints explicitly.
+Keep credentials out of generated files.
+
+## Reconciliation
+
+In `runtime/`, supply authentication and let `Service` handle ordinary resources.
+Use a collection adapter for behavior that needs application logic, such as
+installing a plugin. Select it by the declared `kind`. Keep policy needed by
+both packages in the family's `shared.py`.
+
+Preview must plan without writing. Preserve omitted settings, verify writes
+against a fresh read and check that a second apply does nothing.
+
+## Checks
+
+Run `nix run .#update-schemas` and review the diff. Exercise the packaged
+service in a NixOS container. Run `nix fmt` and `nix flake check`. On macOS,
+also build the relevant Linux checks on a configured builder.
