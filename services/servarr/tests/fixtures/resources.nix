@@ -27,22 +27,17 @@ let
       preferredProtocol = "usenet";
       torrentDelay = 8;
       name = "Apinix ${tag}";
-      items = [
-        {
-          name = "Usenet";
-          protocol = "UsenetDownloadProtocol";
+      items = lib.imap0 (
+        index: protocol:
+        protocol
+        // {
           allowed = true;
-          delay = 0;
+          delay = index * 8;
         }
-        {
-          name = "Torrent";
-          protocol = "TorrentDownloadProtocol";
-          allowed = true;
-          delay = 8;
-        }
-      ];
+      ) schema.resources.delayprofile.protocols;
     };
-  cutoff = application.cutoff or quality;
+  # The template starts with the placeholder for unknown quality.
+  cutoff = lib.last schema.resources.qualityprofile.choices.items;
 in
 builtins.intersectAttrs schema.resources {
   customfilter.history = {
@@ -149,9 +144,7 @@ builtins.intersectAttrs schema.resources {
     defaultMetadataProfile = "Apinix";
     defaultQualityProfile = "Apinix";
   };
-  metadataprofile.Apinix = {
-    primaryAlbumTypes = choice "Album";
-    secondaryAlbumTypes = choice "Studio";
-    releaseStatuses = choice "Official";
-  };
+  metadataprofile.Apinix = lib.mapAttrs (
+    _: choices: choice (lib.last choices)
+  ) schema.resources.metadataprofile.choices;
 }
