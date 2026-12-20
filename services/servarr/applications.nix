@@ -1,4 +1,8 @@
 {
+  lidarr = {
+    apiVersion = 1;
+    section = "mediamanagement";
+  };
   radarr = {
     apiVersion = 3;
     section = "mediamanagement";

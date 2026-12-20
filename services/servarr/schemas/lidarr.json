@@ -1,0 +1,98 @@
+{
+  "path": "/api/v1/config/mediamanagement",
+  "settings": {
+    "additionalProperties": false,
+    "properties": {
+      "allowFingerprinting": {
+        "enum": [
+          "never",
+          "newFiles",
+          "allFiles"
+        ],
+        "type": "string"
+      },
+      "autoUnmonitorPreviouslyDownloadedTracks": {
+        "type": "boolean"
+      },
+      "chmodFolder": {
+        "type": "string"
+      },
+      "chownGroup": {
+        "type": "string"
+      },
+      "copyUsingHardlinks": {
+        "type": "boolean"
+      },
+      "createEmptyArtistFolders": {
+        "type": "boolean"
+      },
+      "deleteEmptyFolders": {
+        "type": "boolean"
+      },
+      "downloadPropersAndRepacks": {
+        "enum": [
+          "preferAndUpgrade",
+          "doNotUpgrade",
+          "doNotPrefer"
+        ],
+        "type": "string"
+      },
+      "enableMediaInfo": {
+        "type": "boolean"
+      },
+      "extraFileExtensions": {
+        "type": "string"
+      },
+      "fileDate": {
+        "enum": [
+          "none",
+          "albumReleaseDate"
+        ],
+        "type": "string"
+      },
+      "importExtraFiles": {
+        "type": "boolean"
+      },
+      "minimumFreeSpaceWhenImporting": {
+        "format": "int32",
+        "maximum": 2147483647,
+        "minimum": -2147483648,
+        "type": "integer"
+      },
+      "recycleBin": {
+        "type": "string"
+      },
+      "recycleBinCleanupDays": {
+        "format": "int32",
+        "maximum": 2147483647,
+        "minimum": -2147483648,
+        "type": "integer"
+      },
+      "rescanAfterRefresh": {
+        "enum": [
+          "always",
+          "afterManual",
+          "never"
+        ],
+        "type": "string"
+      },
+      "scriptImportPath": {
+        "type": "string"
+      },
+      "setPermissionsLinux": {
+        "type": "boolean"
+      },
+      "skipFreeSpaceCheckWhenImporting": {
+        "type": "boolean"
+      },
+      "useScriptImport": {
+        "type": "boolean"
+      },
+      "watchLibraryForChanges": {
+        "type": "boolean"
+      }
+    },
+    "type": "object"
+  },
+  "version": "3.1.6.5079"
+}
