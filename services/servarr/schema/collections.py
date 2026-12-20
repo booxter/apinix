@@ -149,7 +149,12 @@ def collections(api: OpenAPI, version: int) -> dict[str, Collection]:
         if route.update:
             resource["write"] = {"method": "PUT", "path": path + "/{id}"}
         if route.paged:
-            resource["paged"] = True
+            resource["envelope"] = "records"
+            resource["pagination"] = {
+                "query": "page",
+                "page": "page",
+                "total": "totalRecords",
+            }
         if policy.after:
             resource["after"] = list(policy.after)
         if policy.kind:

@@ -31,7 +31,6 @@ class Collection(Section):
     envelope: NotRequired[str]
     identityOnly: NotRequired[bool]
     pagination: NotRequired[Pagination]
-    paged: NotRequired[bool]
     template: NotRequired[str]
     kind: NotRequired[str]
     implementations: NotRequired[Implementations]

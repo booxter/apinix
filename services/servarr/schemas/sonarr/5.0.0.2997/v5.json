@@ -3941,6 +3941,7 @@
     },
     "importlistexclusion": {
       "create": true,
+      "envelope": "records",
       "identifier": "id",
       "identity": [
         "tvdbId"
@@ -3949,7 +3950,11 @@
         "method": "POST",
         "path": "/api/v5/importlistexclusion"
       },
-      "paged": true,
+      "pagination": {
+        "page": "page",
+        "query": "page",
+        "total": "totalRecords"
+      },
       "path": "/api/v5/importlistexclusion",
       "pattern": ".+",
       "settings": {

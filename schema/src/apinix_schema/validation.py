@@ -130,7 +130,7 @@ def check_collection(name: str, resource: Collection) -> None:
         raise ValueError(f"{name}: invalid identity-only collection")
     if "pagination" in resource and "envelope" not in resource:
         raise ValueError(f"{name}: paginated responses require an envelope")
-    if "keyQuery" in resource and ("envelope" in resource or resource.get("paged")):
+    if "keyQuery" in resource and "envelope" in resource:
         raise ValueError(f"{name}: conflicting read modes")
     for alias, ref in resource.get("references", {}).items():
         fields = properties(resource["settings"])
