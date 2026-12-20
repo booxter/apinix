@@ -8,7 +8,7 @@
 let
   cfg = config.apinix.radarr;
   server = config.services.radarr;
-  schema = builtins.fromJSON (builtins.readFile ./schema.json);
+  schema = builtins.fromJSON (builtins.readFile ./schemas/radarr.json);
   runtime = pkgs.callPackage ../../runtime { };
   manifest =
     (pkgs.formats.json { }).generate "radarr-media-management.json"
@@ -18,7 +18,7 @@ let
     "--url"
     "http://127.0.0.1:${toString server.settings.server.port}"
     "--schema"
-    "${./schema.json}"
+    "${./schemas/radarr.json}"
     "--manifest"
     manifest
     "--api-key-file"

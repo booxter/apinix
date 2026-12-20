@@ -35,7 +35,7 @@ apinix.nixosModules.default
 
 Provision Radarr's existing API key as a plain text file at runtime.
 The module expects the Radarr version recorded in the
-[generated schema](services/radarr/schema.json) and connects over loopback
+[generated schema](services/servarr/schemas/radarr.json) and connects over loopback
 on the configured port.
 
 Apinix applies settings at boot. To check for drift and apply changes

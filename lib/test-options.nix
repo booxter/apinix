@@ -1,6 +1,6 @@
 { lib, runCommand }:
 let
-  schema = builtins.fromJSON (builtins.readFile ../services/radarr/schema.json);
+  schema = builtins.fromJSON (builtins.readFile ../services/servarr/schemas/radarr.json);
   evaluate =
     settings:
     (lib.evalModules {

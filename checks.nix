@@ -16,10 +16,10 @@
   '';
 
   schema = pkgs.runCommand "check-radarr-schema" { } ''
-    diff -u ${./services/radarr/schema.json} ${packages.radarr-schema}
+    diff -u ${./services/servarr/schemas/radarr.json} ${packages.radarr-schema}
     touch "$out"
   '';
 }
 // pkgs.lib.optionalAttrs pkgs.stdenv.hostPlatform.isLinux {
-  radarr = import ./services/radarr/tests { inherit pkgs module; };
+  radarr = import ./services/servarr/tests { inherit pkgs module; };
 }

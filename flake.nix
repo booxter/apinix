@@ -14,7 +14,7 @@
           "aarch64-darwin"
         ] (system: f nixpkgs.legacyPackages.${system});
 
-      module = import ./services/radarr;
+      module = import ./services/servarr;
       dev = import ./dev.nix;
       packagesFor = import ./packages.nix;
     in

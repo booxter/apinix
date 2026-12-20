@@ -1,6 +1,6 @@
 pkgs:
 let
-  radarr-schema = pkgs.callPackage ./services/radarr/schema.nix { };
+  radarr-schema = pkgs.callPackage ./services/servarr/schema.nix { };
 in
 {
   inherit radarr-schema;
@@ -9,7 +9,7 @@ in
     name = "update-schemas";
     runtimeInputs = [ pkgs.coreutils ];
     text = ''
-      install -m644 ${radarr-schema} services/radarr/schema.json
+      install -m644 ${radarr-schema} services/servarr/schemas/radarr.json
     '';
   };
 }
