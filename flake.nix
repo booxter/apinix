@@ -15,8 +15,8 @@
         ] (system: f nixpkgs.legacyPackages.${system});
 
       module = import ./services/servarr;
-      dev = import ./dev.nix;
-      packagesFor = import ./packages.nix;
+      dev = import ./nix/dev.nix;
+      packagesFor = import ./nix/packages.nix;
     in
     {
       nixosModules.default = module;
@@ -25,7 +25,7 @@
       packages = eachSystem packagesFor;
       checks = eachSystem (
         pkgs:
-        import ./checks.nix {
+        import ./nix/checks.nix {
           inherit pkgs module;
           packages = packagesFor pkgs;
           inherit (dev pkgs) lint;

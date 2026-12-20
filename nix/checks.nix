@@ -5,15 +5,15 @@
   lint,
 }:
 let
-  applications = import ./services/servarr/applications.nix;
-  test = import ./services/servarr/tests { inherit pkgs module; };
+  applications = import ../services/servarr/applications.nix;
+  test = import ../services/servarr/tests { inherit pkgs module; };
   testsFor =
     name: policy:
     let
-      versions = pkgs.callPackage ./lib/versions.nix { } (
+      versions = pkgs.callPackage ../lib/versions.nix { } (
         policy
         // {
-          directory = ./services/servarr/schemas + "/${name}";
+          directory = ../services/servarr/schemas + "/${name}";
           packageVersion = pkgs.${name}.version;
         }
       );
@@ -29,17 +29,20 @@ let
     );
 
   checkSchema = name: ''
-    diff -ru ${./services/servarr/schemas + "/${name}"} ${packages."${name}-schema"}
+    diff -ru ${../services/servarr/schemas + "/${name}"} ${packages."${name}-schema"}
   '';
 in
 {
   inherit lint;
   runtime = packages.apinix;
-  options = pkgs.callPackage ./lib/test-options.nix { };
-  versions = pkgs.callPackage ./lib/test-versions.nix { };
+  options = pkgs.callPackage ../lib/tests/options.nix { };
+  versions = pkgs.callPackage ../lib/tests/versions.nix { };
+
+  servarr-options = pkgs.callPackage ../services/servarr/tests/options.nix { };
+  servarr-versions = pkgs.callPackage ../services/servarr/tests/versions.nix { };
 
   actions = pkgs.runCommand "check-actions-lock" { nativeBuildInputs = [ pkgs.gh-actions-lock ]; } ''
-    cp -R ${./.github} .github
+    cp -R ${../.github} .github
     GH_ACTIONS_LOCK_REPO_ROOT="$PWD" gh-actions-lock --verify-local
     touch "$out"
   '';

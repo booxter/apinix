@@ -1,7 +1,7 @@
 { lib }:
 name: schema:
 let
-  values = import ../../../lib/test-values.nix;
+  values = import ../../../lib/tests/values.nix;
 
   preferred = {
     # Lidarr derives includeAlbumTitle from the naming format.

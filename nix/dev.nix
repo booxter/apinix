@@ -21,7 +21,7 @@ in
   };
 
   lint = pkgs.runCommand "apinix-lint" { nativeBuildInputs = tools; } ''
-    cp -R ${./.} source
+    cp -R ${../.} source
     chmod -R u+w source
     cd source
     export HOME="$TMPDIR"
