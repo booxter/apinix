@@ -14,6 +14,7 @@
       src,
       file,
       symbol,
+      output ? "settings.json",
     }:
     let
       generator = callPackage ../nix/ts-json-schema-generator.nix { };
@@ -24,6 +25,6 @@
         --tsconfig ${src}/tsconfig.json \
         --type ${lib.escapeShellArg symbol} \
         --no-type-check --no-ref-encode \
-        --out settings.json
+        --out ${lib.escapeShellArg output}
     '';
 }
