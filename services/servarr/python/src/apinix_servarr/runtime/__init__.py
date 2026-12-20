@@ -7,16 +7,17 @@ from apinix.collections import Plan
 from apinix.engine import Finalizers, Service
 from apinix.manifest import Collection, Manifest
 from apinix.masked import Credentials
+from apinix.resources import HttpCollection
 from apinix_servarr.shared import VARIANTS
 
-from .collections import Profiles, ServarrCollection
+from .collections import Profiles
 from .delay import DelayProfiles, plan_order
 from .providers import check_field, tracker_templates
 
 
 class Servarr(Service):
     @override
-    def collection(self, client: httpx.Client, model: Collection) -> ServarrCollection:
+    def collection(self, client: httpx.Client, model: Collection) -> HttpCollection:
         if model.kind == "profile":
             return Profiles(client, model)
         if model.kind == "delay":
@@ -25,7 +26,7 @@ class Servarr(Service):
             raise ValueError(f"{model.name}: unsupported adapter {model.kind}")
         if model.kind and not model.variant:
             raise ValueError(f"{model.name}: missing variant definition")
-        return ServarrCollection(
+        return HttpCollection(
             client,
             model,
             credentials=self.credentials,

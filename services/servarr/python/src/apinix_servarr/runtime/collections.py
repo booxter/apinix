@@ -7,16 +7,7 @@ from apinix.resources import HttpCollection
 from .profiles import prepare_profile
 
 
-class ServarrCollection(HttpCollection):
-    @override
-    def identifier(self, row: Settings) -> int:
-        identifier = super().identifier(row)
-        if type(identifier) is not int:
-            raise ValueError(f"{self.model.name}: missing resource ID")
-        return identifier
-
-
-class Profiles(ServarrCollection):
+class Profiles(HttpCollection):
     @override
     def prepare(
         self,

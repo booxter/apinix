@@ -5,7 +5,7 @@ from pathlib import Path
 
 from jsonschema import Draft7Validator
 
-from apinix_core.contract import Child, Pagination, Variant
+from apinix_core.contract import Child, IdentifierType, Pagination, Variant
 
 from .children import load_child
 from .credentials import resolve_secrets
@@ -21,6 +21,7 @@ class Section:
     desired: Settings
     write: Write
     lists: dict[str, str]
+    identifier_type: IdentifierType | None = None
 
 
 @dataclass(frozen=True)
@@ -70,6 +71,7 @@ class Collection:
     key_query: str | None
     identity_only: bool
     pagination: Pagination | None
+    identifier_type: IdentifierType | None = None
 
     @property
     def dependencies(self) -> set[str]:
@@ -203,6 +205,16 @@ def load_identity(name: str, identity: object) -> str | list[str]:
     raise TypeError(f"{name}: expected a collection identity")
 
 
+def identifier_type(value: object) -> IdentifierType | None:
+    if value is None:
+        return None
+    if value == "integer":
+        return "integer"
+    if value == "string":
+        return "string"
+    raise ValueError("Invalid identifier type")
+
+
 def load_collection(name: str, definition: Settings, value: object) -> Collection:
     identity = load_identity(name, definition.get("identity"))
     pattern = definition.get("pattern")
@@ -259,6 +271,7 @@ def load_collection(name: str, definition: Settings, value: object) -> Collectio
         key_query=str(definition["keyQuery"]) if "keyQuery" in definition else None,
         identity_only=definition.get("identityOnly") is True,
         pagination=pagination(definition),
+        identifier_type=identifier_type(definition.get("identifierType")),
     )
 
 
@@ -283,6 +296,7 @@ def load_manifest(schema: Path, manifest: Path) -> Manifest:
                     desired,
                     Write.load(definition.get("write")),
                     bindings(definition.get("lists", {})),
+                    identifier_type(definition.get("identifierType")),
                 )
             )
 

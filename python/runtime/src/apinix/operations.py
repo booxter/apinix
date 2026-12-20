@@ -4,6 +4,7 @@ from urllib.parse import quote
 
 import httpx
 
+from apinix_core.contract import IdentifierType
 from apinix_core.contract import Write as WriteSpec
 
 from .reconcile import Settings
@@ -15,6 +16,16 @@ def api_path(definition: Settings, name: str, key: str = "path") -> str:
     if not isinstance(path, str) or not path.startswith("/") or path.startswith("//"):
         raise ValueError(f"{name}: expected an API path relative to the endpoint")
     return path
+
+
+def checked_identifier(
+    value: object, kind: IdentifierType | None, name: str
+) -> int | str:
+    if type(value) is int and kind != "string":
+        return value
+    if isinstance(value, str) and kind != "integer" and value not in ("", ".", ".."):
+        return value
+    raise ValueError(f"{name}: expected {kind or 'integer or string'} identifier")
 
 
 def bind_path(path: str, identifier: int | str | None) -> str:
@@ -59,15 +70,14 @@ class Write:
         operation["constants"] = bindings(spec.get("constants", {}))
         return cls(operation)
 
-    def settings_id(self, row: Settings) -> int | None:
-        """Singleton updates can bind a numeric route parameter from the GET."""
+    def settings_id(
+        self, row: Settings, kind: IdentifierType | None
+    ) -> int | str | None:
+        """Singleton updates can bind a route parameter from the GET."""
         parameter = re.search(r"\{(\w+)\}", self.spec["path"])
         if not parameter:
             return None
-        identifier = row.get(parameter[1])
-        if type(identifier) is not int:
-            raise ValueError(f"Expected a numeric ID in {parameter[1]}")
-        return identifier
+        return checked_identifier(row.get(parameter[1]), kind, parameter[1])
 
     def send(
         self, client: httpx.Client, row: Settings, identifier: int | str | None = None

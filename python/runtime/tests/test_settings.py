@@ -14,11 +14,22 @@ def settings(client: httpx.Client) -> SettingsResource:
     return SettingsResource(client, Section("test", "/settings", {}, write, {}))
 
 
+def test_string_route_id() -> None:
+    write = Write.load({"method": "PUT", "path": "/settings/{key}"})
+    assert write.settings_id({"key": "blue"}, "string") == "blue"
+    for invalid in (1, "", ".."):
+        with pytest.raises(ValueError, match="identifier"):
+            write.settings_id({"key": invalid}, "string")
+    for invalid in ("1", True):
+        with pytest.raises(ValueError, match="identifier"):
+            write.settings_id({"key": invalid}, "integer")
+
+
 def test_invalid_response(httpserver: HTTPServer) -> None:
     httpserver.expect_request("/settings").respond_with_json({})
     with (
         httpx.Client(base_url=httpserver.url_for("/")) as client,
-        pytest.raises(ValueError, match="numeric ID"),
+        pytest.raises(ValueError, match="identifier"),
     ):
         settings(client).read()
 

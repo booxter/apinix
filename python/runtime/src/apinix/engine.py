@@ -23,12 +23,16 @@ class SettingsResource:
             lambda: self.client.get(self.section.path).raise_for_status()
         )
         row = mapping(response.json(), self.section.name)
-        self.section.write.settings_id(row)
+        self.section.write.settings_id(row, self.section.identifier_type)
         return row
 
     def write(self, settings: Settings) -> None:
         operation = self.section.write
-        operation.send(self.client, settings, operation.settings_id(settings))
+        operation.send(
+            self.client,
+            settings,
+            operation.settings_id(settings, self.section.identifier_type),
+        )
 
 
 type Finalizers = dict[str, Callable[[httpx.Client], None]]

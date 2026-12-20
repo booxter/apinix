@@ -7,12 +7,10 @@ from apinix.client import MissingResourceError, retry_read
 from apinix.collections import Plan
 from apinix.engine import Finalizers
 from apinix.reconcile import Settings
-from apinix.resources import read_collection
-
-from .collections import ServarrCollection
+from apinix.resources import HttpCollection, read_collection
 
 
-class DelayProfiles(ServarrCollection):
+class DelayProfiles(HttpCollection):
     @override
     def read(self) -> list[Settings]:
         entries = super().read()

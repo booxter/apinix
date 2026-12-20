@@ -11,7 +11,7 @@ from .collections import CollectionResource, Identifier, Lookup
 from .credentials import resolve_secrets
 from .manifest import Collection, validate
 from .masked import Credentials, MaskedFields
-from .operations import bindings
+from .operations import bindings, checked_identifier
 from .reconcile import Settings, overlay
 from .records import mapping, merge_lists, rows
 from .variants import CheckField, Narrow, merge_fields, merge_group, select_template
@@ -120,12 +120,9 @@ class HttpCollection(CollectionResource):
 
     @override
     def identifier(self, row: Settings) -> Identifier:
-        value = row.get(self.model.identifier)
-        if type(value) is int or (
-            isinstance(value, str) and value not in ("", ".", "..")
-        ):
-            return value
-        raise ValueError(f"{self.model.name}: missing resource ID")
+        return checked_identifier(
+            row.get(self.model.identifier), self.model.identifier_type, self.model.name
+        )
 
     def new_row(self, key: str, desired: Settings) -> Settings:
         variant = self.model.variant
