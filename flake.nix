@@ -42,6 +42,15 @@
 
       packages = eachSystem (pkgs: {
         radarr-schema = pkgs.callPackage ./services/radarr/schema.nix { };
+        update-schemas = pkgs.writeShellApplication {
+          name = "update-schemas";
+          runtimeInputs = [ pkgs.coreutils ];
+          text = ''
+            install -m644 ${
+              self.packages.${pkgs.stdenv.hostPlatform.system}.radarr-schema
+            } services/radarr/schema.json
+          '';
+        };
       });
 
       checks = eachSystem (pkgs: {
