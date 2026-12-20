@@ -140,7 +140,27 @@ if "qualityprofile" in resources:
     with subtest("profile selects the expected cutoff and scores"):
         profile = check_profile()
 
-with subtest("providers match their live implementation templates"):
+with subtest("all discovered providers match the installed service"):
+    for resource, implementations in fixture["providers"].items():
+        url = collections[resource] + "/schema"
+        templates = json.loads(machine.succeed(shlex.join([*curl, url])))
+        assert {item["implementation"] for item in templates} == implementations.keys()
+        for template in templates:
+            implementation = template["implementation"]
+            fields = implementations[implementation]
+            assert {item["name"] for item in template["fields"]} == fields.keys(), (
+                resource,
+                implementation,
+            )
+            for field in template["fields"]:
+                if field["privacy"] != "normal" or field["type"] == "password":
+                    assert fields[field["name"]] == "secret", (
+                        resource,
+                        implementation,
+                        field["name"],
+                    )
+
+with subtest("declared providers keep their values"):
     for resource in fixture["providers"]:
         ((key, expected),) = resources[resource].items()
         provider = entry(resource, key)
