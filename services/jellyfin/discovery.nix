@@ -1,5 +1,6 @@
 {
   callPackage,
+  lib,
   dotnetCorePackages,
   jellyfin,
   runCommand,
@@ -25,14 +26,30 @@ let
     else
       input;
 
-  discoveryServer = jellyfin.overrideAttrs (old: {
-    buildInputs = map upgrade old.buildInputs;
-    postPatch = (old.postPatch or "") + ''
-      substituteInPlace Directory.Packages.props \
-        --replace-fail 'Swashbuckle.AspNetCore" Version="10.2.3"' 'Swashbuckle.AspNetCore" Version="${swashbuckleVersion}"' \
-        --replace-fail 'Swashbuckle.AspNetCore.ReDoc" Version="10.2.3"' 'Swashbuckle.AspNetCore.ReDoc" Version="${swashbuckleVersion}"'
-    '';
-  });
+  swagger =
+    lib.findSingle (input: input.pname or "" == "Swashbuckle.AspNetCore.SwaggerGen")
+      (throw "Missing Jellyfin SwaggerGen dependency")
+      (throw "Multiple Jellyfin SwaggerGen dependencies")
+      jellyfin.buildInputs;
+
+  discoveryServer =
+    if lib.versionAtLeast swagger.version swashbuckleVersion then
+      jellyfin
+    else if swagger.version == "6.2.3" then
+      jellyfin.overrideAttrs (old: {
+        patches = (old.patches or [ ]) ++ [ ./discovery/merge-xml-comments.patch ];
+      })
+    else if swagger.version == "10.2.3" then
+      jellyfin.overrideAttrs (old: {
+        buildInputs = map upgrade old.buildInputs;
+        postPatch = (old.postPatch or "") + ''
+          substituteInPlace Directory.Packages.props \
+            --replace-fail 'Swashbuckle.AspNetCore" Version="10.2.3"' 'Swashbuckle.AspNetCore" Version="${swashbuckleVersion}"' \
+            --replace-fail 'Swashbuckle.AspNetCore.ReDoc" Version="10.2.3"' 'Swashbuckle.AspNetCore.ReDoc" Version="${swashbuckleVersion}"'
+        '';
+      })
+    else
+      throw "Review XML comment ordering for Jellyfin SwaggerGen ${swagger.version}";
 in
 runCommand "jellyfin-upstream-${jellyfin.version}"
   {
