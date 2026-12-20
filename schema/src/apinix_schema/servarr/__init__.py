@@ -1,12 +1,15 @@
-from collections.abc import Callable
+from collections.abc import Callable, Iterator
+from pathlib import Path
 
 from openapi_pydantic.v3.v3_0 import OpenAPI
 
 from ..openapi import inline_references
+from ..swagger import documents
 from .collections import DEPRECATED, Collection, collections
 from .discovery import discover
 from .implementations import implementations
 from .profiles import profile_choices, protocols
+from .server import serve
 
 
 def discover_templates(
@@ -59,3 +62,12 @@ def extract(
         "sections": inline_references(api, discover(api, version)),
         "resources": inline_references(api, resources),
     }
+
+
+def generate(
+    assembly: Path, executable: Path, release: str
+) -> Iterator[tuple[str, dict[str, object]]]:
+    apis = list(documents(assembly))
+    with serve(executable) as server:
+        for version, api in apis:
+            yield f"v{version}.json", extract(api, version, release, server.get)

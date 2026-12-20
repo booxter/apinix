@@ -26,6 +26,6 @@ runCommand "${name}-settings-${package.version}"
   ''
     export HOME="$TMPDIR"
     assembly=$(find ${package}/lib -name '${application}.dll')
-    apinix-schema "$assembly" --executable ${package}/bin/${application} \
-      --version ${package.version} --output "$out/${package.version}"
+    apinix-schema --executable ${package}/bin/${application} \
+      --version ${package.version} --output "$out/${package.version}" servarr "$assembly"
   ''

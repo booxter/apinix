@@ -2,16 +2,15 @@ import argparse
 import json
 from pathlib import Path
 
-from .servarr import extract
-from .servarr.server import serve
-from .swagger import documents
+from . import servarr
 
 
 def main(argv: list[str] | None = None) -> None:
     parser = argparse.ArgumentParser(
         description="Extract a settings schema from OpenAPI"
     )
-    parser.add_argument("assembly", type=Path)
+    drivers = parser.add_subparsers(dest="driver", required=True)
+    drivers.add_parser("servarr").add_argument("assembly", type=Path)
     parser.add_argument("--executable", required=True, type=Path)
     parser.add_argument("--version", required=True)
     parser.add_argument("--output", required=True, type=Path)
@@ -19,11 +18,9 @@ def main(argv: list[str] | None = None) -> None:
 
     try:
         args.output.mkdir(parents=True, exist_ok=True)
-        apis = list(documents(args.assembly))
-        with serve(args.executable) as server:
-            for version, api in apis:
-                result = extract(api, version, args.version, server.get)
-                target = args.output / f"v{version}.json"
-                target.write_text(json.dumps(result, indent=2, sort_keys=True) + "\n")
+        outputs = servarr.generate(args.assembly, args.executable, args.version)
+        for filename, result in outputs:
+            target = args.output / filename
+            target.write_text(json.dumps(result, indent=2, sort_keys=True) + "\n")
     except (OSError, RuntimeError, TypeError, ValueError) as error:
         parser.error(str(error))
