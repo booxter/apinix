@@ -740,6 +740,75 @@
       "template": "/api/v1/qualityprofile/schema",
       "update": true
     },
+    "releaseprofile": {
+      "create": true,
+      "identity": [
+        "required",
+        "ignored"
+      ],
+      "path": "/api/v1/releaseprofile",
+      "pattern": ".+",
+      "references": {
+        "indexer": {
+          "field": "indexerId",
+          "many": false,
+          "resource": "indexer"
+        },
+        "tagNames": {
+          "field": "tags",
+          "many": true,
+          "resource": "tag"
+        }
+      },
+      "settings": {
+        "additionalProperties": false,
+        "properties": {
+          "enabled": {
+            "type": "boolean"
+          },
+          "ignored": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          },
+          "indexer": {
+            "minLength": 1,
+            "type": "string"
+          },
+          "indexerId": {
+            "format": "int32",
+            "maximum": 2147483647,
+            "minimum": -2147483648,
+            "type": "integer"
+          },
+          "required": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          },
+          "tagNames": {
+            "items": {
+              "minLength": 1,
+              "type": "string"
+            },
+            "type": "array",
+            "uniqueItems": true
+          },
+          "tags": {
+            "items": {
+              "format": "int32",
+              "type": "integer"
+            },
+            "type": "array",
+            "uniqueItems": true
+          }
+        },
+        "type": "object"
+      },
+      "update": true
+    },
     "remotepathmapping": {
       "create": true,
       "identity": [

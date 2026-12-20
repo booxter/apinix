@@ -39,6 +39,7 @@ builtins.intersectAttrs schema.resources {
   releaseprofile.Apinix = {
     enabled = true;
     required = [ "Apinix" ];
+    ignored = [ "Sample" ];
     tagNames = [ "retained" ];
   }
   // supported "releaseprofile" {

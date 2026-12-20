@@ -63,7 +63,7 @@ COLLECTIONS = {
     # Radarr inherits provider fields here but its mapper only persists movie data.
     "exclusions": Policy(("tmdbId",)),
     "remotepathmapping": Policy(("host", "remotePath")),
-    "releaseprofile": Policy("name"),
+    "releaseprofile": Policy("name", fallback=("required", "ignored")),
     "autotagging": Policy("name", kind="specifications"),
     "customfilter": Policy("label"),
     "appprofile": Policy("name"),
@@ -131,8 +131,6 @@ def collections(api: OpenAPI, version: int) -> dict[str, Collection]:
         path = f"/api/v{version}/{name}"
         route = collection_route(api, path)
         if not route:
-            continue
-        if name == "releaseprofile" and "name" not in (route.model.properties or {}):
             continue
         identity = policy.identity
         keys = (identity,) if isinstance(identity, str) else identity
