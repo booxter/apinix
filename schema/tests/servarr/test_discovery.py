@@ -273,3 +273,23 @@ def test_unknown_writable_collection_requires_a_decision() -> None:
         ValueError, match="Unclassified API v1 collections: newfeature$"
     ):
         collections(OpenAPI.model_validate(document(paths)), 1)
+
+
+@pytest.mark.parametrize(
+    ("wire", "alias", "many"),
+    [
+        ("indexerId", "indexer", False),
+        ("indexerIds", "indexerNames", True),
+    ],
+)
+def test_indexer_references(wire: str, alias: str, many: bool) -> None:
+    field = (
+        {"type": "array", "items": {"type": "integer"}} if many else {"type": "integer"}
+    )
+    paths = collection_routes("appprofile", {wire: field})
+    resource = collections(OpenAPI.model_validate(document(paths)), 1)["appprofile"]
+    assert resource["references"][alias] == {
+        "field": wire,
+        "resource": "indexer",
+        "many": many,
+    }

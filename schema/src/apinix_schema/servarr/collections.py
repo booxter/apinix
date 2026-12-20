@@ -94,15 +94,15 @@ COLLECTIONS = {
 
 def add_references(resource: Collection, fields: dict[str, dict[str, object]]) -> None:
     for key in list(fields):
-        if key in {"tags", "defaultTags"}:
-            alias = key.removesuffix("s") + "Names"
-            target = "tag"
+        if key in {"tags", "defaultTags", "excludedTags", "indexerIds"}:
+            alias = key.removesuffix("s").removesuffix("Id") + "Names"
+            target = "indexer" if key == "indexerIds" else "tag"
             fields[alias] = {
                 "type": "array",
                 "items": {"type": "string", "minLength": 1},
                 "uniqueItems": True,
             }
-        elif key.endswith("ProfileId") or key == "downloadClientId":
+        elif key.endswith("ProfileId") or key in {"downloadClientId", "indexerId"}:
             alias = key.removesuffix("Id")
             target = alias.removeprefix("default").lower()
             if target not in COLLECTIONS:
