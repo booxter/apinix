@@ -126,6 +126,17 @@ class HttpCollection(CollectionResource):
             return value
         raise ValueError(f"{self.model.name}: missing resource ID")
 
+    def new_row(self, key: str, desired: Settings) -> Settings:
+        variant = self.model.variant
+        if variant:
+            base = select_template(variant, self.template, desired, self.narrow)
+        else:
+            base = mapping(self.template, self.model.name).copy()
+        base.pop(self.model.identifier, None)
+        if isinstance(self.model.identity, str):
+            base[self.model.identity] = key
+        return base
+
     @override
     def prepare(
         self,
@@ -144,11 +155,7 @@ class HttpCollection(CollectionResource):
                 variant, current or {}, desired, self.template, self.check_field
             )
             return self.fields(key, current, grouped)
-        if current is None:
-            base = select_template(variant, self.template, desired, self.narrow)
-            base.pop(self.model.identifier, None)
-        else:
-            base = current
+        base = self.new_row(key, desired) if current is None else current
         masked = None
         if self.credentials and "secrets" in variant:
             masked = MaskedFields(
@@ -164,11 +171,7 @@ class HttpCollection(CollectionResource):
             self.check_field,
             masked=masked,
         )
-        if current is not None:
-            return fields
-        if isinstance(self.model.identity, str):
-            base[self.model.identity] = key
-        return base | fields
+        return fields if current is not None else base | fields
 
     def fields(self, key: str, current: Settings | None, desired: Settings) -> Settings:
         model = self.model

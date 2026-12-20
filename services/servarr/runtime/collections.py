@@ -3,7 +3,6 @@ from typing import override
 from ..client import MissingResourceError
 from ..collections import Lookup
 from ..reconcile import Settings
-from ..records import mapping
 from ..resources import HttpCollection
 from .profiles import prepare_profile
 
@@ -43,14 +42,6 @@ class Profiles(ServarrCollection):
         *,
         verify: bool,
     ) -> Settings:
-        base = current
-        if base is None:
-            base = mapping(self.template, self.model.name).copy()
-            base.pop(self.model.identifier, None)
+        base = self.new_row(key, desired) if current is None else current
         fields = prepare_profile(base, desired, self.model.requires, lookup)
-        if current is not None:
-            return fields
-
-        if isinstance(self.model.identity, str):
-            base[self.model.identity] = key
-        return base | fields
+        return fields if current is not None else base | fields
