@@ -19,7 +19,11 @@ tag_url = collections["tag"]
 
 
 def rows(resource):
-    return json.loads(machine.succeed(shlex.join([*curl, collections[resource]])))
+    data = json.loads(machine.succeed(shlex.join([*curl, collections[resource]])))
+    if isinstance(data, dict):
+        assert len(data["records"]) == data["totalRecords"]
+        return data["records"]
+    return data
 
 
 def entry(resource, key):
@@ -155,6 +159,8 @@ with subtest("managed collection fields match the declaration"):
         "customfilter",
         "releaseprofile",
         "remotepathmapping",
+        "exclusions",
+        "importlistexclusion",
     ):
         for key, expected in resources.get(resource, {}).items():
             actual = entry(resource, key)

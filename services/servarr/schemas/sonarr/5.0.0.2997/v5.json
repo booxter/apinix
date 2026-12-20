@@ -434,6 +434,30 @@
       "template": "/api/v5/importlist/schema",
       "update": true
     },
+    "importlistexclusion": {
+      "create": true,
+      "identity": [
+        "tvdbId"
+      ],
+      "path": "/api/v5/importlistexclusion",
+      "pattern": ".+",
+      "settings": {
+        "additionalProperties": false,
+        "properties": {
+          "title": {
+            "type": "string"
+          },
+          "tvdbId": {
+            "format": "int32",
+            "maximum": 2147483647,
+            "minimum": -2147483648,
+            "type": "integer"
+          }
+        },
+        "type": "object"
+      },
+      "update": true
+    },
     "indexer": {
       "create": true,
       "identity": "name",

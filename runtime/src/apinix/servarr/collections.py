@@ -7,6 +7,7 @@ from ..collections import Identifier, Lookup
 from ..manifest import Collection
 from ..reconcile import Settings
 from ..records import mapping
+from .client import read_collection
 from .credentials import Credentials
 from .profiles import prepare_profile
 from .providers import provider_settings, select_template
@@ -20,9 +21,7 @@ class ServarrCollection:
     credentials: Credentials
 
     def read(self) -> object:
-        response = self.client.get(self.model.path)
-        response.raise_for_status()
-        return response.json()
+        return read_collection(self.client, self.model.path)
 
     def identifier(self, row: Settings) -> int:
         identifier = row.get("id")

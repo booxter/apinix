@@ -195,6 +195,36 @@
       "template": "/api/v3/downloadclient/schema",
       "update": true
     },
+    "exclusions": {
+      "create": true,
+      "identity": [
+        "tmdbId"
+      ],
+      "path": "/api/v3/exclusions",
+      "pattern": ".+",
+      "settings": {
+        "additionalProperties": false,
+        "properties": {
+          "movieTitle": {
+            "type": "string"
+          },
+          "movieYear": {
+            "format": "int32",
+            "maximum": 2147483647,
+            "minimum": -2147483648,
+            "type": "integer"
+          },
+          "tmdbId": {
+            "format": "int32",
+            "maximum": 2147483647,
+            "minimum": -2147483648,
+            "type": "integer"
+          }
+        },
+        "type": "object"
+      },
+      "update": true
+    },
     "importlist": {
       "after": [
         "rootfolder"

@@ -310,6 +310,27 @@
       "template": "/api/v1/importlist/schema",
       "update": true
     },
+    "importlistexclusion": {
+      "create": true,
+      "identity": [
+        "foreignId"
+      ],
+      "path": "/api/v1/importlistexclusion",
+      "pattern": ".+",
+      "settings": {
+        "additionalProperties": false,
+        "properties": {
+          "artistName": {
+            "type": "string"
+          },
+          "foreignId": {
+            "type": "string"
+          }
+        },
+        "type": "object"
+      },
+      "update": true
+    },
     "indexer": {
       "create": true,
       "identity": "name",

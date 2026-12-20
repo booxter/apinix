@@ -4,7 +4,7 @@ from typing import TypedDict
 
 from openapi_pydantic.v3.v3_0 import OpenAPI, Operation, Schema
 
-from ..openapi import collection_model, writable_fields
+from ..openapi import array_item, resolve, response_model, writable_fields
 
 
 class Section(TypedDict):
@@ -50,8 +50,13 @@ def collection_route(api: OpenAPI, path: str) -> CollectionRoute | None:
     if not route.get or not write:
         raise ValueError(f"{path}: expected a list and a write operation")
 
+    model = response_model(api, route.get)
+    properties = model.properties or {}
+    if {"records", "page", "totalRecords"} <= properties.keys():
+        model = resolve(api, properties["records"])
+
     return CollectionRoute(
-        model=collection_model(api, route.get),
+        model=array_item(api, model),
         write=write,
         create=route.post is not None,
         update=update is not None,

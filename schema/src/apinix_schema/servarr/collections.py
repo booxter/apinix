@@ -32,6 +32,7 @@ class Collection(Section):
 class Policy:
     identity: str | tuple[str, ...]
     pattern: str = ".+"
+    fallback: tuple[str, ...] = ()
     kind: Literal["provider", "profile", "specifications"] | None = None
     after: tuple[str, ...] = ()
     exclude: tuple[str, ...] = ()
@@ -53,13 +54,14 @@ ACTIONS = {"command", "manualimport", "release", "search"}
 # Sonarr v3 accepts writes but always returns a fixed deprecated profile.
 DEPRECATED = {"languageprofile"}
 PENDING = {
-    "exclusions",
-    "importlistexclusion",
     "delayprofile",
 }
 
 
 COLLECTIONS = {
+    "importlistexclusion": Policy(("tvdbId",), fallback=("foreignId",)),
+    # Radarr inherits provider fields here but its mapper only persists movie data.
+    "exclusions": Policy(("tmdbId",)),
     "remotepathmapping": Policy(("host", "remotePath")),
     "releaseprofile": Policy("name"),
     "autotagging": Policy("name", kind="specifications"),
@@ -134,11 +136,15 @@ def collections(api: OpenAPI, version: int) -> dict[str, Collection]:
             continue
         identity = policy.identity
         keys = (identity,) if isinstance(identity, str) else identity
+        if policy.fallback and keys[0] not in (route.model.properties or {}):
+            identity = keys = policy.fallback
         for field in keys:
             if field.split(".")[0] not in (route.model.properties or {}):
                 raise ValueError(f"{path}: missing identity {field}")
 
         fields = writable_fields(api, route.write)
+        if name == "exclusions":
+            fields = {key: fields[key] for key in ("tmdbId", "movieTitle", "movieYear")}
         if name == "releaseprofile":
             # Older APIs also accept comma-separated strings but return arrays.
             for key in ("required", "ignored"):

@@ -51,6 +51,17 @@ builtins.intersectAttrs schema.resources {
     remotePath = "/downloads/";
     localPath = "${root}/";
   };
+  importlistexclusion.Apinix = supported "importlistexclusion" {
+    tvdbId = 12345;
+    title = "Apinix";
+    foreignId = "f653b1fb-2f5e-4c73-b142-8631489739fa";
+    artistName = "Apinix";
+  };
+  exclusions.Apinix = {
+    tmdbId = 12345;
+    movieTitle = "Apinix";
+    movieYear = 2020;
+  };
   tag = {
     apinix-test = { };
     retained = { };

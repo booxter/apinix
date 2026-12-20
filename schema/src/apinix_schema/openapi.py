@@ -25,7 +25,7 @@ def resolve(api: OpenAPI, model: Schema | Reference) -> Schema:
     return target
 
 
-def collection_model(api: OpenAPI, operation: Operation) -> Schema:
+def response_model(api: OpenAPI, operation: Operation) -> Schema:
     response = operation.responses.get("200")
     if not isinstance(response, Response):
         raise TypeError("Expected an inline collection response")
@@ -34,7 +34,10 @@ def collection_model(api: OpenAPI, operation: Operation) -> Schema:
     if not media or not media.media_type_schema:
         raise ValueError("Missing JSON collection schema")
 
-    model = resolve(api, media.media_type_schema)
+    return resolve(api, media.media_type_schema)
+
+
+def array_item(api: OpenAPI, model: Schema) -> Schema:
     if model.type != DataType.ARRAY or not isinstance(model.items, (Schema, Reference)):
         raise ValueError("Expected an array of resources")
     return resolve(api, model.items)
