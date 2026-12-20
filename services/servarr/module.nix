@@ -38,6 +38,7 @@ let
   );
   command = [
     (lib.getExe runtime)
+    "servarr"
     "--url"
     "http://127.0.0.1:${toString server.settings.server.port}"
     "--schema"

@@ -43,6 +43,7 @@ def run(httpserver: HTTPServer, tmp_path: Path) -> Run:
     schema.write_text(json.dumps({"sections": sections, "resources": resources}))
     manifest = tmp_path / "manifest.json"
     args = [
+        "servarr",
         "--url",
         httpserver.url_for("/"),
         "--schema",

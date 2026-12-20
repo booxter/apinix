@@ -4,7 +4,7 @@ import httpx
 
 from ..client import connect, retry_read
 from ..collections import plan_collections
-from ..manifest import load_manifest
+from ..manifest import Manifest
 from ..reconcile import reconcile
 from .client import SettingsResource
 from .collections import ServarrCollection
@@ -14,20 +14,11 @@ from .delay import plan_order
 
 def run(
     url: str,
-    schema: Path,
-    manifest: Path,
-    key_file: Path,
+    declaration: Manifest,
+    key: str,
     preview: bool,
     state: Path | None,
-) -> list[str]:
-    declaration = load_manifest(schema, manifest)
-    if not declaration.sections and not declaration.collections:
-        return []
-
-    key = key_file.read_text().strip()
-    if not key or not key.isprintable() or not key.isascii():
-        raise ValueError("Invalid API key file")
-
+) -> tuple[list[str], list[str]]:
     changes: list[str] = []
     with connect(url, {"X-Api-Key": key}) as client:
         credentials = Credentials(state, key.encode())
@@ -63,11 +54,4 @@ def run(
             labels = created if change.identifier is None else changes
             labels.append(f"{plan.resource.model.name}.{change.key}")
 
-    report = []
-    if changes:
-        action = "Would update" if preview else "Updated"
-        report.append(f"{action} {', '.join(changes)}")
-    if created:
-        action = "Would create" if preview else "Created"
-        report.append(f"{action} {', '.join(created)}")
-    return report
+    return changes, created
