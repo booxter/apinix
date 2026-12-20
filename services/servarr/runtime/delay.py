@@ -59,7 +59,7 @@ class DelayOrder:
 def plan_order(plans: list[Plan]) -> DelayOrder | None:
     for plan in plans:
         model = plan.resource.model
-        if model.name == "delayprofile":
+        if model.kind == "delay":
             order = DelayOrder(plan, ranked_profiles(model.entries))
             if order.changed():
                 return order

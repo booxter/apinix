@@ -91,4 +91,4 @@ lib.mapAttrs (
   {
     ${key} = fixtures.${resource};
   }
-) (lib.filterAttrs (_: spec: spec.kind or null == "provider") schema.resources)
+) (lib.filterAttrs (_: spec: spec ? variant.secrets) schema.resources)

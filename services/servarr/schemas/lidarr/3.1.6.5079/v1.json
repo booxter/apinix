@@ -287,6 +287,7 @@
         "method": "POST",
         "path": "/api/v1/delayprofile"
       },
+      "kind": "delay",
       "path": "/api/v1/delayprofile",
       "pattern": ".+",
       "protocols": [
@@ -2041,7 +2042,7 @@
         "method": "POST",
         "path": "/api/v1/indexer"
       },
-      "kind": "provider",
+      "kind": "indexer",
       "path": "/api/v1/indexer",
       "pattern": ".+",
       "references": {

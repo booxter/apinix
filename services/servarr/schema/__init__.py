@@ -33,11 +33,11 @@ def discover_templates(
         resource = resources.get(name)
         if resource is None:
             raise ValueError(f"Missing resource for template: {path}")
-        if resource.get("kind") in {"provider", "specifications"}:
+        if "variant" in resource:
             resource["implementations"] = implementations(get(path))
         elif resource.get("kind") == "profile":
             resource["choices"] = profile_choices(get(path))
-        elif name == "delayprofile":
+        elif resource.get("kind") == "delay":
             resource["protocols"] = protocols(get(path))
         else:
             raise ValueError(f"Unclassified template: {path}")

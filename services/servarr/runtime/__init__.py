@@ -15,26 +15,28 @@ from .providers import check_field, tracker_templates
 class Servarr(Service):
     @override
     def collection(self, client: httpx.Client, model: Collection) -> ServarrCollection:
-        if model.kind not in (None, "profile", "provider", "specifications"):
-            raise ValueError(f"{model.name}: unsupported adapter {model.kind}")
-        if model.kind in ("provider", "specifications") and not model.variant:
-            raise ValueError(f"{model.name}: missing variant definition")
         if model.kind == "profile":
             return Profiles(client, model)
-        if model.name == "delayprofile":
+        if model.kind == "delay":
             return DelayProfiles(client, model)
+        if model.kind not in (None, "provider", "specifications", "indexer"):
+            raise ValueError(f"{model.name}: unsupported adapter {model.kind}")
+        if model.kind and not model.variant:
+            raise ValueError(f"{model.name}: missing variant definition")
         return ServarrCollection(
             client,
             model,
             credentials=self.credentials,
-            narrow=tracker_templates if model.name == "indexer" else None,
+            narrow=tracker_templates if model.kind == "indexer" else None,
             check_field=check_field,
         )
 
     @override
     def finalizers(self, plans: list[Plan], /) -> Finalizers:
         order = plan_order(plans)
-        return {"delayprofile.order": order.apply} if order else {}
+        if order is None:
+            return {}
+        return {f"{order.plan.resource.model.name}.order": order.apply}
 
 
 def run(

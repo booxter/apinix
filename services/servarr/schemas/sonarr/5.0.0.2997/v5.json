@@ -1653,6 +1653,7 @@
         "method": "POST",
         "path": "/api/v5/delayprofile"
       },
+      "kind": "delay",
       "path": "/api/v5/delayprofile",
       "pattern": ".+",
       "references": {
@@ -5956,7 +5957,7 @@
         "method": "POST",
         "path": "/api/v5/indexer"
       },
-      "kind": "provider",
+      "kind": "indexer",
       "path": "/api/v5/indexer",
       "pattern": ".+",
       "references": {

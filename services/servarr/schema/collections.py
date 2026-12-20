@@ -19,7 +19,9 @@ class Policy:
     identity: str | tuple[str, ...]
     pattern: str = ".+"
     fallback: tuple[str, ...] = ()
-    kind: Literal["provider", "profile", "specifications"] | None = None
+    kind: (
+        Literal["provider", "profile", "specifications", "delay", "indexer"] | None
+    ) = None
     after: tuple[str, ...] = ()
     exclude: tuple[str, ...] = ()
     include: tuple[str, ...] = ()
@@ -45,7 +47,9 @@ DEPRECATED = {"languageprofile"}
 
 
 COLLECTIONS = {
-    "delayprofile": Policy(("tags",), constraints={"order": {"minimum": 1}}),
+    "delayprofile": Policy(
+        ("tags",), kind="delay", constraints={"order": {"minimum": 1}}
+    ),
     "importlistexclusion": Policy(("tvdbId",), fallback=("foreignId",)),
     # Radarr inherits provider fields here but its mapper only persists movie data.
     "exclusions": Policy(("tmdbId",), include=("tmdbId", "movieTitle", "movieYear")),
@@ -71,7 +75,7 @@ COLLECTIONS = {
     "downloadclient": Policy("name", kind="provider"),
     "notification": Policy("name", kind="provider"),
     "connection": Policy("name", kind="provider"),
-    "indexer": Policy("name", kind="provider"),
+    "indexer": Policy("name", kind="indexer"),
     "applications": Policy("name", kind="provider"),
     "importlist": Policy("name", kind="provider", after=("rootfolder",)),
     # Servarr stores labels in lowercase. Use the common portable alphabet.
@@ -163,7 +167,7 @@ def add_template(
             "omit": ["presets"],
         }
         fields["specifications"] = specification_fields(api, model)
-    elif kind == "provider":
+    elif kind in {"provider", "indexer"}:
         resource["variant"] = {**variant(), "secrets": "secretFiles"}
         provider_fields(api, model, fields)
     elif kind == "profile":
@@ -202,7 +206,8 @@ def describe_collection(
         resource["after"] = list(policy.after)
     if policy.kind:
         resource["kind"] = policy.kind
-        add_template(api, resource, route, fields)
+        if policy.kind != "delay":
+            add_template(api, resource, route, fields)
     add_references(resource, fields)
     return resource
 

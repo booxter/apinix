@@ -20,7 +20,7 @@ let
           inherit implementation;
           fields = lib.mapAttrs (_: sample) public;
         }
-        // lib.optionalAttrs (definition.kind == "provider") {
+        // lib.optionalAttrs (definition.variant ? secrets) {
           secretFiles = lib.mapAttrs (_: _: "/run/secret") private;
         };
       rejectsKey =
@@ -36,7 +36,7 @@ let
         !(fields ? apiKey) || !(builtins.tryEval (builtins.deepSeq invalid true)).success;
       templates = lib.mapAttrs entry definition.implementations;
       entries =
-        if definition.kind == "specifications" then
+        if definition.variant ? group then
           {
             sample.specifications = templates;
           }
@@ -51,13 +51,7 @@ let
     file:
     let
       model = builtins.fromJSON (builtins.readFile file);
-      templated = lib.filterAttrs (
-        _: r:
-        builtins.elem (r.kind or null) [
-          "provider"
-          "specifications"
-        ]
-      ) model.resources;
+      templated = lib.filterAttrs (_: r: r ? variant) model.resources;
     in
     lib.all lib.id (lib.mapAttrsToList checkImplementations templated);
 
