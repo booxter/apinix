@@ -3,6 +3,7 @@ from pathlib import Path
 
 from openapi_pydantic.v3.v3_0 import OpenAPI
 
+from ..openapi import inline_references
 from .collections import collections
 from .discovery import discover, specifications
 from .lidarr import delay_fields
@@ -20,7 +21,7 @@ def extract(
             version,
             {
                 "version": release,
-                "sections": discover(api, version),
-                "resources": resources,
+                "sections": inline_references(api, discover(api, version)),
+                "resources": inline_references(api, resources),
             },
         )

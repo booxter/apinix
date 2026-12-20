@@ -76,3 +76,22 @@ def writable_fields(api: OpenAPI, operation: Operation) -> dict[str, dict[str, o
             properties[name] = normalize(field)
 
     return properties
+
+
+def inline_references(
+    api: OpenAPI, value: object, parents: tuple[str, ...] = ()
+) -> object:
+    """Expand remaining references after adapters have replaced recursive models."""
+    if isinstance(value, list):
+        return [inline_references(api, item, parents) for item in value]
+    if not isinstance(value, dict):
+        return value
+
+    ref = value.get("$ref")
+    if isinstance(ref, str):
+        if ref in parents:
+            raise ValueError(f"Recursive settings schema: {ref}")
+        model = resolve(api, Reference.model_validate(value))
+        return inline_references(api, normalize(model), (*parents, ref))
+
+    return {key: inline_references(api, item, parents) for key, item in value.items()}

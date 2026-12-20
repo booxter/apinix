@@ -1,6 +1,6 @@
 from openapi_pydantic.v3.v3_0 import OpenAPI
 
-from apinix_schema.openapi import writable_fields
+from apinix_schema.openapi import inline_references, writable_fields
 
 
 def test_writable_request_properties() -> None:
@@ -37,3 +37,5 @@ def test_writable_request_properties() -> None:
     assert set(fields) == {"count", "mode"}
     assert fields["count"]["minimum"] == -(2**31)
     assert fields["mode"]["enum"] == ["on", "off"]
+    nested = {"items": {"$ref": "#/components/schemas/Mode"}}
+    assert inline_references(api, nested) == {"items": fields["mode"]}
