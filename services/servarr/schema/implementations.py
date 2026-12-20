@@ -51,15 +51,20 @@ class ImplementationField(BaseModel):
         if self.type == "number":
             return {"type": "number" if self.is_float else "integer"}
         if self.choices:
-            choice: FieldSchema = {
-                "type": "integer",
-                "enum": [item.value for item in self.choices],
-                "enumNames": [item.name for item in self.choices],
-            }
-            if isinstance(self.value, list):
-                return {"type": "array", "items": choice}
-            return choice
+            return self.choice_schema(self.choices)
+        return self.infer_schema()
 
+    def choice_schema(self, choices: list[Choice]) -> FieldSchema:
+        choice: FieldSchema = {
+            "type": "integer",
+            "enum": [item.value for item in choices],
+            "enumNames": [item.name for item in choices],
+        }
+        if isinstance(self.value, list):
+            return {"type": "array", "items": choice}
+        return choice
+
+    def infer_schema(self) -> FieldSchema:
         # A textbox may hold a port or a list. Inspect the shape of the
         # default without copying any configured values into the schema.
         if isinstance(self.value, list) or self.type in {"tag", "keyValueList"}:
