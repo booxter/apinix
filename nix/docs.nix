@@ -8,6 +8,7 @@ let
   generated = pkgs.linkFarm "apinix-reference" (
     builtins.mapAttrs (path: text: pkgs.writeText (baseNameOf path) text) site.pages
   );
+  scalar = pkgs.callPackage ./scalar.nix { };
   python = pkgs.python3.withPackages (p: [
     p.mkdocs
     p.mkdocs-material
@@ -39,6 +40,8 @@ pkgs.runCommand "apinix-docs" { nativeBuildInputs = [ python ]; } ''
   cp ${../docs}/mkdocs.yml base.yml
   cp ${config} mkdocs.yml
   cp -R ${../docs}/assets docs/
+  chmod u+w docs/assets
+  cp -R ${scalar} docs/assets/scalar
   cp ${../docs}/getting-started.md docs/
   cp ${../CONTRIBUTING.md} docs/contributing.md
   cp ${../docs}/guides/*.md docs/guides/
