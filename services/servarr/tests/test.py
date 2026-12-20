@@ -207,6 +207,12 @@ with subtest("preview reports all drift without writing"):
         )
         expected_changes.add("qualityprofile.Apinix")
 
+    if "delayprofile" in resources:
+        tagged = entry("delayprofile", "tagged")
+        target = f"{collections['delayprofile']}/reorder/{tagged['id']}"
+        machine.succeed(shlex.join([*curl, "-X", "PUT", target]))
+        expected_changes.add("delayprofile.order")
+
     # Change only the runtime file. The server masks this provider field.
     webhook = "connection" if "connection" in resources else "notification"
     password = resources[webhook]["Apinix"]["secretFiles"]["password"]
@@ -225,11 +231,16 @@ with subtest("preview reports all drift without writing"):
         == expected_changes
     ), report
     assert machine.succeed(preview) == report
+    if "delayprofile" in resources:
+        assert entry("delayprofile", "tagged")["order"] == 1
     for section in sections:
         assert read(section) == drifted[section], section
 
 with subtest("reconciliation preserves unmanaged fields"):
     machine.succeed(apply_settings)
+    if "delayprofile" in resources:
+        assert entry("delayprofile", "priority")["order"] == 1
+        assert entry("delayprofile", "tagged")["order"] == 2
     if "rootfolder" in resources:
         assert check_root()["id"] == root["id"]
     if "qualitydefinition" in resources:

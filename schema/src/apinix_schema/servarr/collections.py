@@ -57,7 +57,7 @@ PENDING: set[str] = set()
 
 
 COLLECTIONS = {
-    "delayprofile": Policy(("tags",), exclude=("order",)),
+    "delayprofile": Policy(("tags",)),
     "importlistexclusion": Policy(("tvdbId",), fallback=("foreignId",)),
     # Radarr inherits provider fields here but its mapper only persists movie data.
     "exclusions": Policy(("tmdbId",)),
@@ -140,6 +140,8 @@ def collections(api: OpenAPI, version: int) -> dict[str, Collection]:
                 raise ValueError(f"{path}: missing identity {field}")
 
         fields = writable_fields(api, route.write)
+        if name == "delayprofile":
+            fields["order"]["minimum"] = 1
         if name == "exclusions":
             fields = {key: fields[key] for key in ("tmdbId", "movieTitle", "movieYear")}
         if name == "releaseprofile":

@@ -9,6 +9,7 @@ from ..reconcile import reconcile
 from .client import SettingsResource
 from .collections import ServarrCollection
 from .credentials import Credentials
+from .delay import plan_order
 
 
 def run(
@@ -38,6 +39,7 @@ def run(
                 ]
             )
         )
+        order = plan_order(plans)
         for section in declaration.sections:
             resource = SettingsResource(client, section.path)
             try:
@@ -49,7 +51,11 @@ def run(
         if not preview:
             for plan in plans:
                 plan.apply()
+            if order:
+                order.apply(client)
             credentials.save()
+        if order:
+            changes.append("delayprofile.order")
 
     created: list[str] = []
     for plan in plans:

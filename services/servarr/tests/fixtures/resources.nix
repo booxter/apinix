@@ -13,6 +13,34 @@ let
       allowed = true;
     }
   ];
+  delay =
+    tag: order:
+    {
+      inherit order;
+      tagNames = [ tag ];
+      minimumCustomFormatScore = 17;
+    }
+    // supported "delayprofile" {
+      enableUsenet = true;
+      enableTorrent = true;
+      preferredProtocol = "usenet";
+      torrentDelay = 8;
+      name = "Apinix ${tag}";
+      items = [
+        {
+          name = "Usenet";
+          protocol = "UsenetDownloadProtocol";
+          allowed = true;
+          delay = 0;
+        }
+        {
+          name = "Torrent";
+          protocol = "TorrentDownloadProtocol";
+          allowed = true;
+          delay = 8;
+        }
+      ];
+    };
   cutoff = application.cutoff or quality;
 in
 builtins.intersectAttrs schema.resources {
@@ -68,35 +96,13 @@ builtins.intersectAttrs schema.resources {
       tagNames = [ ];
       minimumCustomFormatScore = 13;
     };
-    tagged = {
-      tagNames = [ "retained" ];
-      minimumCustomFormatScore = 17;
-    }
-    // supported "delayprofile" {
-      enableUsenet = true;
-      enableTorrent = true;
-      preferredProtocol = "usenet";
-      torrentDelay = 8;
-      name = "Apinix";
-      items = [
-        {
-          name = "Usenet";
-          protocol = "UsenetDownloadProtocol";
-          allowed = true;
-          delay = 0;
-        }
-        {
-          name = "Torrent";
-          protocol = "TorrentDownloadProtocol";
-          allowed = true;
-          delay = 8;
-        }
-      ];
-    };
+    tagged = delay "retained" 2;
+    priority = delay "priority" 1;
   };
   tag = {
     apinix-test = { };
     retained = { };
+    priority = { };
   };
   qualitydefinition.${quality}.title = "Apinix";
   customformat.Preferred.specifications.Title = {

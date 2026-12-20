@@ -61,6 +61,9 @@ class ServarrCollection:
         verify: bool,
     ) -> Settings:
         base = current if current is not None else {}
+        # Order is applied after the server assigns IDs to new profiles.
+        if self.model.name == "delayprofile":
+            desired.pop("order", None)
         match self.model.kind:
             case "provider":
                 if current is None:

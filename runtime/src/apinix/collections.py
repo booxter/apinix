@@ -131,6 +131,10 @@ class Plan:
     catalog: Catalog
     changes: list[Change]
 
+    @property
+    def current(self) -> dict[str, Settings]:
+        return self.catalog.rows[self.resource.model.name]
+
     def prepare(
         self, key: str, row: Settings | None, lookup: Lookup, *, verify: bool = False
     ) -> Settings:
@@ -147,7 +151,7 @@ class Plan:
 
         model = self.resource.model
         for change in self.changes:
-            row = self.catalog.rows[model.name].get(change.key)
+            row = self.current.get(change.key)
             fields = self.prepare(change.key, row, self.catalog.lookup)
             self.resource.write(change.identifier, (row or {}) | fields)
 
@@ -170,7 +174,7 @@ def plan_collection(resource: CollectionResource, catalog: Catalog) -> Plan:
     plan = Plan(resource, catalog, [])
     for key in model.entries:
         label = f"{model.name}.{key}"
-        row = catalog.rows[model.name].get(key)
+        row = plan.current.get(key)
         if row is None and not model.create:
             raise MissingResource(f"{label}: missing and cannot be created")
 
