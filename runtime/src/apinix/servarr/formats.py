@@ -35,7 +35,7 @@ def format_settings(
 
 
 def apply_scores(
-    profile: Settings, scores: Settings, formats: dict[str, Settings]
+    profile: Settings, scores: Settings, formats: Settings
 ) -> list[Settings]:
     existing = deepcopy(profile.get("formatItems", []))
     entries = indexed(existing)
@@ -43,6 +43,6 @@ def apply_scores(
         if name not in formats:
             raise MissingResource(f"Unknown custom format: {name}")
         if name not in entries:
-            entries[name] = {"format": formats[name]["id"], "name": name}
+            entries[name] = {"format": formats[name], "name": name}
         entries[name]["score"] = score
     return list(entries.values())

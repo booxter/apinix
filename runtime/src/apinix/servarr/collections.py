@@ -1,186 +1,87 @@
 from dataclasses import dataclass
-from graphlib import TopologicalSorter
+from functools import cached_property
 
 import httpx
 
-from ..client import MissingResource, retry_read
+from ..collections import Identifier, Lookup
 from ..manifest import Collection
-from ..reconcile import Settings, differences
-from ..records import indexed, mapping
+from ..reconcile import Settings
+from ..records import mapping
 from .credentials import Credentials
 from .formats import apply_scores, format_settings
 from .profiles import profile_settings
 from .providers import provider_settings, select_template
 
 
-def snapshot(client: httpx.Client, collection: Collection) -> dict[str, Settings]:
-    response = client.get(collection.path)
-    response.raise_for_status()
-    return indexed(response.json(), collection.identity)
-
-
-type Catalog = dict[str, dict[str, Settings]]
-
-
-def lookup(catalog: Catalog, target: str, name: str) -> int:
-    row = catalog[target].get(name)
-    if row is None:
-        raise MissingResource(f"Unknown {target}: {name}")
-    identifier = row.get("id")
-    if type(identifier) is not int:
-        raise ValueError(f"{target}.{name}: missing resource ID")
-    return identifier
-
-
-def resolve_references(
-    collection: Collection, desired: Settings, catalog: Catalog
-) -> Settings:
-    result = desired.copy()
-    for field, ref in collection.references.items():
-        if field not in result:
-            continue
-        wire = ref.field
-        if wire in result:
-            raise ValueError(f"Specify only one of {field} and {wire}")
-        value = result.pop(field)
-        if ref.many:
-            if not isinstance(value, list):
-                raise TypeError(f"{field}: expected a list")
-            result[wire] = [lookup(catalog, ref.resource, key) for key in value]
-        else:
-            result[wire] = lookup(catalog, ref.resource, str(value))
-
-    if "scores" in result:
-        scores = mapping(result.pop("scores"), "scores")
-        result["formatItems"] = apply_scores(result, scores, catalog["customformat"])
-    return result
-
-
-@dataclass(frozen=True)
-class Change:
-    key: str
-    body: Settings
-    identifier: int | None = None
-
-
-@dataclass(frozen=True)
-class Plan:
-    collection: Collection
-    changes: list[Change]
-    catalog: Catalog
+@dataclass
+class ServarrCollection:
+    client: httpx.Client
+    model: Collection
     credentials: Credentials
-    template: object = None
 
-    def prepare(self, key: str, base: Settings, *, verify: bool = False) -> Settings:
-        desired = self.collection.entries[key]
-        if self.collection.kind == "provider":
-            label = f"{self.collection.name}.{key}"
-            return provider_settings(
-                label, base, desired, self.credentials, verify=verify
-            )
-        if self.collection.kind == "customformat":
-            return format_settings(base, desired, self.template)
-        if self.collection.kind == "profile":
-            result = profile_settings(base, desired)
-            if "scores" in result:
-                result["formatItems"] = base.get("formatItems", [])
-            return result
-        return desired
-
-    def apply(self, client: httpx.Client) -> None:
-        if not self.changes:
-            return
-
-        path = self.collection.path
-        for change in self.changes:
-            body = resolve_references(self.collection, change.body, self.catalog)
-            if change.identifier is None:
-                response = client.post(path, json=body)
-            else:
-                response = client.put(f"{path}/{change.identifier}", json=body)
-            response.raise_for_status()
-
-        actual = retry_read(lambda: snapshot(client, self.collection))
-        self.catalog[self.collection.name] = actual
-        for key in self.collection.entries:
-            label = f"{self.collection.name}.{key}"
-            if key not in actual:
-                raise ValueError(f"{label}: missing after creation or update")
-            fields = self.prepare(key, actual[key], verify=True)
-            expected = resolve_references(self.collection, fields, self.catalog)
-            remaining = differences(actual[key], expected)
-            if remaining:
-                raise ValueError(
-                    f"{label}: settings differ after update: {', '.join(remaining)}"
-                )
-
-
-def plan_collection(
-    client: httpx.Client,
-    collection: Collection,
-    catalog: Catalog,
-    credentials: Credentials,
-) -> Plan:
-    current = catalog[collection.name]
-    template = None
-    if collection.template and (
-        collection.kind == "customformat" or collection.entries.keys() - current.keys()
-    ):
-        response = client.get(collection.template)
+    def read(self) -> object:
+        response = self.client.get(self.model.path)
         response.raise_for_status()
-        template = response.json()
+        return response.json()
 
-    plan = Plan(collection, [], catalog, credentials, template)
-    for key, desired in collection.entries.items():
-        label = f"{collection.name}.{key}"
-        row = current.get(key)
-        if row is None and not collection.create:
-            raise MissingResource(f"{label}: missing and cannot be created")
-
-        base = row or {collection.identity: key}
-        if row is None and collection.template:
-            if collection.kind == "provider":
-                base = select_template(template, desired) | base
-            elif collection.kind != "customformat":
-                base = mapping(template, label) | base
-            base.pop("id", None)
-
-        fields = plan.prepare(key, base)
-        resolved = resolve_references(collection, fields, catalog)
-        # A name replaces the numeric ID in the template or existing row.
-        body = base.copy()
-        for field in collection.references.keys() & fields.keys():
-            body.pop(collection.references[field].field, None)
-        body.update(fields)
-
-        if row is None:
-            plan.changes.append(Change(key, body))
-            # A planned creation has no server ID until its collection is applied.
-            current[key] = {"id": -1}
-            continue
-
-        if not differences(row, resolved):
-            continue
-        if not collection.update:
-            raise ValueError(f"{label}: updates are unsupported")
+    def identifier(self, row: Settings) -> int:
         identifier = row.get("id")
         if type(identifier) is not int:
-            raise ValueError(f"{label}: missing resource ID")
-        plan.changes.append(Change(key, body, identifier))
+            raise ValueError(f"{self.model.name}: missing resource ID")
+        return identifier
 
-    return plan
+    def write(self, identifier: Identifier | None, body: Settings) -> None:
+        path = self.model.path
+        if identifier is None:
+            response = self.client.post(path, json=body)
+        else:
+            response = self.client.put(f"{path}/{identifier}", json=body)
+        response.raise_for_status()
 
+    @cached_property
+    def template(self) -> object:
+        if not self.model.template:
+            return None
+        response = self.client.get(self.model.template)
+        response.raise_for_status()
+        return response.json()
 
-def plan_collections(
-    client: httpx.Client, collections: list[Collection], credentials: Credentials
-) -> list[Plan]:
-    models = {collection.name: collection for collection in collections}
-    catalog = {name: snapshot(client, model) for name, model in models.items()}
-    dependencies = {
-        name: model.dependencies | (model.after & models.keys())
-        for name, model in models.items()
-    }
-    order = TopologicalSorter(dependencies).static_order()
-    return [
-        plan_collection(client, models[name], catalog, credentials) for name in order
-    ]
+    def new_row(self, key: str, desired: Settings) -> Settings:
+        base: Settings = {}
+        if self.model.kind == "provider":
+            base = select_template(self.template, desired)
+        elif self.model.kind == "profile":
+            base = mapping(self.template, self.model.name).copy()
+        base.pop("id", None)
+        base[self.model.identity] = key
+        return base
+
+    def prepare(
+        self,
+        key: str,
+        current: Settings | None,
+        desired: Settings,
+        lookup: Lookup,
+        *,
+        verify: bool,
+    ) -> Settings:
+        base = current if current is not None else self.new_row(key, desired)
+        match self.model.kind:
+            case "provider":
+                label = f"{self.model.name}.{key}"
+                fields = provider_settings(
+                    label, base, desired, self.credentials, verify=verify
+                )
+            case "customformat":
+                fields = format_settings(base, desired, self.template)
+            case "profile":
+                fields = profile_settings(base, desired)
+                if "scores" in fields:
+                    scores = mapping(fields.pop("scores"), "scores")
+                    formats: Settings = {
+                        name: lookup("customformat", name) for name in scores
+                    }
+                    fields["formatItems"] = apply_scores(base, scores, formats)
+            case _:
+                fields = desired
+        return base | fields if current is None else fields

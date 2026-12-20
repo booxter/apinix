@@ -1,0 +1,158 @@
+from collections.abc import Callable, Iterable
+from dataclasses import dataclass
+from graphlib import TopologicalSorter
+from typing import Protocol
+
+from .client import MissingResource, retry_read
+from .manifest import Collection
+from .reconcile import Settings, differences
+from .records import indexed
+
+type Identifier = int | str
+
+
+@dataclass(frozen=True)
+class PendingReference:
+    resource: str
+    key: str
+
+
+type Lookup = Callable[[str, str], Identifier | PendingReference]
+
+
+class CollectionResource(Protocol):
+    model: Collection
+
+    def read(self) -> object: ...
+    def identifier(self, row: Settings) -> Identifier: ...
+    def write(self, identifier: Identifier | None, body: Settings) -> None: ...
+    def prepare(
+        self,
+        key: str,
+        current: Settings | None,
+        desired: Settings,
+        lookup: Lookup,
+        *,
+        verify: bool,
+    ) -> Settings:
+        """Return managed fields for an update or the complete new row."""
+        ...
+
+
+@dataclass
+class Catalog:
+    resources: dict[str, CollectionResource]
+    rows: dict[str, dict[str, Settings]]
+
+    def lookup(self, target: str, key: str) -> Identifier:
+        row = self.rows[target].get(key)
+        if row is None:
+            raise MissingResource(f"Unknown {target}: {key}")
+        return self.resources[target].identifier(row)
+
+    def preview(self, target: str, key: str) -> Identifier | PendingReference:
+        # Only planning can refer to a row before the server assigns its ID.
+        model = self.resources[target].model
+        if key not in self.rows[target] and model.create and key in model.entries:
+            return PendingReference(target, key)
+        return self.lookup(target, key)
+
+
+def resolve_references(
+    collection: Collection, desired: Settings, lookup: Lookup
+) -> Settings:
+    result = desired.copy()
+    for field, ref in collection.references.items():
+        if field not in result:
+            continue
+        wire = ref.field
+        if wire in result:
+            raise ValueError(f"Specify only one of {field} and {wire}")
+        value = result.pop(field)
+        if ref.many:
+            if not isinstance(value, list):
+                raise TypeError(f"{field}: expected a list")
+            result[wire] = [lookup(ref.resource, key) for key in value]
+        else:
+            result[wire] = lookup(ref.resource, str(value))
+
+    return result
+
+
+@dataclass(frozen=True)
+class Change:
+    key: str
+    identifier: Identifier | None
+
+
+def snapshot(resource: CollectionResource) -> dict[str, Settings]:
+    return indexed(resource.read(), resource.model.identity)
+
+
+@dataclass
+class Plan:
+    resource: CollectionResource
+    catalog: Catalog
+    changes: list[Change]
+
+    def prepare(
+        self, key: str, row: Settings | None, lookup: Lookup, *, verify: bool = False
+    ) -> Settings:
+        model = self.resource.model
+        desired = resolve_references(model, model.entries[key], lookup)
+        return self.resource.prepare(key, row, desired, lookup, verify=verify)
+
+    def apply(self) -> None:
+        if not self.changes:
+            return
+
+        model = self.resource.model
+        for change in self.changes:
+            row = self.catalog.rows[model.name].get(change.key)
+            fields = self.prepare(change.key, row, self.catalog.lookup)
+            self.resource.write(change.identifier, (row or {}) | fields)
+
+        actual = retry_read(lambda: snapshot(self.resource))
+        self.catalog.rows[model.name] = actual
+        for key in model.entries:
+            label = f"{model.name}.{key}"
+            if key not in actual:
+                raise ValueError(f"{label}: missing after creation or update")
+            expected = self.prepare(key, actual[key], self.catalog.lookup, verify=True)
+            remaining = differences(actual[key], expected)
+            if remaining:
+                raise ValueError(
+                    f"{label}: settings differ after update: {', '.join(remaining)}"
+                )
+
+
+def plan_collection(resource: CollectionResource, catalog: Catalog) -> Plan:
+    model = resource.model
+    plan = Plan(resource, catalog, [])
+    for key in model.entries:
+        label = f"{model.name}.{key}"
+        row = catalog.rows[model.name].get(key)
+        if row is None and not model.create:
+            raise MissingResource(f"{label}: missing and cannot be created")
+
+        fields = plan.prepare(key, row, catalog.preview)
+        if row is None:
+            plan.changes.append(Change(key, None))
+        elif differences(row, fields):
+            if not model.update:
+                raise ValueError(f"{label}: updates are unsupported")
+            plan.changes.append(Change(key, resource.identifier(row)))
+    return plan
+
+
+def plan_collections(resources: Iterable[CollectionResource]) -> list[Plan]:
+    models = {resource.model.name: resource for resource in resources}
+    catalog = Catalog(
+        models, {name: snapshot(resource) for name, resource in models.items()}
+    )
+    dependencies = {
+        name: resource.model.dependencies | (resource.model.after & models.keys())
+        for name, resource in models.items()
+    }
+    order = TopologicalSorter(dependencies).static_order()
+    return [plan_collection(models[name], catalog) for name in order]

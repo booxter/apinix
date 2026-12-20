@@ -27,7 +27,7 @@ def test_scores_preserve_unmanaged_formats() -> None:
     other = {"format": 1, "name": "other", "score": 20}
     current: Settings = {"formatItems": [other]}
     scores: Settings = {"new": -10}
-    assert apply_scores(current, scores, {"new": {"id": 2}}) == [
+    assert apply_scores(current, scores, {"new": 2}) == [
         other,
         {"format": 2, "name": "new", "score": -10},
     ]
