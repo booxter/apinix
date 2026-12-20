@@ -1,0 +1,114 @@
+{
+  "path": "/api/v3/config/mediamanagement",
+  "settings": {
+    "additionalProperties": false,
+    "properties": {
+      "autoUnmonitorPreviouslyDownloadedEpisodes": {
+        "type": "boolean"
+      },
+      "chmodFolder": {
+        "type": "string"
+      },
+      "chownGroup": {
+        "type": "string"
+      },
+      "copyUsingHardlinks": {
+        "type": "boolean"
+      },
+      "createEmptySeriesFolders": {
+        "type": "boolean"
+      },
+      "deleteEmptyFolders": {
+        "type": "boolean"
+      },
+      "downloadPropersAndRepacks": {
+        "enum": [
+          "preferAndUpgrade",
+          "doNotUpgrade",
+          "doNotPrefer"
+        ],
+        "type": "string"
+      },
+      "enableMediaInfo": {
+        "type": "boolean"
+      },
+      "episodeTitleRequired": {
+        "enum": [
+          "always",
+          "bulkSeasonReleases",
+          "never"
+        ],
+        "type": "string"
+      },
+      "extraFileExtensions": {
+        "type": "string"
+      },
+      "fileDate": {
+        "enum": [
+          "none",
+          "localAirDate",
+          "utcAirDate"
+        ],
+        "type": "string"
+      },
+      "importExtraFiles": {
+        "type": "boolean"
+      },
+      "minimumFreeSpaceWhenImporting": {
+        "format": "int32",
+        "maximum": 2147483647,
+        "minimum": -2147483648,
+        "type": "integer"
+      },
+      "recycleBin": {
+        "type": "string"
+      },
+      "recycleBinCleanupDays": {
+        "format": "int32",
+        "maximum": 2147483647,
+        "minimum": -2147483648,
+        "type": "integer"
+      },
+      "rescanAfterRefresh": {
+        "enum": [
+          "always",
+          "afterManual",
+          "never"
+        ],
+        "type": "string"
+      },
+      "scriptImportPath": {
+        "type": "string"
+      },
+      "seasonPackUpgrade": {
+        "enum": [
+          "all",
+          "threshold",
+          "any"
+        ],
+        "type": "string"
+      },
+      "seasonPackUpgradeThreshold": {
+        "format": "double",
+        "type": "number"
+      },
+      "setPermissionsLinux": {
+        "type": "boolean"
+      },
+      "skipFreeSpaceCheckWhenGrabbing": {
+        "type": "boolean"
+      },
+      "skipFreeSpaceCheckWhenImporting": {
+        "type": "boolean"
+      },
+      "useScriptImport": {
+        "type": "boolean"
+      },
+      "userRejectedExtensions": {
+        "type": "string"
+      }
+    },
+    "type": "object"
+  },
+  "version": "5.0.0.2997"
+}

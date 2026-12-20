@@ -9,6 +9,8 @@ let
       lib.types.bool
     else if field.type == "integer" && field.format or null == "int32" then
       lib.types.ints.s32
+    else if field.type == "number" then
+      lib.types.number
     else if field.type == "string" then
       lib.types.str
     else

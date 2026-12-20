@@ -9,6 +9,9 @@ let
       managed = {
         copyUsingHardlinks = false;
         recycleBinCleanupDays = 17;
+      }
+      // pkgs.lib.optionalAttrs (name == "sonarr") {
+        seasonPackUpgradeThreshold = 87.5;
       };
       drift.copyUsingHardlinks = true;
       unmanaged.minimumFreeSpaceWhenImporting = 321;
