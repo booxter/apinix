@@ -48326,7 +48326,7 @@
                 "$ref": "#/components/schemas/BaseItemKind"
               }
             ],
-            "description": "The base item kind."
+            "description": "Gets or sets the type."
           },
           "People": {
             "type": "array",
@@ -48809,7 +48809,7 @@
                 "$ref": "#/components/schemas/MediaType"
               }
             ],
-            "description": "Media types.",
+            "description": "Gets or sets the type of the media.",
             "default": "Unknown"
           },
           "EndDate": {
@@ -49218,7 +49218,7 @@
                 "$ref": "#/components/schemas/PersonKind"
               }
             ],
-            "description": "The person kind.",
+            "description": "Gets or sets the type.",
             "default": "Unknown"
           },
           "PrimaryImageTag": {
@@ -53996,7 +53996,7 @@
                 "$ref": "#/components/schemas/VideoRange"
               }
             ],
-            "description": "An enum representing video ranges.",
+            "description": "Gets the video range.",
             "default": "Unknown",
             "readOnly": true
           },
@@ -54021,7 +54021,7 @@
                 "$ref": "#/components/schemas/VideoRangeType"
               }
             ],
-            "description": "An enum representing types of video ranges.",
+            "description": "Gets the video range type.",
             "default": "Unknown",
             "readOnly": true
           },
@@ -54042,7 +54042,7 @@
                 "$ref": "#/components/schemas/AudioSpatialFormat"
               }
             ],
-            "description": "An enum representing formats of spatial audio.",
+            "description": "Gets the audio spatial format.",
             "default": "None",
             "readOnly": true
           },
@@ -58216,7 +58216,7 @@
                 "$ref": "#/components/schemas/BaseItemKind"
               }
             ],
-            "description": "The base item kind."
+            "description": "Gets or sets the type."
           },
           "IsFolder": {
             "type": "boolean",
@@ -58242,7 +58242,7 @@
                 "$ref": "#/components/schemas/MediaType"
               }
             ],
-            "description": "Media types.",
+            "description": "Gets or sets the type of the media.",
             "default": "Unknown"
           },
           "StartDate": {
@@ -61654,7 +61654,7 @@
                 "$ref": "#/components/schemas/MediaStreamProtocol"
               }
             ],
-            "description": "Media streaming protocol.\nLowercase for backwards compatibility."
+            "description": "Gets or sets the protocol."
           },
           "EstimateContentLength": {
             "type": "boolean",
