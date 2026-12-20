@@ -2,7 +2,9 @@
 
 Register the family in [default.nix](default.nix). Use
 [lib/releases.nix](../lib/releases.nix) for package versions and schema builds.
-The family supplies its NixOS module, checks, guide and examples.
+Families in `configured` supply a NixOS module, checks, guide and examples.
+To publish an API before adding a module, register the family in `all` only.
+See [Seerr](seerr/default.nix) for an example.
 
 ## Python package
 
@@ -42,6 +44,19 @@ Store `openapi.json` under `upstream/<application>/<release>/`. Give
 numbered APIs their own `v<number>/` directory. Servarr stores GET
 responses keyed by route in `templates.json`, omitting private values.
 Jellyfin stores the factory registrations in `stores.json`.
+
+## Discovered OpenAPI
+
+Use [capture.nix](../lib/capture.nix) for bundled YAML and TypeScript models.
+Keep the original specification and extracted definitions in separate files.
+An optional `openapi` function builds a second document from those captures.
+The site publishes both documents. Without that function, the OpenAPI package
+contains the original specification.
+
+Associate models with operations only where the handler uses them. Record
+their origin in `x-apinix-source`. Storage requirements and writable fields
+need separate evidence. Keep Nix options and reconciliation rules out of
+both documents.
 
 ## Offline translation
 
