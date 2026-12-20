@@ -1,5 +1,20 @@
 let
   applications = import ./applications.nix;
+  releases =
+    pkgs:
+    let
+      versions = pkgs.callPackage ../../lib/versions.nix { };
+    in
+    builtins.mapAttrs (
+      name: policy:
+      versions (
+        policy
+        // {
+          directory = ./schemas + "/${name}";
+          packageVersion = pkgs.${name}.version;
+        }
+      )
+    ) applications;
 in
 {
   module = { lib, ... }: {
@@ -16,5 +31,6 @@ in
       directory = "services/servarr/schemas/${name}";
     }) applications;
 
-  checks = import ./checks.nix applications;
+  inherit releases;
+  checks = import ./checks.nix releases;
 }

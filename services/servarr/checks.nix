@@ -1,18 +1,8 @@
-applications:
+releasesFor:
 { pkgs, module }:
 let
   test = import ./tests { inherit pkgs module; };
-  versionsFor = pkgs.callPackage ../../lib/versions.nix { };
-  releases = builtins.mapAttrs (
-    name: policy:
-    versionsFor (
-      policy
-      // {
-        directory = ./schemas + "/${name}";
-        packageVersion = pkgs.${name}.version;
-      }
-    )
-  ) applications;
+  releases = releasesFor pkgs;
 
   testsFor =
     name: versions:
