@@ -14,20 +14,21 @@
           "aarch64-darwin"
         ] (system: f nixpkgs.legacyPackages.${system});
 
-      module = import ./services/servarr;
+      services = import ./services;
+      module.imports = nixpkgs.lib.mapAttrsToList (_: family: family.module) services;
       dev = import ./nix/dev.nix;
-      packagesFor = import ./nix/packages.nix;
+      packagesFor = import ./nix/packages.nix services;
     in
     {
       nixosModules.default = module;
       formatter = eachSystem (pkgs: (dev pkgs).formatter);
       devShells = eachSystem (pkgs: (dev pkgs).devShells);
-      packages = eachSystem packagesFor;
+      packages = eachSystem (pkgs: (packagesFor pkgs).packages);
       checks = eachSystem (
         pkgs:
         import ./nix/checks.nix {
-          inherit pkgs module;
-          packages = packagesFor pkgs;
+          inherit pkgs module services;
+          inherit (packagesFor pkgs) packages schemas;
           inherit (dev pkgs) lint;
         }
       );
