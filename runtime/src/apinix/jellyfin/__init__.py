@@ -9,6 +9,12 @@ from ..manifest import Manifest, Section
 from ..reconcile import Settings, reconcile
 from ..records import mapping
 from .libraries import Libraries
+from .users import Users
+
+COLLECTIONS: dict[str, type[Libraries] | type[Users]] = {
+    "libraries": Libraries,
+    "users": Users,
+}
 
 
 @dataclass
@@ -40,7 +46,8 @@ def run(
     with connect(url, {"Authorization": authorization}) as client:
         plans = retry_read(
             lambda: plan_collections(
-                Libraries(client, model) for model in declaration.collections
+                COLLECTIONS[model.name](client, model)
+                for model in declaration.collections
             )
         )
         for section in declaration.sections:

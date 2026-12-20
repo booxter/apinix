@@ -4,7 +4,7 @@ import pytest
 
 from apinix.client import MissingResource
 from apinix.collections import Lookup, plan_collections
-from apinix.manifest import Collection, load_collection
+from apinix.manifest import Collection, Reference, load_collection
 from apinix.reconcile import Settings, overlay
 
 
@@ -174,8 +174,8 @@ def test_nested_reference_to_new_resource() -> None:
     accounts = directory(
         "accounts",
         {"alice": {"policy": {"names": ["Movies"]}}},
-        **{"policy.names": {"resource": "libraries", "field": "ids", "many": True}},
     )
+    accounts.model.references["policy.names"] = Reference("libraries", "ids", True)
     for plan in plan_collections([accounts, libraries]):
         plan.apply()
     assert accounts.records["uid-0"]["policy"] == {"ids": ["uid-0"]}
