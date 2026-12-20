@@ -21,8 +21,13 @@ servarr = "apinix_servarr.schema"
 
 Depend on `apinix-core` for the contract types. Put the engine and its
 dependencies in the corresponding `runtime` or `schema` extra. Keep
-package imports light so either adapter works by itself. Put tests under
-`python/tests/runtime/` and `python/tests/schema/`.
+package imports light so either adapter works by itself. Nix reads these
+extras and the `test` dependency group from `pyproject.toml`. Use plain
+package names from the pinned Python package set.
+
+Put tests under `python/tests/runtime/` and `python/tests/schema/`.
+For an extra command, register a script in `project.scripts` under the
+corresponding entry point module. See [Jellyfin](jellyfin/python/pyproject.toml).
 
 ## Discovery
 

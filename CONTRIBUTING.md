@@ -39,11 +39,12 @@ generation. Each family owns its Python package and NixOS tests.
 
 The schema adapter exposes `generate(executable, release, source)`. Yield a
 filename and a model for each API. Call `validate` against the upstream
-OpenAPI document before yielding. Both packages use the operation types
-in `apinix_core.contract`.
+OpenAPI document before yielding. Discovery and reconciliation both validate the
+resource and operation definitions in `apinix_core`.
 
 - Use a section for a single settings object. For a collection, distinguish
   the key users declare (`identity`) from the server ID (`identifier`).
+  Read its type from the GET response schema.
 - Describe how to read a complete list, including its envelope and page
   fields. Set `insert` and `write` only for supported operations.
 - Use a variant when a discriminator selects a template. Declare the field

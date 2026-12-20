@@ -15,8 +15,9 @@ secret in the Nix store.
 
 When configuring a connection, put public values in `fields` and the
 paths to private values in `secretFiles`. Each file holds one value.
-Use `secretFiles.apiKey` for API keys, even when the application shows a
-plain text box. Set each value in one place.
+Apinix blocks inline values for fields the service marks as private or
+shows as passwords. Some services show API keys as plain text. Use
+`secretFiles.apiKey` for those too. Set each value in one place.
 
 ```nix
 --8<-- "examples/servarr/webhook.nix"
