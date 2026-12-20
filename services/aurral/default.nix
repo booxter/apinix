@@ -1,23 +1,50 @@
-{
-  schemas = pkgs: discoveryPkgs: {
-    aurral.upstream = {
-      directory = "services/aurral/upstream/aurral";
-      package = discoveryPkgs.callPackage ./discovery.nix { };
-      openapi = false;
-    };
-    aurral.openapi =
-      source:
-      let
-        python = pkgs.callPackage ../../python { };
-        adapter = python.build {
-          root = ./python;
-          checkEnv.AURRAL_UPSTREAM = "${./upstream/aurral}";
-        };
-      in
-      pkgs.runCommand "aurral-openapi" { } ''
-        mkdir "$out"
-        PYTHONPATH=${adapter}/${pkgs.python3.sitePackages} \
-          ${python.environments.schema}/bin/python -c 'from apinix_aurral.schema.openapi import main; main()' ${source} "$out/openapi.json"
-      '';
+let
+  registry = import ../../lib/releases.nix {
+    family = "aurral";
+    applications.aurral = { };
+    discover = pkgs: _: pkgs.callPackage ./discovery.nix { };
   };
+in
+{
+  inherit (registry) releases;
+  schemas = pkgs: discoveryPkgs: {
+    aurral =
+      let
+        base = (registry.schemas pkgs discoveryPkgs).aurral;
+      in
+      base
+      // {
+        upstream = base.upstream // {
+          openapi = false;
+        };
+        openapi =
+          source:
+          pkgs.runCommand "aurral-openapi"
+            { nativeBuildInputs = [ (pkgs.callPackage ../../python { }).schema ]; }
+            ''
+              mkdir "$out"
+              apinix-aurral-openapi ${source} "$out/openapi.json"
+            '';
+      };
+  };
+  python = {
+    root = ./python;
+    checkEnv.AURRAL_UPSTREAM = "${./upstream/aurral}";
+  };
+  module = { config, ... }: {
+    imports = [
+      (import ../../lib/service.nix {
+        name = "aurral";
+        adapter = "aurral";
+        directory = ./schemas/aurral;
+        url = "http://127.0.0.1:${toString config.services.aurral.port}/api";
+      })
+    ];
+  };
+  docs = ./docs;
+  checks =
+    { pkgs, module }:
+    pkgs.lib.optionalAttrs pkgs.stdenv.hostPlatform.isLinux {
+      aurral = import ./tests { inherit pkgs module; };
+    };
 }

@@ -8,7 +8,7 @@ from apinix_aurral.runtime import run
 def test_partial_settings(httpserver: HTTPServer) -> None:
     path = "/settings"
     headers = {"X-Api-Key": "test"}
-    desired = {"inbox": {"news": True}}
+    desired: dict[str, object] = {"inbox": {"news": True}}
     model = Section(
         "server",
         path,

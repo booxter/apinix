@@ -9,20 +9,73 @@ from openapi_pydantic.v3.v3_0 import OpenAPI
 from apinix_core.contract import Write
 from apinix_core.model import FieldSchema, Section
 from apinix_schema.fields import object_schema, properties
-from apinix_schema.openapi import RequestFields
+from apinix_schema.openapi import RequestFields, protect
 from apinix_schema.resources import read_model, section, settings_section, supplement
 from apinix_schema.validation import validate
 
 from .openapi import discover
 
 
+class ClientField(msgspec.Struct):
+    key: str
+    label: str
+    type: str
+    secret: bool = False
+    min: int | None = None
+    max: int | None = None
+
+    def annotate(self, field: FieldSchema) -> None:
+        field["description"] = self.label
+        if self.min is not None:
+            field["minimum"] = self.min
+        if self.max is not None:
+            field["maximum"] = self.max
+
+
+class Client(msgspec.Struct):
+    fields: list[ClientField]
+
+
 class Registry(msgspec.Struct, rename="camel"):
     tiers: list[dict[str, object]]
     date_formats: list[str]
+    clients: dict[str, Client]
+    sensitive: list[tuple[str, str]]
+    integrations: list[str]
+
+
+def integrations(model: FieldSchema, registry: Registry) -> None:
+    groups = properties(model)
+    # The general group contains the server's own API key. Rotating it
+    # requires a separate credential handoff.
+    groups.pop("general")
+    for name in set(groups) - set(registry.integrations) - {"webhooks"}:
+        del groups[name]
+    for group in groups.values():
+        group.pop("required", None)
+
+    sensitive = set(registry.sensitive)
+    for name, client in registry.clients.items():
+        for item in client.fields:
+            item.annotate(properties(groups[name])[item.key])
+            if item.secret or item.type == "password":
+                sensitive.add((name, item.key))
+
+    for name, key in sorted(sensitive):
+        if name in groups:
+            protect(model, f"{name}.{key}")
+    # These credentials are outside the encrypted storage registry.
+    for path in (
+        "ticketmaster.apiKey",
+        "webhooks.url",
+        "webhooks.headers.value",
+        "webhooks.body",
+    ):
+        protect(model, path)
 
 
 def server(fields: RequestFields, registry: Registry) -> Section:
-    result = settings_section(fields, "/settings", exclude=("integrations",))
+    result = settings_section(fields, "/settings")
     supplement(
         fields,
         result,
@@ -31,11 +84,13 @@ def server(fields: RequestFields, registry: Registry) -> Section:
         "inbox",
         "pathMappings",
         "dateTimeFormat",
+        "integrations",
     )
     result["partial"] = True
     # The handler defaults omitted inbox flags and replaces permission maps.
     result["replaceFields"] = ["inbox", "security"]
     options = properties(result["settings"])
+    integrations(options["integrations"], registry)
     options["dateTimeFormat"]["enum"] = registry.date_formats
     profile = properties(options["qualityProfile"])
     tier: FieldSchema = {
