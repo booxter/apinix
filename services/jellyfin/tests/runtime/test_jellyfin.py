@@ -117,7 +117,7 @@ def test_preview_server_resources(httpserver: HTTPServer) -> None:
 
 @pytest.mark.parametrize("kind", ["DailyTrigger", "IntervalTrigger", "WeeklyTrigger"])
 def test_incomplete_trigger(kind: str) -> None:
-    with pytest.raises(ValueError, match="scheduledTasks.Scan"):
+    with pytest.raises(ValueError, match=r"scheduledTasks\.Scan\.triggers\.0: missing"):
         load_collection(
             "scheduledTasks",
             resources["scheduledTasks"],
@@ -134,3 +134,21 @@ def test_library_type_is_immutable(httpserver: HTTPServer) -> None:
     )
     with pytest.raises(ValueError, match="cannot change collectionType"):
         run(httpserver.url_for("/"), Manifest([], [model]), "key", False, None)
+
+
+@pytest.mark.parametrize("view", ["", ".", "..", "a/b"])
+def test_bad_view_cannot_create_an_account(view: str) -> None:
+    with pytest.raises(ValueError, match="displayPreferences"):
+        load_collection(
+            "users",
+            resources["users"],
+            {"alice": {"displayPreferences": {"client": {view: {}}}}},
+        )
+
+
+def test_required_initial_password(httpserver: HTTPServer) -> None:
+    model = load_collection("users", resources["users"], {"alice": {}})
+    httpserver.expect_request("/Users", method="GET").respond_with_json([])
+    with pytest.raises(ValueError, match="missing passwordFile"):
+        run(httpserver.url_for("/"), Manifest([], [model]), "key", False, None)
+    assert all(request.method == "GET" for request, _ in httpserver.log)

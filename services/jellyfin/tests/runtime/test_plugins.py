@@ -19,7 +19,10 @@ def plugins(entry: Settings) -> Manifest:
             "pattern": ".+",
             "create": True,
             "update": True,
-            "settings": {"type": "object"},
+            "settings": {
+                "type": "object",
+                "properties": {"configurationFile": {"secretFor": "configuration"}},
+            },
         },
         {"plugin": entry},
     )

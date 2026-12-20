@@ -426,6 +426,7 @@
           "configurationFile": {
             "description": "Absolute path to a JSON file containing the plugin settings to manage.",
             "pattern": "^/",
+            "secretFor": "configuration",
             "type": "string"
           },
           "enabled": {
@@ -771,6 +772,15 @@
                   }
                 },
                 "type": "object"
+              },
+              "propertyNames": {
+                "not": {
+                  "enum": [
+                    ".",
+                    ".."
+                  ]
+                },
+                "pattern": "^[^/]+$"
               },
               "type": "object"
             },

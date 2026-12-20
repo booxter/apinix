@@ -33,9 +33,6 @@ in
           name = "jellyfin";
           adapter = "jellyfin";
           inherit (cfg) url;
-          credentials = lib.concatMap (
-            plugin: lib.optional (plugin ? configurationFile) plugin.configurationFile
-          ) (builtins.attrValues cfg.resources.plugins);
         })
       ];
 

@@ -171,7 +171,11 @@ def display_preferences(api: OpenAPI) -> dict[str, object]:
     return {
         "type": "object",
         "description": "Display preferences keyed by client and then view ID.",
-        "additionalProperties": {"type": "object", "additionalProperties": preferences},
+        "additionalProperties": {
+            "type": "object",
+            "propertyNames": {"pattern": "^[^/]+$", "not": {"enum": [".", ".."]}},
+            "additionalProperties": preferences,
+        },
     }
 
 
@@ -259,6 +263,7 @@ def resources(api: OpenAPI) -> dict[str, Collection]:
             "name": {"type": "string", "description": "Package name for installation."},
             "enabled": {"type": "boolean"},
             "configurationFile": {
+                "secretFor": "configuration",
                 "type": "string",
                 "pattern": "^/",
                 "description": "Absolute path to a JSON file containing the plugin settings to manage.",

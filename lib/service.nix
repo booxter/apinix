@@ -3,7 +3,6 @@
   adapter,
   directory,
   url,
-  credentials ? [ ],
   versioned ? false,
   validate ? (value: value),
   untested ? [ ],
@@ -153,7 +152,7 @@ in
           "api-key:${cfg.apiKeyFile}"
         ]
         ++ map (path: "${builtins.hashString "sha256" path}:${path}") (
-          lib.unique (credentials ++ settingsCredentials ++ resourceCredentials)
+          lib.unique (settingsCredentials ++ resourceCredentials)
         );
         ExecStart = utils.escapeSystemdExecArgs command + " %d/api-key";
       };

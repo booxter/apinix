@@ -1,16 +1,15 @@
 import json
 from urllib.parse import quote
 
-from ..credentials import read_secret
 from ..reconcile import Settings, overlay
-from ..records import mapping, rows
+from ..records import mapping
 from ..resources import HttpCollection
 
 
 class Plugins(HttpCollection):
     def read(self) -> list[Settings]:
         result = []
-        for plugin in rows(super().read(), "plugins"):
+        for plugin in super().read():
             key = str(self.identifier(plugin))
             desired = self.model.entries.get(key)
             if desired is None or plugin["Status"] in {"Superseded", "Superceded"}:
@@ -32,25 +31,22 @@ class Plugins(HttpCollection):
         return result
 
     def fields(self, key: str, current: Settings | None, desired: Settings) -> Settings:
-        fields: Settings = {}
-        name = desired.get("name")
+        fields = super().fields(key, current, desired)
+        name = fields.pop("name", None)
         if current is None:
             if not isinstance(name, str) or name in {"", ".", ".."} or "/" in name:
                 raise ValueError(
                     f"{key}: provide a package name to install this plugin"
                 )
-            fields.update(Id=key, Name=name)
+            fields["Name"] = name
         elif name and name != current["Name"]:
             raise ValueError(f"{key}: installed plugin name does not match")
 
-        if "enabled" in desired:
-            fields["enabled"] = desired["enabled"]
-
-        source = desired.get("configurationFile")
-        if isinstance(source, str):
+        configuration = fields.get("configuration")
+        if isinstance(configuration, str):
             if not desired.get("enabled", (current or {}).get("enabled", True)):
                 raise ValueError(f"{key}: enable the plugin before configuring it")
-            fields["configuration"] = mapping(json.loads(read_secret(source)), key)
+            fields["configuration"] = mapping(json.loads(configuration), key)
         return fields
 
     def write(self, current: Settings | None, fields: Settings) -> None:

@@ -2,7 +2,7 @@ from collections.abc import Iterator
 from urllib.parse import quote
 
 from ..reconcile import Settings, overlay
-from ..records import mapping, rows
+from ..records import mapping
 from ..resources import HttpCollection
 
 
@@ -11,8 +11,6 @@ def views(settings: Settings) -> Iterator[tuple[str, str, Settings]]:
         settings.get("displayPreferences", {}), "displayPreferences"
     ).items():
         for view, values in mapping(entries, client).items():
-            if view in {"", ".", ".."} or "/" in view:
-                raise ValueError("Invalid display preference ID")
             yield client, view, mapping(values, view)
 
 
@@ -22,7 +20,7 @@ def view_path(view: str) -> str:
 
 class Users(HttpCollection):
     def read(self) -> list[Settings]:
-        accounts = rows(super().read(), "users")
+        accounts = super().read()
         for user in accounts:
             entry = self.model.entries.get(str(user["Name"]), {})
             preferences: dict[str, Settings] = {}
