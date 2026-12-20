@@ -1,5 +1,5 @@
 from dataclasses import dataclass
-from typing import NotRequired, TypedDict
+from typing import Literal, NotRequired, TypedDict
 
 from openapi_pydantic.v3.v3_0 import OpenAPI
 
@@ -32,27 +32,25 @@ class Collection(Section):
 class Policy:
     identity: str
     pattern: str = ".+"
+    kind: Literal["provider", "profile", "customformat"] | None = None
+    after: tuple[str, ...] = ()
     exclude: tuple[str, ...] = ()
 
 
-PROVIDERS = (
-    "downloadclient",
-    "notification",
-    "connection",
-    "indexer",
-    "applications",
-    "importlist",
-)
-
 COLLECTIONS = {
-    **{name: Policy("name") for name in PROVIDERS},
+    "downloadclient": Policy("name", kind="provider"),
+    "notification": Policy("name", kind="provider"),
+    "connection": Policy("name", kind="provider"),
+    "indexer": Policy("name", kind="provider"),
+    "applications": Policy("name", kind="provider"),
+    "importlist": Policy("name", kind="provider", after=("rootfolder",)),
     # Servarr stores labels in lowercase. Use the common portable alphabet.
     "tag": Policy("label", "[a-z0-9-]+"),
     # Title is editable and weight is derived from the built-in quality.
     "qualitydefinition": Policy("quality.name", exclude=("quality", "weight")),
-    "qualityprofile": Policy("name"),
-    "customformat": Policy("name"),
-    "metadataprofile": Policy("name"),
+    "qualityprofile": Policy("name", kind="profile"),
+    "customformat": Policy("name", kind="customformat"),
+    "metadataprofile": Policy("name", kind="profile"),
     "rootfolder": Policy(
         "path",
         "/[^/]+(/[^/]+)*",
@@ -114,32 +112,26 @@ def collections(api: OpenAPI, version: int) -> dict[str, Collection]:
                 "additionalProperties": False,
             },
         )
-        if name in PROVIDERS or name in {
-            "qualityprofile",
-            "metadataprofile",
-            "customformat",
-        }:
+        if policy.after:
+            resource["after"] = list(policy.after)
+        if policy.kind:
+            resource["kind"] = policy.kind
             template = path + "/schema"
             if template not in api.paths or not api.paths[template].get:
                 raise ValueError(f"Missing resource template: {template}")
             resource["template"] = template
             model = request_model(api, route.write)
-            if name == "customformat":
-                resource["kind"] = "customformat"
+            if policy.kind == "customformat":
                 fields["specifications"] = format_specifications(api, model)
-            elif name in PROVIDERS:
-                resource["kind"] = "provider"
+            elif policy.kind == "provider":
                 provider_fields(api, model, fields)
-            else:
-                resource["kind"] = "profile"
+            elif policy.kind == "profile":
                 profile_fields(api, model, fields)
                 if "formatItems" in fields:
                     del fields["formatItems"]
                     fields["scores"] = scores(api, model)
                     resource["requires"] = {"scores": "customformat"}
 
-        if name == "importlist":
-            resource["after"] = ["rootfolder"]
         add_references(resource, fields)
         resources[name] = resource
 
