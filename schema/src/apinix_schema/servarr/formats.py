@@ -1,6 +1,6 @@
 from openapi_pydantic.v3.v3_0 import OpenAPI, Reference, Schema
 
-from .openapi import normalize, resolve
+from ..openapi import normalize, resolve
 
 
 def item_schema(api: OpenAPI, model: Schema, key: str) -> Schema:

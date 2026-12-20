@@ -2,9 +2,7 @@ import argparse
 import json
 from pathlib import Path
 
-from openapi_pydantic.v3.v3_0 import OpenAPI
-
-from .servarr import collections, discover, specifications
+from . import servarr
 
 
 def main(argv: list[str] | None = None) -> None:
@@ -18,15 +16,10 @@ def main(argv: list[str] | None = None) -> None:
     args = parser.parse_args(argv)
 
     try:
-        sources = specifications(args.source, args.application)
         args.output.mkdir(parents=True, exist_ok=True)
-        for version, source in sources.items():
-            api = OpenAPI.model_validate_json(source.read_bytes())
-            result = {
-                "version": args.version,
-                "sections": discover(api, version),
-                "resources": collections(api, version),
-            }
+        for version, result in servarr.extract(
+            args.source, args.application, args.version
+        ):
             target = args.output / f"v{version}.json"
             target.write_text(json.dumps(result, indent=2, sort_keys=True) + "\n")
     except (OSError, TypeError, ValueError) as error:

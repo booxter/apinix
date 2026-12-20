@@ -1,7 +1,7 @@
 from openapi_pydantic.v3.v3_0 import OpenAPI, Schema
 
+from ..openapi import normalize, resolve
 from .formats import item_schema
-from .openapi import normalize, resolve
 
 
 def profile_fields(

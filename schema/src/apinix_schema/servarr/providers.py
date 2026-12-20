@@ -1,6 +1,6 @@
 from openapi_pydantic.v3.v3_0 import OpenAPI, Reference, Schema
 
-from .openapi import normalize, resolve
+from ..openapi import normalize, resolve
 
 # These describe the implementation or server state, not user settings.
 SERVER_FIELDS = {
