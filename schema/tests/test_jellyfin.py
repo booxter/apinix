@@ -192,6 +192,10 @@ def test_invalid_operations() -> None:
         write["query"] = {"typo": "name"}
         validate(api, {}, {"rows": rows})
     del write["query"]
+    rows["keyQuery"] = "unbound"
+    with pytest.raises(ValueError, match="unknown parameters"):
+        validate(api, {}, {"rows": rows})
+    del rows["keyQuery"]
     rows["requires"] = {"key": "missing"}
     with pytest.raises(ValueError, match="unknown reference targets"):
         validate(api, {}, {"rows": rows})
