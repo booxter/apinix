@@ -8,10 +8,13 @@ The family supplies its NixOS module, checks, guide and examples.
 
 Set `python.root = ./python;` in the family definition. Use a standard
 `src/` layout and register the adapters in `python/pyproject.toml`.
-For example, Servarr declares both entry points in
+For example, Servarr declares three entry points in
 [its package metadata](servarr/python/pyproject.toml).
 
 ```toml
+[project.entry-points."apinix.discovery"]
+servarr = "apinix_servarr.discovery"
+
 [project.entry-points."apinix.runtime"]
 servarr = "apinix_servarr.runtime"
 
@@ -20,12 +23,12 @@ servarr = "apinix_servarr.schema"
 ```
 
 Depend on `apinix-core` for the contract types. Put the engine and its
-dependencies in the corresponding `runtime` or `schema` extra. Keep
-package imports light so either adapter works by itself. Nix reads these
+dependencies in the corresponding `discovery`, `schema` or `runtime` extra.
+Keep imports light so each adapter works by itself. Nix reads these
 extras and the `test` dependency group from `pyproject.toml`. Use plain
 package names from the pinned Python package set.
 
-Put tests under `python/tests/runtime/` and `python/tests/schema/`.
+Put tests under `python/tests/<component>/`.
 For an extra command, register a script in `project.scripts` under the
 corresponding entry point module. See [Jellyfin](jellyfin/python/pyproject.toml).
 
@@ -33,7 +36,17 @@ corresponding entry point module. See [Jellyfin](jellyfin/python/pyproject.toml)
 
 Use the packaged server to obtain OpenAPI and any missing metadata.
 Keep launch arguments, authentication and upstream conventions in the family.
-Use the shared [server](../python/schema/src/apinix_schema/server.py) for local probes.
+Use the shared [server](../python/discovery/src/apinix_discovery/server.py) for local probes.
+
+Store `openapi.json` under `upstream/<application>/<release>/`. Give
+numbered APIs their own `v<number>/` directory. Servarr stores GET
+responses keyed by route in `templates.json`, omitting private values.
+Jellyfin stores the factory registrations in `stores.json`.
+
+## Offline translation
+
+Read the captured files without starting a process or contacting a server.
+Write Apinix models under `schemas/<application>/<release>/`.
 
 In the package's `schema/` directory, declare [sections and collections](../python/schema/src/apinix_schema/resources.py).
 Choose stable identities, describe writes and references, then call `validate`
@@ -72,6 +85,6 @@ against a fresh read and check that a second apply does nothing.
 
 ## Checks
 
-Run `nix run .#update-schemas` and review the diff. Exercise the packaged
+Run `nix run .#update` and review both diffs. Exercise the packaged
 service in a NixOS container. Run `nix fmt` and `nix flake check`. On macOS,
 also build the relevant Linux checks on a configured builder.

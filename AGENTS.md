@@ -9,6 +9,10 @@
 - Keep adapter rules for semantics the API cannot express. Document why
   each exception is necessary and test it against the packaged service.
   Preserve credential safety and unmanaged state when metadata is incomplete.
+- Keep `upstream/` and `schemas/` separate. Capture OpenAPI and public
+  service metadata with `nix run .#update-upstream`. Keep Apinix policy in
+  offline translation (`nix run .#update-schemas`). Use `nix run .#update`
+  for a package upgrade. Review and commit both generated trees separately.
 - Add shared abstractions when a second integration demonstrates the need.
 - Preserve undeclared settings and avoid writes when the server agrees.
 - Keep credentials out of the Nix store, command lines and logs.

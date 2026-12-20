@@ -4,8 +4,12 @@ Use `nix develop` for local tooling. Run `nix fmt` and `nix flake check`
 before submitting a change. The shell includes the installed commands,
 entry points and test dependencies. Python reads your edits from each
 project's `src/` directory. Run `pytest` from a project directory, or run
-`pytest --import-mode=importlib python/*/tests services/*/python/tests`
-from the repository root.
+all Python suites from the repository root.
+
+```sh
+pytest --import-mode=importlib python/*/tests services/*/python/tests \
+  python/tests services/*/tests/test_upstream.py
+```
 
 ## Update the website
 
@@ -37,10 +41,14 @@ generation. Each family owns its Python package and NixOS tests.
 
 ### Integration contract
 
-The schema adapter exposes `generate(executable, release, source)`. Yield a
-filename and a model for each API. Call `validate` against the upstream
-OpenAPI document before yielding. Discovery and reconciliation both validate the
-resource and operation definitions in `apinix_core`.
+The discovery adapter exposes `discover(executable, source)`. Yield pairs
+of relative filenames and JSON values. Preserve the original OpenAPI
+document, including extensions. Keep auxiliary data in separate files.
+
+The schema adapter exposes `translate(source)`. Read a release directory
+from `upstream/` and yield a filename and an Apinix model for each API.
+Call `validate` against the OpenAPI document before yielding. The schema
+and runtime packages share the contract in `apinix_core`.
 
 - Use a section for a single settings object. For a collection, distinguish
   the key users declare (`identity`) from the server ID (`identifier`).
@@ -65,15 +73,30 @@ shared behavior with a synthetic API in `python/runtime/tests/test_engine.py`.
 
 ### Updating and testing
 
-Run `nix run .#update-schemas` after updating nixpkgs. On macOS this
-needs an x86_64 Linux builder. Review the diff, including removed versions.
+| Change | Command |
+| --- | --- |
+| Package upgrade | `nix run .#update` |
+| Discovery only | `nix run .#update-upstream` |
+| Translation only | `nix run .#update-schemas` |
+
+Review `services/<family>/upstream/` for server changes and sensitive
+values, then review `schemas/` for option changes. The combined command
+translates the fresh capture. When running the steps separately, add new
+upstream files to Git before translation so Nix can see them.
+
+Translation runs locally on macOS and Linux. Discovery needs a Linux
+builder. To consume an extracted API independently, run
+`nix build .#radarr-upstream` and look under `result/<release>/v3/`.
+The corresponding `radarr-schema` package reads the committed artifacts.
 
 For Servarr, the build reads OpenAPI from each packaged assembly and starts
 a temporary server to discover provider fields. It never contacts your
 running services. If SwaggerGen changes, add the matching upstream tag in
 `services/servarr/discovery/swagger-cli.nix` and its NuGet dependencies
 in the adjacent `swagger/` directory.
-`nix flake check` compares two independent builds with the committed schemas.
+The `schema` check compares offline translation with the committed schemas.
+The Linux `upstream` check compares two independent captures with each
+other and with the committed upstream files.
 
 Each API gets a NixOS check named `<application>-v<version>`. On Darwin,
 use a Linux builder, for example
