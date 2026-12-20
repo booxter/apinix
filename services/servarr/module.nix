@@ -14,15 +14,14 @@ let
   schemaFile = ./schemas + "/${name}.json";
   schema = builtins.fromJSON (builtins.readFile schemaFile);
   resource = schema.sections.${section};
-  resourceFile = (pkgs.formats.json { }).generate "${name}-${section}-schema.json" resource;
   runtime = pkgs.callPackage ../../runtime { };
-  manifest = (pkgs.formats.json { }).generate "${name}-${section}.json" cfg.settings.${section};
+  manifest = (pkgs.formats.json { }).generate "${name}-settings.json" cfg.settings;
   command = [
     (lib.getExe runtime)
     "--url"
     "http://127.0.0.1:${toString server.settings.server.port}"
     "--schema"
-    resourceFile
+    "${schemaFile}"
     "--manifest"
     manifest
     "--api-key-file"

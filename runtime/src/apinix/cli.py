@@ -1,12 +1,11 @@
 import argparse
-import json
 import sys
 from pathlib import Path
 
 import httpx
-from jsonschema import Draft7Validator
 
 from .client import SettingsResource
+from .manifest import load_sections
 from .reconcile import reconcile
 
 
@@ -21,29 +20,31 @@ def run(
     }:
         raise ValueError("Plain HTTP requires a loopback endpoint")
 
-    model = json.loads(schema.read_bytes())
-    if not isinstance(model, dict) or not isinstance(model.get("settings"), dict):
-        raise TypeError("Missing settings schema")
-    path = model.get("path")
-    if not isinstance(path, str) or not path.startswith("/") or path.startswith("//"):
-        raise ValueError("Expected an API path relative to the endpoint")
-    desired = json.loads(manifest.read_bytes())
-    if not Draft7Validator(model["settings"]).is_valid(desired):
-        raise ValueError("Manifest does not match the settings schema")
+    sections = load_sections(schema, manifest)
+    if not sections:
+        return []
 
     key = key_file.read_text().strip()
     if not key or not key.isprintable() or not key.isascii():
         raise ValueError("Invalid API key file")
 
-    # Radarr accepts connections shortly after its systemd unit starts.
+    # The service can start before its API accepts connections.
     # Retry connection failures only, never replay an ambiguous PUT.
+    changes: list[str] = []
     with httpx.Client(
         base_url=endpoint,
         headers={"X-Api-Key": key},
         transport=httpx.HTTPTransport(retries=7),
         timeout=30,
     ) as client:
-        return reconcile(SettingsResource(client, path), desired, preview=preview)
+        for section in sections:
+            resource = SettingsResource(client, section.path)
+            try:
+                fields = reconcile(resource, section.desired, preview=preview)
+            except (ValueError, httpx.HTTPError) as error:
+                raise ValueError(f"{section.name}: {error}") from error
+            changes.extend(f"{section.name}.{field}" for field in fields)
+    return changes
 
 
 def main(argv: list[str] | None = None) -> int:
