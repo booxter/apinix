@@ -1,6 +1,8 @@
 // Read the JSON types exposed by Hono. A recursive or opaque type remains
 // open rather than expanding implementation members of the JS builtins.
-module.exports = function types(ts, checker) {
+const constraints = require('./constraints.cjs');
+
+module.exports = function types(ts, checker, input = false) {
   const flags = ts.TypeFlags;
   const field = (type, name) => checker.getTypeOfSymbol(type.getProperty(name));
   const variants = type => type.isUnion() ? type.types : [type];
@@ -36,6 +38,7 @@ module.exports = function types(ts, checker) {
       for (const symbol of type.getProperties()) {
         if (symbol.flags & ts.SymbolFlags.Method) continue;
         properties[symbol.name] = schema(checker.getTypeOfSymbol(symbol));
+        if (input) constraints(checker, field, symbol, properties[symbol.name]);
         if (!(symbol.flags & ts.SymbolFlags.Optional)) required.push(symbol.name);
       }
       const result = {type: 'object', properties};

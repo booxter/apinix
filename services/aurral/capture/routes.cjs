@@ -7,6 +7,7 @@ const options = ts.convertCompilerOptionsFromJson(require(config).compilerOption
 const program = ts.createProgram([entry], options.options);
 const checker = program.getTypeChecker();
 const {field, variants, schema} = require('./types.cjs')(ts, checker);
+const request = require('./types.cjs')(ts, checker, true);
 const router = checker.getSymbolAtLocation(program.getSourceFile(entry));
 const api = checker.getExportsOfModule(router).find(symbol => symbol.name === 'api');
 // Hono<Env, Schema, BasePath, ...> combines the schemas of mounted routers.
@@ -32,7 +33,7 @@ for (const group of variants(mounted)) {
       if (routes[key]) throw new Error('Duplicate operation ' + key);
       const input = field(operation, 'input');
       routes[key] = {
-        input: Object.fromEntries(input.getProperties().map(p => [p.name, schema(field(input, p.name))])),
+        input: Object.fromEntries(input.getProperties().map(p => [p.name, request.schema(field(input, p.name))])),
         responses: variants(operation).map(response),
       };
     }
