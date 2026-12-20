@@ -115,6 +115,17 @@ pkgs.testers.runNixOSTest {
           enableSeasonFolders = true;
         };
         jobs.download-sync.schedule = "0 */7 * * * *";
+        users."alice@example.org" = {
+          passwordFile = "/run/admin";
+          general = {
+            username = "Alice";
+            locale = "en";
+            movieQuotaDays = 7;
+            movieQuotaLimit = 5;
+          };
+          permissions = 32;
+          notifications.notificationTypes.email = 2;
+        };
       };
     };
   };

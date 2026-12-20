@@ -325,6 +325,224 @@
         ],
         "path": "/settings/sonarr/{sonarrId}"
       }
+    },
+    "users": {
+      "create": true,
+      "envelope": "results",
+      "identifier": "id",
+      "identifierType": "integer",
+      "identity": "email",
+      "insert": {
+        "method": "POST",
+        "omit": [
+          "general",
+          "notifications",
+          "permissions"
+        ],
+        "path": "/user"
+      },
+      "pagination": {
+        "metadata": "pageInfo",
+        "offset": true,
+        "page": "page",
+        "query": "skip",
+        "total": "results"
+      },
+      "parts": {
+        "general": {
+          "body": "general",
+          "method": "POST",
+          "path": "/user/{userId}/settings/main"
+        },
+        "notifications": {
+          "body": "notifications",
+          "method": "POST",
+          "path": "/user/{userId}/settings/notifications"
+        },
+        "permissions": {
+          "method": "POST",
+          "path": "/user/{userId}/settings/permissions",
+          "project": {
+            "permissions": "permissions"
+          }
+        }
+      },
+      "path": "/user",
+      "pattern": "[^A-Z]+",
+      "readParts": [
+        "general",
+        "notifications"
+      ],
+      "settings": {
+        "additionalProperties": false,
+        "onCreate": {
+          "required": [
+            "passwordFile"
+          ]
+        },
+        "properties": {
+          "general": {
+            "additionalProperties": false,
+            "properties": {
+              "discoverRegion": {
+                "example": "US",
+                "type": "string"
+              },
+              "locale": {
+                "example": "en",
+                "type": "string"
+              },
+              "movieQuotaDays": {
+                "description": "Time period in days for movie quota",
+                "example": 30,
+                "type": "number"
+              },
+              "movieQuotaLimit": {
+                "description": "Maximum number of movie requests allowed",
+                "example": 10,
+                "type": "number"
+              },
+              "originalLanguage": {
+                "example": "en",
+                "type": "string"
+              },
+              "streamingRegion": {
+                "example": "US",
+                "type": "string"
+              },
+              "tvQuotaDays": {
+                "description": "Time period in days for TV quota",
+                "example": 14,
+                "type": "number"
+              },
+              "tvQuotaLimit": {
+                "description": "Maximum number of TV requests allowed",
+                "example": 5,
+                "type": "number"
+              },
+              "username": {
+                "example": "Mr User",
+                "type": "string"
+              },
+              "watchlistSyncMovies": {
+                "description": "Enable watchlist sync for movies",
+                "example": true,
+                "type": "boolean"
+              },
+              "watchlistSyncTv": {
+                "description": "Enable watchlist sync for TV",
+                "example": false,
+                "type": "boolean"
+              }
+            },
+            "type": "object"
+          },
+          "notifications": {
+            "additionalProperties": false,
+            "properties": {
+              "discordIds": {
+                "items": {
+                  "type": "string"
+                },
+                "type": "array"
+              },
+              "notificationTypes": {
+                "additionalProperties": false,
+                "properties": {
+                  "discord": {
+                    "type": "number"
+                  },
+                  "email": {
+                    "type": "number"
+                  },
+                  "gotify": {
+                    "type": "number"
+                  },
+                  "ntfy": {
+                    "type": "number"
+                  },
+                  "pushbullet": {
+                    "type": "number"
+                  },
+                  "pushover": {
+                    "type": "number"
+                  },
+                  "slack": {
+                    "type": "number"
+                  },
+                  "telegram": {
+                    "type": "number"
+                  },
+                  "webhook": {
+                    "type": "number"
+                  },
+                  "webpush": {
+                    "type": "number"
+                  }
+                },
+                "type": "object"
+              },
+              "pgpKeyFile": {
+                "description": "Absolute path to a file containing pgpKey.",
+                "pattern": "^/",
+                "secretFor": "pgpKey",
+                "type": "string"
+              },
+              "pushbulletAccessTokenFile": {
+                "description": "Absolute path to a file containing pushbulletAccessToken.",
+                "pattern": "^/",
+                "secretFor": "pushbulletAccessToken",
+                "type": "string"
+              },
+              "pushoverApplicationTokenFile": {
+                "description": "Absolute path to a file containing pushoverApplicationToken.",
+                "pattern": "^/",
+                "secretFor": "pushoverApplicationToken",
+                "type": "string"
+              },
+              "pushoverSound": {
+                "type": "string"
+              },
+              "pushoverUserKeyFile": {
+                "description": "Absolute path to a file containing pushoverUserKey.",
+                "pattern": "^/",
+                "secretFor": "pushoverUserKey",
+                "type": "string"
+              },
+              "telegramChatIdFile": {
+                "description": "Absolute path to a file containing telegramChatId.",
+                "pattern": "^/",
+                "secretFor": "telegramChatId",
+                "type": "string"
+              },
+              "telegramMessageThreadId": {
+                "type": "string"
+              },
+              "telegramSendSilently": {
+                "type": "boolean"
+              }
+            },
+            "type": "object",
+            "x-apinix-source": {
+              "entryPoint": "server/interfaces/api/userSettingsInterfaces.ts",
+              "kind": "typescript",
+              "symbol": "UserSettingsNotificationsResponse"
+            }
+          },
+          "passwordFile": {
+            "createOnly": true,
+            "description": "Initial local password file. Used only at creation.",
+            "pattern": "^/",
+            "secretFor": "password",
+            "type": "string"
+          },
+          "permissions": {
+            "type": "number"
+          }
+        },
+        "type": "object"
+      },
+      "update": true
     }
   },
   "sections": {
