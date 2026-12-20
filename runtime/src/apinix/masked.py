@@ -4,8 +4,8 @@ from dataclasses import dataclass, field
 from pathlib import Path
 from tempfile import NamedTemporaryFile
 
-from ..credentials import read_secret
-from ..records import mapping
+from .credentials import read_secret
+from .records import mapping
 
 
 @dataclass
@@ -28,7 +28,7 @@ class Credentials:
         if source not in self.values:
             if not self.path or not Path(source).is_absolute():
                 raise ValueError(
-                    "Provider credentials need an absolute path and a state file"
+                    "Masked credentials need an absolute path and a state file"
                 )
             self.values[source] = read_secret(source)
         return self.values[source]

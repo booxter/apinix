@@ -5,8 +5,8 @@ import httpx
 from ..collections import Plan
 from ..engine import Service
 from ..manifest import Collection, Manifest
+from ..masked import Credentials
 from .collections import ServarrCollection
-from .credentials import Credentials
 from .delay import plan_order
 
 

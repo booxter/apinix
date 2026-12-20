@@ -1,6 +1,9 @@
+from pathlib import Path
+
 import pytest
 
 from apinix.contract import Variant
+from apinix.masked import Credentials
 from apinix.variants import merge_fields, select_template
 
 variant: Variant = {
@@ -34,3 +37,17 @@ def test_named_fields_preserve_siblings() -> None:
     assert original["data"] == "blue"
     with pytest.raises(ValueError, match="Unknown"):
         merge_fields(variant, current, {"parameters": {"typo": "green"}})
+
+
+def test_secret_never_sent_in_a_public_field(tmp_path: Path) -> None:
+    spec: Variant = {**variant, "secrets": "files"}
+    credentials = Credentials(tmp_path / "state", b"key")
+    current = {"parameters": [{"key": "token", "data": "masked"}]}
+    with pytest.raises(ValueError, match="credential field"):
+        merge_fields(
+            spec,
+            current,
+            {"parameters": {"token": "x"}, "files": {"token": "/tmp/token"}},
+            credentials=credentials,
+            label="sample",
+        )

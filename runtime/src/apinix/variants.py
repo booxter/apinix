@@ -2,6 +2,7 @@ from collections.abc import Callable
 from copy import deepcopy
 
 from .contract import Variant
+from .masked import Credentials
 from .reconcile import Settings
 from .records import indexed, mapping, rows
 
@@ -36,6 +37,11 @@ def merge_fields(
     current: Settings,
     desired: Settings,
     check: CheckField | None = None,
+    *,
+    credentials: Credentials | None = None,
+    label: str = "",
+    identifier: object = None,
+    verify: bool = False,
 ) -> Settings:
     result = desired.copy()
     selector = variant["discriminator"]
@@ -43,7 +49,10 @@ def merge_fields(
         raise ValueError(f"{selector} differs")
     field = variant["fields"]
     public = mapping(result.pop(field, {}), field)
-    if not public:
+    private: Settings = {}
+    if "secrets" in variant:
+        private = mapping(result.pop(variant["secrets"], {}), variant["secrets"])
+    if not public and not private:
         return result
 
     records = deepcopy(current.get(field))
@@ -54,5 +63,24 @@ def merge_fields(
         if check:
             check(key, fields[key], value)
         fields[key][variant["value"]] = value
+    for key, source in private.items():
+        if (
+            key in public
+            or key not in fields
+            or not isinstance(source, str)
+            or not credentials
+            or not label
+        ):
+            raise ValueError(f"{label}: invalid credential field {key}")
+        secret = credentials.read(source)
+        changed = identifier is None or credentials.changed(
+            label, identifier, key, secret
+        )
+        stored = fields[key].get(variant["value"])
+        if verify:
+            if not stored:
+                raise ValueError(f"{label}: credential {key} missing after update")
+        elif changed or not stored:
+            fields[key][variant["value"]] = secret
     result[field] = records
     return result

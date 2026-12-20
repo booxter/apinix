@@ -2,8 +2,8 @@ from pathlib import Path
 
 import pytest
 
+from apinix.masked import Credentials
 from apinix.reconcile import Settings
-from apinix.servarr.credentials import Credentials
 from apinix.servarr.providers import named_fields, provider_settings, select_template
 
 

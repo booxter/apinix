@@ -3,10 +3,10 @@ from functools import cached_property
 
 from ..client import MissingResource
 from ..collections import Lookup
+from ..masked import Credentials
 from ..reconcile import Settings
 from ..records import mapping
 from ..resources import HttpCollection
-from .credentials import Credentials
 from .profiles import prepare_profile
 from .providers import provider_settings, select_template
 from .specifications import specification_settings
