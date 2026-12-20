@@ -196,8 +196,18 @@ if "autotagging" in resources:
     with subtest("automatic tags use the declared condition"):
         rule = entry("autotagging", "Apinix")
         check_references("autotagging", rule, resources["autotagging"]["Apinix"])
-        (condition,) = rule["specifications"]
-        assert condition["implementation"] == "MonitoredSpecification"
+        expected = resources["autotagging"]["Apinix"]["specifications"]
+        actual = {item["name"]: item for item in rule["specifications"]}
+        for key, condition in expected.items():
+            implementation = condition["implementation"]
+            assert actual[key]["implementation"] == implementation
+            if "fields" in condition:
+                field = fixture["implementations"]["autotagging"][implementation][
+                    "value"
+                ]
+                target = entry(field["reference"], condition["fields"]["value"])
+                (value,) = actual[key]["fields"]
+                assert value["value"] == target["id"], key
 
 with subtest("managed collection fields match the declaration"):
     for resource in (

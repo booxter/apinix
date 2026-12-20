@@ -1,5 +1,6 @@
 {
   schema,
+  lib,
   root,
   supported,
   application,
@@ -74,7 +75,23 @@ builtins.intersectAttrs schema.resources {
   };
   autotagging.Apinix = {
     tagNames = [ "retained" ];
-    specifications.Monitored.implementation = "MonitoredSpecification";
+    specifications = {
+      Monitored.implementation = "MonitoredSpecification";
+      Quality = {
+        implementation = "QualityProfileSpecification";
+        fields.value = "Apinix";
+      };
+      Source = {
+        implementation = "TagSpecification";
+        fields.value = "source";
+      };
+    }
+    // lib.optionalAttrs (schema.resources ? metadataprofile) {
+      Metadata = {
+        implementation = "MetadataProfileSpecification";
+        fields.value = "Apinix";
+      };
+    };
   };
   releaseprofile.Apinix = {
     enabled = true;
@@ -114,6 +131,7 @@ builtins.intersectAttrs schema.resources {
   tag = {
     apinix-test = { };
     retained = { };
+    source = { };
     priority = { };
   };
   qualitydefinition.${quality}.title = "Apinix";
