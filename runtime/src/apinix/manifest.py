@@ -5,6 +5,7 @@ from pathlib import Path
 
 from jsonschema import Draft7Validator
 
+from .contract import Pagination
 from .credentials import resolve_secrets
 from .operations import Write, api_path, bindings
 from .reconcile import Settings
@@ -64,7 +65,7 @@ class Collection:
     envelope: str | None
     key_query: str | None
     identity_only: bool
-    paged: bool
+    pagination: Pagination | None
 
     @property
     def dependencies(self) -> set[str]:
@@ -142,6 +143,17 @@ def nested_references(
     return result
 
 
+def pagination(definition: Settings) -> Pagination | None:
+    if definition.get("paged"):
+        return {"page": "page", "query": "page", "total": "totalRecords"}
+    if "pagination" not in definition:
+        return None
+    fields = bindings(definition["pagination"])
+    if fields.keys() != {"query", "page", "total"} or "envelope" not in definition:
+        raise ValueError("Incomplete pagination bindings")
+    return {"page": fields["page"], "total": fields["total"], "query": fields["query"]}
+
+
 def load_collection(name: str, definition: Settings, value: object) -> Collection:
     identity = definition.get("identity")
     pattern = definition.get("pattern")
@@ -199,10 +211,12 @@ def load_collection(name: str, definition: Settings, value: object) -> Collectio
             field: Write.load(spec)
             for field, spec in mapping(definition.get("parts", {}), name).items()
         },
-        envelope=str(definition["envelope"]) if "envelope" in definition else None,
+        envelope=str(definition["envelope"])
+        if "envelope" in definition
+        else ("records" if definition.get("paged") else None),
         key_query=str(definition["keyQuery"]) if "keyQuery" in definition else None,
         identity_only=definition.get("identityOnly") is True,
-        paged=definition.get("paged") is True,
+        pagination=pagination(definition),
     )
 
 

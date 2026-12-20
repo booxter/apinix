@@ -3,6 +3,7 @@ from dataclasses import dataclass
 import httpx
 
 from .collections import Identifier, Lookup
+from .contract import Pagination
 from .credentials import resolve_secrets
 from .manifest import Collection, validate
 from .operations import bindings
@@ -10,19 +11,26 @@ from .reconcile import Settings, overlay
 from .records import mapping, merge_lists, rows
 
 
-def read_collection(client: httpx.Client, path: str) -> list[Settings]:
+def read_collection(
+    client: httpx.Client,
+    path: str,
+    envelope: str | None = None,
+    pagination: Pagination | None = None,
+) -> list[Settings]:
     data = client.get(path).raise_for_status().json()
-    if isinstance(data, list):
+    if not envelope:
         return rows(data, path)
+    if not pagination:
+        return rows(mapping(data, path).get(envelope), path)
 
     # A partial list could turn an update into a duplicate creation.
     result: list[Settings] = []
     page = 1
     while True:
         payload = mapping(data, path)
-        records = rows(payload.get("records"), path)
-        total = payload.get("totalRecords")
-        if payload.get("page") != page or not isinstance(total, int):
+        records = rows(payload.get(envelope), path)
+        total = payload.get(pagination["total"])
+        if payload.get(pagination["page"]) != page or type(total) is not int:
             raise ValueError(f"{path}: invalid pagination")
         result.extend(records)
         if len(result) == total:
@@ -30,7 +38,11 @@ def read_collection(client: httpx.Client, path: str) -> list[Settings]:
         if not records or len(result) > total:
             raise ValueError(f"{path}: inconsistent page size")
         page += 1
-        data = client.get(path, params={"page": page}).raise_for_status().json()
+        data = (
+            client.get(path, params={pagination["query"]: page})
+            .raise_for_status()
+            .json()
+        )
 
 
 @dataclass
@@ -40,8 +52,6 @@ class HttpCollection:
 
     def read(self) -> list[Settings]:
         model = self.model
-        if model.paged:
-            return read_collection(self.client, model.path)
         if model.key_query:
             result = []
             for key in model.entries:
@@ -50,10 +60,9 @@ class HttpCollection:
                     result.append(mapping(response.raise_for_status().json(), key))
             return result
 
-        data = self.client.get(model.path).raise_for_status().json()
-        if model.envelope:
-            data = mapping(data, model.name)[model.envelope]
-        entries = rows(data, model.name)
+        entries = read_collection(
+            self.client, model.path, model.envelope, model.pagination
+        )
         if model.identity_only:
             # Discard sensitive values returned alongside the names.
             identity = model.identity

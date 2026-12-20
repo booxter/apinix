@@ -34,12 +34,17 @@ def test_rejected_update(httpserver: HTTPServer) -> None:
 
 
 def test_paged_list(httpserver: HTTPServer) -> None:
-    first = {"page": 1, "totalRecords": 2, "records": [{"id": 1}]}
-    second = first | {"page": 2, "records": [{"id": 2}]}
+    first = {"number": 1, "count": 2, "items": [{"id": 1}]}
+    second = first | {"number": 2, "items": [{"id": 2}]}
     httpserver.expect_request("/items", query_string="").respond_with_json(first)
-    httpserver.expect_request("/items", query_string="page=2").respond_with_json(second)
+    httpserver.expect_request("/items", query_string="p=2").respond_with_json(second)
     with httpx.Client(base_url=httpserver.url_for("/")) as client:
-        assert read_collection(client, httpserver.url_for("/items")) == [
+        assert read_collection(
+            client,
+            httpserver.url_for("/items"),
+            "items",
+            {"query": "p", "page": "number", "total": "count"},
+        ) == [
             {"id": 1},
             {"id": 2},
         ]
@@ -47,10 +52,15 @@ def test_paged_list(httpserver: HTTPServer) -> None:
 
 def test_incomplete_list_is_unsafe(httpserver: HTTPServer) -> None:
     httpserver.expect_request("/items").respond_with_json(
-        {"page": 1, "totalRecords": 3, "records": []}
+        {"number": 1, "count": 3, "items": []}
     )
     with (
         httpx.Client(base_url=httpserver.url_for("/")) as client,
         pytest.raises(ValueError, match="inconsistent"),
     ):
-        read_collection(client, httpserver.url_for("/items"))
+        read_collection(
+            client,
+            httpserver.url_for("/items"),
+            "items",
+            {"query": "p", "page": "number", "total": "count"},
+        )
