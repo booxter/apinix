@@ -3,7 +3,7 @@ let
   registry = import ../../lib/releases.nix {
     family = "jellyfin";
     applications.jellyfin = { };
-    generate = pkgs: _: pkgs.callPackage ./schema.nix { };
+    discover = pkgs: _: pkgs.callPackage ./discovery.nix { };
   };
 in
 {

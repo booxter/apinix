@@ -5,9 +5,13 @@ let
   # Discovery runs the actual NixOS binaries, also when updating from macOS.
   discoveryPkgs =
     if pkgs.stdenv.hostPlatform.isDarwin then import pkgs.path { system = "x86_64-linux"; } else pkgs;
-  schemas = lib.concatMapAttrs (_: family: family.schemas discoveryPkgs) services;
+  schemas = lib.concatMapAttrs (_: family: family.schemas pkgs discoveryPkgs) services;
   docs = import ./docs.nix { inherit pkgs services module; };
-  generated = lib.mapAttrs' (name: schema: lib.nameValuePair "${name}-schema" schema.package) schemas;
+  generated = lib.concatMapAttrs (name: schema: {
+    "${name}-schema" = schema.package;
+    "${name}-upstream" = schema.upstream.package;
+  }) schemas;
+  updater = import ./update-schemas.nix { inherit pkgs schemas; };
 in
 {
   inherit schemas;
@@ -20,6 +24,8 @@ in
       '';
     };
     apinix = (pkgs.callPackage ../python { }).runtime;
-    update-schemas = import ./update-schemas.nix { inherit pkgs schemas; };
+    update-upstream = updater "update-upstream";
+    update-schemas = updater "update-schemas";
+    update = updater "update";
   };
 }

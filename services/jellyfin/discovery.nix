@@ -4,11 +4,11 @@
   jellyfin,
   runCommand,
 }:
-runCommand "jellyfin-settings-${jellyfin.version}"
+runCommand "jellyfin-upstream-${jellyfin.version}"
   {
     nativeBuildInputs = [
       dotnetCorePackages.sdk_10_0
-      (callPackage ../../python { }).schema
+      (callPackage ../../python { }).discovery
     ];
   }
   ''
@@ -19,6 +19,6 @@ runCommand "jellyfin-settings-${jellyfin.version}"
     chmod -R u+w discovery
     dotnet build discovery -p:JellyfinDir="$server" -o build
     dotnet build/Stores.dll "$server" stores.json
-    apinix-schema --executable ${jellyfin}/bin/jellyfin \
-      --version ${jellyfin.version} --output "$out/${jellyfin.version}" jellyfin stores.json
+    apinix-discovery --executable ${jellyfin}/bin/jellyfin \
+      --output "$out/${jellyfin.version}" jellyfin stores.json
   ''
