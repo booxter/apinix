@@ -3,9 +3,26 @@ let
   # Upstream descriptions are plain text, including literal brackets and pipes.
   text =
     value:
-    lib.replaceStrings [ "|" "\n" "[" "]" "`" ] [ "&#124;" " " "&#91;" "&#93;" "&#96;" ] (
-      lib.escapeXML value
-    );
+    lib.replaceStrings
+      [
+        "|"
+        "\n"
+        "["
+        "]"
+        "`"
+        "{"
+        "}"
+      ]
+      [
+        "&#124;"
+        " "
+        "&#91;"
+        "&#93;"
+        "&#96;"
+        "&#123;"
+        "&#125;"
+      ]
+      (lib.escapeXML value);
 
   choices =
     item:
