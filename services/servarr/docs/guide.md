@@ -7,8 +7,9 @@ Expand the implementation you use. Copy its `implementation` line and
 set the fields you want to manage. Keep quotes around names with dots,
 such as `fields."seedCriteria.seedRatio"`.
 
-Nix checks the fields for known implementations. If a plugin adds an
-implementation, Apinix checks its fields against the running service.
+Nix checks known field names. Some fields have no published type.
+The service validates their values. If it accepts a change but returns
+a different value, Apinix reports the field that still differs.
 
 Keep [passwords and API keys in files](secrets.md). For an indexer,
 set `downloadClient` to the name of a download client.

@@ -50,6 +50,26 @@ both adapters in the package's `shared.py`.
 Preview must plan without writing. Preserve omitted settings, verify writes
 against a fresh read and check that a second apply does nothing.
 
+## Where the schema stops
+
+- Servarr templates describe widgets. A text box can hold a string, an
+  integer or a list. Ask upstream for value types and selector cardinality.
+  Until then, keep those values open and retain published choices.
+- Servarr request models include fields the server may ignore. Seek
+  `readOnly` annotations or separate request models upstream. Report a
+  mismatch after writing. A recursive option stays open at the cycle.
+- An untagged delay profile is the default. Its tag IDs form a set. Apply
+  priority after creation, when IDs exist. Preserve undeclared profile
+  members and reorder qualities only when given the full list.
+- Jellyfin's named configuration route omits the store-to-model mapping.
+  Read it from the packaged factories. Ask upstream for request schemas
+  per store and `format: password` on the three credential properties in
+  [the adapter](jellyfin/python/src/apinix_jellyfin/schema/__init__.py).
+  Keep those properties file-only until the annotations are available.
+- A Jellyfin plugin can have several installed versions. Check the states
+  used by the adapter against the published enum. Installation and
+  activation can require a restart between commands.
+
 ## Checks
 
 Run `nix run .#update-schemas` and review the diff. Exercise the packaged
