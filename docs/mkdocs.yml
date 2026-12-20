@@ -45,6 +45,7 @@ markdown_extensions:
   - tables
   - pymdownx.snippets:
       check_paths: true
+  - pymdownx.details
   - pymdownx.highlight
   - pymdownx.superfences
   - toc:
