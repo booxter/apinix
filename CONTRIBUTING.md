@@ -3,6 +3,13 @@
 Use `nix develop` for local tooling. Run `nix fmt` and `nix flake check`
 before submitting a change.
 
+Register each service family in [services/default.nix](services/default.nix).
+Keep its NixOS module, schema builds and integration tests together under
+`services/<family>/`. Put API discovery and conventions in
+`schema/src/apinix_schema/<family>/`, and authentication and resource
+transformations in `runtime/src/apinix/<family>/`. Use synthetic examples
+to test shared code without depending on a particular service.
+
 Run `nix run .#update-schemas` from the checkout root after updating
 nixpkgs. Review the generated diff, including removed versions. The updater
 replaces generated schemas for each application with the versions bundled
