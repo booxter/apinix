@@ -2,8 +2,10 @@ import json
 import os
 from pathlib import Path
 
+import pytest
 from openapi_spec_validator import validate
 
+from apinix_aurral.schema import translate
 from apinix_aurral.schema.openapi import discover
 
 
@@ -27,3 +29,13 @@ def test_discovered_operations() -> None:
         body = paths["/auth/connect-exchange"]["post"]["requestBody"]
         token = body["content"]["application/json"]["schema"]["properties"]["assertion"]
         assert token["minLength"] > 0
+
+
+def test_new_write_requires_review(tmp_path: Path) -> None:
+    source = next(Path(os.environ["AURRAL_UPSTREAM"]).iterdir())
+    routes = json.loads((source / "routes.json").read_bytes())
+    routes["POST /new"] = routes["POST /settings"]
+    (tmp_path / "routes.json").write_text(json.dumps(routes))
+    (tmp_path / "models").symlink_to(source / "models")
+    with pytest.raises(ValueError, match="POST /new"):
+        list(translate(tmp_path))

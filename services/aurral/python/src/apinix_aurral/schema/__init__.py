@@ -18,8 +18,9 @@ from apinix_schema.resources import (
     settings_section,
     supplement,
 )
-from apinix_schema.validation import validate
+from apinix_schema.validation import check_coverage, validate
 
+from .coverage import check_routes
 from .openapi import discover
 from .plugins import plugins
 
@@ -57,8 +58,17 @@ def integrations(model: FieldSchema, registry: Registry) -> None:
     # The general group contains the server's own API key. Rotating it
     # requires a separate credential handoff.
     groups.pop("general")
-    for name in set(groups) - set(registry.integrations) - {"webhooks"}:
-        del groups[name]
+    # readAppSettings explicitly removes this legacy object.
+    groups.pop("musicbrainz")
+    check_coverage(
+        "Aurral integrations", set(groups), set(registry.integrations), {"webhooks"}
+    )
+    check_coverage(
+        "Aurral integration models",
+        set(registry.integrations),
+        set(groups),
+        {"general"},
+    )
     for group in groups.values():
         group.pop("required", None)
 
@@ -172,6 +182,7 @@ def translate(source: Path) -> Iterator[tuple[str, dict[str, object]]]:
     }
     identify(api, sections, resources)
     validate(api, sections, resources, adapters=frozenset({"plugins"}))
+    check_routes(api, sections, resources)
     yield (
         "schema.json",
         {"version": source.name, "sections": sections, "resources": resources},

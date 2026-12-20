@@ -1,0 +1,136 @@
+"""Classify writes independently of the generated Aurral options."""
+
+from openapi_pydantic.v3.v3_0 import OpenAPI
+
+from apinix_core.model import Collection, Section
+from apinix_schema.coverage import managed_routes, operations
+from apinix_schema.validation import check_coverage
+
+
+def routes(method: str, paths: str) -> set[str]:
+    return {f"{method} /{path}" for path in paths.split()}
+
+
+SETUP = routes("POST", "onboarding/complete auth/login auth/logout")
+
+# Persistent settings with a separate lifecycle or no usable read/write pair.
+UNMANAGED = (
+    routes("PATCH", "connect plex")
+    | routes(
+        "PUT",
+        """
+        history-servers/{provider} hub-link/sharing library/monitoring/defaults
+        logs/debug plugins/safe-mode
+    """,
+    )
+    | routes("POST", "news/feeds/disable")
+)
+
+PERSONAL = (
+    routes("PATCH", "inbox/{id} users/me/discover-layout users/me/listening-history")
+    | routes(
+        "PUT",
+        """
+        discover/spotify-import discover/trending/region hub-link/friends/{handle}
+        hub-link/public-playlists/{playlistId} play-queue scrobbling/koito/link
+        scrobbling/listenbrainz/link users/me/blend users/me/playlist-order
+        users/me/theme wrapped/banner
+    """,
+    )
+    | routes(
+        "POST",
+        """
+        discover/blocked-tags discover/feedback discover/feedback/reset
+        discover/feedback/restore discover/preferences discover/preferences/reset
+        history-servers/{provider}/favorites inbox/read-all library/favorites
+        library/favorites/restore play-events play-events/now-playing share-links
+        share-links/import share-links/import/preview share-links/open
+        share-links/plain star-prompt users/me/api-key/rotate users/me/password
+        wrapped wrapped/playlist
+    """,
+    )
+)
+
+MEDIA = routes(
+    "PUT",
+    """
+    artists/{mbid}/overrides library/albums/{albumId}
+    library/albums/{albumId}/edition library/albums/{id}/release-group
+    library/artists/{id}/mbid library/artists/{mbid} library/artwork/{kind}/{id}
+    library/artwork/{kind}/{id}/url library/tracks/{id}/recording
+    library/tracks/{trackId} playlists/artwork/{playlistId}
+    playlists/flows/{flowId} playlists/flows/{flowId}/enabled
+    playlists/static-playlists/{playlistId}
+    playlists/static-playlists/{playlistId}/record-history
+    playlists/static-playlists/{playlistId}/track-availability
+    playlists/static-playlists/{playlistId}/track-order
+    playlists/track-artwork/{jobId} playlists/track-artwork/{jobId}/url
+""",
+) | routes(
+    "POST",
+    """
+    artists/{mbid}/appears-on discover/playlists/{provider}/{playlistId}/library
+    library/albums library/albums/lookup/batch library/albums/request
+    library/albums/{albumId}/cancel library/artists
+    library/artists/{mbid}/monitoring/preview library/downloads/track
+    library/downloads/tracks/{trackId}/replacement-job
+    library/downloads/tracks/{trackId}/research library/files/cleanup
+    library/files/ingest library/files/ingest/check library/files/operations/{id}/cancel
+    library/files/operations/{id}/dismiss library/files/operations/{id}/remove-sources
+    library/lookup/batch library/radio playlists/artwork/{playlistId}/generate
+    playlists/artwork/{playlistId}/restore playlists/artwork/{playlistId}/shuffle
+    playlists/flows playlists/flows/{flowId}/download
+    playlists/flows/{flowId}/static-playlist
+    playlists/flows/{flowId}/tracks/{jobId}/research playlists/import
+    playlists/import/preview playlists/import/spotify/oauth/complete
+    playlists/import/spotify/oauth/start playlists/jobs/cancel
+    playlists/jobs/{jobId}/approve playlists/jobs/{jobId}/cancel
+    playlists/jobs/{jobId}/deny playlists/jobs/{jobId}/manual-search
+    playlists/jobs/{jobId}/manual-search/select playlists/jobs/{jobId}/retry
+    playlists/playlist/{playlistType}/create playlists/quality-upgrades
+    playlists/quality-upgrades/{playlistId}/{jobId} playlists/research-missing
+    playlists/reset playlists/start/{flowId} playlists/static-playlists
+    playlists/static-playlists/{playlistId}/members
+    playlists/static-playlists/{playlistId}/sync
+    playlists/static-playlists/{playlistId}/track-moves
+    playlists/static-playlists/{playlistId}/track-removals
+    playlists/static-playlists/{playlistId}/tracks
+    playlists/static-playlists/{playlistId}/tracks/{jobId}/research
+""",
+)
+
+ACTIONS = routes(
+    "POST",
+    """
+    auth/api-key/rotate auth/connect-exchange auth/google/exchange
+    auth/google/link/start auth/oidc/exchange auth/oidc/link/start auth/pair
+    auth/pairing-codes auth/reauth backup/restore connect/disable connect/enable
+    connect/reconnect discover/clear discover/clear-discovery discover/refresh
+    filesystem/ensure health/stream-token history-servers/{provider}/sync
+    hub-link image-proxy inbox/refresh library/lidarr-conversion/dismiss
+    library/lidarr-conversion/plugin library/monitoring/defaults/preview
+    library/refresh logs/client logs/fresh mcp playlists/worker/start
+    playlists/worker/stop plex/sign-in plex/sign-in/{id} plugins/dev-keys
+    plugins/install plugins/install/inspect plugins/updates
+    plugins/{id}/actions/{action} plugins/{id}/test plugins/{id}/update
+    settings/download-clients/{key}/test settings/nzbget/test
+    settings/prowlarr/test settings/sabnzbd/test settings/slskd/test
+    settings/storage-health/check settings/tasks/clear-stale
+    settings/webhook/test settings/ytdlp/test
+""",
+)
+
+
+def check_routes(
+    api: OpenAPI, sections: dict[str, Section], resources: dict[str, Collection]
+) -> None:
+    # Reads and deletes are documented. Neither can introduce a managed write.
+    remaining = {
+        route
+        for route in operations(api) - managed_routes(sections, resources)
+        if not route.startswith(("GET ", "DELETE "))
+    }
+    reviewed = SETUP | UNMANAGED | PERSONAL | MEDIA | ACTIONS
+    check_coverage("Aurral operations", remaining, reviewed)
+    if stale := reviewed - remaining:
+        raise ValueError(f"Stale Aurral classifications: {sorted(stale)}")
