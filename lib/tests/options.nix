@@ -42,17 +42,16 @@ let
           port.type = "integer";
           enabled.type = "boolean";
           mode = {
-            type = "integer";
-            enum = [
-              0
-              2
-            ];
-          };
-          modes = {
-            type = "array";
-            items.enum = [
-              0
-              2
+            type = "any";
+            selectOptions = [
+              {
+                name = "Off";
+                value = 0;
+              }
+              {
+                name = "On";
+                value = 2;
+              }
             ];
           };
         };
@@ -86,6 +85,14 @@ let
         };
       }
   );
+  select =
+    value:
+    (evaluateProvider {
+      local = {
+        implementation = "Client";
+        fields.mode = value;
+      };
+    }).local.fields.mode;
   range.rules.first = {
     kind = "Range";
     parameters.min = 0;
@@ -187,21 +194,20 @@ assert rejects evaluateProvider {
     fields.port = "80";
   };
 };
-assert rejects evaluateProvider {
-  local = {
-    implementation = "Client";
-    fields.mode = 1;
-  };
-};
-assert rejects evaluateProvider {
-  local = {
-    implementation = "Client";
-    fields.modes = [
-      0
-      1
-    ];
-  };
-};
+assert select 0 == 0;
+assert
+  select [
+    0
+    2
+  ] == [
+    0
+    2
+  ];
+assert rejects select 1;
+assert rejects select [
+  0
+  1
+];
 assert evaluateRules range == range;
 assert rejects evaluateRules {
   rules.first = {

@@ -213,6 +213,7 @@ with subtest("managed collection fields match the declaration"):
         "appprofile",
         "customfilter",
         "releaseprofile",
+        "languageprofile",
         "remotepathmapping",
         "delayprofile",
         "exclusions",
