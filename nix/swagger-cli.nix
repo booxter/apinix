@@ -1,0 +1,67 @@
+{
+  buildDotnetModule,
+  dotnetCorePackages,
+  fetchFromGitHub,
+}:
+version:
+let
+  inherit (dotnetCorePackages)
+    sdk_8_0
+    sdk_10_0
+    aspnetcore_8_0
+    aspnetcore_10_0
+    combinePackages
+    ;
+  releases = {
+    "9.0.6" = {
+      hash = "sha256-8zBhYnm1KlMfhbvXZuwFFg7cpp7Fo9Ee7aDib1Hh2Bw=";
+      sdk = combinePackages [
+        sdk_10_0
+        sdk_8_0
+      ];
+      runtime = aspnetcore_8_0;
+      framework = "net8.0";
+    };
+    "10.3.1" = {
+      hash = "sha256-UBmmdtNTCDPDzO+M2fcXLuFUcLVMRoOQWmEtgvOuQJo=";
+      sdk = sdk_10_0;
+      runtime = aspnetcore_10_0;
+      framework = "net10.0";
+    };
+  };
+  inherit (releases.${version})
+    hash
+    sdk
+    runtime
+    framework
+    ;
+in
+buildDotnetModule {
+  pname = "swagger-cli";
+  inherit version;
+  src = fetchFromGitHub {
+    owner = "domaindrivendev";
+    repo = "Swashbuckle.AspNetCore";
+    tag = "v${version}";
+    inherit hash;
+  };
+  # The solution's coverage tools aren't needed to build the CLI.
+  postPatch = "rm .config/dotnet-tools.json";
+  projectFile = "src/Swashbuckle.AspNetCore.Cli/Swashbuckle.AspNetCore.Cli.csproj";
+  nugetDeps = ./swagger + "/${version}.json";
+  dotnet-sdk = sdk;
+  dotnet-runtime = runtime;
+  dotnetFlags = [
+    "-p:DefaultTargetFrameworks=${framework}"
+    "-p:TargetFramework=${framework}"
+    "-p:EnableAotAnalyzer=false"
+  ];
+  executables = [ "dotnet-swagger" ];
+  # The CLI re-executes itself with the application’s dependency graph.
+  makeWrapperArgs = [
+    "--prefix"
+    "PATH"
+    ":"
+    "${runtime}/bin"
+  ];
+}

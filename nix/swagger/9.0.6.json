@@ -1,0 +1,12 @@
+[
+  {
+    "pname": "Microsoft.CodeAnalysis.PublicApiAnalyzers",
+    "version": "4.14.0",
+    "hash": "sha256-uPaNdvwk3uVQrRGMDgAYJuQShDkQAjBFmGy4Dgypy/Y="
+  },
+  {
+    "pname": "Microsoft.OpenApi",
+    "version": "1.6.25",
+    "hash": "sha256-Y8/b5gl+VtHD48BOsnSnyIH9ncjy3EGvszIHn+pjzP4="
+  }
+]
