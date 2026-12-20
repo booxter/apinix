@@ -1,0 +1,43 @@
+from dataclasses import dataclass
+from pathlib import Path
+
+import httpx
+
+from ..client import connect, retry_read
+from ..manifest import Manifest, Section
+from ..reconcile import Settings, reconcile
+from ..records import mapping
+
+
+@dataclass
+class Configuration:
+    client: httpx.Client
+    section: Section
+
+    def read(self) -> Settings:
+        response = retry_read(
+            lambda: self.client.get(self.section.path).raise_for_status()
+        )
+        return mapping(response.json(), self.section.name)
+
+    def write(self, settings: Settings) -> None:
+        path = self.section.write_path or self.section.path
+        self.client.post(path, json=settings).raise_for_status()
+
+
+def run(
+    url: str, declaration: Manifest, key: str, preview: bool, state: Path | None
+) -> tuple[list[str], list[str]]:
+    if '"' in key or "\\" in key:
+        raise ValueError("Invalid Jellyfin API key")
+    authorization = (
+        'MediaBrowser Client="Apinix", Device="NixOS", DeviceId="apinix", '
+        f'Version="1", Token="{key}"'
+    )
+    changes: list[str] = []
+    with connect(url, {"Authorization": authorization}) as client:
+        for section in declaration.sections:
+            resource = Configuration(client, section)
+            fields = reconcile(resource, section.desired, preview=preview)
+            changes.extend(f"{section.name}.{field}" for field in fields)
+    return changes, []

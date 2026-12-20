@@ -4,10 +4,10 @@ from pathlib import Path
 
 import httpx
 
-from . import servarr
+from . import jellyfin, servarr
 from .manifest import load_manifest
 
-ADAPTERS = {"servarr": servarr.run}
+ADAPTERS = {"servarr": servarr.run, "jellyfin": jellyfin.run}
 
 
 def main(argv: list[str] | None = None) -> int:

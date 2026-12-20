@@ -14,6 +14,7 @@ class Section:
     name: str
     path: str
     desired: Settings
+    write_path: str | None = None
 
 
 @dataclass(frozen=True)
@@ -181,7 +182,14 @@ def load_manifest(schema: Path, manifest: Path) -> Manifest:
         definition = mapping(definitions.get(name), name)
         desired = validate(definition.get("settings"), value, name)
         if desired:
-            sections.append(Section(name, api_path(definition, name), desired))
+            write_path = (
+                api_path(definition, name, "writePath")
+                if "writePath" in definition
+                else None
+            )
+            sections.append(
+                Section(name, api_path(definition, name), desired, write_path)
+            )
 
     resources = mapping(model.get("resources", {}), "resources")
     collections = {}
