@@ -29,6 +29,7 @@ module.exports = function registry(ts, program, checker) {
   }
 
   return {
+    sensitive: declaration('backend/config/encryption.ts', 'SENSITIVE_PATHS'),
     clients: declaration('backend/services/download/downloadClientSettings.ts', 'definitions'),
     tiers: declaration('lib/qualityTiers.ts', 'QUALITY_TIERS'),
   };
