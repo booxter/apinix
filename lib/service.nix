@@ -19,7 +19,14 @@ let
   server = config.services.${name};
   versions = import ./versions.nix { inherit lib; } {
     inherit directory;
-    packageVersion = server.package.version;
+    packageVersion =
+      let
+        version = server.package.version or null;
+      in
+      if builtins.isString version && version != "" then
+        version
+      else
+        throw "Apinix needs a version on services.${name}.package to choose its schema.";
     inherit untested;
   };
   schemaFile = versions.schemaFile (cfg.apiVersion or null);
@@ -131,7 +138,7 @@ in
   config = lib.mkIf cfg.enable {
     warnings =
       lib.optional (versioned && builtins.elem cfg.apiVersion untested)
-        "Apinix has no integration test for ${title} ${server.package.version} API v${toString cfg.apiVersion}.";
+        "Apinix has no integration test for ${title} ${versions.packageVersion} API v${toString cfg.apiVersion}.";
 
     assertions = [
       {
@@ -139,8 +146,8 @@ in
         message = "Apinix requires services.${name}.enable.";
       }
       {
-        assertion = server.package.version == schema.version;
-        message = "Apinix expects ${title} ${schema.version}, got ${server.package.version}.";
+        assertion = versions.packageVersion == schema.version;
+        message = "Apinix expects ${title} ${schema.version}, got ${versions.packageVersion}.";
       }
     ];
 

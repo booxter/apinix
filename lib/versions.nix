@@ -6,12 +6,13 @@
 }:
 let
   name = baseNameOf directory;
+  releases = import ./package-versions.nix { inherit lib; } directory;
   release = directory + "/${packageVersion}";
   files =
-    if builtins.pathExists release then
+    if builtins.elem packageVersion releases then
       builtins.attrNames (builtins.readDir release)
     else
-      throw "Apinix has no schema for ${name} ${packageVersion}. Use a matching package or regenerate schemas.";
+      throw "Apinix has no schema for ${name} ${packageVersion}. Supported packages: ${lib.concatStringsSep ", " releases}. Set services.${name}.package to a supported release.";
 
   versionOf =
     file:
@@ -30,7 +31,7 @@ let
   tested = lib.subtractLists untested available;
 in
 {
-  inherit available tested;
+  inherit available tested packageVersion;
   default =
     if tested == [ ] then
       throw "No tested API for ${name} ${packageVersion}. Set apinix.${name}.apiVersion explicitly."
