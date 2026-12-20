@@ -56,26 +56,35 @@
         };
       });
 
-      checks = eachSystem (pkgs: {
-        runtime = self.packages.${pkgs.stdenv.hostPlatform.system}.apinix;
-        options = pkgs.callPackage ./lib/test-options.nix { };
-        schema = pkgs.runCommand "check-radarr-schema" { } ''
-          diff -u ${./services/radarr/schema.json} ${
-            self.packages.${pkgs.stdenv.hostPlatform.system}.radarr-schema
-          }
-          touch "$out"
-        '';
-        lint = pkgs.runCommand "apinix-lint" { nativeBuildInputs = tools pkgs; } ''
-          cp -R ${./.} source
-          chmod -R u+w source
-          cd source
-          export HOME="$TMPDIR"
-          treefmt --tree-root "$PWD" --fail-on-change .
-          statix check
-          ruff format --no-cache --check
-          ruff check --no-cache
-          touch "$out"
-        '';
-      });
+      checks = eachSystem (
+        pkgs:
+        {
+          runtime = self.packages.${pkgs.stdenv.hostPlatform.system}.apinix;
+          options = pkgs.callPackage ./lib/test-options.nix { };
+          schema = pkgs.runCommand "check-radarr-schema" { } ''
+            diff -u ${./services/radarr/schema.json} ${
+              self.packages.${pkgs.stdenv.hostPlatform.system}.radarr-schema
+            }
+            touch "$out"
+          '';
+          lint = pkgs.runCommand "apinix-lint" { nativeBuildInputs = tools pkgs; } ''
+            cp -R ${./.} source
+            chmod -R u+w source
+            cd source
+            export HOME="$TMPDIR"
+            treefmt --tree-root "$PWD" --fail-on-change .
+            statix check
+            ruff format --no-cache --check
+            ruff check --no-cache
+            touch "$out"
+          '';
+        }
+        // pkgs.lib.optionalAttrs pkgs.stdenv.hostPlatform.isLinux {
+          radarr = import ./services/radarr/tests {
+            inherit pkgs;
+            module = self.nixosModules.default;
+          };
+        }
+      );
     };
 }
