@@ -1,6 +1,7 @@
 from collections.abc import Callable
 from dataclasses import dataclass
 from functools import partial
+from pathlib import Path
 from typing import ClassVar
 
 import httpx
@@ -18,6 +19,8 @@ from .resources import HttpCollection
 class SettingsResource:
     client: httpx.Client
     section: Section
+    restart_marker: Path | None = None
+    restart: bool = False
 
     def read(self) -> Settings:
         response = retry_read(
@@ -34,6 +37,8 @@ class SettingsResource:
             settings,
             operation.settings_id(settings, self.section.identifier_type),
         )
+        if self.restart and self.restart_marker:
+            self.restart_marker.touch()
 
 
 type Finalizers = dict[str, Callable[[httpx.Client], None]]
@@ -78,6 +83,10 @@ type Adapter = Callable[[httpx.Client, Collection, Credentials | None], HttpColl
 class Service:
     adapters: ClassVar[dict[str, Adapter]] = {}
     credentials: Credentials | None = None
+    restart_marker: Path | None = None
+
+    def configure_client(self, client: httpx.Client) -> None:
+        """Configure service-specific HTTP hooks before any reads."""
 
     def collection(self, client: httpx.Client, model: Collection) -> HttpCollection:
         if model.kind is None:
@@ -100,11 +109,15 @@ class Service:
         settings = {}
         for section in declaration.sections:
             try:
-                settings[section.name] = plan_settings(
-                    SettingsResource(client, section),
+                target = SettingsResource(client, section, self.restart_marker)
+                plan = plan_settings(
+                    target,
                     section.desired,
                     partial(merge_lists, identities=section.lists),
+                    partial=section.partial,
                 )
+                target.restart = bool(section.restart_on.intersection(plan.changes))
+                settings[section.name] = plan
             except (ValueError, httpx.HTTPError) as error:
                 raise ValueError(f"{section.name}: {error}") from error
         return Reconciliation(settings, collections, self.finalizers(collections))
@@ -113,6 +126,7 @@ class Service:
         self, url: str, headers: dict[str, str], declaration: Manifest, *, preview: bool
     ) -> tuple[list[str], list[str]]:
         with connect(url, headers) as client:
+            self.configure_client(client)
             plan = self.plan(client, declaration)
             if not preview:
                 plan.apply(client)

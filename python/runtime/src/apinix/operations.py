@@ -59,7 +59,11 @@ class Write:
             name: str(row[field]) for name, field in self.spec.get("query", {}).items()
         }
         payload: object = row
-        if "body" in self.spec:
+        if "omit" in self.spec:
+            payload = {
+                key: value for key, value in row.items() if key not in self.spec["omit"]
+            }
+        elif "body" in self.spec:
             payload = row[self.spec["body"]]
         elif "project" in self.spec:
             project = self.spec["project"]

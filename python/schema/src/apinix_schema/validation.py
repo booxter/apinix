@@ -217,7 +217,10 @@ def validate(
         check_parameters(
             path, route, route.get, set(), identifier=path != section["path"]
         )
-        check_write(api, section["write"], wire_fields(section))
+        fields = wire_fields(section)
+        if missing := set(section.get("restartOn", [])) - fields:
+            raise ValueError(f"{path}: unknown restart fields {sorted(missing)}")
+        check_write(api, section["write"], fields)
 
     for name, resource in resources.items():
         validation.collection(name, resource)

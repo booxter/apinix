@@ -15,6 +15,7 @@ class Write(TypedDict):
     # Either project a JSON object or send one field as the entire body.
     project: NotRequired[dict[str, str]]
     body: NotRequired[str]
+    omit: NotRequired[list[FieldName]]
 
 
 class Variant(TypedDict):

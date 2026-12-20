@@ -25,6 +25,15 @@ let
   schemaFile = versions.schemaFile (cfg.apiVersion or null);
   schema = builtins.fromJSON (builtins.readFile schemaFile);
   sectionOption = import ./options.nix { inherit lib; };
+  mayRestart = lib.any (section: section ? restartOn) (builtins.attrValues schema.sections);
+  restart = pkgs.writeShellScript "apinix-restart-${name}" ''
+    set -eu
+    marker=/var/lib/apinix-${name}/restart-required
+    if test -f "$marker"; then
+      ${pkgs.systemd}/bin/systemctl restart ${name}.service
+      ${pkgs.coreutils}/bin/rm -f "$marker"
+    fi
+  '';
   inherit (pkgs.callPackage ../python { }) runtime;
   collectionOption = import ./collection-option.nix { inherit lib; };
 
@@ -139,7 +148,9 @@ in
     systemd.services."apinix-${name}" = {
       description = "Apply ${title} settings";
       after = [ "${name}.service" ];
-      requires = [ "${name}.service" ];
+      # A hard dependency would stop this unit during its own restart request.
+      requires = lib.optional (!mayRestart) "${name}.service";
+      wants = lib.optional mayRestart "${name}.service";
       wantedBy = [ "multi-user.target" ];
       serviceConfig = {
         Type = "oneshot";
@@ -153,6 +164,7 @@ in
           lib.unique (settingsCredentials ++ resourceCredentials)
         );
         ExecStart = utils.escapeSystemdExecArgs command + " %d/api-key";
+        ExecStartPost = lib.optional mayRestart "+${restart}";
       };
     };
   };

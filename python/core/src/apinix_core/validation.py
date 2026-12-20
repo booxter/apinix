@@ -21,7 +21,7 @@ def check_write(write: Write) -> None:
     path = write["path"]
     if set(write.get("query", {})) & set(write.get("constants", {})):
         raise ValueError(f"{path}: duplicate query binding")
-    if "body" in write and "project" in write:
+    if len({"body", "project", "omit"}.intersection(write)) > 1:
         raise ValueError(f"{path}: ambiguous request body")
 
 
@@ -29,7 +29,12 @@ def section(name: str, value: object) -> Section:
     result = decode(name, value, Section)
     if "write" not in result:
         raise ValueError(f"{name}: missing settings update")
-    check_write(result["write"])
+    write = result["write"]
+    check_write(write)
+    if result.get("partial") and (
+        "{" in write["path"] or {"query", "body", "project"} & write.keys()
+    ):
+        raise ValueError(f"{name}: partial writes require an unbound object body")
     return result
 
 

@@ -37,6 +37,7 @@ class SettingsPlan:
     current: Settings
     fields: Settings
     prepare: Callable[[Settings, Settings], Settings] | None
+    partial: bool
 
     @property
     def changes(self) -> list[str]:
@@ -45,7 +46,10 @@ class SettingsPlan:
     def apply(self) -> None:
         if not self.changes:
             return
-        self.resource.write(overlay(self.current, self.fields))
+        if self.partial:
+            self.resource.write({key: self.fields[key] for key in self.changes})
+        else:
+            self.resource.write(overlay(self.current, self.fields))
         # Recalculate against server defaults for newly created list entries.
         actual = self.resource.read()
         expected = self.prepare(actual, self.desired) if self.prepare else self.desired
@@ -58,7 +62,9 @@ def plan_settings(
     resource: Resource,
     desired: Settings,
     prepare: Callable[[Settings, Settings], Settings] | None = None,
+    *,
+    partial: bool = False,
 ) -> SettingsPlan:
     current = resource.read()
     fields = prepare(current, desired) if prepare else desired
-    return SettingsPlan(resource, desired, current, fields, prepare)
+    return SettingsPlan(resource, desired, current, fields, prepare, partial)

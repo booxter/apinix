@@ -19,6 +19,8 @@ class Section(TypedDict):
     settings: FieldSchema
     write: NotRequired[Write]
     lists: NotRequired[dict[str, str]]
+    partial: NotRequired[bool]
+    restartOn: NotRequired[list[str]]
 
 
 class Reference(TypedDict):

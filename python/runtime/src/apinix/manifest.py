@@ -24,6 +24,8 @@ class Section:
     write: Write
     lists: dict[str, str]
     identifier_type: IdentifierType | None = None
+    partial: bool = False
+    restart_on: frozenset[str] = frozenset()
 
 
 @dataclass(frozen=True)
@@ -204,6 +206,8 @@ def load_manifest(schema: Path, manifest: Path) -> Manifest:
                     Write(definition["write"]),
                     definition.get("lists", {}),
                     definition.get("identifierType"),
+                    partial=definition.get("partial", False),
+                    restart_on=frozenset(definition.get("restartOn", [])),
                 )
             )
 

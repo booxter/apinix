@@ -46,6 +46,52 @@ def test_bad_adapter_blocks_the_entire_plan(
     assert not httpserver.log
 
 
+def test_partial_update_and_restart(httpserver: HTTPServer, tmp_path: Path) -> None:
+    schema = tmp_path / "schema.json"
+    schema.write_text(
+        json.dumps(
+            {
+                "sections": {
+                    "network": {
+                        "path": "/network",
+                        "settings": {"type": "object"},
+                        "write": {"method": "POST", "path": "/network"},
+                        "partial": True,
+                        "restartOn": ["proxy"],
+                    }
+                },
+                "resources": {},
+            }
+        )
+    )
+    manifest = tmp_path / "manifest.json"
+    manifest.write_text(
+        json.dumps({"settings": {"network": {"proxy": {"enabled": True}, "same": 1}}})
+    )
+    declaration = load_manifest(schema, manifest)
+    marker = tmp_path / "restart-required"
+    service = Service(restart_marker=marker)
+    url = httpserver.url_for("/")
+    for _ in range(2):
+        httpserver.expect_ordered_request("/network", method="GET").respond_with_json(
+            {"proxy": {"enabled": False, "password": "private"}, "same": 1}
+        )
+    httpserver.expect_ordered_request(
+        "/network", method="POST", json={"proxy": {"enabled": True}}
+    ).respond_with_json({})
+    httpserver.expect_request("/network", method="GET").respond_with_json(
+        {"proxy": {"enabled": True}, "same": 1}
+    )
+
+    assert service.run(url, {}, declaration, preview=True) == (["network.proxy"], [])
+    assert not marker.exists()
+    service.run(url, {}, declaration, preview=False)
+    assert marker.exists()
+    marker.unlink()
+    assert service.run(url, {}, declaration, preview=False) == ([], [])
+    assert not marker.exists()
+
+
 def test_reconcile_project_with_owner_and_preferences(
     httpserver: HTTPServer, tmp_path: Path
 ) -> None:
