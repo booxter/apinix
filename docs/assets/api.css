@@ -1,0 +1,46 @@
+:root {
+  --scalar-custom-header-height: 3.5rem;
+}
+
+body {
+  margin: 0;
+}
+
+.apinix {
+  position: sticky;
+  top: 0;
+  z-index: 10;
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  height: var(--scalar-custom-header-height);
+  padding: 0 1rem;
+  overflow-x: auto;
+  white-space: nowrap;
+  background: #192f52;
+  color: white;
+  font: 1rem system-ui, sans-serif;
+}
+
+.apinix img {
+  display: block;
+}
+
+.apinix a {
+  color: #a9d9ff;
+  text-underline-offset: .2em;
+}
+
+.apinix a:hover {
+  color: white;
+}
+
+.light-mode #reference {
+  --scalar-color-accent: #395fa4;
+  --scalar-sidebar-color-active: #174795;
+}
+
+.dark-mode #reference {
+  --scalar-color-accent: #77b6e1;
+  --scalar-sidebar-color-active: #a9d9ff;
+}
