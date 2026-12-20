@@ -1,5 +1,6 @@
 let
   all = {
+    aurral = import ./aurral;
     jellyfin = import ./jellyfin;
     seerr = import ./seerr;
     servarr = import ./servarr;
