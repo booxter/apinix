@@ -3,7 +3,7 @@ from functools import cached_property
 
 import httpx
 
-from .children import read_children
+from .children import read_children, write_children
 from .collections import Identifier, Lookup
 from .contract import Pagination
 from .credentials import resolve_secrets
@@ -176,21 +176,39 @@ class HttpCollection:
 
     def write(self, current: Settings | None, fields: Settings) -> None:
         model = self.model
-        operation = model.insert if current is None else model.write
+        children = {
+            key: mapping(fields[key], key) for key in model.children if key in fields
+        }
+        # Child snapshots and declarations never belong in a parent request.
         row = overlay(current or {}, fields)
-        if operation:
-            identifier = self.identifier(current) if current is not None else None
-            response = operation.send(self.client, row, identifier)
-            if not model.parts:
+        for key in model.children:
+            row.pop(key, None)
+        created = current is None
+        if current is None:
+            if not model.insert:
+                raise ValueError(f"{model.name}: missing creation operation")
+            response = model.insert.send(self.client, row)
+            if not model.parts and not children:
                 return
-            # New records can have defaults that must survive partial writes.
             current = mapping(response.json(), model.name)
-            row = overlay(current, fields)
-        if not model.parts or current is None:
+            row = overlay(current, row)
+        elif model.write and any(row[key] != current.get(key) for key in row):
+            model.write.send(self.client, row, self.identifier(current))
+        elif not model.write and not model.parts and not children:
             raise ValueError(f"{model.name}: missing write operation")
+
         for field, part in model.parts.items():
             if field in fields and row[field] != current.get(field):
                 part.send(self.client, row, self.identifier(current))
+        for name, desired in children.items():
+            previous = None if created else mapping(current[name], name)
+            write_children(
+                self.client,
+                model.children[name],
+                desired,
+                self.identifier(current),
+                previous,
+            )
         self.write_extra(current, fields)
 
     def write_extra(self, current: Settings, fields: Settings) -> None:

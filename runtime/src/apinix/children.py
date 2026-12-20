@@ -5,7 +5,7 @@ import httpx
 
 from .contract import Child
 from .operations import api_path, bind_path
-from .reconcile import Settings
+from .reconcile import Settings, overlay
 from .records import mapping
 
 
@@ -59,10 +59,32 @@ def records(
 def read_children(
     client: httpx.Client, child: Child, desired: Settings, parent: int | str
 ) -> Settings:
-    result: Settings = {}
+    result: Settings = {group: {} for group in desired} if "groupQuery" in child else {}
     for record in records(child, desired, parent):
         target = result
         if record.group is not None:
             target = mapping(result.setdefault(record.group, {}), record.group)
         target[record.key] = record.read(client)
     return result
+
+
+def write_children(
+    client: httpx.Client,
+    child: Child,
+    desired: Settings,
+    parent: int | str,
+    previous: Settings | None,
+) -> None:
+    for record in records(child, desired, parent):
+        if previous is None:
+            # Only a new parent lacks a snapshot. Its ID is now available.
+            live = record.read(client)
+        else:
+            group = record.group
+            source = previous if group is None else mapping(previous[group], group)
+            live = mapping(source[record.key], record.key)
+        updated = overlay(live, record.desired)
+        if updated != live:
+            client.request(
+                child["method"], record.path, params=record.params, json=updated
+            ).raise_for_status()
