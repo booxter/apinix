@@ -40,6 +40,17 @@ pkgs.testers.runNixOSTest {
     apinix.jellyfin = {
       enable = true;
       apiKeyFile = "/run/jellyfin-key";
+      resources.users.alice = {
+        passwordFile = "/run/alice";
+        policy = {
+          EnableAllFolders = false;
+          enabledFolderNames = [ "Movies" ];
+        };
+        configuration = {
+          orderedViewNames = [ "Movies" ];
+          AudioLanguagePreference = "eng";
+        };
+      };
       resources.libraries.Movies = {
         collectionType = "movies";
         libraryOptions = {

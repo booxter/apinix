@@ -1,4 +1,5 @@
 import json
+import secrets
 import subprocess
 from pathlib import Path
 from urllib.request import Request, urlopen
@@ -44,7 +45,13 @@ for name, section in sections.items():
         current["TrickplayOptions"].update(ProcessThreads=2, TileWidth=8)
     api(section["writePath"], current | section["drift"])
 
+password = secrets.token_hex()
+password_file = Path("/run/alice")
+password_file.touch(mode=0o600)
+password_file.write_text(password)
 report = preview()
+assert "users.alice" in report and password not in report
+assert not any(user["Name"] == "alice" for user in api("/Users"))
 assert "libraries.Movies" in report
 assert not api("/Library/VirtualFolders")
 for name, section in sections.items():
@@ -80,3 +87,34 @@ apply()
 updated = movies()["LibraryOptions"]
 assert not updated["EnableRealtimeMonitor"]
 assert updated["TypeOptions"][0]["ImageFetchers"] == ["TheMovieDb"]
+
+
+def alice():
+    return next(user for user in api("/Users") if user["Name"] == "alice")
+
+
+user = alice()
+assert not user["Policy"]["EnableAllFolders"]
+assert user["Policy"]["EnabledFolders"] == [folder["ItemId"]]
+assert user["Configuration"]["OrderedViews"] == [folder["ItemId"]]
+
+# A changed credential must not reset an existing account's password.
+password_file.write_text(secrets.token_hex())
+api(f"/Users/{user['Id']}/Policy", user["Policy"] | {"EnableAllFolders": True})
+api(
+    f"/Users/Configuration?userId={user['Id']}",
+    user["Configuration"]
+    | {
+        "AudioLanguagePreference": "fra",
+        "SubtitleLanguagePreference": "spa",
+    },
+)
+assert "users.alice" in preview()
+apply()
+user = alice()
+assert not user["Policy"]["EnableAllFolders"]
+assert user["Configuration"]["AudioLanguagePreference"] == "eng"
+assert user["Configuration"]["SubtitleLanguagePreference"] == "spa"
+assert api("/Users/AuthenticateByName", {"Username": "alice", "Pw": password})[
+    "AccessToken"
+]
