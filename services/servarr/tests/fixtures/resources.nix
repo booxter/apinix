@@ -46,6 +46,11 @@ builtins.intersectAttrs schema.resources {
     indexerNames = [ "Apinix" ];
     airDateGracePeriod = 1;
   };
+  remotepathmapping.downloads = {
+    host = "downloader";
+    remotePath = "/downloads/";
+    localPath = "${root}/";
+  };
   tag = {
     apinix-test = { };
     retained = { };

@@ -29,7 +29,9 @@ pkgs.testers.runNixOSTest {
     systemd.tmpfiles.rules = [
       "C /run/apinix-password 0600 root root - /etc/machine-id"
     ]
-    ++ pkgs.lib.optional (resources ? rootfolder) "d ${root} 0755 ${name} - -";
+    ++ pkgs.lib.optional (
+      resources ? rootfolder || resources ? remotepathmapping
+    ) "d ${root} 0755 ${name} - -";
     services.${name} = {
       enable = true;
       settings.auth.apiKey = key;

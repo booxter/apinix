@@ -719,6 +719,31 @@
       "template": "/api/v1/qualityprofile/schema",
       "update": true
     },
+    "remotepathmapping": {
+      "create": true,
+      "identity": [
+        "host",
+        "remotePath"
+      ],
+      "path": "/api/v1/remotepathmapping",
+      "pattern": ".+",
+      "settings": {
+        "additionalProperties": false,
+        "properties": {
+          "host": {
+            "type": "string"
+          },
+          "localPath": {
+            "type": "string"
+          },
+          "remotePath": {
+            "type": "string"
+          }
+        },
+        "type": "object"
+      },
+      "update": true
+    },
     "rootfolder": {
       "create": true,
       "identity": "path",

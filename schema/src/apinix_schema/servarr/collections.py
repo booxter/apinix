@@ -17,7 +17,7 @@ class Reference(TypedDict):
 
 
 class Collection(Section):
-    identity: str
+    identity: str | list[str]
     pattern: str
     create: bool
     update: bool
@@ -30,7 +30,7 @@ class Collection(Section):
 
 @dataclass(frozen=True)
 class Policy:
-    identity: str
+    identity: str | tuple[str, ...]
     pattern: str = ".+"
     kind: Literal["provider", "profile", "specifications"] | None = None
     after: tuple[str, ...] = ()
@@ -53,7 +53,6 @@ ACTIONS = {"command", "manualimport", "release", "search"}
 # Sonarr v3 accepts writes but always returns a fixed deprecated profile.
 DEPRECATED = {"languageprofile"}
 PENDING = {
-    "remotepathmapping",
     "exclusions",
     "importlistexclusion",
     "delayprofile",
@@ -61,6 +60,7 @@ PENDING = {
 
 
 COLLECTIONS = {
+    "remotepathmapping": Policy(("host", "remotePath")),
     "releaseprofile": Policy("name"),
     "autotagging": Policy("name", kind="specifications"),
     "customfilter": Policy("label"),
@@ -133,8 +133,10 @@ def collections(api: OpenAPI, version: int) -> dict[str, Collection]:
         if name == "releaseprofile" and "name" not in (route.model.properties or {}):
             continue
         identity = policy.identity
-        if identity.split(".")[0] not in (route.model.properties or {}):
-            raise ValueError(f"{path}: missing identity {identity}")
+        keys = (identity,) if isinstance(identity, str) else identity
+        for field in keys:
+            if field.split(".")[0] not in (route.model.properties or {}):
+                raise ValueError(f"{path}: missing identity {field}")
 
         fields = writable_fields(api, route.write)
         if name == "releaseprofile":
@@ -142,14 +144,16 @@ def collections(api: OpenAPI, version: int) -> dict[str, Collection]:
             for key in ("required", "ignored"):
                 if fields.get(key) == {}:
                     fields[key] = {"type": "array", "items": {"type": "string"}}
-        if route.create and fields.get(identity, {}).get("type") != "string":
-            raise ValueError(f"{path}: missing string identity {identity}")
-        for key in ("id", identity, *policy.exclude):
+        if isinstance(identity, str):
+            if route.create and fields.get(identity, {}).get("type") != "string":
+                raise ValueError(f"{path}: missing string identity {identity}")
+            fields.pop(identity, None)
+        for key in ("id", *policy.exclude):
             fields.pop(key, None)
 
         resource = Collection(
             path=path,
-            identity=identity,
+            identity=identity if isinstance(identity, str) else list(identity),
             pattern=policy.pattern,
             create=route.create,
             update=route.update,

@@ -23,12 +23,17 @@ def rows(resource):
 
 
 def entry(resource, key):
-    def identity(row):
-        for part in fixture["identities"][resource].split("."):
-            row = row[part]
-        return row
+    identity = fixture["identities"][resource]
 
-    (match,) = [row for row in rows(resource) if identity(row) == key]
+    def matches(row):
+        if isinstance(identity, list):
+            expected = resources[resource][key]
+            return all(row[field] == expected[field] for field in identity)
+        for part in identity.split("."):
+            row = row[part]
+        return row == key
+
+    (match,) = [row for row in rows(resource) if matches(row)]
     return match
 
 
@@ -145,7 +150,12 @@ if "autotagging" in resources:
         assert condition["implementation"] == "MonitoredSpecification"
 
 with subtest("managed collection fields match the declaration"):
-    for resource in ("appprofile", "customfilter", "releaseprofile"):
+    for resource in (
+        "appprofile",
+        "customfilter",
+        "releaseprofile",
+        "remotepathmapping",
+    ):
         for key, expected in resources.get(resource, {}).items():
             actual = entry(resource, key)
             check_references(resource, actual, expected)
