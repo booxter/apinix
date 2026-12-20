@@ -27,7 +27,7 @@ class Reference:
 class Collection:
     name: str
     path: str
-    identity: str
+    identity: str | list[str]
     entries: dict[str, Settings]
     create: bool
     update: bool
@@ -83,7 +83,12 @@ def load_reference(value: object) -> Reference:
 def load_collection(name: str, definition: Settings, value: object) -> Collection:
     identity = definition.get("identity")
     pattern = definition.get("pattern")
-    if not isinstance(identity, str) or not isinstance(pattern, str):
+    if isinstance(identity, list):
+        if not identity or not all(isinstance(field, str) for field in identity):
+            raise TypeError(f"{name}: invalid identity fields")
+    elif not isinstance(identity, str):
+        raise TypeError(f"{name}: missing collection identity")
+    if not isinstance(pattern, str):
         raise TypeError(f"{name}: missing collection identity or pattern")
 
     entries = {}

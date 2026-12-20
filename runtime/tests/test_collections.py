@@ -28,6 +28,8 @@ class Directory:
         *,
         verify: bool,
     ) -> Settings:
+        if isinstance(self.model.identity, list):
+            return desired
         return {"slug": key} | desired
 
     def write(self, identifier: Identifier | None, body: Settings) -> None:
@@ -35,11 +37,17 @@ class Directory:
         self.records[uid] = body | {"uid": uid}
 
 
-def directory(name: str, entries: Settings, **references: Settings) -> Directory:
+def directory(
+    name: str,
+    entries: Settings,
+    *,
+    identity: str | list[str] = "slug",
+    **references: Settings,
+) -> Directory:
     model = load_collection(
         name,
         {
-            "identity": "slug",
+            "identity": identity,
             "pattern": ".+",
             "path": f"/{name}",
             "create": True,
@@ -88,3 +96,36 @@ def test_unknown_reference_blocks_the_whole_plan() -> None:
         plan_collections([teams, people])
     assert not people.records
     assert not teams.records
+
+
+def test_match_multiple_fields_without_sending_the_local_key() -> None:
+    link = directory(
+        "links",
+        {"local": {"site": "a", "port": 2, "active": True}},
+        identity=["site", "port"],
+    )
+    link.records["other"] = {"uid": "other", "site": "a", "port": 1}
+    for plan in plan_collections([link]):
+        plan.apply()
+    assert link.records["uid-1"] == {
+        "uid": "uid-1",
+        "site": "a",
+        "port": 2,
+        "active": True,
+    }
+    assert not plan_collections([link])[0].changes
+
+    link.records["duplicate"] = link.records["uid-1"] | {"uid": "duplicate"}
+    with pytest.raises(ValueError, match="ambiguous"):
+        plan_collections([link])
+
+
+def test_incomplete_or_duplicate_identity_fails_before_writes() -> None:
+    for entries in (
+        {"one": {"port": 2}},
+        {"one": {"site": "a", "port": 2}, "two": {"site": "a", "port": 2}},
+    ):
+        link = directory("links", dict(entries), identity=["site", "port"])
+        with pytest.raises(ValueError, match="identity"):
+            plan_collections([link])
+        assert not link.records

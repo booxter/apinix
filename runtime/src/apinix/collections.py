@@ -6,7 +6,7 @@ from typing import Protocol
 from .client import MissingResource, retry_read
 from .manifest import Collection
 from .reconcile import Settings, differences
-from .records import indexed
+from .records import indexed, rows
 
 type Identifier = int | str
 
@@ -85,8 +85,34 @@ class Change:
     identifier: Identifier | None
 
 
-def snapshot(resource: CollectionResource) -> dict[str, Settings]:
-    return indexed(resource.read(), resource.model.identity)
+def snapshot(resource: CollectionResource, lookup: Lookup) -> dict[str, Settings]:
+    model = resource.model
+    records = resource.read()
+    if isinstance(model.identity, str):
+        return indexed(records, model.identity)
+
+    # For unnamed rows the declaration key is local. Only explicit identity
+    # fields participate in matching, including references resolved to IDs.
+    fields = model.identity
+    available = rows(records, model.name)
+    result = {}
+    seen: list[Settings] = []
+    for key, entry in model.entries.items():
+        desired = resolve_references(model, entry, lookup)
+        if not all(field in desired for field in fields):
+            raise ValueError(
+                f"{model.name}.{key}: required identity fields: {', '.join(fields)}"
+            )
+        identity = {field: desired[field] for field in fields}
+        if identity in seen:
+            raise ValueError(f"{model.name}.{key}: duplicate identity")
+        seen.append(identity)
+        matches = [row for row in available if not differences(row, identity)]
+        if len(matches) > 1:
+            raise ValueError(f"{model.name}.{key}: ambiguous identity")
+        if matches:
+            result[key] = matches[0]
+    return result
 
 
 @dataclass
@@ -112,7 +138,7 @@ class Plan:
             fields = self.prepare(change.key, row, self.catalog.lookup)
             self.resource.write(change.identifier, (row or {}) | fields)
 
-        actual = retry_read(lambda: snapshot(self.resource))
+        actual = retry_read(lambda: snapshot(self.resource, self.catalog.lookup))
         self.catalog.rows[model.name] = actual
         for key in model.entries:
             label = f"{model.name}.{key}"
@@ -147,12 +173,15 @@ def plan_collection(resource: CollectionResource, catalog: Catalog) -> Plan:
 
 def plan_collections(resources: Iterable[CollectionResource]) -> list[Plan]:
     models = {resource.model.name: resource for resource in resources}
-    catalog = Catalog(
-        models, {name: snapshot(resource) for name, resource in models.items()}
-    )
+    catalog = Catalog(models, {})
     dependencies = {
         name: resource.model.dependencies | (resource.model.after & models.keys())
         for name, resource in models.items()
     }
     order = TopologicalSorter(dependencies).static_order()
-    return [plan_collection(models[name], catalog) for name in order]
+    plans = []
+    for name in order:
+        resource = models[name]
+        catalog.rows[name] = snapshot(resource, catalog.preview)
+        plans.append(plan_collection(resource, catalog))
+    return plans

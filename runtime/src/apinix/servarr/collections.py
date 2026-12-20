@@ -79,4 +79,6 @@ class ServarrCollection:
         if current is not None:
             return fields
 
-        return base | {self.model.identity: key} | fields
+        if isinstance(self.model.identity, str):
+            base[self.model.identity] = key
+        return base | fields
