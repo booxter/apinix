@@ -8,9 +8,18 @@
 }:
 let
   familyChecks = pkgs.lib.concatMapAttrs (_: family: family.checks { inherit pkgs module; }) services;
-  checkSchema = schema: ''
-    diff -ru ${../. + "/${schema.directory}"} ${schema.package}
-  '';
+  checkSchema =
+    schema:
+    let
+      # A distinct derivation forces a second discovery with fresh application state.
+      repeat = schema.package.overrideAttrs (old: {
+        name = "${old.name}-repeat";
+      });
+    in
+    ''
+      diff -ru ${../. + "/${schema.directory}"} ${schema.package}
+      diff -ru ${schema.package} ${repeat}
+    '';
 in
 {
   inherit lint;
