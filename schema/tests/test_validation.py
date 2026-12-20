@@ -1,0 +1,44 @@
+import pytest
+from openapi_pydantic.v3.v3_0 import OpenAPI
+
+from apinix_schema.model import Collection, Write
+from apinix_schema.validation import validate
+
+
+def test_invalid_operations() -> None:
+    response = {"responses": {"204": {"description": "OK"}}}
+    api = OpenAPI.model_validate(
+        {
+            "openapi": "3.0.4",
+            "info": {"title": "Test", "version": "1"},
+            "paths": {"/rows": {"post": response, "get": response}},
+        }
+    )
+    write: Write = {"method": "POST", "path": "/rows"}
+    rows: Collection = {
+        "path": "/rows",
+        "write": write,
+        "identity": "name",
+        "pattern": ".+",
+        "settings": {},
+        "create": False,
+        "update": True,
+    }
+    validate(api, {}, {"rows": rows})
+    with pytest.raises(ValueError, match="unknown parameters"):
+        write["query"] = {"typo": "name"}
+        validate(api, {}, {"rows": rows})
+    del write["query"]
+    rows["keyQuery"] = "unbound"
+    with pytest.raises(ValueError, match="unknown parameters"):
+        validate(api, {}, {"rows": rows})
+    del rows["keyQuery"]
+    rows["requires"] = {"key": "missing"}
+    with pytest.raises(ValueError, match="unknown reference targets"):
+        validate(api, {}, {"rows": rows})
+    write["method"] = "PUT"
+    with pytest.raises(ValueError, match="Missing PUT"):
+        validate(api, {}, {"rows": rows})
+    write["path"] = "/missing"
+    with pytest.raises(ValueError, match="Missing route"):
+        validate(api, {}, {"rows": rows})

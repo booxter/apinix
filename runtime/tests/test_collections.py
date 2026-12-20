@@ -140,8 +140,8 @@ def test_nested_references_follow_new_and_existing_entries() -> None:
     people = directory("people", {"amy": {}})
     people.records["external"] = {"slug": "sam", "uid": "external"}
     rules = {
-        key: {"implementation": "Owner", "fields": {"value": value}}
-        for key, value in [("primary", "amy"), ("backup", "sam"), ("numeric", 4)]
+        key: {"kind": "Owner", "parameters": {"value": value}}
+        for key, value in [("primary.name", "amy"), ("backup", "sam"), ("numeric", 4)]
     }
     model = load_collection(
         "teams",
@@ -153,8 +153,8 @@ def test_nested_references_follow_new_and_existing_entries() -> None:
             "create": True,
             "variant": {
                 "group": "rules",
-                "discriminator": "implementation",
-                "fields": "fields",
+                "discriminator": "kind",
+                "fields": "parameters",
             },
             "implementations": {"Owner": {"value": {"reference": "people"}}},
         },
@@ -167,9 +167,9 @@ def test_nested_references_follow_new_and_existing_entries() -> None:
         plan.apply()
     actual = teams.records["uid-0"]["rules"]
     assert isinstance(actual, dict)
-    assert actual["primary"]["fields"]["value"] == "uid-1"
-    assert actual["backup"]["fields"]["value"] == "external"
-    assert actual["numeric"]["fields"]["value"] == 4
+    assert actual["primary.name"]["parameters"]["value"] == "uid-1"
+    assert actual["backup"]["parameters"]["value"] == "external"
+    assert actual["numeric"]["parameters"]["value"] == 4
     assert not any(plan.changes for plan in plan_collections([teams, people]))
 
 
