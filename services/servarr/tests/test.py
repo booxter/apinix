@@ -138,7 +138,7 @@ with subtest("providers match their live implementation templates"):
             assert values[field] == value, (resource, field)
 
 with subtest("managed collection fields match the declaration"):
-    for resource in ("appprofile",):
+    for resource in ("appprofile", "customfilter"):
         for key, expected in resources.get(resource, {}).items():
             actual = entry(resource, key)
             check_references(resource, actual, expected)

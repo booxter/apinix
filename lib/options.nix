@@ -11,7 +11,9 @@ let
       lib.types.ints.s32
     else if field.type == "object" && field ? properties then
       lib.types.submodule { options = lib.mapAttrs option field.properties; }
-    else if field.type == "object" && field.additionalProperties == true then
+    else if
+      field.type == "object" && (field.additionalProperties == true || field.additionalProperties == { })
+    then
       lib.types.attrsOf lib.types.anything
     else if field.type == "object" then
       lib.types.attrsOf (fieldType field.additionalProperties)

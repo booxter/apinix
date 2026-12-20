@@ -90,6 +90,29 @@
       },
       "update": true
     },
+    "customfilter": {
+      "create": true,
+      "identity": "label",
+      "path": "/api/v1/customfilter",
+      "pattern": ".+",
+      "settings": {
+        "additionalProperties": false,
+        "properties": {
+          "filters": {
+            "items": {
+              "additionalProperties": {},
+              "type": "object"
+            },
+            "type": "array"
+          },
+          "type": {
+            "type": "string"
+          }
+        },
+        "type": "object"
+      },
+      "update": true
+    },
     "downloadclient": {
       "create": true,
       "identity": "name",

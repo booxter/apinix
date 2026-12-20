@@ -9,7 +9,7 @@ let
   values = import ../../../lib/tests/values.nix;
   sample =
     field:
-    if field == true then
+    if field == true || field == { } then
       "sample"
     else if field.type == "array" then
       [ (sample field.items) ]

@@ -16,6 +16,16 @@ let
   cutoff = application.cutoff or quality;
 in
 builtins.intersectAttrs schema.resources {
+  customfilter.Apinix = {
+    type = "history";
+    filters = [
+      {
+        key = "sourceTitle";
+        type = "contains";
+        value = "Apinix";
+      }
+    ];
+  };
   appprofile.Apinix = {
     enableRss = true;
     enableAutomaticSearch = true;

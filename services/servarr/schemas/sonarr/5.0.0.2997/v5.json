@@ -99,6 +99,29 @@
       "template": "/api/v5/connection/schema",
       "update": true
     },
+    "customfilter": {
+      "create": true,
+      "identity": "label",
+      "path": "/api/v5/customfilter",
+      "pattern": ".+",
+      "settings": {
+        "additionalProperties": false,
+        "properties": {
+          "filters": {
+            "items": {
+              "additionalProperties": {},
+              "type": "object"
+            },
+            "type": "array"
+          },
+          "type": {
+            "type": "string"
+          }
+        },
+        "type": "object"
+      },
+      "update": true
+    },
     "customformat": {
       "create": true,
       "identity": "name",
