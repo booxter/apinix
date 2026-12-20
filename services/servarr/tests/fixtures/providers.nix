@@ -1,6 +1,7 @@
 {
   lib,
   name,
+  application,
   schema,
   root,
 }:
@@ -22,7 +23,7 @@ let
       fields = {
         nzbFolder = "/tmp/nzb";
       }
-      // lib.optionalAttrs (name != "prowlarr") {
+      // lib.optionalAttrs (application.watchFolder or true) {
         watchFolder = "/tmp/watch";
       };
     };
@@ -60,12 +61,8 @@ let
       qualityProfile = "Apinix";
     }
     // (
-      if name == "radarr" then
-        {
-          implementation = "StevenLuImport";
-          enabled = false;
-          fields.link = url;
-        }
+      if application ? importList then
+        application.importList url
       else
         {
           implementation = "CustomImport";

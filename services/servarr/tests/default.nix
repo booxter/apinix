@@ -6,52 +6,16 @@ let
   key = "apinix-${name}-test-key";
   port = 8787;
 
-  sections = import ./fixtures.nix { inherit (pkgs) lib; } name schema;
   root = "/srv/apinix";
-  quality = if name == "lidarr" then "MP3-320" else "Bluray-720p";
-  choice = name: [
-    {
-      inherit name;
-      allowed = true;
-    }
-  ];
-  cutoff = if name == "lidarr" then "Lossless" else quality;
-  providers = import ./providers.nix {
+  applications = import ./fixtures/applications.nix;
+  fixtures = {
     inherit (pkgs) lib;
-    inherit name schema root;
+    inherit name schema;
+    application = applications.${name} or { };
   };
-  resources =
-    providers
-    // {
-      tag = {
-        apinix-test = { };
-        retained = { };
-      };
-    }
-    // pkgs.lib.optionalAttrs (schema.resources ? rootfolder) {
-      qualitydefinition.${quality}.title = "Apinix";
-      customformat.Preferred.specifications.Title = {
-        implementation = "ReleaseTitleSpecification";
-        fields.value = "apinix";
-      };
-      qualityprofile.Apinix = {
-        scores.Preferred = 42;
-        inherit cutoff;
-        items = choice cutoff;
-      };
-      rootfolder.${root} = pkgs.lib.optionalAttrs schema.resources.rootfolder.update {
-        name = "Music";
-        defaultMetadataProfile = "Apinix";
-        defaultQualityProfile = "Apinix";
-      };
-    }
-    // pkgs.lib.optionalAttrs (schema.resources ? metadataprofile) {
-      metadataprofile.Apinix = {
-        primaryAlbumTypes = choice "Album";
-        secondaryAlbumTypes = choice "Studio";
-        releaseStatuses = choice "Official";
-      };
-    };
+  sections = import ./fixtures/settings.nix fixtures;
+  providers = import ./fixtures/providers.nix (fixtures // { inherit root; });
+  resources = providers // import ./fixtures/resources.nix (fixtures // { inherit root; });
 in
 assert builtins.attrNames resources == builtins.attrNames schema.resources;
 pkgs.testers.runNixOSTest {
