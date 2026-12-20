@@ -6,6 +6,7 @@ from pathlib import Path
 from jsonschema import Draft7Validator
 
 from .credentials import resolve_secrets
+from .operations import Write, api_path, bindings
 from .reconcile import Settings
 from .records import mapping
 
@@ -15,7 +16,8 @@ class Section:
     name: str
     path: str
     desired: Settings
-    write_path: str | None = None
+    write: Write
+    lists: dict[str, str]
 
 
 @dataclass(frozen=True)
@@ -27,8 +29,7 @@ class Reference:
 
 @dataclass(frozen=True)
 class FieldReference:
-    group: str
-    member: str
+    parents: tuple[str, ...]
     field: str
     resource: str
     name: str
@@ -55,6 +56,15 @@ class Collection:
     requires: dict[str, str]
     after: set[str]
     kind: str | None
+    settings: Settings
+    identifier: str
+    insert: Write | None
+    write: Write | None
+    parts: dict[str, Write]
+    envelope: str | None
+    key_query: str | None
+    identity_only: bool
+    paged: bool
 
     @property
     def dependencies(self) -> set[str]:
@@ -73,13 +83,6 @@ class Collection:
 class Manifest:
     sections: list[Section]
     collections: list[Collection]
-
-
-def api_path(definition: Settings, name: str, key: str = "path") -> str:
-    path = definition.get(key)
-    if not isinstance(path, str) or not path.startswith("/") or path.startswith("//"):
-        raise ValueError(f"{name}: expected an API path relative to the endpoint")
-    return path
 
 
 def validate(settings: object, desired: object, name: str) -> Settings:
@@ -108,22 +111,23 @@ def nested_references(
 ) -> dict[str, list[FieldReference]]:
     """Only declared names create dependencies. Numeric IDs pass through."""
     result: dict[str, list[FieldReference]] = {}
-    group = definition.get("implementationGroup")
+    variant = mapping(definition.get("variant", {}), "variant")
+    group = variant.get("group")
     if not isinstance(group, str):
         return result
 
+    selector = str(variant["discriminator"])
+    fields = str(variant["fields"])
     templates = mapping(definition["implementations"], "implementations")
     for key, entry in entries.items():
         for member, raw in mapping(entry.get(group, {}), group).items():
             item = mapping(raw, member)
-            template = mapping(
-                templates.get(str(item.get("implementation")), {}), member
-            )
-            for field, value in mapping(item.get("fields", {}), member).items():
+            template = mapping(templates.get(str(item.get(selector)), {}), member)
+            for field, value in mapping(item.get(fields, {}), member).items():
                 target = mapping(template.get(field, {}), field).get("reference")
                 if isinstance(target, str) and isinstance(value, str):
                     result.setdefault(key, []).append(
-                        FieldReference(group, member, field, target, value)
+                        FieldReference((group, member, fields), field, target, value)
                     )
     return result
 
@@ -177,6 +181,18 @@ def load_collection(name: str, definition: Settings, value: object) -> Collectio
         requires=requires,
         after=set(after),
         kind=kind,
+        settings=mapping(definition["settings"], name),
+        identifier=str(definition.get("identifier", identity)),
+        insert=Write.load(definition["insert"]) if "insert" in definition else None,
+        write=Write.load(definition["write"]) if "write" in definition else None,
+        parts={
+            field: Write.load(spec)
+            for field, spec in mapping(definition.get("parts", {}), name).items()
+        },
+        envelope=str(definition["envelope"]) if "envelope" in definition else None,
+        key_query=str(definition["keyQuery"]) if "keyQuery" in definition else None,
+        identity_only=definition.get("identityOnly") is True,
+        paged=definition.get("paged") is True,
     )
 
 
@@ -194,13 +210,14 @@ def load_manifest(schema: Path, manifest: Path) -> Manifest:
         desired = validate(definition.get("settings"), value, name)
         if desired:
             desired = resolve_secrets(mapping(definition["settings"], name), desired)
-            write_path = (
-                api_path(definition, name, "writePath")
-                if "writePath" in definition
-                else None
-            )
             sections.append(
-                Section(name, api_path(definition, name), desired, write_path)
+                Section(
+                    name,
+                    api_path(definition, name),
+                    desired,
+                    Write.load(definition.get("write")),
+                    bindings(definition.get("lists", {})),
+                )
             )
 
     resources = mapping(model.get("resources", {}), "resources")

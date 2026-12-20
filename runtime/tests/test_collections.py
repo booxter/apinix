@@ -151,7 +151,11 @@ def test_nested_references_follow_new_and_existing_entries() -> None:
             "path": "/teams",
             "settings": {"type": "object"},
             "create": True,
-            "implementationGroup": "rules",
+            "variant": {
+                "group": "rules",
+                "discriminator": "implementation",
+                "fields": "fields",
+            },
             "implementations": {"Owner": {"value": {"reference": "people"}}},
         },
         {"ops": {"rules": rules}},
