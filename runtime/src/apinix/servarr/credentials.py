@@ -1,11 +1,10 @@
-import hashlib
 import hmac
 import json
-import os
 from dataclasses import dataclass, field
 from pathlib import Path
 from tempfile import NamedTemporaryFile
 
+from ..credentials import read_secret
 from ..records import mapping
 
 
@@ -31,16 +30,7 @@ class Credentials:
                 raise ValueError(
                     "Provider credentials need an absolute path and a state file"
                 )
-            directory = os.environ.get("CREDENTIALS_DIRECTORY")
-            path = (
-                Path(directory) / hashlib.sha256(source.encode()).hexdigest()
-                if directory
-                else Path(source)
-            )
-            value = path.read_text().rstrip("\r\n")
-            if not value:
-                raise ValueError("Empty provider credential")
-            self.values[source] = value
+            self.values[source] = read_secret(source)
         return self.values[source]
 
     def changed(self, resource: str, identifier: object, name: str, value: str) -> bool:
