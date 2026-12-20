@@ -29,6 +29,8 @@ module.exports = function registry(ts, program, checker) {
   }
 
   return {
+    dateFormats: declaration('backend/config/constants.ts', 'DATE_TIME_FORMATS'),
+    integrations: declaration('backend/services/appSettings.ts', 'INTEGRATION_KEYS'),
     sensitive: declaration('backend/config/encryption.ts', 'SENSITIVE_PATHS'),
     clients: declaration('backend/services/download/downloadClientSettings.ts', 'definitions'),
     tiers: declaration('lib/qualityTiers.ts', 'QUALITY_TIERS'),
