@@ -1,0 +1,573 @@
+{
+  "sensitive": [
+    [
+      "general",
+      "authPassword"
+    ],
+    [
+      "slskd",
+      "apiKey"
+    ],
+    [
+      "prowlarr",
+      "apiKey"
+    ],
+    [
+      "nzbget",
+      "password"
+    ],
+    [
+      "tidarr",
+      "apiKey"
+    ],
+    [
+      "qbittorrent",
+      "password"
+    ],
+    [
+      "google",
+      "clientSecret"
+    ]
+  ],
+  "clients": {
+    "slskd": {
+      "key": "slskd",
+      "label": "slskd",
+      "subtitle": "Soulseek",
+      "enabledDefault": false,
+      "testRequiresEnabled": false,
+      "fields": [
+        {
+          "key": "enabled",
+          "label": "Enable slskd",
+          "type": "toggle"
+        },
+        {
+          "key": "url",
+          "label": "Server URL",
+          "type": "url",
+          "required": true,
+          "section": "Connection",
+          "placeholder": "http://localhost:5030"
+        },
+        {
+          "key": "apiKey",
+          "label": "API key",
+          "type": "password",
+          "secret": true,
+          "section": "Connection",
+          "hint": "Leave blank if slskd authentication is disabled."
+        },
+        {
+          "key": "priority",
+          "label": "Track priority",
+          "type": "number",
+          "min": 1,
+          "max": 1000,
+          "advanced": true
+        },
+        {
+          "key": "albumPriority",
+          "label": "Album priority",
+          "type": "number",
+          "min": 1,
+          "max": 1000,
+          "advanced": true,
+          "hint": "Empty uses track priority."
+        }
+      ],
+      "defaults": {
+        "enabled": false,
+        "url": "",
+        "apiKey": "",
+        "priority": 10
+      },
+      "validation": {
+        "required": [
+          "url"
+        ],
+        "url": [
+          "url"
+        ]
+      },
+      "testConnection": true
+    },
+    "ytdlp": {
+      "key": "ytdlp",
+      "label": "yt-dlp",
+      "subtitle": "YouTube / web",
+      "enabledDefault": true,
+      "healthKey": "ytdlpConfigured",
+      "testRequiresEnabled": false,
+      "fields": [
+        {
+          "key": "enabled",
+          "label": "Enable yt-dlp",
+          "type": "toggle"
+        },
+        {
+          "key": "priority",
+          "label": "Source priority",
+          "type": "number",
+          "min": 1,
+          "max": 1000,
+          "advanced": true
+        },
+        {
+          "key": "stagingPath",
+          "label": "Staging path",
+          "type": "path",
+          "section": "Downloads",
+          "hint": "Temporary downloads stay here until imported."
+        },
+        {
+          "key": "cookiesPath",
+          "label": "Cookies file",
+          "type": "text",
+          "section": "Downloads",
+          "placeholder": "/config/cookies.txt",
+          "hint": "A cookies.txt for YouTube when it asks to confirm you are not a bot."
+        }
+      ],
+      "defaults": {
+        "enabled": true,
+        "priority": 50,
+        "stagingPath": "",
+        "cookiesPath": ""
+      },
+      "validation": {
+        "required": [],
+        "url": []
+      },
+      "testConnection": true
+    },
+    "nzbget": {
+      "key": "nzbget",
+      "label": "NZBGet",
+      "subtitle": "Usenet",
+      "enabledDefault": false,
+      "testRequiresEnabled": true,
+      "fields": [
+        {
+          "key": "enabled",
+          "label": "Enable NZBGet",
+          "type": "toggle"
+        },
+        {
+          "key": "url",
+          "label": "Server URL",
+          "type": "url",
+          "required": true,
+          "section": "Connection",
+          "placeholder": "http://localhost:6789"
+        },
+        {
+          "key": "username",
+          "label": "Username",
+          "type": "text",
+          "section": "Connection"
+        },
+        {
+          "key": "password",
+          "label": "Password",
+          "type": "password",
+          "secret": true,
+          "section": "Connection"
+        },
+        {
+          "key": "category",
+          "label": "Category",
+          "type": "text",
+          "section": "Downloads"
+        },
+        {
+          "key": "priority",
+          "label": "Track priority",
+          "type": "number",
+          "min": 1,
+          "max": 1000,
+          "advanced": true
+        },
+        {
+          "key": "albumPriority",
+          "label": "Album priority",
+          "type": "number",
+          "min": 1,
+          "max": 1000,
+          "advanced": true,
+          "hint": "Empty uses track priority."
+        },
+        {
+          "key": "completedPath",
+          "label": "Completed download path",
+          "type": "text",
+          "section": "Advanced",
+          "advanced": true,
+          "placeholder": "/downloads/completed"
+        }
+      ],
+      "defaults": {
+        "enabled": false,
+        "url": "",
+        "username": "",
+        "password": "",
+        "category": "aurral",
+        "priority": 20,
+        "completedPath": ""
+      },
+      "validation": {
+        "required": [
+          "url"
+        ],
+        "url": [
+          "url"
+        ]
+      },
+      "testConnection": true
+    },
+    "sabnzbd": {
+      "key": "sabnzbd",
+      "label": "SABnzbd",
+      "subtitle": "Usenet",
+      "enabledDefault": false,
+      "testRequiresEnabled": true,
+      "fields": [
+        {
+          "key": "enabled",
+          "label": "Enable SABnzbd",
+          "type": "toggle"
+        },
+        {
+          "key": "url",
+          "label": "Server URL",
+          "type": "url",
+          "required": true,
+          "section": "Connection",
+          "placeholder": "http://localhost:8080"
+        },
+        {
+          "key": "apiKey",
+          "label": "API key",
+          "type": "password",
+          "required": true,
+          "secret": true,
+          "section": "Connection"
+        },
+        {
+          "key": "category",
+          "label": "Category",
+          "type": "text",
+          "section": "Downloads"
+        },
+        {
+          "key": "priority",
+          "label": "Track priority",
+          "type": "number",
+          "min": 1,
+          "max": 1000,
+          "advanced": true
+        },
+        {
+          "key": "albumPriority",
+          "label": "Album priority",
+          "type": "number",
+          "min": 1,
+          "max": 1000,
+          "advanced": true,
+          "hint": "Empty uses track priority."
+        }
+      ],
+      "defaults": {
+        "enabled": false,
+        "url": "",
+        "apiKey": "",
+        "category": "aurral",
+        "priority": 20
+      },
+      "validation": {
+        "required": [
+          "url",
+          "apiKey"
+        ],
+        "url": [
+          "url"
+        ]
+      },
+      "testConnection": true
+    },
+    "tidarr": {
+      "key": "tidarr",
+      "label": "Tidarr",
+      "subtitle": "Tidal",
+      "enabledDefault": false,
+      "testRequiresEnabled": true,
+      "fields": [
+        {
+          "key": "enabled",
+          "label": "Enable Tidarr",
+          "type": "toggle"
+        },
+        {
+          "key": "url",
+          "label": "Server URL",
+          "type": "url",
+          "required": true,
+          "section": "Connection",
+          "placeholder": "http://localhost:8484"
+        },
+        {
+          "key": "apiKey",
+          "label": "API key",
+          "type": "password",
+          "required": true,
+          "secret": true,
+          "section": "Connection"
+        },
+        {
+          "key": "priority",
+          "label": "Track priority",
+          "type": "number",
+          "min": 1,
+          "max": 1000,
+          "advanced": true
+        },
+        {
+          "key": "albumPriority",
+          "label": "Album priority",
+          "type": "number",
+          "min": 1,
+          "max": 1000,
+          "advanced": true,
+          "hint": "Empty uses track priority."
+        }
+      ],
+      "defaults": {
+        "enabled": false,
+        "url": "",
+        "apiKey": "",
+        "priority": 20
+      },
+      "validation": {
+        "required": [
+          "url",
+          "apiKey"
+        ],
+        "url": [
+          "url"
+        ]
+      },
+      "testConnection": true
+    },
+    "deemix": {
+      "key": "deemix",
+      "label": "deemix",
+      "subtitle": "Deezer",
+      "enabledDefault": false,
+      "healthKey": "deemixConfigured",
+      "testRequiresEnabled": true,
+      "fields": [
+        {
+          "key": "enabled",
+          "label": "Enable deemix",
+          "type": "toggle"
+        },
+        {
+          "key": "url",
+          "label": "Server URL",
+          "type": "url",
+          "required": true,
+          "section": "Connection",
+          "placeholder": "http://localhost:6595",
+          "hint": "Sign in to deemix with your ARL first."
+        },
+        {
+          "key": "bitrate",
+          "label": "Bitrate",
+          "type": "select",
+          "section": "Downloads",
+          "options": [
+            {
+              "value": "9",
+              "label": "FLAC"
+            },
+            {
+              "value": "3",
+              "label": "MP3 320"
+            },
+            {
+              "value": "1",
+              "label": "MP3 128"
+            }
+          ]
+        },
+        {
+          "key": "priority",
+          "label": "Track priority",
+          "type": "number",
+          "min": 1,
+          "max": 1000,
+          "advanced": true
+        },
+        {
+          "key": "albumPriority",
+          "label": "Album priority",
+          "type": "number",
+          "min": 1,
+          "max": 1000,
+          "advanced": true,
+          "hint": "Empty uses track priority."
+        }
+      ],
+      "defaults": {
+        "enabled": false,
+        "url": "",
+        "bitrate": 9,
+        "priority": 15
+      },
+      "validation": {
+        "required": [
+          "url"
+        ],
+        "url": [
+          "url"
+        ]
+      },
+      "testConnection": true
+    },
+    "qbittorrent": {
+      "key": "qbittorrent",
+      "label": "qBittorrent",
+      "subtitle": "Torrents",
+      "enabledDefault": false,
+      "testRequiresEnabled": true,
+      "fields": [
+        {
+          "key": "enabled",
+          "label": "Enable qBittorrent",
+          "type": "toggle"
+        },
+        {
+          "key": "url",
+          "label": "Server URL",
+          "type": "url",
+          "required": true,
+          "section": "Connection",
+          "placeholder": "http://localhost:8080"
+        },
+        {
+          "key": "username",
+          "label": "Username",
+          "type": "text",
+          "section": "Connection"
+        },
+        {
+          "key": "password",
+          "label": "Password",
+          "type": "password",
+          "secret": true,
+          "section": "Connection"
+        },
+        {
+          "key": "category",
+          "label": "Category",
+          "type": "text",
+          "section": "Downloads"
+        },
+        {
+          "key": "priority",
+          "label": "Track priority",
+          "type": "number",
+          "min": 1,
+          "max": 1000,
+          "advanced": true
+        },
+        {
+          "key": "albumPriority",
+          "label": "Album priority",
+          "type": "number",
+          "min": 1,
+          "max": 1000,
+          "advanced": true,
+          "hint": "Empty uses track priority."
+        }
+      ],
+      "defaults": {
+        "enabled": false,
+        "url": "",
+        "username": "",
+        "password": "",
+        "category": "aurral",
+        "priority": 30
+      },
+      "validation": {
+        "required": [
+          "url"
+        ],
+        "url": [
+          "url"
+        ]
+      },
+      "testConnection": true
+    }
+  },
+  "tiers": [
+    {
+      "id": "flac-hires",
+      "label": "FLAC hi-res",
+      "family": "flac"
+    },
+    {
+      "id": "flac-standard",
+      "label": "FLAC standard",
+      "family": "flac"
+    },
+    {
+      "id": "mp3-320",
+      "label": "MP3 320",
+      "family": "mp3",
+      "bitrate": 320
+    },
+    {
+      "id": "m4a-320",
+      "label": "AAC 320",
+      "family": "m4a",
+      "bitrate": 320
+    },
+    {
+      "id": "mp3-256",
+      "label": "MP3 256",
+      "family": "mp3",
+      "bitrate": 256
+    },
+    {
+      "id": "m4a-256",
+      "label": "AAC 256",
+      "family": "m4a",
+      "bitrate": 256
+    },
+    {
+      "id": "mp3-192",
+      "label": "MP3 192",
+      "family": "mp3",
+      "bitrate": 192
+    },
+    {
+      "id": "m4a-192",
+      "label": "AAC 192",
+      "family": "m4a",
+      "bitrate": 192
+    },
+    {
+      "id": "mp3-128",
+      "label": "MP3 128",
+      "family": "mp3",
+      "bitrate": 128
+    },
+    {
+      "id": "m4a-128",
+      "label": "AAC 128",
+      "family": "m4a",
+      "bitrate": 128
+    }
+  ]
+}
