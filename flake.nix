@@ -14,10 +14,11 @@
           "aarch64-darwin"
         ] (system: f nixpkgs.legacyPackages.${system});
 
-      services = import ./services;
+      catalog = import ./services;
+      services = catalog.configured;
       module.imports = nixpkgs.lib.mapAttrsToList (_: family: family.module) services;
       dev = import ./nix/dev.nix;
-      packagesFor = import ./nix/packages.nix { inherit services module; };
+      packagesFor = import ./nix/packages.nix { inherit catalog module; };
     in
     {
       nixosModules.default = module;

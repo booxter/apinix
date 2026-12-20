@@ -8,6 +8,7 @@
 }:
 let
   familyChecks = pkgs.lib.concatMapAttrs (_: family: family.checks { inherit pkgs module; }) services;
+  configured = pkgs.lib.filterAttrs (_: schema: schema ? translate) schemas;
   checkOptions = import ../lib/tests/schema.nix { inherit (pkgs) lib; };
   checkSchema =
     schema:
@@ -53,7 +54,7 @@ in
   inherit (packages) docs;
   docs-openapi = pkgs.runCommand "check-published-openapi" { } ''
     shopt -s globstar failglob
-    ${pkgs.lib.concatStringsSep "\n" (pkgs.lib.mapAttrsToList checkPublished schemas)}
+    ${pkgs.lib.concatStringsSep "\n" (pkgs.lib.mapAttrsToList checkPublished configured)}
     touch "$out"
   '';
   docs-examples = import ./docs-examples.nix { inherit pkgs module services; };
@@ -67,7 +68,7 @@ in
   '';
 
   schema = pkgs.runCommand "check-schemas" { } ''
-    ${pkgs.lib.concatMapStringsSep "\n" checkSchema (builtins.attrValues schemas)}
+    ${pkgs.lib.concatMapStringsSep "\n" checkSchema (builtins.attrValues configured)}
     touch "$out"
   '';
 }

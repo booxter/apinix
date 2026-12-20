@@ -10,17 +10,19 @@ let
   '';
   commands =
     schema:
-    if name == "update-schemas" then
-      sync schema
-    else if name == "update-upstream" then
-      sync schema.upstream
-    else
-      # Use fresh inputs even when a new release is absent from the checkout.
-      sync schema.upstream
-      + sync {
-        inherit (schema) directory;
-        package = schema.translate schema.upstream.package;
-      };
+    pkgs.lib.optionalString (name != "update-schemas") (sync schema.upstream)
+    + pkgs.lib.optionalString (schema ? translate && name != "update-upstream") (
+      # The combined update must translate the fresh capture.
+      sync (
+        if name == "update" then
+          schema
+          // {
+            package = schema.translate schema.upstream.package;
+          }
+        else
+          schema
+      )
+    );
 in
 pkgs.writeShellApplication {
   inherit name;

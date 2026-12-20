@@ -1,4 +1,12 @@
+let
+  configured = {
+    jellyfin = import ./jellyfin;
+    servarr = import ./servarr;
+  };
+in
 {
-  jellyfin = import ./jellyfin;
-  servarr = import ./servarr;
+  inherit configured;
+  all = configured // {
+    seerr = import ./seerr;
+  };
 }

@@ -19,7 +19,7 @@ let
     schema = build { root = ./schema; };
     discovery = build { root = ./discovery; };
   };
-  families = import ../services;
+  families = (import ../services).configured;
   adapters = lib.mapAttrs (_: family: build family.python) families;
   plugins = builtins.attrValues adapters;
   packages = [ core ] ++ builtins.attrValues engines ++ plugins;
