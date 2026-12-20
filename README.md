@@ -16,7 +16,26 @@ must match the version in its schema.
 
 Schema regeneration discovers Servarr configuration sections with both
 read and update endpoints. Apinix skips sections without writable fields
-and excludes `host` because it contains credentials and connection settings.
+and excludes `host` and `general` because they contain credentials and
+connection settings.
+
+## API versions
+
+Apinix uses the schemas for the exact version of `services.<application>.package`.
+It defaults to the highest API version covered by the NixOS tests. The
+selected API determines both the available settings and the request paths.
+
+For example, Sonarr 5.0.0.2997 ships APIs v3 and v5. To keep using v3
+instead of the v5 default, set the following option in your NixOS module.
+
+```nix
+apinix.sonarr.apiVersion = 3;
+```
+
+Remove the override to follow the default. Sonarr's `settings.ui.headerColor`
+is available only on v5. Selecting an API without a matching schema fails
+evaluation. An API excluded from integration tests requires explicit
+selection and produces a warning.
 
 ## NixOS example
 
