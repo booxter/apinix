@@ -1,16 +1,19 @@
 {
+  pkgs,
+  lib,
   callPackage,
-  radarr,
   runCommand,
 }:
+name:
+{ apiVersion, section }:
 let
-  inherit ((import ./applications.nix).radarr) apiVersion section;
+  package = pkgs.${name};
   version = toString apiVersion;
+  api = "${lib.strings.toSentenceCase name}.Api.V${version}";
   extractor = callPackage ../../schema { };
-  source = "${radarr.src}/src/Radarr.Api.V${version}/openapi.json";
 in
-runCommand "radarr-settings-${radarr.version}.json" { nativeBuildInputs = [ extractor ]; } ''
-  apinix-schema ${source} \
-    --version ${radarr.version} \
+runCommand "${name}-settings-${package.version}.json" { nativeBuildInputs = [ extractor ]; } ''
+  apinix-schema ${package.src}/src/${api}/openapi.json \
+    --version ${package.version} \
     --path /api/v${version}/config/${section} > "$out"
 ''

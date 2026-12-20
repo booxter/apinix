@@ -1,15 +1,19 @@
 pkgs:
 let
-  radarr-schema = pkgs.callPackage ./services/servarr/schema.nix { };
+  inherit (pkgs) lib;
+  generate = pkgs.callPackage ./services/servarr/schema.nix { };
+  schemas = lib.mapAttrs generate (import ./services/servarr/applications.nix);
 in
-{
-  inherit radarr-schema;
+lib.mapAttrs' (name: schema: lib.nameValuePair "${name}-schema" schema) schemas
+// {
   apinix = pkgs.callPackage ./runtime { };
   update-schemas = pkgs.writeShellApplication {
     name = "update-schemas";
     runtimeInputs = [ pkgs.coreutils ];
-    text = ''
-      install -m644 ${radarr-schema} services/servarr/schemas/radarr.json
-    '';
+    text = lib.concatLines (
+      lib.mapAttrsToList (name: schema: ''
+        install -m644 ${schema} services/servarr/schemas/${name}.json
+      '') schemas
+    );
   };
 }

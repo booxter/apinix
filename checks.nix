@@ -4,6 +4,12 @@
   module,
   lint,
 }:
+let
+  applications = import ./services/servarr/applications.nix;
+  checkSchema = name: ''
+    diff -u ${./services/servarr/schemas + "/${name}.json"} ${packages."${name}-schema"}
+  '';
+in
 {
   inherit lint;
   runtime = packages.apinix;
@@ -15,8 +21,8 @@
     touch "$out"
   '';
 
-  schema = pkgs.runCommand "check-radarr-schema" { } ''
-    diff -u ${./services/servarr/schemas/radarr.json} ${packages.radarr-schema}
+  schema = pkgs.runCommand "check-servarr-schemas" { } ''
+    ${pkgs.lib.concatMapStringsSep "\n" checkSchema (builtins.attrNames applications)}
     touch "$out"
   '';
 }
