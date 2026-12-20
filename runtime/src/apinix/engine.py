@@ -21,15 +21,12 @@ class SettingsResource:
             lambda: self.client.get(self.section.path).raise_for_status()
         )
         row = mapping(response.json(), self.section.name)
-        if "{id}" in self.section.write.path and type(row.get("id")) is not int:
-            raise ValueError("Expected a settings object with a numeric ID")
+        self.section.write.settings_id(row)
         return row
 
     def write(self, settings: Settings) -> None:
-        identifier = settings.get("id")
-        self.section.write.send(
-            self.client, settings, identifier if isinstance(identifier, int) else None
-        )
+        operation = self.section.write
+        operation.send(self.client, settings, operation.settings_id(settings))
 
 
 class Service:

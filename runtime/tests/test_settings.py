@@ -10,7 +10,7 @@ from apinix.resources import read_collection
 
 
 def settings(client: httpx.Client) -> SettingsResource:
-    write = Write.load({"method": "PUT", "path": "/settings/{id}"})
+    write = Write.load({"method": "PUT", "path": "/settings/{version}"})
     return SettingsResource(client, Section("test", "/settings", {}, write, {}))
 
 
@@ -24,7 +24,7 @@ def test_invalid_response(httpserver: HTTPServer) -> None:
 
 
 def test_rejected_update(httpserver: HTTPServer) -> None:
-    httpserver.expect_request("/settings").respond_with_json({"id": 1})
+    httpserver.expect_request("/settings").respond_with_json({"version": 1})
     httpserver.expect_request("/settings/1", method="PUT").respond_with_data(status=403)
     with httpx.Client(base_url=httpserver.url_for("/")) as client:
         resource = settings(client)

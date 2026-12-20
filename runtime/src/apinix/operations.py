@@ -51,6 +51,16 @@ class Write:
             body,
         )
 
+    def settings_id(self, row: Settings) -> int | None:
+        """Singleton updates can bind a numeric route parameter from the GET."""
+        parameter = re.search(r"\{(\w+)\}", self.path)
+        if not parameter:
+            return None
+        identifier = row.get(parameter[1])
+        if type(identifier) is not int:
+            raise ValueError(f"Expected a numeric ID in {parameter[1]}")
+        return identifier
+
     def send(
         self, client: httpx.Client, row: Settings, identifier: int | str | None = None
     ) -> httpx.Response:
