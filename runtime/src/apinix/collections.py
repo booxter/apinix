@@ -5,7 +5,7 @@ from graphlib import TopologicalSorter
 from typing import Protocol
 
 from .client import MissingResource, retry_read
-from .manifest import Collection
+from .manifest import Collection, reference_parent
 from .reconcile import Settings, differences, overlay
 from .records import indexed, mapping, rows
 
@@ -62,20 +62,21 @@ class Catalog:
 def resolve_references(
     collection: Collection, desired: Settings, lookup: Lookup
 ) -> Settings:
-    result = desired.copy()
-    for field, ref in collection.references.items():
-        if field not in result:
+    result = deepcopy(desired)
+    for path, ref in collection.references.items():
+        parent, field = reference_parent(result, path)
+        if field not in parent:
             continue
         wire = ref.field
-        if wire in result:
+        if wire in parent:
             raise ValueError(f"Specify only one of {field} and {wire}")
-        value = result.pop(field)
+        value = parent.pop(field)
         if ref.many:
             if not isinstance(value, list):
                 raise TypeError(f"{field}: expected a list")
-            result[wire] = [lookup(ref.resource, key) for key in value]
+            parent[wire] = [lookup(ref.resource, key) for key in value]
         else:
-            result[wire] = lookup(ref.resource, str(value))
+            parent[wire] = lookup(ref.resource, str(value))
 
     return result
 
@@ -144,7 +145,6 @@ class Plan:
         # Re-resolve after dependencies have been created. Preview placeholders
         # must never replace the names in the original declaration.
         if key in model.nested:
-            desired = deepcopy(desired)
             for ref in model.nested[key]:
                 members = mapping(desired[ref.group], ref.group)
                 member = mapping(members[ref.member], ref.member)

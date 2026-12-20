@@ -33,6 +33,13 @@ class FieldReference:
     name: str
 
 
+def reference_parent(entry: Settings, path: str) -> tuple[Settings, str]:
+    *parents, alias = path.split(".")
+    for name in parents:
+        entry = mapping(entry.get(name, {}), name)
+    return entry, alias
+
+
 @dataclass(frozen=True)
 class Collection:
     name: str
@@ -51,9 +58,12 @@ class Collection:
     @property
     def dependencies(self) -> set[str]:
         fields = {key for entry in self.entries.values() for key in entry}
-        targets = {
-            ref.resource for key, ref in self.references.items() if key in fields
-        }
+        targets = set()
+        for path, ref in self.references.items():
+            for entry in self.entries.values():
+                parent, alias = reference_parent(entry, path)
+                if alias in parent:
+                    targets.add(ref.resource)
         targets.update(ref.resource for refs in self.nested.values() for ref in refs)
         return targets | {self.requires[key] for key in fields & self.requires.keys()}
 

@@ -162,3 +162,16 @@ def test_nested_references_follow_new_and_existing_entries() -> None:
     assert actual["backup"]["fields"]["value"] == "external"
     assert actual["numeric"]["fields"]["value"] == 4
     assert not any(plan.changes for plan in plan_collections([teams, people]))
+
+
+def test_nested_reference_to_new_resource() -> None:
+    libraries = directory("libraries", {"Movies": {}})
+    accounts = directory(
+        "accounts",
+        {"alice": {"policy": {"names": ["Movies"]}}},
+        **{"policy.names": {"resource": "libraries", "field": "ids", "many": True}},
+    )
+    for plan in plan_collections([accounts, libraries]):
+        plan.apply()
+    assert accounts.records["uid-0"]["policy"] == {"ids": ["uid-0"]}
+    assert not any(plan.changes for plan in plan_collections([accounts, libraries]))
