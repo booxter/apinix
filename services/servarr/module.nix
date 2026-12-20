@@ -1,5 +1,7 @@
 name:
-{ apiVersion }:
+{
+  untested ? [ ],
+}:
 {
   config,
   lib,
@@ -11,7 +13,12 @@ let
   title = lib.strings.toSentenceCase name;
   cfg = config.apinix.${name};
   server = config.services.${name};
-  schemaFile = ./schemas + "/${name}/${pkgs.${name}.version}/v${toString apiVersion}.json";
+  versions = import ../../lib/versions.nix { inherit lib; } {
+    directory = ./schemas + "/${name}";
+    packageVersion = server.package.version;
+    inherit untested;
+  };
+  schemaFile = versions.schemaFile cfg.apiVersion;
   schema = builtins.fromJSON (builtins.readFile schemaFile);
   sectionOption = import ../../lib/options.nix { inherit lib; };
   runtime = pkgs.callPackage ../../runtime { };
@@ -39,10 +46,24 @@ in
       type = lib.types.strMatching "/.*";
       description = "Absolute path to a runtime file containing ${title}'s API key.";
     };
-    settings = lib.mapAttrs (_: section: sectionOption section.settings) schema.sections;
+    apiVersion = lib.mkOption {
+      type = lib.types.ints.positive;
+      inherit (versions) default;
+      defaultText = "Highest tested API version";
+      description = "API version used for ${title} settings and requests.";
+    };
+    # Defer section options until the package and API version are known.
+    settings = lib.mkOption {
+      type = lib.types.submodule {
+        options = lib.mapAttrs (_: section: sectionOption section.settings) schema.sections;
+      };
+      default = { };
+    };
   };
 
   config = lib.mkIf cfg.enable {
+    warnings = lib.optional (builtins.elem cfg.apiVersion untested) "Apinix has no integration test for ${title} ${server.package.version} API v${toString cfg.apiVersion}.";
+
     assertions = [
       {
         assertion = server.enable;

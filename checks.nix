@@ -6,7 +6,18 @@
 }:
 let
   applications = import ./services/servarr/applications.nix;
-  test = import ./services/servarr/tests { inherit pkgs module; };
+  test =
+    name: policy:
+    let
+      versions = pkgs.callPackage ./lib/versions.nix { } (
+        policy
+        // {
+          directory = ./services/servarr/schemas + "/${name}";
+          packageVersion = pkgs.${name}.version;
+        }
+      );
+    in
+    import ./services/servarr/tests { inherit pkgs module; } name { apiVersion = versions.default; };
   checkSchema = name: ''
     diff -ru ${./services/servarr/schemas + "/${name}"} ${packages."${name}-schema"}
   '';
