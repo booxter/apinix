@@ -52,7 +52,11 @@ def posted(api: OpenAPI, path: str) -> dict[str, object]:
     body = operation.requestBody.content["application/json"].media_type_schema
     if not body:
         raise ValueError(f"{path}: missing JSON schema")
-    return field(api, body)
+    # Required fields belong to the complete POST body. A declaration only
+    # supplies the properties to overlay on the live object.
+    result = field(api, body)
+    result.pop("required", None)
+    return result
 
 
 def sections(api: OpenAPI) -> dict[str, object]:
@@ -111,6 +115,42 @@ def libraries(api: OpenAPI) -> dict[str, object]:
     )
 
 
+def users(api: OpenAPI) -> dict[str, object]:
+    policy = posted(api, "/Users/{userId}/Policy")
+    preferences = posted(api, "/Users/Configuration")
+    result = collection(
+        "/Users",
+        {
+            "policy": policy,
+            "configuration": preferences,
+            "passwordFile": {
+                "type": "string",
+                "pattern": "^/",
+                "description": "Absolute path to the initial password. Only used when creating an account.",
+            },
+        },
+    )
+    references = {}
+    for group, model, alias, target in [
+        ("policy", policy, "enabledFolderNames", "EnabledFolders"),
+        ("configuration", preferences, "orderedViewNames", "OrderedViews"),
+    ]:
+        properties = model["properties"]
+        assert isinstance(properties, dict)
+        properties[alias] = {
+            "type": "array",
+            "items": {"type": "string"},
+            "description": f"Select {target} by library name.",
+        }
+        references[f"{group}.{alias}"] = {
+            "resource": "libraries",
+            "field": target,
+            "many": True,
+        }
+    result["references"] = references
+    return result
+
+
 def generate(executable: Path, release: str) -> Iterator[tuple[str, dict[str, object]]]:
     api = discover(executable)
     yield (
@@ -118,6 +158,6 @@ def generate(executable: Path, release: str) -> Iterator[tuple[str, dict[str, ob
         {
             "version": release,
             "sections": sections(api),
-            "resources": {"libraries": libraries(api)},
+            "resources": {"libraries": libraries(api), "users": users(api)},
         },
     )

@@ -308,6 +308,389 @@
         "type": "object"
       },
       "update": true
+    },
+    "users": {
+      "create": true,
+      "identity": "Name",
+      "path": "/Users",
+      "pattern": ".+",
+      "references": {
+        "configuration.orderedViewNames": {
+          "field": "OrderedViews",
+          "many": true,
+          "resource": "libraries"
+        },
+        "policy.enabledFolderNames": {
+          "field": "EnabledFolders",
+          "many": true,
+          "resource": "libraries"
+        }
+      },
+      "settings": {
+        "additionalProperties": false,
+        "properties": {
+          "configuration": {
+            "additionalProperties": false,
+            "description": "Class UserConfiguration.",
+            "properties": {
+              "AudioLanguagePreference": {
+                "description": "Gets or sets the audio language preference.",
+                "type": "string"
+              },
+              "CastReceiverId": {
+                "description": "Gets or sets the id of the selected cast receiver.",
+                "type": "string"
+              },
+              "DisplayCollectionsView": {
+                "type": "boolean"
+              },
+              "DisplayMissingEpisodes": {
+                "type": "boolean"
+              },
+              "EnableLocalPassword": {
+                "type": "boolean"
+              },
+              "EnableNextEpisodeAutoPlay": {
+                "type": "boolean"
+              },
+              "GroupedFolders": {
+                "items": {
+                  "format": "uuid",
+                  "type": "string"
+                },
+                "type": "array"
+              },
+              "HidePlayedInLatest": {
+                "type": "boolean"
+              },
+              "LatestItemsExcludes": {
+                "items": {
+                  "format": "uuid",
+                  "type": "string"
+                },
+                "type": "array"
+              },
+              "MyMediaExcludes": {
+                "items": {
+                  "format": "uuid",
+                  "type": "string"
+                },
+                "type": "array"
+              },
+              "OrderedViews": {
+                "items": {
+                  "format": "uuid",
+                  "type": "string"
+                },
+                "type": "array"
+              },
+              "PlayDefaultAudioTrack": {
+                "description": "Gets or sets a value indicating whether [play default audio track].",
+                "type": "boolean"
+              },
+              "RememberAudioSelections": {
+                "type": "boolean"
+              },
+              "RememberSubtitleSelections": {
+                "type": "boolean"
+              },
+              "SubtitleLanguagePreference": {
+                "description": "Gets or sets the subtitle language preference.",
+                "type": "string"
+              },
+              "SubtitleMode": {
+                "description": "An enum representing a subtitle playback mode.",
+                "enum": [
+                  "Default",
+                  "Always",
+                  "OnlyForced",
+                  "None",
+                  "Smart"
+                ],
+                "type": "string"
+              },
+              "orderedViewNames": {
+                "description": "Select OrderedViews by library name.",
+                "items": {
+                  "type": "string"
+                },
+                "type": "array"
+              }
+            },
+            "type": "object"
+          },
+          "passwordFile": {
+            "description": "Absolute path to the initial password. Only used when creating an account.",
+            "pattern": "^/",
+            "type": "string"
+          },
+          "policy": {
+            "additionalProperties": false,
+            "properties": {
+              "AccessSchedules": {
+                "items": {
+                  "additionalProperties": false,
+                  "description": "An entity representing a user's access schedule.",
+                  "properties": {
+                    "DayOfWeek": {
+                      "description": "Gets or sets the day of week.",
+                      "enum": [
+                        "Sunday",
+                        "Monday",
+                        "Tuesday",
+                        "Wednesday",
+                        "Thursday",
+                        "Friday",
+                        "Saturday",
+                        "Everyday",
+                        "Weekday",
+                        "Weekend"
+                      ],
+                      "type": "string"
+                    },
+                    "EndHour": {
+                      "description": "Gets or sets the end hour.",
+                      "format": "double",
+                      "type": "number"
+                    },
+                    "StartHour": {
+                      "description": "Gets or sets the start hour.",
+                      "format": "double",
+                      "type": "number"
+                    },
+                    "UserId": {
+                      "description": "Gets the id of the associated user.",
+                      "format": "uuid",
+                      "type": "string"
+                    }
+                  },
+                  "type": "object"
+                },
+                "type": "array"
+              },
+              "AllowedTags": {
+                "items": {
+                  "type": "string"
+                },
+                "type": "array"
+              },
+              "AuthenticationProviderId": {
+                "minLength": 1,
+                "type": "string"
+              },
+              "BlockUnratedItems": {
+                "items": {
+                  "description": "An enum representing an unrated item.",
+                  "enum": [
+                    "Movie",
+                    "Trailer",
+                    "Series",
+                    "Music",
+                    "Book",
+                    "LiveTvChannel",
+                    "LiveTvProgram",
+                    "ChannelContent",
+                    "Other"
+                  ],
+                  "type": "string"
+                },
+                "type": "array"
+              },
+              "BlockedChannels": {
+                "items": {
+                  "format": "uuid",
+                  "type": "string"
+                },
+                "type": "array"
+              },
+              "BlockedMediaFolders": {
+                "items": {
+                  "format": "uuid",
+                  "type": "string"
+                },
+                "type": "array"
+              },
+              "BlockedTags": {
+                "items": {
+                  "type": "string"
+                },
+                "type": "array"
+              },
+              "EnableAllChannels": {
+                "type": "boolean"
+              },
+              "EnableAllDevices": {
+                "type": "boolean"
+              },
+              "EnableAllFolders": {
+                "type": "boolean"
+              },
+              "EnableAudioPlaybackTranscoding": {
+                "type": "boolean"
+              },
+              "EnableCollectionManagement": {
+                "default": false,
+                "description": "Gets or sets a value indicating whether this instance can manage collections.",
+                "type": "boolean"
+              },
+              "EnableContentDeletion": {
+                "type": "boolean"
+              },
+              "EnableContentDeletionFromFolders": {
+                "items": {
+                  "type": "string"
+                },
+                "type": "array"
+              },
+              "EnableContentDownloading": {
+                "type": "boolean"
+              },
+              "EnableLiveTvAccess": {
+                "type": "boolean"
+              },
+              "EnableLiveTvManagement": {
+                "type": "boolean"
+              },
+              "EnableLyricManagement": {
+                "default": false,
+                "description": "Gets or sets a value indicating whether this user can manage lyrics.",
+                "type": "boolean"
+              },
+              "EnableMediaConversion": {
+                "type": "boolean"
+              },
+              "EnableMediaPlayback": {
+                "type": "boolean"
+              },
+              "EnablePlaybackRemuxing": {
+                "type": "boolean"
+              },
+              "EnablePublicSharing": {
+                "type": "boolean"
+              },
+              "EnableRemoteAccess": {
+                "type": "boolean"
+              },
+              "EnableRemoteControlOfOtherUsers": {
+                "type": "boolean"
+              },
+              "EnableSharedDeviceControl": {
+                "type": "boolean"
+              },
+              "EnableSubtitleManagement": {
+                "default": false,
+                "description": "Gets or sets a value indicating whether this instance can manage subtitles.",
+                "type": "boolean"
+              },
+              "EnableSyncTranscoding": {
+                "description": "Gets or sets a value indicating whether [enable synchronize].",
+                "type": "boolean"
+              },
+              "EnableUserPreferenceAccess": {
+                "type": "boolean"
+              },
+              "EnableVideoPlaybackTranscoding": {
+                "type": "boolean"
+              },
+              "EnabledChannels": {
+                "items": {
+                  "format": "uuid",
+                  "type": "string"
+                },
+                "type": "array"
+              },
+              "EnabledDevices": {
+                "items": {
+                  "type": "string"
+                },
+                "type": "array"
+              },
+              "EnabledFolders": {
+                "items": {
+                  "format": "uuid",
+                  "type": "string"
+                },
+                "type": "array"
+              },
+              "ForceRemoteSourceTranscoding": {
+                "type": "boolean"
+              },
+              "InvalidLoginAttemptCount": {
+                "format": "int32",
+                "maximum": 2147483647,
+                "minimum": -2147483648,
+                "type": "integer"
+              },
+              "IsAdministrator": {
+                "description": "Gets or sets a value indicating whether this instance is administrator.",
+                "type": "boolean"
+              },
+              "IsDisabled": {
+                "description": "Gets or sets a value indicating whether this instance is disabled.",
+                "type": "boolean"
+              },
+              "IsHidden": {
+                "description": "Gets or sets a value indicating whether this instance is hidden.",
+                "type": "boolean"
+              },
+              "LoginAttemptsBeforeLockout": {
+                "format": "int32",
+                "maximum": 2147483647,
+                "minimum": -2147483648,
+                "type": "integer"
+              },
+              "MaxActiveSessions": {
+                "format": "int32",
+                "maximum": 2147483647,
+                "minimum": -2147483648,
+                "type": "integer"
+              },
+              "MaxParentalRating": {
+                "description": "Gets or sets the max parental rating.",
+                "format": "int32",
+                "maximum": 2147483647,
+                "minimum": -2147483648,
+                "type": "integer"
+              },
+              "MaxParentalSubRating": {
+                "format": "int32",
+                "maximum": 2147483647,
+                "minimum": -2147483648,
+                "type": "integer"
+              },
+              "PasswordResetProviderId": {
+                "minLength": 1,
+                "type": "string"
+              },
+              "RemoteClientBitrateLimit": {
+                "format": "int32",
+                "maximum": 2147483647,
+                "minimum": -2147483648,
+                "type": "integer"
+              },
+              "SyncPlayAccess": {
+                "description": "Gets or sets a value indicating what SyncPlay features the user can access.",
+                "enum": [
+                  "CreateAndJoinGroups",
+                  "JoinGroups",
+                  "None"
+                ],
+                "type": "string"
+              },
+              "enabledFolderNames": {
+                "description": "Select EnabledFolders by library name.",
+                "items": {
+                  "type": "string"
+                },
+                "type": "array"
+              }
+            },
+            "type": "object"
+          }
+        },
+        "type": "object"
+      },
+      "update": true
     }
   },
   "sections": {

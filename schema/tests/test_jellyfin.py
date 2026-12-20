@@ -4,7 +4,7 @@ from pathlib import Path
 import pytest
 from openapi_pydantic.v3.v3_0 import OpenAPI
 
-from apinix_schema.jellyfin import posted, sections
+from apinix_schema.jellyfin import posted, sections, users
 from apinix_schema.jellyfin.server import discover
 
 
@@ -91,3 +91,33 @@ def test_failed_startup() -> None:
     assert executable
     with pytest.raises(RuntimeError, match="exited during startup"):
         discover(Path(executable))
+
+
+def test_user_policy_can_be_partially_declared() -> None:
+    model = {
+        "type": "object",
+        "required": ["AuthenticationProviderId"],
+        "properties": {
+            "AuthenticationProviderId": {"type": "string"},
+            "EnabledFolders": {"type": "array", "items": {"type": "string"}},
+        },
+    }
+    post = {
+        "post": {
+            "requestBody": {"content": {"application/json": {"schema": model}}},
+            "responses": {"204": {"description": "Updated"}},
+        }
+    }
+    api = OpenAPI.model_validate(
+        {
+            "openapi": "3.0.4",
+            "info": {"title": "Test", "version": "1"},
+            "paths": {"/Users/{userId}/Policy": post, "/Users/Configuration": post},
+        }
+    )
+    settings = users(api)["settings"]
+    assert isinstance(settings, dict)
+    policy = settings["properties"]["policy"]
+    assert not policy.get("required")
+    assert "enabledFolderNames" in policy["properties"]
+    assert "Password" not in settings["properties"]
