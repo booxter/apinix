@@ -39,5 +39,10 @@ pkgs.runCommand "apinix-docs" { nativeBuildInputs = [ python ]; } ''
   cp ${config} mkdocs.yml
   cp ${../docs}/getting-started.md docs/
   cp ${../docs}/guides/*.md docs/guides/
+  ln -s ${
+    pkgs.linkFarm "apinix-examples" (
+      builtins.mapAttrs (_: service: service.docs + "/examples") services
+    )
+  } examples
   mkdocs build --strict --site-dir "$out"
 ''

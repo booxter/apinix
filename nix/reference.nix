@@ -122,7 +122,7 @@ assert lib.assertMsg (
 ''
   # ${title} · API v${toString version}
 
-  Package `${api.schema.version}` · ${
+  ${
     if api.tested then "Covered by NixOS tests" else "Untested"
   }${lib.optionalString api.isDefault " · Default API"}
 

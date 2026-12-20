@@ -35,6 +35,8 @@ plugins:
 markdown_extensions:
   - attr_list
   - tables
+  - pymdownx.snippets:
+      check_paths: true
   - pymdownx.highlight
   - pymdownx.superfences
   - toc:

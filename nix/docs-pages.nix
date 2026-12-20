@@ -18,7 +18,6 @@ let
     name: apis:
     let
       family = families.${name};
-      example = services.${family}.docs + "/examples/${name}.nix";
       row =
         api:
         let
@@ -31,7 +30,7 @@ let
             else
               "Untested";
         in
-        "| [${version} options](../${optionPath api}) | ${api.schema.version} | ${status} |";
+        "| [${version} options](../${optionPath api}) | ${status} |";
     in
     ''
       # ${title name}
@@ -40,7 +39,7 @@ let
       `${name}.nix` and change the key file path to match your machine.
 
       ```nix
-      ${lib.removeSuffix "\n" (builtins.readFile example)}
+      --8<-- "examples/${family}/${name}.nix"
       ```
 
       After rebuilding, run `sudo apinix-${name}-preview` to check the result.
@@ -49,8 +48,8 @@ let
 
       ## NixOS options
 
-      | API | Package version | Status |
-      | --- | --- | --- |
+      | API | Status |
+      | --- | --- |
       ${lib.concatMapStringsSep "\n" row apis}
     '';
 

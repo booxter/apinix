@@ -16,7 +16,6 @@ It doesn't change the installed version of Sonarr. A version marked
 
 ## If your package doesn't match
 
-Apinix needs an option list for the exact application release you're
-running. If Nix reports a missing schema, compare your service package
-version with the one on its service page. Use a matching package or
-update Apinix and your nixpkgs input together.
+If Nix reports a missing schema, Apinix doesn't have an option list for
+your installed package. Update Apinix and your nixpkgs input together.
+Changing `apiVersion` alone won't fix a package mismatch.

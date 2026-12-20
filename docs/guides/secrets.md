@@ -17,12 +17,7 @@ When configuring a connection, put public values in `fields` and the
 paths to private values in `secretFiles`. Each file holds one value.
 
 ```nix
-apinix.radarr.resources.notification.local = {
-  implementation = "Webhook";
-  onGrab = true;
-  fields.url = "http://127.0.0.1:9000/events";
-  secretFiles.password = "/run/secrets/webhook-password";
-};
+--8<-- "examples/servarr/webhook.nix"
 ```
 
 To rotate the password, replace the file contents and [run Apinix](changes.md).

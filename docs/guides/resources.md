@@ -17,11 +17,7 @@ Apinix finds the mapping by `host` and `remotePath`. You can change
 `localPath` without creating a new mapping.
 
 ```nix
-apinix.radarr.resources.remotepathmapping.downloads = {
-  host = "downloader";
-  remotePath = "/downloads/";
-  localPath = "/srv/downloads/";
-};
+--8<-- "examples/servarr/remote-path.nix"
 ```
 
 The local directory must exist. Include the trailing slash on both paths.

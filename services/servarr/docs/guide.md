@@ -17,13 +17,7 @@ This adds 42 points to Radarr's **Any** profile for releases whose title
 matches `REMASTERED`. Other scores stay as they are.
 
 ```nix
-apinix.radarr.resources = {
-  customformat.Preferred.specifications.Title = {
-    implementation = "ReleaseTitleSpecification";
-    fields.value = "REMASTERED";
-  };
-  qualityprofile.Any.scores.Preferred = 42;
-};
+--8<-- "examples/servarr/format.nix"
 ```
 
 A specification is one condition. Use `customformat/schema` for custom
@@ -42,26 +36,12 @@ An empty tag list selects the built-in delay profile. A tagged profile
 applies to entries with those tags.
 
 ```nix
-apinix.sonarr.resources = {
-  tag.priority = { };
-  delayprofile.default = {
-    tagNames = [ ];
-    torrentDelay = 15;
-  };
-  delayprofile.fast = {
-    tagNames = [ "priority" ];
-    enableTorrent = true;
-    enableUsenet = true;
-    preferredProtocol = "usenet";
-    order = 1;
-  };
-};
+--8<-- "examples/servarr/delay.nix"
 ```
 
 To control priority, number the tagged profiles from 1 without gaps.
 Other profiles keep their relative order. The default stays last.
 Leave out `order` to keep the server's order.
 
-Lidarr 3.1.6.5079 uses a list of protocol `items` for new delay profiles.
-Its published API description still shows the older fields. Use the
-[Lidarr options](../services/lidarr.md) for the fields Apinix accepts.
+For new Lidarr delay profiles, supply a list of protocol `items`.
+See the [Lidarr options](../services/lidarr.md) for the available fields.
