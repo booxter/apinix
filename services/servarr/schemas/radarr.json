@@ -1,94 +1,298 @@
 {
-  "path": "/api/v3/config/mediamanagement",
-  "settings": {
-    "additionalProperties": false,
-    "properties": {
-      "autoRenameFolders": {
-        "type": "boolean"
-      },
-      "autoUnmonitorPreviouslyDownloadedMovies": {
-        "type": "boolean"
-      },
-      "chmodFolder": {
-        "type": "string"
-      },
-      "chownGroup": {
-        "type": "string"
-      },
-      "copyUsingHardlinks": {
-        "type": "boolean"
-      },
-      "createEmptyMovieFolders": {
-        "type": "boolean"
-      },
-      "deleteEmptyFolders": {
-        "type": "boolean"
-      },
-      "downloadPropersAndRepacks": {
-        "enum": [
-          "preferAndUpgrade",
-          "doNotUpgrade",
-          "doNotPrefer"
-        ],
-        "type": "string"
-      },
-      "enableMediaInfo": {
-        "type": "boolean"
-      },
-      "extraFileExtensions": {
-        "type": "string"
-      },
-      "fileDate": {
-        "enum": [
-          "none",
-          "cinemas",
-          "release"
-        ],
-        "type": "string"
-      },
-      "importExtraFiles": {
-        "type": "boolean"
-      },
-      "minimumFreeSpaceWhenImporting": {
-        "format": "int32",
-        "maximum": 2147483647,
-        "minimum": -2147483648,
-        "type": "integer"
-      },
-      "pathsDefaultStatic": {
-        "type": "boolean"
-      },
-      "recycleBin": {
-        "type": "string"
-      },
-      "recycleBinCleanupDays": {
-        "format": "int32",
-        "maximum": 2147483647,
-        "minimum": -2147483648,
-        "type": "integer"
-      },
-      "rescanAfterRefresh": {
-        "enum": [
-          "always",
-          "afterManual",
-          "never"
-        ],
-        "type": "string"
-      },
-      "scriptImportPath": {
-        "type": "string"
-      },
-      "setPermissionsLinux": {
-        "type": "boolean"
-      },
-      "skipFreeSpaceCheckWhenImporting": {
-        "type": "boolean"
-      },
-      "useScriptImport": {
-        "type": "boolean"
+  "sections": {
+    "downloadclient": {
+      "path": "/api/v3/config/downloadclient",
+      "settings": {
+        "additionalProperties": false,
+        "properties": {
+          "autoRedownloadFailed": {
+            "type": "boolean"
+          },
+          "autoRedownloadFailedFromInteractiveSearch": {
+            "type": "boolean"
+          },
+          "checkForFinishedDownloadInterval": {
+            "format": "int32",
+            "maximum": 2147483647,
+            "minimum": -2147483648,
+            "type": "integer"
+          },
+          "downloadClientWorkingFolders": {
+            "type": "string"
+          },
+          "enableCompletedDownloadHandling": {
+            "type": "boolean"
+          }
+        },
+        "type": "object"
       }
     },
-    "type": "object"
+    "importlist": {
+      "path": "/api/v3/config/importlist",
+      "settings": {
+        "additionalProperties": false,
+        "properties": {
+          "listSyncLevel": {
+            "type": "string"
+          }
+        },
+        "type": "object"
+      }
+    },
+    "indexer": {
+      "path": "/api/v3/config/indexer",
+      "settings": {
+        "additionalProperties": false,
+        "properties": {
+          "allowHardcodedSubs": {
+            "type": "boolean"
+          },
+          "availabilityDelay": {
+            "format": "int32",
+            "maximum": 2147483647,
+            "minimum": -2147483648,
+            "type": "integer"
+          },
+          "maximumSize": {
+            "format": "int32",
+            "maximum": 2147483647,
+            "minimum": -2147483648,
+            "type": "integer"
+          },
+          "minimumAge": {
+            "format": "int32",
+            "maximum": 2147483647,
+            "minimum": -2147483648,
+            "type": "integer"
+          },
+          "preferIndexerFlags": {
+            "type": "boolean"
+          },
+          "retention": {
+            "format": "int32",
+            "maximum": 2147483647,
+            "minimum": -2147483648,
+            "type": "integer"
+          },
+          "rssSyncInterval": {
+            "format": "int32",
+            "maximum": 2147483647,
+            "minimum": -2147483648,
+            "type": "integer"
+          },
+          "whitelistedHardcodedSubs": {
+            "type": "string"
+          }
+        },
+        "type": "object"
+      }
+    },
+    "mediamanagement": {
+      "path": "/api/v3/config/mediamanagement",
+      "settings": {
+        "additionalProperties": false,
+        "properties": {
+          "autoRenameFolders": {
+            "type": "boolean"
+          },
+          "autoUnmonitorPreviouslyDownloadedMovies": {
+            "type": "boolean"
+          },
+          "chmodFolder": {
+            "type": "string"
+          },
+          "chownGroup": {
+            "type": "string"
+          },
+          "copyUsingHardlinks": {
+            "type": "boolean"
+          },
+          "createEmptyMovieFolders": {
+            "type": "boolean"
+          },
+          "deleteEmptyFolders": {
+            "type": "boolean"
+          },
+          "downloadPropersAndRepacks": {
+            "enum": [
+              "preferAndUpgrade",
+              "doNotUpgrade",
+              "doNotPrefer"
+            ],
+            "type": "string"
+          },
+          "enableMediaInfo": {
+            "type": "boolean"
+          },
+          "extraFileExtensions": {
+            "type": "string"
+          },
+          "fileDate": {
+            "enum": [
+              "none",
+              "cinemas",
+              "release"
+            ],
+            "type": "string"
+          },
+          "importExtraFiles": {
+            "type": "boolean"
+          },
+          "minimumFreeSpaceWhenImporting": {
+            "format": "int32",
+            "maximum": 2147483647,
+            "minimum": -2147483648,
+            "type": "integer"
+          },
+          "pathsDefaultStatic": {
+            "type": "boolean"
+          },
+          "recycleBin": {
+            "type": "string"
+          },
+          "recycleBinCleanupDays": {
+            "format": "int32",
+            "maximum": 2147483647,
+            "minimum": -2147483648,
+            "type": "integer"
+          },
+          "rescanAfterRefresh": {
+            "enum": [
+              "always",
+              "afterManual",
+              "never"
+            ],
+            "type": "string"
+          },
+          "scriptImportPath": {
+            "type": "string"
+          },
+          "setPermissionsLinux": {
+            "type": "boolean"
+          },
+          "skipFreeSpaceCheckWhenImporting": {
+            "type": "boolean"
+          },
+          "useScriptImport": {
+            "type": "boolean"
+          }
+        },
+        "type": "object"
+      }
+    },
+    "metadata": {
+      "path": "/api/v3/config/metadata",
+      "settings": {
+        "additionalProperties": false,
+        "properties": {
+          "certificationCountry": {
+            "enum": [
+              "au",
+              "br",
+              "ca",
+              "fr",
+              "de",
+              "gb",
+              "in",
+              "ie",
+              "it",
+              "nz",
+              "ro",
+              "es",
+              "us"
+            ],
+            "type": "string"
+          }
+        },
+        "type": "object"
+      }
+    },
+    "naming": {
+      "path": "/api/v3/config/naming",
+      "settings": {
+        "additionalProperties": false,
+        "properties": {
+          "colonReplacementFormat": {
+            "enum": [
+              "delete",
+              "dash",
+              "spaceDash",
+              "spaceDashSpace",
+              "smart"
+            ],
+            "type": "string"
+          },
+          "movieFolderFormat": {
+            "type": "string"
+          },
+          "renameMovies": {
+            "type": "boolean"
+          },
+          "replaceIllegalCharacters": {
+            "type": "boolean"
+          },
+          "standardMovieFormat": {
+            "type": "string"
+          }
+        },
+        "type": "object"
+      }
+    },
+    "ui": {
+      "path": "/api/v3/config/ui",
+      "settings": {
+        "additionalProperties": false,
+        "properties": {
+          "calendarWeekColumnHeader": {
+            "type": "string"
+          },
+          "enableColorImpairedMode": {
+            "type": "boolean"
+          },
+          "firstDayOfWeek": {
+            "format": "int32",
+            "maximum": 2147483647,
+            "minimum": -2147483648,
+            "type": "integer"
+          },
+          "longDateFormat": {
+            "type": "string"
+          },
+          "movieInfoLanguage": {
+            "format": "int32",
+            "maximum": 2147483647,
+            "minimum": -2147483648,
+            "type": "integer"
+          },
+          "movieRuntimeFormat": {
+            "enum": [
+              "hoursMinutes",
+              "minutes"
+            ],
+            "type": "string"
+          },
+          "shortDateFormat": {
+            "type": "string"
+          },
+          "showRelativeDates": {
+            "type": "boolean"
+          },
+          "theme": {
+            "type": "string"
+          },
+          "timeFormat": {
+            "type": "string"
+          },
+          "uiLanguage": {
+            "format": "int32",
+            "maximum": 2147483647,
+            "minimum": -2147483648,
+            "type": "integer"
+          }
+        },
+        "type": "object"
+      }
+    }
   },
   "version": "7.0.3.10918"
 }

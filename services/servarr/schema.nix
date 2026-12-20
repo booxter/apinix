@@ -5,7 +5,7 @@
   runCommand,
 }:
 name:
-{ apiVersion, section }:
+{ apiVersion, ... }:
 let
   package = pkgs.${name};
   version = toString apiVersion;
@@ -15,5 +15,5 @@ in
 runCommand "${name}-settings-${package.version}.json" { nativeBuildInputs = [ extractor ]; } ''
   apinix-schema ${package.src}/src/${api}/openapi.json \
     --version ${package.version} \
-    --api-version ${version} --section ${section} > "$out"
+    --api-version ${version} > "$out"
 ''

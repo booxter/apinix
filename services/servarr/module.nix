@@ -13,6 +13,8 @@ let
   server = config.services.${name};
   schemaFile = ./schemas + "/${name}.json";
   schema = builtins.fromJSON (builtins.readFile schemaFile);
+  resource = schema.sections.${section};
+  resourceFile = (pkgs.formats.json { }).generate "${name}-${section}-schema.json" resource;
   runtime = pkgs.callPackage ../../runtime { };
   manifest = (pkgs.formats.json { }).generate "${name}-${section}.json" cfg.settings.${section};
   command = [
@@ -20,7 +22,7 @@ let
     "--url"
     "http://127.0.0.1:${toString server.settings.server.port}"
     "--schema"
-    "${schemaFile}"
+    resourceFile
     "--manifest"
     manifest
     "--api-key-file"
@@ -37,7 +39,7 @@ in
       type = lib.types.strMatching "/.*";
       description = "Absolute path to a runtime file containing ${title}'s API key.";
     };
-    settings.${section} = import ../../lib/options.nix { inherit lib; } schema.settings;
+    settings.${section} = import ../../lib/options.nix { inherit lib; } resource.settings;
   };
 
   config = lib.mkIf cfg.enable {

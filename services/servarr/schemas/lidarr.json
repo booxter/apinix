@@ -1,98 +1,288 @@
 {
-  "path": "/api/v1/config/mediamanagement",
-  "settings": {
-    "additionalProperties": false,
-    "properties": {
-      "allowFingerprinting": {
-        "enum": [
-          "never",
-          "newFiles",
-          "allFiles"
-        ],
-        "type": "string"
-      },
-      "autoUnmonitorPreviouslyDownloadedTracks": {
-        "type": "boolean"
-      },
-      "chmodFolder": {
-        "type": "string"
-      },
-      "chownGroup": {
-        "type": "string"
-      },
-      "copyUsingHardlinks": {
-        "type": "boolean"
-      },
-      "createEmptyArtistFolders": {
-        "type": "boolean"
-      },
-      "deleteEmptyFolders": {
-        "type": "boolean"
-      },
-      "downloadPropersAndRepacks": {
-        "enum": [
-          "preferAndUpgrade",
-          "doNotUpgrade",
-          "doNotPrefer"
-        ],
-        "type": "string"
-      },
-      "enableMediaInfo": {
-        "type": "boolean"
-      },
-      "extraFileExtensions": {
-        "type": "string"
-      },
-      "fileDate": {
-        "enum": [
-          "none",
-          "albumReleaseDate"
-        ],
-        "type": "string"
-      },
-      "importExtraFiles": {
-        "type": "boolean"
-      },
-      "minimumFreeSpaceWhenImporting": {
-        "format": "int32",
-        "maximum": 2147483647,
-        "minimum": -2147483648,
-        "type": "integer"
-      },
-      "recycleBin": {
-        "type": "string"
-      },
-      "recycleBinCleanupDays": {
-        "format": "int32",
-        "maximum": 2147483647,
-        "minimum": -2147483648,
-        "type": "integer"
-      },
-      "rescanAfterRefresh": {
-        "enum": [
-          "always",
-          "afterManual",
-          "never"
-        ],
-        "type": "string"
-      },
-      "scriptImportPath": {
-        "type": "string"
-      },
-      "setPermissionsLinux": {
-        "type": "boolean"
-      },
-      "skipFreeSpaceCheckWhenImporting": {
-        "type": "boolean"
-      },
-      "useScriptImport": {
-        "type": "boolean"
-      },
-      "watchLibraryForChanges": {
-        "type": "boolean"
+  "sections": {
+    "downloadclient": {
+      "path": "/api/v1/config/downloadclient",
+      "settings": {
+        "additionalProperties": false,
+        "properties": {
+          "autoRedownloadFailed": {
+            "type": "boolean"
+          },
+          "autoRedownloadFailedFromInteractiveSearch": {
+            "type": "boolean"
+          },
+          "downloadClientWorkingFolders": {
+            "type": "string"
+          },
+          "enableCompletedDownloadHandling": {
+            "type": "boolean"
+          }
+        },
+        "type": "object"
       }
     },
-    "type": "object"
+    "indexer": {
+      "path": "/api/v1/config/indexer",
+      "settings": {
+        "additionalProperties": false,
+        "properties": {
+          "maximumSize": {
+            "format": "int32",
+            "maximum": 2147483647,
+            "minimum": -2147483648,
+            "type": "integer"
+          },
+          "minimumAge": {
+            "format": "int32",
+            "maximum": 2147483647,
+            "minimum": -2147483648,
+            "type": "integer"
+          },
+          "retention": {
+            "format": "int32",
+            "maximum": 2147483647,
+            "minimum": -2147483648,
+            "type": "integer"
+          },
+          "rssSyncInterval": {
+            "format": "int32",
+            "maximum": 2147483647,
+            "minimum": -2147483648,
+            "type": "integer"
+          }
+        },
+        "type": "object"
+      }
+    },
+    "mediamanagement": {
+      "path": "/api/v1/config/mediamanagement",
+      "settings": {
+        "additionalProperties": false,
+        "properties": {
+          "allowFingerprinting": {
+            "enum": [
+              "never",
+              "newFiles",
+              "allFiles"
+            ],
+            "type": "string"
+          },
+          "autoUnmonitorPreviouslyDownloadedTracks": {
+            "type": "boolean"
+          },
+          "chmodFolder": {
+            "type": "string"
+          },
+          "chownGroup": {
+            "type": "string"
+          },
+          "copyUsingHardlinks": {
+            "type": "boolean"
+          },
+          "createEmptyArtistFolders": {
+            "type": "boolean"
+          },
+          "deleteEmptyFolders": {
+            "type": "boolean"
+          },
+          "downloadPropersAndRepacks": {
+            "enum": [
+              "preferAndUpgrade",
+              "doNotUpgrade",
+              "doNotPrefer"
+            ],
+            "type": "string"
+          },
+          "enableMediaInfo": {
+            "type": "boolean"
+          },
+          "extraFileExtensions": {
+            "type": "string"
+          },
+          "fileDate": {
+            "enum": [
+              "none",
+              "albumReleaseDate"
+            ],
+            "type": "string"
+          },
+          "importExtraFiles": {
+            "type": "boolean"
+          },
+          "minimumFreeSpaceWhenImporting": {
+            "format": "int32",
+            "maximum": 2147483647,
+            "minimum": -2147483648,
+            "type": "integer"
+          },
+          "recycleBin": {
+            "type": "string"
+          },
+          "recycleBinCleanupDays": {
+            "format": "int32",
+            "maximum": 2147483647,
+            "minimum": -2147483648,
+            "type": "integer"
+          },
+          "rescanAfterRefresh": {
+            "enum": [
+              "always",
+              "afterManual",
+              "never"
+            ],
+            "type": "string"
+          },
+          "scriptImportPath": {
+            "type": "string"
+          },
+          "setPermissionsLinux": {
+            "type": "boolean"
+          },
+          "skipFreeSpaceCheckWhenImporting": {
+            "type": "boolean"
+          },
+          "useScriptImport": {
+            "type": "boolean"
+          },
+          "watchLibraryForChanges": {
+            "type": "boolean"
+          }
+        },
+        "type": "object"
+      }
+    },
+    "metadataprovider": {
+      "path": "/api/v1/config/metadataprovider",
+      "settings": {
+        "additionalProperties": false,
+        "properties": {
+          "embedCoverArt": {
+            "type": "boolean"
+          },
+          "metadataSource": {
+            "type": "string"
+          },
+          "scrubAudioTags": {
+            "type": "boolean"
+          },
+          "writeAudioTags": {
+            "enum": [
+              "no",
+              "newFiles",
+              "allFiles",
+              "sync"
+            ],
+            "type": "string"
+          }
+        },
+        "type": "object"
+      }
+    },
+    "naming": {
+      "path": "/api/v1/config/naming",
+      "settings": {
+        "additionalProperties": false,
+        "properties": {
+          "artistFolderFormat": {
+            "type": "string"
+          },
+          "colonReplacementFormat": {
+            "format": "int32",
+            "maximum": 2147483647,
+            "minimum": -2147483648,
+            "type": "integer"
+          },
+          "includeAlbumTitle": {
+            "type": "boolean"
+          },
+          "includeArtistName": {
+            "type": "boolean"
+          },
+          "includeQuality": {
+            "type": "boolean"
+          },
+          "multiDiscTrackFormat": {
+            "type": "string"
+          },
+          "numberStyle": {
+            "type": "string"
+          },
+          "renameTracks": {
+            "type": "boolean"
+          },
+          "replaceIllegalCharacters": {
+            "type": "boolean"
+          },
+          "replaceSpaces": {
+            "type": "boolean"
+          },
+          "separator": {
+            "type": "string"
+          },
+          "standardTrackFormat": {
+            "type": "string"
+          }
+        },
+        "type": "object"
+      }
+    },
+    "ui": {
+      "path": "/api/v1/config/ui",
+      "settings": {
+        "additionalProperties": false,
+        "properties": {
+          "calendarWeekColumnHeader": {
+            "type": "string"
+          },
+          "enableColorImpairedMode": {
+            "type": "boolean"
+          },
+          "expandAlbumByDefault": {
+            "type": "boolean"
+          },
+          "expandBroadcastByDefault": {
+            "type": "boolean"
+          },
+          "expandEPByDefault": {
+            "type": "boolean"
+          },
+          "expandOtherByDefault": {
+            "type": "boolean"
+          },
+          "expandSingleByDefault": {
+            "type": "boolean"
+          },
+          "firstDayOfWeek": {
+            "format": "int32",
+            "maximum": 2147483647,
+            "minimum": -2147483648,
+            "type": "integer"
+          },
+          "longDateFormat": {
+            "type": "string"
+          },
+          "shortDateFormat": {
+            "type": "string"
+          },
+          "showRelativeDates": {
+            "type": "boolean"
+          },
+          "theme": {
+            "type": "string"
+          },
+          "timeFormat": {
+            "type": "string"
+          },
+          "uiLanguage": {
+            "format": "int32",
+            "maximum": 2147483647,
+            "minimum": -2147483648,
+            "type": "integer"
+          }
+        },
+        "type": "object"
+      }
+    }
   },
   "version": "3.1.6.5079"
 }

@@ -1,40 +1,71 @@
 {
-  "path": "/api/v1/config/ui",
-  "settings": {
-    "additionalProperties": false,
-    "properties": {
-      "calendarWeekColumnHeader": {
-        "type": "string"
-      },
-      "enableColorImpairedMode": {
-        "type": "boolean"
-      },
-      "firstDayOfWeek": {
-        "format": "int32",
-        "maximum": 2147483647,
-        "minimum": -2147483648,
-        "type": "integer"
-      },
-      "longDateFormat": {
-        "type": "string"
-      },
-      "shortDateFormat": {
-        "type": "string"
-      },
-      "showRelativeDates": {
-        "type": "boolean"
-      },
-      "theme": {
-        "type": "string"
-      },
-      "timeFormat": {
-        "type": "string"
-      },
-      "uiLanguage": {
-        "type": "string"
+  "sections": {
+    "development": {
+      "path": "/api/v1/config/development",
+      "settings": {
+        "additionalProperties": false,
+        "properties": {
+          "consoleLogLevel": {
+            "type": "string"
+          },
+          "filterSentryEvents": {
+            "type": "boolean"
+          },
+          "logIndexerResponse": {
+            "type": "boolean"
+          },
+          "logRotate": {
+            "format": "int32",
+            "maximum": 2147483647,
+            "minimum": -2147483648,
+            "type": "integer"
+          },
+          "logSql": {
+            "type": "boolean"
+          }
+        },
+        "type": "object"
       }
     },
-    "type": "object"
+    "ui": {
+      "path": "/api/v1/config/ui",
+      "settings": {
+        "additionalProperties": false,
+        "properties": {
+          "calendarWeekColumnHeader": {
+            "type": "string"
+          },
+          "enableColorImpairedMode": {
+            "type": "boolean"
+          },
+          "firstDayOfWeek": {
+            "format": "int32",
+            "maximum": 2147483647,
+            "minimum": -2147483648,
+            "type": "integer"
+          },
+          "longDateFormat": {
+            "type": "string"
+          },
+          "shortDateFormat": {
+            "type": "string"
+          },
+          "showRelativeDates": {
+            "type": "boolean"
+          },
+          "theme": {
+            "type": "string"
+          },
+          "timeFormat": {
+            "type": "string"
+          },
+          "uiLanguage": {
+            "type": "string"
+          }
+        },
+        "type": "object"
+      }
+    }
   },
   "version": "3.1.0.5799"
 }

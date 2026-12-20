@@ -5,7 +5,9 @@ let
     settings:
     (lib.evalModules {
       modules = [
-        { options.settings = import ./options.nix { inherit lib; } schema.settings; }
+        {
+          options.settings = import ./options.nix { inherit lib; } schema.sections.mediamanagement.settings;
+        }
         { config = { inherit settings; }; }
       ];
     }).config.settings;

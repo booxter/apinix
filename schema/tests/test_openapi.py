@@ -59,9 +59,9 @@ def test_discover_writable_sections() -> None:
 def test_partial_settings(tmp_path: Path, capsys: pytest.CaptureFixture[str]) -> None:
     source = tmp_path / "api.json"
     source.write_text(json.dumps(document(routes("/api/v1/config/ui"))))
-    main([str(source), "--version", "1", "--api-version", "1", "--section", "ui"])
+    main([str(source), "--version", "1", "--api-version", "1"])
     result = json.loads(capsys.readouterr().out)
-    assert result["settings"]["properties"] == {
+    assert result["sections"]["ui"]["settings"]["properties"] == {
         "label": {"type": "string"},
         "mode": {"type": "string", "enum": ["a", "b"]},
         "count": {
