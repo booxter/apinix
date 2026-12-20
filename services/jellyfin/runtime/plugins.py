@@ -2,9 +2,46 @@ import json
 from typing import override
 from urllib.parse import quote
 
+from ..operations import Write
 from ..reconcile import Settings, overlay
 from ..records import mapping
 from ..resources import HttpCollection
+
+
+def enabled(key: str, status: object) -> bool:
+    if status == "Restart":
+        raise ValueError(
+            f"{key}: restart Jellyfin and reapply to finish plugin changes"
+        )
+    if status not in ("Active", "Disabled"):
+        raise ValueError(f"{key}: plugin status is {status}")
+    return status == "Active"
+
+
+def command(path: str, current: Settings | None, fields: Settings) -> Write:
+    # Issue one command at a time. A restart can separate any two transitions.
+    if current is None:
+        name = quote(str(fields["Name"]), safe="")
+        return Write(
+            {
+                "method": "POST",
+                "path": f"/Packages/Installed/{name}",
+                "query": {"assemblyGuid": "Id"},
+                "project": {},
+            }
+        )
+    if fields.get("enabled", current["enabled"]) != current["enabled"]:
+        action = "Enable" if fields["enabled"] else "Disable"
+        return Write(
+            {
+                "method": "POST",
+                "path": f"{path}/{current['Version']}/{action}",
+                "project": {},
+            }
+        )
+    return Write(
+        {"method": "POST", "path": f"{path}/Configuration", "body": "configuration"}
+    )
 
 
 class Plugins(HttpCollection):
@@ -30,14 +67,7 @@ class Plugins(HttpCollection):
             if desired is None or plugin["Status"] in {"Superseded", "Superceded"}:
                 continue
 
-            status = plugin["Status"]
-            if status == "Restart":
-                raise ValueError(
-                    f"{key}: restart Jellyfin and reapply to finish plugin changes"
-                )
-            if status not in {"Active", "Disabled"}:
-                raise ValueError(f"{key}: plugin status is {status}")
-            plugin["enabled"] = status == "Active"
+            plugin["enabled"] = enabled(key, plugin["Status"])
             if "configurationFile" in desired and plugin["enabled"]:
                 path = f"{self.model.path}/{key}/Configuration"
                 config = self.client.get(path).raise_for_status()
@@ -67,22 +97,6 @@ class Plugins(HttpCollection):
 
     @override
     def write(self, current: Settings | None, fields: Settings) -> None:
-        if current is None:
-            name = quote(str(fields["Name"]), safe="")
-            self.client.post(
-                f"/Packages/Installed/{name}",
-                params={"assemblyGuid": str(self.identifier(fields))},
-            ).raise_for_status()
-            return
-
-        path = f"{self.model.path}/{self.identifier(current)}"
-        if fields.get("enabled", current["enabled"]) != current["enabled"]:
-            action = "Enable" if fields["enabled"] else "Disable"
-            self.client.post(f"{path}/{current['Version']}/{action}").raise_for_status()
-            return
-        if "configuration" in fields:
-            body = overlay(
-                mapping(current["configuration"], path),
-                mapping(fields["configuration"], path),
-            )
-            self.client.post(f"{path}/Configuration", json=body).raise_for_status()
+        path = f"{self.model.path}/{self.identifier(current or fields)}"
+        operation = command(path, current, fields)
+        operation.send(self.client, overlay(current or {}, fields))
