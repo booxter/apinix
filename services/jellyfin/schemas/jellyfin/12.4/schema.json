@@ -558,6 +558,14 @@
       }
     },
     "users": {
+      "children": {
+        "displayPreferences": {
+          "groupQuery": "client",
+          "method": "POST",
+          "parentQuery": "userId",
+          "path": "/DisplayPreferences/{displayPreferencesId}"
+        }
+      },
       "create": true,
       "identifier": "Id",
       "identity": "Name",
@@ -569,7 +577,6 @@
           "Password": "Password"
         }
       },
-      "kind": "views",
       "parts": {
         "Configuration": {
           "body": "Configuration",

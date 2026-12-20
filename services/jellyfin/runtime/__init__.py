@@ -6,15 +6,13 @@ from ..engine import Service
 from ..manifest import Collection, Manifest
 from ..resources import HttpCollection
 from .plugins import Plugins
-from .users import Users
 
 
 class Jellyfin(Service):
     def collection(self, client: httpx.Client, model: Collection) -> HttpCollection:
-        adapter = {"plugins": Plugins, "views": Users}.get(
-            model.kind or "", HttpCollection
-        )
-        return adapter(client, model)
+        if model.kind == "plugins":
+            return Plugins(client, model)
+        return super().collection(client, model)
 
 
 def run(

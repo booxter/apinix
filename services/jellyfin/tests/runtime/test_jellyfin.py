@@ -22,6 +22,9 @@ def declaration(password: Path) -> Manifest:
         {
             "alice": {
                 "passwordFile": str(password),
+                "displayPreferences": {
+                    "Browser": {"usersettings": {"ShowSidebar": True}}
+                },
                 "policy": {"enabledFolderNames": ["Movies"], "EnableAllFolders": False},
             }
         },
@@ -85,6 +88,19 @@ def test_new_user_preserves_server_defaults(
     httpserver.expect_request("/Users", method="GET").respond_with_json(
         [initial | {"Policy": policy}]
     )
+    path = "/DisplayPreferences/usersettings"
+    params = {"client": "Browser", "userId": "user"}
+    original = {"ShowSidebar": False, "Other": 42}
+    updated = original | {"ShowSidebar": True}
+    httpserver.expect_oneshot_request(
+        path, method="GET", query_string=params
+    ).respond_with_json(original)
+    httpserver.expect_oneshot_request(
+        path, method="POST", query_string=params, json=updated
+    ).respond_with_data(status=204)
+    httpserver.expect_request(
+        path, method="GET", query_string=params
+    ).respond_with_json(updated)
     model = declaration(password)
     url = httpserver.url_for("/")
     assert run(url, model, "key", False, None) == ([], ["users.alice"])

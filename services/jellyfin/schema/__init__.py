@@ -198,7 +198,14 @@ def users(api: OpenAPI) -> Collection:
         },
     )
     result["identifier"] = "Id"
-    result["kind"] = "views"
+    result["children"] = {
+        "displayPreferences": {
+            "path": "/DisplayPreferences/{displayPreferencesId}",
+            "method": "POST",
+            "parentQuery": "userId",
+            "groupQuery": "client",
+        }
+    }
     result["settings"]["onCreate"] = {"required": ["passwordFile"]}
     result["insert"] = {
         "method": "POST",
