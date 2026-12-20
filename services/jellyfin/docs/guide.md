@@ -15,3 +15,14 @@ apinix.jellyfin.settings.system.TrickplayOptions.ProcessThreads = 4;
 If you manage encoding settings here, leave
 `services.jellyfin.forceEncodingConfig` disabled so NixOS won't overwrite
 them when Jellyfin starts.
+## Libraries
+
+Create the directory first and give Jellyfin read access.
+
+```nix
+--8<-- "examples/jellyfin/library.nix"
+```
+
+The key is the library name. For an existing library, you can leave out
+`collectionType` and change individual options. Lists replace the previous
+list, so include every path you want to keep.
