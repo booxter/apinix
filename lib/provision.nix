@@ -1,0 +1,68 @@
+{ service, validAdmin, arguments ? (_: [ ]), environment ? (_: { }), local ? (_: true), directories ? (_: [ ]) }:
+{
+  config,
+  lib,
+  pkgs,
+  utils,
+  ...
+}:
+let
+  cfg = config.apinix.${service};
+  server = config.services.${service};
+  title = lib.strings.toSentenceCase service;
+  name = cfg.provision.administrator;
+  admin = cfg.resources.users.${name} or { };
+  state = "apinix-${service}-setup";
+  key = "/var/lib/${state}/api-key";
+  inherit (pkgs.callPackage ../python { }) runtime;
+in
+{
+  options.apinix.${service}.provision.administrator = lib.mkOption {
+    type = lib.types.nullOr lib.types.nonEmptyStr;
+    default = null;
+    description = "Name of the declared administrator for a new local ${title} server.";
+  };
+
+  config = lib.mkIf (cfg.enable && name != null) {
+    apinix.${service}.apiKeyFile = lib.mkDefault key;
+    assertions = [
+      {
+        assertion = admin ? passwordFile && validAdmin admin;
+        message = "Declare the initial ${title} user with passwordFile and active administrator privileges.";
+      }
+      {
+        assertion = cfg.apiKeyFile == key && local cfg;
+        message = "${title} provisioning manages its own local API key and requires the default URL.";
+      }
+    ];
+
+    systemd.services = {
+      ${service} = {
+        requires = [ "${state}.service" ];
+        after = [ "${state}.service" ];
+      };
+      ${state} = {
+        description = "Initialize ${title} on private loopback";
+        environment = environment server;
+        unitConfig.ConditionPathExists = "!${key}";
+        serviceConfig = {
+          Type = "oneshot";
+          TimeoutStartSec = 120;
+          User = server.user;
+          Group = server.group;
+          PrivateNetwork = true;
+          UMask = "0077";
+          StateDirectory = [ state ] ++ directories server;
+          StateDirectoryMode = "0700";
+          WorkingDirectory = server.dataDir;
+          LoadCredential = "password:${admin.passwordFile or "/dev/null"}";
+          ExecStart = utils.escapeSystemdExecArgs ([
+            "${runtime}/bin/apinix-${service}-provision"
+            name
+            (lib.getExe server.package)
+          ] ++ arguments server);
+        };
+      };
+    };
+  };
+}
