@@ -111,6 +111,7 @@ def test_reconcile_project_with_owner_and_preferences(
         [
             {
                 "kind": "Team",
+                "uid": "template",
                 "options": [{"key": "lead", "data": 0}, {"key": "size", "data": 3}],
             }
         ]
@@ -120,7 +121,10 @@ def test_reconcile_project_with_owner_and_preferences(
 
     def projects_api(request: Request) -> Response:
         if request.method == "POST":
-            projects.append(request.get_json() | {"uid": "assigned"})
+            row = request.get_json()
+            if "uid" in row:
+                return Response("IDs are server assigned", status=400)
+            projects.append(row | {"uid": "assigned"})
             return Response(json.dumps(projects[-1]), status=201)
         return Response(json.dumps(projects))
 
