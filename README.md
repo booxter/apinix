@@ -19,6 +19,11 @@ read and update endpoints. Apinix skips sections without writable fields
 and excludes `host` and `general` because they contain credentials and
 connection settings.
 
+CI compares the generated collections with each upstream API's writable
+top-level routes. Library contents, searches, commands, manual imports
+and release grabs are outside Apinix's scope. Sonarr v3's deprecated
+language profile endpoints accept writes without persisting them.
+
 ## Tags
 
 Declare tags by label on any supported application. An empty attribute set
@@ -97,7 +102,9 @@ apinix.radarr.resources = {
 Use the implementation and field names from the running service's
 `/<resource>/schema` endpoint under the selected API version. Apinix
 supports download clients, indexers, notifications (`connection` on Sonarr
-v5), Prowlarr applications and library import lists where available.
+v5), metadata providers, Prowlarr applications and indexer proxies, and
+library import lists. Use the existing name for built-in metadata providers,
+for example `metadata."Kodi (XBMC) / Emby".enable = true;`.
 
 ```nix
 apinix.radarr.resources.notification.local = {
@@ -120,6 +127,81 @@ and the service's private state.
 Providers mask saved secrets. Apinix records keyed fingerprints of successful
 writes and reapplies credentials when the file contents or provider ID change.
 It cannot detect a change from one masked value to another on the server.
+
+## Rules, profiles and filters
+
+- Prowlarr's `appprofile` entries are keyed by name. Use `appProfile`
+  on an indexer to select one.
+- `autotagging` rules take `tagNames` and named `specifications` like
+  custom formats. Choose implementations from `autotagging/schema`.
+- `releaseprofile` uses the profile name on Radarr and Sonarr. Use
+  `indexer` for a single indexer or `indexerNames` on Sonarr v5.
+  On Lidarr, Apinix matches both `required` and `ignored` terms.
+  Supply both lists, using `[ ]` for an empty one.
+
+### Matching unnamed entries
+
+The Nix key is a local label for the following resources. Apinix matches
+the declared fields below against the server. Changing those fields
+selects a different entry and leaves the original in place. Ambiguous
+matches fail before writes.
+
+| Resource | Matching fields |
+| --- | --- |
+| `customfilter` | `type` and `label` |
+| `remotepathmapping` | `host` and `remotePath` |
+| `exclusions` on Radarr | `tmdbId` |
+| `importlistexclusion` on Sonarr | `tvdbId` |
+| `importlistexclusion` on Lidarr | `foreignId` |
+| `releaseprofile` on Lidarr | `required` and `ignored` |
+| `delayprofile` | Set of `tagNames` or numeric `tags` |
+
+Use directory paths with trailing separators for remote path mappings.
+The local directory must exist.
+
+```nix
+apinix.radarr.resources = {
+  remotepathmapping.downloads = {
+    host = "downloader";
+    remotePath = "/downloads/";
+    localPath = "/srv/downloads/";
+  };
+  exclusions.example = {
+    tmdbId = 12345;
+    movieTitle = "Example";
+    movieYear = 2020;
+  };
+};
+```
+
+### Delay profiles
+
+An empty tag list selects the built-in default, which always stays last.
+Give tagged profiles consecutive `order` values starting at 1 to move
+them to the front. Unranked profiles keep their relative order. Omit
+`order` everywhere to leave ordering to the server.
+
+```nix
+apinix.sonarr.resources = {
+  tag.priority = { };
+  delayprofile.default = {
+    tagNames = [ ];
+    torrentDelay = 15;
+  };
+  delayprofile.fast = {
+    tagNames = [ "priority" ];
+    enableTorrent = true;
+    enableUsenet = true;
+    preferredProtocol = "usenet";
+    order = 1;
+  };
+};
+```
+
+Lidarr 3.1.6.5079 requires a protocol `items` list for new profiles.
+Its shipped OpenAPI document still describes the old flat fields.
+The [tested fixture](services/servarr/tests/fixtures/resources.nix)
+shows the protocol names and fields.
 
 ## API versions
 
