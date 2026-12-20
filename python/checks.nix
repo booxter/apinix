@@ -3,12 +3,27 @@ let
   inherit (pkgs) lib;
   python = pkgs.callPackage ./. { };
   families = builtins.attrNames services;
+  artifacts =
+    component:
+    lib.concatMap (
+      name:
+      let
+        root = ../services + "/${name}";
+      in
+      [ (root + "/upstream") ]
+      ++ lib.optional (component == "schema") (root + "/schemas")
+      ++ lib.optional (component == "discovery") (
+        lib.fileset.maybeMissing (root + "/tests/test_upstream.py")
+      )
+    ) families;
   tests =
     component:
     lib.fileset.toSource {
       root = ../.;
       fileset = lib.fileset.unions (
         [ (./. + "/${component}/tests") ]
+        ++ lib.optional (component == "schema") ./tests/test_artifacts.py
+        ++ lib.optionals (component != "runtime") (artifacts component)
         ++ lib.mapAttrsToList (_: service: service.python.root + "/tests/${component}") services
       );
     };
