@@ -22,43 +22,60 @@ def rows(resource):
     return json.loads(machine.succeed(shlex.join([*curl, collections[resource]])))
 
 
+def entry(resource, key):
+    def identity(row):
+        for part in fixture["identities"][resource].split("."):
+            row = row[part]
+        return row
+
+    (match,) = [row for row in rows(resource) if identity(row) == key]
+    return match
+
+
+def check_references(resource, actual, expected):
+    for alias, ref in fixture["references"][resource].items():
+        if alias not in expected:
+            continue
+        target = ref["resource"]
+        if ref["many"]:
+            value = [entry(target, key)["id"] for key in expected[alias]]
+        else:
+            value = entry(target, expected[alias])["id"]
+        assert actual[ref["field"]] == value, (resource, alias)
+
+
 def check_quality():
     quality, expected = next(iter(resources["qualitydefinition"].items()))
-    (row,) = [
-        entry
-        for entry in rows("qualitydefinition")
-        if entry["quality"]["name"] == quality
-    ]
+    row = entry("qualitydefinition", quality)
     assert row["title"] == expected["title"], row
-    (profile,) = [
-        entry for entry in rows("qualityprofile") if entry["name"] == "Apinix"
-    ]
+
+
+def check_profile():
+    profile = entry("qualityprofile", "Apinix")
     (selected,) = [
         item
         for item in profile["items"]
         if (item.get("quality") or item)["id"] == profile["cutoff"]
     ]
     assert selected["allowed"], selected
-    (custom,) = [
-        entry for entry in rows("customformat") if entry["name"] == "Preferred"
-    ]
-    (score,) = [
-        item for item in profile["formatItems"] if item["format"] == custom["id"]
-    ]
-    assert score["score"] == 42, score
+    for name, expected in (
+        resources["qualityprofile"]["Apinix"].get("scores", {}).items()
+    ):
+        format_id = entry("customformat", name)["id"]
+        (score,) = [
+            item for item in profile["formatItems"] if item["format"] == format_id
+        ]
+        assert score["score"] == expected, score
     return profile
 
 
 def check_root():
     path, expected = next(iter(resources["rootfolder"].items()))
-    (root,) = [row for row in rows("rootfolder") if row["path"] == path]
+    root = entry("rootfolder", path)
     assert root["accessible"], root
+    check_references("rootfolder", root, expected)
     for field, value in expected.items():
-        if field.endswith("Profile"):
-            profile = field.removeprefix("default").lower()
-            (selected,) = [entry for entry in rows(profile) if entry["name"] == value]
-            assert root[field + "Id"] == selected["id"], root
-        else:
+        if field not in fixture["references"]["rootfolder"]:
             assert root[field] == value, (field, root)
     return root
 
@@ -104,12 +121,17 @@ if "rootfolder" in resources:
 
 if "qualitydefinition" in resources:
     with subtest("update an existing quality by its stable name"):
-        profile = check_quality()
+        check_quality()
+
+if "qualityprofile" in resources:
+    with subtest("profile selects the expected cutoff and scores"):
+        profile = check_profile()
 
 with subtest("providers match their live implementation templates"):
     for resource in fixture["providers"]:
-        (provider,) = [row for row in rows(resource) if row["name"] == "Apinix"]
+        provider = entry(resource, "Apinix")
         expected = resources[resource]["Apinix"]
+        check_references(resource, provider, expected)
         assert provider["implementation"] == expected["implementation"], resource
         values = {field["name"]: field.get("value") for field in provider["fields"]}
         for field, value in expected.get("fields", {}).items():
@@ -134,7 +156,7 @@ with subtest("preview reports all drift without writing"):
         machine.succeed(shlex.join([*curl, "-X", "PUT", "--json", body, target]))
         expected_changes.add(f"rootfolder.{root['path']}")
 
-    if "qualityprofile" in resources:
+    if "scores" in resources.get("qualityprofile", {}).get("Apinix", {}):
         (score,) = [
             item for item in profile["formatItems"] if item["name"] == "Preferred"
         ]
@@ -170,8 +192,10 @@ with subtest("reconciliation preserves unmanaged fields"):
     machine.succeed(apply_settings)
     if "rootfolder" in resources:
         assert check_root()["id"] == root["id"]
-    if "qualityprofile" in resources:
+    if "qualitydefinition" in resources:
         check_quality()
+    if "qualityprofile" in resources:
+        check_profile()
     for section, test in sections.items():
         check(section, drifted[section] | test["managed"])
     assert machine.succeed(preview).strip() == "No changes"
@@ -198,6 +222,8 @@ with subtest("settings and tags persist across restart"):
     assert tags() == restored
     if "qualitydefinition" in resources:
         check_quality()
+    if "qualityprofile" in resources:
+        check_profile()
     if "rootfolder" in resources:
         check_root()
     for section, test in sections.items():

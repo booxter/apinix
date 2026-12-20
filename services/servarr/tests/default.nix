@@ -14,8 +14,12 @@ let
     application = applications.${name} or { };
   };
   sections = import ./fixtures/settings.nix fixtures;
-  providers = import ./fixtures/providers.nix (fixtures // { inherit root; });
-  resources = providers // import ./fixtures/resources.nix (fixtures // { inherit root; });
+  resourceFixtures = fixtures // {
+    inherit root;
+    supported = resource: builtins.intersectAttrs schema.resources.${resource}.settings.properties;
+  };
+  providers = import ./fixtures/providers.nix resourceFixtures;
+  resources = providers // import ./fixtures/resources.nix resourceFixtures;
 in
 assert builtins.attrNames resources == builtins.attrNames schema.resources;
 pkgs.testers.runNixOSTest {
@@ -49,6 +53,8 @@ pkgs.testers.runNixOSTest {
         _: resource: "http://127.0.0.1:${toString port}${resource.path}"
       ) schema.resources;
       providers = builtins.attrNames providers;
+      references = builtins.mapAttrs (_: resource: resource.references or { }) schema.resources;
+      identities = builtins.mapAttrs (_: resource: resource.identity) schema.resources;
       urls = builtins.mapAttrs (
         _: section: "http://127.0.0.1:${toString port}${section.path}"
       ) schema.sections;

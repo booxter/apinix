@@ -1,9 +1,10 @@
 {
   lib,
-  name,
   application,
   schema,
   root,
+  supported,
+  ...
 }:
 let
   # Disabled providers exercise normal validation without external services.
@@ -29,24 +30,18 @@ let
     };
     indexer = {
       implementation = "Newznab";
-      tagNames = [ "retained" ];
-      downloadClient = "Apinix";
       fields.baseUrl = url;
       secretFiles.apiKey = credential;
     }
-    // (
-      if name == "prowlarr" then
-        {
-          enable = false;
-          appProfileId = 1;
-        }
-      else
-        {
-          enableRss = false;
-          enableAutomaticSearch = false;
-          enableInteractiveSearch = false;
-        }
-    );
+    // supported "indexer" {
+      tagNames = [ "retained" ];
+      downloadClient = "Apinix";
+      enable = false;
+      appProfileId = 1;
+      enableRss = false;
+      enableAutomaticSearch = false;
+      enableInteractiveSearch = false;
+    };
     applications = {
       implementation = "Radarr";
       syncLevel = "disabled";
@@ -56,29 +51,26 @@ let
       };
       secretFiles.apiKey = credential;
     };
-    importlist = {
-      rootFolderPath = root;
-      qualityProfile = "Apinix";
-    }
-    // (
-      if application ? importList then
-        application.importList url
-      else
-        {
-          implementation = "CustomImport";
-          enableAutomaticAdd = false;
-          fields.baseUrl = url;
-        }
-    )
-    // lib.optionalAttrs (name == "lidarr") {
-      metadataProfile = "Apinix";
-    }
-    // lib.optionalAttrs (name == "sonarr") {
-      language = {
-        id = 1;
-        name = "English";
+    importlist =
+      (
+        if application ? importList then
+          application.importList url
+        else
+          {
+            implementation = "CustomImport";
+            enableAutomaticAdd = false;
+            fields.baseUrl = url;
+          }
+      )
+      // supported "importlist" {
+        rootFolderPath = root;
+        qualityProfile = "Apinix";
+        metadataProfile = "Apinix";
+        language = {
+          id = 1;
+          name = "English";
+        };
       };
-    };
   };
 in
 lib.mapAttrs (resource: _: { Apinix = fixtures.${resource}; }) (
