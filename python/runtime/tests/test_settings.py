@@ -61,6 +61,37 @@ def test_paged_list(httpserver: HTTPServer) -> None:
         ]
 
 
+@pytest.mark.parametrize("total", [4, 5])
+def test_nested_offset_pages(httpserver: HTTPServer, total: int) -> None:
+    httpserver.expect_request("/items", query_string="").respond_with_json(
+        {"info": {"number": 1, "count": 4}, "items": [{"id": 1}, {"id": 2}, {"id": 3}]}
+    )
+    httpserver.expect_request("/items", query_string="skip=3").respond_with_json(
+        {"info": {"number": 2, "count": total}, "items": [{"id": 4}]}
+    )
+    with httpx.Client(base_url=httpserver.url_for("/")) as client:
+
+        def read() -> list[dict[str, object]]:
+            return read_collection(
+                client,
+                "/items",
+                "items",
+                {
+                    "query": "skip",
+                    "page": "number",
+                    "total": "count",
+                    "metadata": "info",
+                    "offset": True,
+                },
+            )
+
+        if total == 4:
+            assert [row["id"] for row in read()] == [1, 2, 3, 4]
+        else:
+            with pytest.raises(ValueError, match="total changed"):
+                read()
+
+
 def test_incomplete_list_is_unsafe(httpserver: HTTPServer) -> None:
     httpserver.expect_request("/items").respond_with_json(
         {"number": 1, "count": 3, "items": []}

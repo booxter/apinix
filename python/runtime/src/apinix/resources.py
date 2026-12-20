@@ -29,26 +29,44 @@ def read_collection(
     if not pagination:
         return rows(mapping(data, path).get(envelope), path)
 
+    return paged_rows(client, path, envelope, pagination, mapping(data, path))
+
+
+def paged_rows(
+    client: httpx.Client,
+    path: str,
+    envelope: str,
+    pagination: Pagination,
+    payload: Settings,
+) -> list[Settings]:
     # A partial list could turn an update into a duplicate creation.
+    expected = None
     result: list[Settings] = []
     page = 1
     while True:
-        payload = mapping(data, path)
+        metadata = (
+            mapping(payload.get(pagination["metadata"]), path)
+            if "metadata" in pagination
+            else payload
+        )
         records = rows(payload.get(envelope), path)
-        total = payload.get(pagination["total"])
-        if payload.get(pagination["page"]) != page or type(total) is not int:
+        total = metadata.get(pagination["total"])
+        if metadata.get(pagination["page"]) != page or type(total) is not int:
             raise ValueError(f"{path}: invalid pagination")
+        if expected is not None and expected != total:
+            raise ValueError(f"{path}: total changed during pagination")
+        expected = total
         result.extend(records)
         if len(result) == total:
             return result
         if not records or len(result) > total:
             raise ValueError(f"{path}: inconsistent page size")
         page += 1
-        data = (
-            client.get(path, params={pagination["query"]: page})
-            .raise_for_status()
-            .json()
-        )
+        cursor = len(result) if pagination.get("offset") else page
+        response = client.get(
+            path, params={pagination["query"]: cursor}
+        ).raise_for_status()
+        payload = mapping(response.json(), path)
 
 
 @dataclass

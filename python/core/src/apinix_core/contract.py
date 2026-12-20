@@ -34,6 +34,8 @@ class Pagination(TypedDict):
     query: str
     page: str
     total: str
+    metadata: NotRequired[FieldName]
+    offset: NotRequired[bool]
 
 
 class Child(TypedDict):
