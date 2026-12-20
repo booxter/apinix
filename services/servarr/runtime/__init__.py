@@ -7,8 +7,8 @@ from ..collections import Plan
 from ..engine import Finalizers, Service
 from ..manifest import Collection, Manifest
 from ..masked import Credentials
-from .collections import DelayProfiles, Profiles, ServarrCollection
-from .delay import plan_order
+from .collections import Profiles, ServarrCollection
+from .delay import DelayProfiles, plan_order
 from .providers import check_field, tracker_templates
 
 
@@ -33,10 +33,7 @@ class Servarr(Service):
 
     @override
     def finalizers(self, plans: list[Plan], /) -> Finalizers:
-        order = plan_order(plans)
-        if order is None:
-            return {}
-        return {f"{order.plan.resource.model.name}.order": order.apply}
+        return plan_order(plans)
 
 
 def run(

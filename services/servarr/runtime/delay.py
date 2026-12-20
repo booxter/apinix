@@ -1,11 +1,29 @@
 from dataclasses import dataclass
+from typing import override
 
 import httpx
 
-from ..client import retry_read
+from ..client import MissingResourceError, retry_read
 from ..collections import Plan
+from ..engine import Finalizers
 from ..reconcile import Settings
 from ..resources import read_collection
+from .collections import ServarrCollection
+
+
+class DelayProfiles(ServarrCollection):
+    @override
+    def read(self) -> list[Settings]:
+        entries = super().read()
+        if not any(row.get("id") == 1 and row.get("tags") == [] for row in entries):
+            raise MissingResourceError("Missing built-in delay profile")
+        return entries
+
+    @override
+    def fields(self, key: str, current: Settings | None, desired: Settings) -> Settings:
+        # Apply order after the server assigns IDs to new profiles.
+        desired.pop("order", None)
+        return super().fields(key, current, desired)
 
 
 def ranked_profiles(entries: dict[str, Settings]) -> list[str]:
@@ -56,11 +74,12 @@ class DelayOrder:
             raise ValueError("Delay profile order differs after update")
 
 
-def plan_order(plans: list[Plan]) -> DelayOrder | None:
+def plan_order(plans: list[Plan]) -> Finalizers:
+    result: Finalizers = {}
     for plan in plans:
-        model = plan.resource.model
-        if model.kind == "delay":
+        if isinstance(plan.resource, DelayProfiles):
+            model = plan.resource.model
             order = DelayOrder(plan, ranked_profiles(model.entries))
             if order.changed():
-                return order
-    return None
+                result[f"{model.name}.order"] = order.apply
+    return result

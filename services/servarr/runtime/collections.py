@@ -1,6 +1,5 @@
 from typing import override
 
-from ..client import MissingResourceError
 from ..collections import Lookup
 from ..reconcile import Settings
 from ..resources import HttpCollection
@@ -14,21 +13,6 @@ class ServarrCollection(HttpCollection):
         if type(identifier) is not int:
             raise ValueError(f"{self.model.name}: missing resource ID")
         return identifier
-
-
-class DelayProfiles(ServarrCollection):
-    @override
-    def read(self) -> list[Settings]:
-        entries = super().read()
-        if not any(row.get("id") == 1 and row.get("tags") == [] for row in entries):
-            raise MissingResourceError("Missing built-in delay profile")
-        return entries
-
-    @override
-    def fields(self, key: str, current: Settings | None, desired: Settings) -> Settings:
-        # Apply order after the server assigns IDs to new profiles.
-        desired.pop("order", None)
-        return super().fields(key, current, desired)
 
 
 class Profiles(ServarrCollection):
