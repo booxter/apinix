@@ -46,7 +46,14 @@ let
     // builtins.listToAttrs (map (api: lib.nameValuePair (optionPath api) (render api)) apis);
 in
 {
-  pages = lib.concatMapAttrs pagesFor inventory;
+  pages = lib.concatMapAttrs pagesFor inventory // {
+    "index.md" =
+      builtins.readFile ../docs/index.md
+      + "\n"
+      + lib.concatStringsSep "\n" (
+        lib.mapAttrsToList (name: _: "- [${title name}](${servicePath name})") inventory
+      );
+  };
   navigation = [
     {
       Services = lib.mapAttrsToList (name: _: { "${title name}" = servicePath name; }) inventory;

@@ -17,6 +17,7 @@ let
       INHERIT = "base.yml";
       nav = [
         { Home = "index.md"; }
+        { "Get started" = "getting-started.md"; }
       ]
       ++ site.navigation;
     }
@@ -27,6 +28,6 @@ pkgs.runCommand "apinix-docs" { nativeBuildInputs = [ python ]; } ''
   chmod -R u+w docs
   cp ${../docs}/mkdocs.yml base.yml
   cp ${config} mkdocs.yml
-  cp ${../docs}/*.md docs/
+  cp ${../docs}/getting-started.md docs/
   mkdocs build --strict --site-dir "$out"
 ''
