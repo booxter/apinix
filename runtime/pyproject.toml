@@ -8,6 +8,9 @@ version = "0.1.0"
 requires-python = ">=3.13"
 dependencies = ["httpx", "jsonschema"]
 
+[project.scripts]
+apinix = "apinix.cli:main"
+
 [tool.ruff]
 src = ["src"]
 

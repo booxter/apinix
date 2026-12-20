@@ -3,7 +3,8 @@
   lib,
   ruff,
 }:
-python3.pkgs.buildPythonPackage {
+python3.pkgs.buildPythonApplication {
+  meta.mainProgram = "apinix";
   pname = "apinix";
   version = "0.1.0";
   pyproject = true;
