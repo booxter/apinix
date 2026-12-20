@@ -1,4 +1,11 @@
-from openapi_pydantic.v3.v3_0 import DataType, OpenAPI, Reference, RequestBody, Schema
+from openapi_pydantic.v3.v3_0 import (
+    DataType,
+    OpenAPI,
+    Operation,
+    Reference,
+    RequestBody,
+    Schema,
+)
 
 
 def resolve(api: OpenAPI, model: Schema | Reference) -> Schema:
@@ -17,27 +24,18 @@ def resolve(api: OpenAPI, model: Schema | Reference) -> Schema:
     return target
 
 
-def settings_model(api: OpenAPI, path: str) -> Schema:
-    read = api.paths.get(path)
-    if not read or not read.get:
-        raise ValueError(f"Missing GET {path}")
-
-    update_path = path + "/{id}"
-    update = api.paths.get(update_path)
-    if not update or not update.put:
-        raise ValueError(f"Missing PUT {update_path}")
-
-    body = update.put.requestBody
+def request_model(api: OpenAPI, operation: Operation) -> Schema:
+    body = operation.requestBody
     if not isinstance(body, RequestBody):
-        raise TypeError(f"Expected an inline request body for PUT {update_path}")
+        raise TypeError("Expected an inline request body")
 
     media = body.content.get("application/json")
     if not media or not media.media_type_schema:
-        raise ValueError(f"Missing JSON request schema for PUT {update_path}")
+        raise ValueError("Missing JSON request schema")
 
     model = resolve(api, media.media_type_schema)
-    if model.type != DataType.OBJECT or not model.properties:
-        raise ValueError(f"Expected a settings object for PUT {update_path}")
+    if model.type != DataType.OBJECT:
+        raise ValueError("Expected a settings object")
     return model
 
 
@@ -50,16 +48,12 @@ def normalize(field: Schema) -> dict[str, object]:
     return result
 
 
-def extract(api: OpenAPI, path: str) -> dict[str, object]:
-    model = settings_model(api, path)
+def writable_fields(api: OpenAPI, operation: Operation) -> dict[str, dict[str, object]]:
+    model = request_model(api, operation)
     properties = {}
     for name, definition in (model.properties or {}).items():
-        # The live ID selects the PUT target and must survive the merge.
-        if name == "id":
-            continue
-
         field = resolve(api, definition)
         if not field.readOnly:
             properties[name] = normalize(field)
 
-    return {"type": "object", "properties": properties, "additionalProperties": False}
+    return properties

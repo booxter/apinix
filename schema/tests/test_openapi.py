@@ -2,11 +2,26 @@ import json
 from pathlib import Path
 
 import pytest
+from openapi_pydantic.v3.v3_0 import OpenAPI
 
 from apinix_schema.cli import main
+from apinix_schema.servarr import discover
 
 
-def document() -> dict[str, object]:
+def routes(path: str, model: str = "Settings") -> dict[str, object]:
+    request = {"schema": {"$ref": f"#/components/schemas/{model}"}}
+    return {
+        path: {"get": {"responses": {}}},
+        path + "/{id}": {
+            "put": {
+                "requestBody": {"content": {"application/json": request}},
+                "responses": {},
+            }
+        },
+    }
+
+
+def document(paths: dict[str, object]) -> dict[str, object]:
     settings = {
         "type": "object",
         "properties": {
@@ -17,28 +32,34 @@ def document() -> dict[str, object]:
             "count": {"type": "integer", "format": "int32", "minimum": 0},
         },
     }
-    models = {"Settings": settings, "Mode": {"type": "string", "enum": ["a", "b"]}}
-    request = {"schema": {"$ref": "#/components/schemas/Settings"}}
+    models = {
+        "Settings": settings,
+        "Mode": {"type": "string", "enum": ["a", "b"]},
+        "Empty": {"type": "object", "properties": {"id": {"type": "integer"}}},
+    }
     return {
         "openapi": "3.0.4",
         "info": {"title": "Test", "version": "1"},
         "components": {"schemas": models},
-        "paths": {
-            "/settings": {"get": {"responses": {}}},
-            "/settings/{id}": {
-                "put": {
-                    "requestBody": {"content": {"application/json": request}},
-                    "responses": {},
-                }
-            },
-        },
+        "paths": paths,
     }
+
+
+def test_discover_writable_sections() -> None:
+    paths = routes("/api/v1/config/ui") | routes("/api/v1/config/new")
+    paths.update(routes("/api/v1/config/host"))
+    paths.update(routes("/api/v1/config/empty", "Empty"))
+    paths.update(routes("/api/v1/config/ui/nested"))
+    paths.update(routes("/api/v2/config/other"))
+    paths["/api/v1/config/readonly"] = {"get": {"responses": {}}}
+    api = OpenAPI.model_validate(document(paths))
+    assert set(discover(api, 1)) == {"ui", "new"}
 
 
 def test_partial_settings(tmp_path: Path, capsys: pytest.CaptureFixture[str]) -> None:
     source = tmp_path / "api.json"
-    source.write_text(json.dumps(document()))
-    main([str(source), "--version", "1", "--path", "/settings"])
+    source.write_text(json.dumps(document(routes("/api/v1/config/ui"))))
+    main([str(source), "--version", "1", "--api-version", "1", "--section", "ui"])
     result = json.loads(capsys.readouterr().out)
     assert result["settings"]["properties"] == {
         "label": {"type": "string"},
@@ -52,17 +73,13 @@ def test_partial_settings(tmp_path: Path, capsys: pytest.CaptureFixture[str]) ->
     }
 
 
-@pytest.mark.parametrize("missing", ["/settings", "/settings/{id}"])
-def test_missing_route(
-    tmp_path: Path, capsys: pytest.CaptureFixture[str], missing: str
-) -> None:
-    api = document()
-    paths = api["paths"]
-    assert isinstance(paths, dict)
-    del paths[missing]
-    source = tmp_path / "api.json"
-    source.write_text(json.dumps(api))
-    with pytest.raises(SystemExit) as error:
-        main([str(source), "--version", "1", "--path", "/settings"])
-    assert error.value.code != 0
-    assert missing in capsys.readouterr().err
+def test_missing_model_reports_endpoint() -> None:
+    api = OpenAPI.model_validate(document(routes("/api/v1/config/ui", "Unknown")))
+    with pytest.raises(ValueError, match="PUT /api/v1/config/ui"):
+        discover(api, 1)
+
+
+def test_no_compatible_sections() -> None:
+    api = OpenAPI.model_validate(document(routes("/api/v2/config/ui")))
+    with pytest.raises(ValueError, match="/api/v1/config/"):
+        discover(api, 1)

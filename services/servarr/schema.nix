@@ -15,5 +15,5 @@ in
 runCommand "${name}-settings-${package.version}.json" { nativeBuildInputs = [ extractor ]; } ''
   apinix-schema ${package.src}/src/${api}/openapi.json \
     --version ${package.version} \
-    --path /api/v${version}/config/${section} > "$out"
+    --api-version ${version} --section ${section} > "$out"
 ''
