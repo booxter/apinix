@@ -4,24 +4,32 @@ site_description: Configure applications from your NixOS configuration.
 repo_url: https://github.com/booxter/apinix
 repo_name: booxter/apinix
 edit_uri: ""
+copyright: >-
+  Apinix adds braces to the
+  <a href="https://github.com/NixOS/branding#logo-attribution">NixOS logo</a>
+  by Simon Frankau, Tim Cuthbertson and Daniel Baker
+  (<a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>).
+extra_css:
+  - assets/theme.css
 theme:
   name: material
   font: false
+  logo: assets/apinix.svg
+  favicon: assets/apinix.svg
   icon:
-    logo: material/code-braces
     repo: fontawesome/brands/github
   palette:
     - media: "(prefers-color-scheme: light)"
       scheme: default
-      primary: teal
-      accent: deep purple
+      primary: custom
+      accent: custom
       toggle:
         icon: material/weather-night
         name: Use dark mode
     - media: "(prefers-color-scheme: dark)"
       scheme: slate
-      primary: teal
-      accent: teal
+      primary: custom
+      accent: custom
       toggle:
         icon: material/weather-sunny
         name: Use light mode

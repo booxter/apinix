@@ -38,6 +38,7 @@ pkgs.runCommand "apinix-docs" { nativeBuildInputs = [ python ]; } ''
   chmod -R u+w docs
   cp ${../docs}/mkdocs.yml base.yml
   cp ${config} mkdocs.yml
+  cp -R ${../docs}/assets docs/
   cp ${../docs}/getting-started.md docs/
   cp ${../CONTRIBUTING.md} docs/contributing.md
   cp ${../docs}/guides/*.md docs/guides/
