@@ -1,9 +1,9 @@
 import argparse
 import json
-from importlib.metadata import distribution
+from importlib.metadata import entry_points
 from pathlib import Path
 
-DRIVERS = distribution("apinix-schema").entry_points.select(group="apinix.schema")
+DRIVERS = entry_points(group="apinix.schema")
 
 
 def main(argv: list[str] | None = None) -> None:

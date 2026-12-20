@@ -1,13 +1,13 @@
 import argparse
 import sys
-from importlib.metadata import distribution
+from importlib.metadata import entry_points
 from pathlib import Path
 
 import httpx
 
 from .manifest import load_manifest
 
-ADAPTERS = distribution("apinix").entry_points.select(group="apinix.runtime")
+ADAPTERS = entry_points(group="apinix.runtime")
 
 
 def read_api_key(path: Path) -> str:
