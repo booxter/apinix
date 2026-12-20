@@ -20,6 +20,16 @@ def rows(resource):
     return json.loads(machine.succeed(shlex.join([*curl, collections[resource]])))
 
 
+def check_quality():
+    quality, expected = next(iter(resources["qualitydefinition"].items()))
+    (row,) = [
+        entry
+        for entry in rows("qualitydefinition")
+        if entry["quality"]["name"] == quality
+    ]
+    assert row["title"] == expected["title"], row
+
+
 def check_root():
     path, expected = next(iter(resources["rootfolder"].items()))
     (root,) = [row for row in rows("rootfolder") if row["path"] == path]
@@ -75,6 +85,10 @@ if "rootfolder" in resources:
             machine.succeed(apply_settings)
             assert check_root()["id"] == root["id"]
 
+if "qualitydefinition" in resources:
+    with subtest("update an existing quality by its stable name"):
+        check_quality()
+
 with subtest("a second run leaves the server converged"):
     machine.succeed(apply_settings)
     assert tags() == original
@@ -124,6 +138,8 @@ with subtest("settings and tags persist across restart"):
     machine.succeed(f"systemctl restart {name}")
     machine.wait_until_succeeds(shlex.join([*curl, urls["ui"]]))
     assert tags() == restored
+    if "qualitydefinition" in resources:
+        check_quality()
     if "rootfolder" in resources:
         check_root()
     for section, test in sections.items():

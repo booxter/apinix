@@ -8,6 +8,7 @@ let
 
   sections = import ./fixtures.nix { inherit (pkgs) lib; } name schema;
   root = "/srv/apinix";
+  quality = if name == "lidarr" then "MP3-320" else "Bluray-720p";
   resources = {
     tag = {
       apinix-test = { };
@@ -15,6 +16,7 @@ let
     };
   }
   // pkgs.lib.optionalAttrs (schema.resources ? rootfolder) {
+    qualitydefinition.${quality}.title = "Apinix";
     rootfolder.${root} = pkgs.lib.optionalAttrs schema.resources.rootfolder.update {
       name = "Music";
       defaultMetadataProfileId = 1;

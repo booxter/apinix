@@ -47,6 +47,12 @@ apinix.radarr.resources.rootfolder."/media/movies" = { };
 
 Apinix never deletes folders or moves files when declarations change.
 
+## Quality definitions
+
+Use the built-in quality name as the key. For example,
+`apinix.radarr.resources.qualitydefinition."Bluray-720p".title = "HD";`
+changes its display title. Only existing qualities can be managed.
+
 ## API versions
 
 Apinix uses the schemas for the exact version of `services.<application>.package`.

@@ -29,6 +29,8 @@ class Policy:
 COLLECTIONS = {
     # Servarr stores labels in lowercase. Use the common portable alphabet.
     "tag": Policy("label", "[a-z0-9-]+"),
+    # Title is editable and weight is derived from the built-in quality.
+    "qualitydefinition": Policy("quality.name", exclude=("quality", "weight")),
     "rootfolder": Policy(
         "path",
         "/[^/]+(/[^/]+)*",

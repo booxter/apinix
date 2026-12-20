@@ -1,5 +1,33 @@
 {
   "resources": {
+    "qualitydefinition": {
+      "create": false,
+      "identity": "quality.name",
+      "path": "/api/v3/qualitydefinition",
+      "pattern": ".+",
+      "settings": {
+        "additionalProperties": false,
+        "properties": {
+          "maxSize": {
+            "format": "double",
+            "type": "number"
+          },
+          "minSize": {
+            "format": "double",
+            "type": "number"
+          },
+          "preferredSize": {
+            "format": "double",
+            "type": "number"
+          },
+          "title": {
+            "type": "string"
+          }
+        },
+        "type": "object"
+      },
+      "update": true
+    },
     "rootfolder": {
       "create": true,
       "identity": "path",

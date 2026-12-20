@@ -1,5 +1,21 @@
 {
   "resources": {
+    "qualitydefinition": {
+      "create": false,
+      "identity": "quality.name",
+      "path": "/api/v5/qualitydefinition",
+      "pattern": ".+",
+      "settings": {
+        "additionalProperties": false,
+        "properties": {
+          "title": {
+            "type": "string"
+          }
+        },
+        "type": "object"
+      },
+      "update": true
+    },
     "rootfolder": {
       "create": true,
       "identity": "path",
