@@ -3,6 +3,7 @@
     "customformat": {
       "create": true,
       "identity": "name",
+      "kind": "customformat",
       "path": "/api/v3/customformat",
       "pattern": ".+",
       "settings": {
@@ -42,11 +43,15 @@
     "downloadclient": {
       "create": true,
       "identity": "name",
+      "kind": "provider",
       "path": "/api/v3/downloadclient",
       "pattern": ".+",
-      "provider": true,
       "references": {
-        "tagNames": "tag"
+        "tagNames": {
+          "field": "tags",
+          "many": true,
+          "resource": "tag"
+        }
       },
       "settings": {
         "additionalProperties": false,
@@ -105,14 +110,25 @@
       "update": true
     },
     "importlist": {
+      "after": [
+        "rootfolder"
+      ],
       "create": true,
       "identity": "name",
+      "kind": "provider",
       "path": "/api/v3/importlist",
       "pattern": ".+",
-      "provider": true,
       "references": {
-        "qualityProfile": "qualityprofile",
-        "tagNames": "tag"
+        "qualityProfile": {
+          "field": "qualityProfileId",
+          "many": false,
+          "resource": "qualityprofile"
+        },
+        "tagNames": {
+          "field": "tags",
+          "many": true,
+          "resource": "tag"
+        }
       },
       "settings": {
         "additionalProperties": false,
@@ -236,12 +252,20 @@
     "indexer": {
       "create": true,
       "identity": "name",
+      "kind": "provider",
       "path": "/api/v3/indexer",
       "pattern": ".+",
-      "provider": true,
       "references": {
-        "downloadClient": "downloadclient",
-        "tagNames": "tag"
+        "downloadClient": {
+          "field": "downloadClientId",
+          "many": false,
+          "resource": "downloadclient"
+        },
+        "tagNames": {
+          "field": "tags",
+          "many": true,
+          "resource": "tag"
+        }
       },
       "settings": {
         "additionalProperties": false,
@@ -318,11 +342,15 @@
     "notification": {
       "create": true,
       "identity": "name",
+      "kind": "provider",
       "path": "/api/v3/notification",
       "pattern": ".+",
-      "provider": true,
       "references": {
-        "tagNames": "tag"
+        "tagNames": {
+          "field": "tags",
+          "many": true,
+          "resource": "tag"
+        }
       },
       "settings": {
         "additionalProperties": false,
@@ -441,8 +469,12 @@
     "qualityprofile": {
       "create": true,
       "identity": "name",
+      "kind": "profile",
       "path": "/api/v3/qualityprofile",
       "pattern": ".+",
+      "requires": {
+        "scores": "customformat"
+      },
       "settings": {
         "additionalProperties": false,
         "properties": {

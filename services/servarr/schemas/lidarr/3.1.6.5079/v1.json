@@ -3,6 +3,7 @@
     "customformat": {
       "create": true,
       "identity": "name",
+      "kind": "customformat",
       "path": "/api/v1/customformat",
       "pattern": ".+",
       "settings": {
@@ -42,11 +43,15 @@
     "downloadclient": {
       "create": true,
       "identity": "name",
+      "kind": "provider",
       "path": "/api/v1/downloadclient",
       "pattern": ".+",
-      "provider": true,
       "references": {
-        "tagNames": "tag"
+        "tagNames": {
+          "field": "tags",
+          "many": true,
+          "resource": "tag"
+        }
       },
       "settings": {
         "additionalProperties": false,
@@ -105,15 +110,30 @@
       "update": true
     },
     "importlist": {
+      "after": [
+        "rootfolder"
+      ],
       "create": true,
       "identity": "name",
+      "kind": "provider",
       "path": "/api/v1/importlist",
       "pattern": ".+",
-      "provider": true,
       "references": {
-        "metadataProfile": "metadataprofile",
-        "qualityProfile": "qualityprofile",
-        "tagNames": "tag"
+        "metadataProfile": {
+          "field": "metadataProfileId",
+          "many": false,
+          "resource": "metadataprofile"
+        },
+        "qualityProfile": {
+          "field": "qualityProfileId",
+          "many": false,
+          "resource": "qualityprofile"
+        },
+        "tagNames": {
+          "field": "tags",
+          "many": true,
+          "resource": "tag"
+        }
       },
       "settings": {
         "additionalProperties": false,
@@ -207,12 +227,20 @@
     "indexer": {
       "create": true,
       "identity": "name",
+      "kind": "provider",
       "path": "/api/v1/indexer",
       "pattern": ".+",
-      "provider": true,
       "references": {
-        "downloadClient": "downloadclient",
-        "tagNames": "tag"
+        "downloadClient": {
+          "field": "downloadClientId",
+          "many": false,
+          "resource": "downloadclient"
+        },
+        "tagNames": {
+          "field": "tags",
+          "many": true,
+          "resource": "tag"
+        }
       },
       "settings": {
         "additionalProperties": false,
@@ -283,6 +311,7 @@
     "metadataprofile": {
       "create": true,
       "identity": "name",
+      "kind": "profile",
       "path": "/api/v1/metadataprofile",
       "pattern": ".+",
       "settings": {
@@ -357,11 +386,15 @@
     "notification": {
       "create": true,
       "identity": "name",
+      "kind": "provider",
       "path": "/api/v1/notification",
       "pattern": ".+",
-      "provider": true,
       "references": {
-        "tagNames": "tag"
+        "tagNames": {
+          "field": "tags",
+          "many": true,
+          "resource": "tag"
+        }
       },
       "settings": {
         "additionalProperties": false,
@@ -480,8 +513,12 @@
     "qualityprofile": {
       "create": true,
       "identity": "name",
+      "kind": "profile",
       "path": "/api/v1/qualityprofile",
       "pattern": ".+",
+      "requires": {
+        "scores": "customformat"
+      },
       "settings": {
         "additionalProperties": false,
         "properties": {
@@ -545,9 +582,21 @@
       "path": "/api/v1/rootfolder",
       "pattern": "/[^/]+(/[^/]+)*",
       "references": {
-        "defaultMetadataProfile": "metadataprofile",
-        "defaultQualityProfile": "qualityprofile",
-        "defaultTagNames": "tag"
+        "defaultMetadataProfile": {
+          "field": "defaultMetadataProfileId",
+          "many": false,
+          "resource": "metadataprofile"
+        },
+        "defaultQualityProfile": {
+          "field": "defaultQualityProfileId",
+          "many": false,
+          "resource": "qualityprofile"
+        },
+        "defaultTagNames": {
+          "field": "defaultTags",
+          "many": true,
+          "resource": "tag"
+        }
       },
       "settings": {
         "additionalProperties": false,

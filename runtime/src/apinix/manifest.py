@@ -17,6 +17,13 @@ class Section:
 
 
 @dataclass(frozen=True)
+class Reference:
+    resource: str
+    field: str
+    many: bool
+
+
+@dataclass(frozen=True)
 class Collection:
     name: str
     path: str
@@ -25,18 +32,10 @@ class Collection:
     create: bool
     update: bool
     template: str | None
-    references: dict[str, str]
-    provider: bool = False
-
-    @property
-    def dependencies(self) -> set[str]:
-        fields = {key for entry in self.entries.values() for key in entry}
-        targets = {
-            target for field, target in self.references.items() if field in fields
-        }
-        if "scores" in fields:
-            targets.add("customformat")
-        return targets
+    references: dict[str, Reference]
+    dependencies: set[str]
+    after: set[str]
+    kind: str | None
 
 
 @dataclass(frozen=True)
@@ -59,6 +58,20 @@ def validate(settings: object, desired: object, name: str) -> Settings:
     return desired
 
 
+def load_reference(value: object) -> Reference:
+    definition = mapping(value, "reference")
+    resource = definition.get("resource")
+    field = definition.get("field")
+    many = definition.get("many")
+    if (
+        not isinstance(resource, str)
+        or not isinstance(field, str)
+        or not isinstance(many, bool)
+    ):
+        raise TypeError("Expected a reference with resource, field and cardinality")
+    return Reference(resource, field, many)
+
+
 def load_collection(name: str, definition: Settings, value: object) -> Collection:
     identity = definition.get("identity")
     pattern = definition.get("pattern")
@@ -71,7 +84,23 @@ def load_collection(name: str, definition: Settings, value: object) -> Collectio
             raise ValueError(f"{name}: invalid {identity} {key!r}")
         entries[key] = validate(definition.get("settings"), fields, f"{name}.{key}")
 
-    references = mapping(definition.get("references", {}), name)
+    references = {
+        key: load_reference(value)
+        for key, value in mapping(definition.get("references", {}), name).items()
+    }
+    requires = mapping(definition.get("requires", {}), name)
+    after = definition.get("after", [])
+    kind = definition.get("kind")
+    if not isinstance(after, list) or not all(isinstance(item, str) for item in after):
+        raise TypeError(f"{name}: invalid ordering dependencies")
+    if kind is not None and not isinstance(kind, str):
+        raise TypeError(f"{name}: invalid collection kind")
+
+    fields = {key for entry in entries.values() for key in entry}
+    dependencies = {ref.resource for key, ref in references.items() if key in fields}
+    dependencies.update(
+        str(target) for key, target in requires.items() if key in fields
+    )
     return Collection(
         name=name,
         path=api_path(definition, name),
@@ -82,8 +111,10 @@ def load_collection(name: str, definition: Settings, value: object) -> Collectio
         template=api_path(definition, name, "template")
         if "template" in definition
         else None,
-        references={key: str(target) for key, target in references.items()},
-        provider=definition.get("provider") is True,
+        references=references,
+        dependencies=dependencies,
+        after=set(after),
+        kind=kind,
     )
 
 

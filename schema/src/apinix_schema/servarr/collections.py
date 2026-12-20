@@ -1,5 +1,5 @@
 from dataclasses import dataclass
-from typing import NotRequired
+from typing import NotRequired, TypedDict
 
 from openapi_pydantic.v3.v3_0 import OpenAPI
 
@@ -10,14 +10,22 @@ from .profiles import profile_fields
 from .providers import provider_fields
 
 
+class Reference(TypedDict):
+    resource: str
+    field: str
+    many: bool
+
+
 class Collection(Section):
     identity: str
     pattern: str
     create: bool
     update: bool
     template: NotRequired[str]
-    provider: NotRequired[bool]
-    references: NotRequired[dict[str, str]]
+    kind: NotRequired[str]
+    references: NotRequired[dict[str, Reference]]
+    requires: NotRequired[dict[str, str]]
+    after: NotRequired[list[str]]
 
 
 @dataclass(frozen=True)
@@ -53,6 +61,30 @@ COLLECTIONS = {
 }
 
 
+def add_references(resource: Collection, fields: dict[str, dict[str, object]]) -> None:
+    for key in list(fields):
+        if key in {"tags", "defaultTags"}:
+            alias = key.removesuffix("s") + "Names"
+            target = "tag"
+            fields[alias] = {
+                "type": "array",
+                "items": {"type": "string", "minLength": 1},
+                "uniqueItems": True,
+            }
+        elif key.endswith("ProfileId") or key == "downloadClientId":
+            alias = key.removesuffix("Id")
+            target = alias.removeprefix("default").lower()
+            if target not in COLLECTIONS:
+                continue
+            fields[alias] = {"type": "string", "minLength": 1}
+        else:
+            continue
+
+        resource.setdefault("references", {})[alias] = Reference(
+            resource=target, field=key, many=fields[alias]["type"] == "array"
+        )
+
+
 def collections(api: OpenAPI, version: int) -> dict[str, Collection]:
     resources = {}
     for name, policy in COLLECTIONS.items():
@@ -70,7 +102,7 @@ def collections(api: OpenAPI, version: int) -> dict[str, Collection]:
         for key in ("id", identity, *policy.exclude):
             fields.pop(key, None)
 
-        resources[name] = Collection(
+        resource = Collection(
             path=path,
             identity=identity,
             pattern=policy.pattern,
@@ -90,33 +122,25 @@ def collections(api: OpenAPI, version: int) -> dict[str, Collection]:
             template = path + "/schema"
             if template not in api.paths or not api.paths[template].get:
                 raise ValueError(f"Missing resource template: {template}")
-            resources[name]["template"] = template
+            resource["template"] = template
             model = request_model(api, route.write)
             if name == "customformat":
+                resource["kind"] = "customformat"
                 fields["specifications"] = format_specifications(api, model)
             elif name in PROVIDERS:
-                resources[name]["provider"] = True
+                resource["kind"] = "provider"
                 provider_fields(api, model, fields)
             else:
+                resource["kind"] = "profile"
                 profile_fields(api, model, fields)
                 if "formatItems" in fields:
                     del fields["formatItems"]
                     fields["scores"] = scores(api, model)
+                    resource["requires"] = {"scores": "customformat"}
 
-        for key in list(fields):
-            if key in {"tags", "defaultTags"}:
-                alias = key.removesuffix("s") + "Names"
-                fields[alias] = {
-                    "type": "array",
-                    "items": {"type": "string", "minLength": 1},
-                    "uniqueItems": True,
-                }
-                resources[name].setdefault("references", {})[alias] = "tag"
-            elif key.endswith("ProfileId") or key == "downloadClientId":
-                target = key.removesuffix("Id").removeprefix("default").lower()
-                if target in COLLECTIONS:
-                    alias = key.removesuffix("Id")
-                    fields[alias] = {"type": "string", "minLength": 1}
-                    resources[name].setdefault("references", {})[alias] = target
+        if name == "importlist":
+            resource["after"] = ["rootfolder"]
+        add_references(resource, fields)
+        resources[name] = resource
 
     return resources

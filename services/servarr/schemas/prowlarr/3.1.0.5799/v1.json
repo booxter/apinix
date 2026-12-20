@@ -3,11 +3,15 @@
     "applications": {
       "create": true,
       "identity": "name",
+      "kind": "provider",
       "path": "/api/v1/applications",
       "pattern": ".+",
-      "provider": true,
       "references": {
-        "tagNames": "tag"
+        "tagNames": {
+          "field": "tags",
+          "many": true,
+          "resource": "tag"
+        }
       },
       "settings": {
         "additionalProperties": false,
@@ -61,11 +65,15 @@
     "downloadclient": {
       "create": true,
       "identity": "name",
+      "kind": "provider",
       "path": "/api/v1/downloadclient",
       "pattern": ".+",
-      "provider": true,
       "references": {
-        "tagNames": "tag"
+        "tagNames": {
+          "field": "tags",
+          "many": true,
+          "resource": "tag"
+        }
       },
       "settings": {
         "additionalProperties": false,
@@ -141,12 +149,20 @@
     "indexer": {
       "create": true,
       "identity": "name",
+      "kind": "provider",
       "path": "/api/v1/indexer",
       "pattern": ".+",
-      "provider": true,
       "references": {
-        "downloadClient": "downloadclient",
-        "tagNames": "tag"
+        "downloadClient": {
+          "field": "downloadClientId",
+          "many": false,
+          "resource": "downloadclient"
+        },
+        "tagNames": {
+          "field": "tags",
+          "many": true,
+          "resource": "tag"
+        }
       },
       "settings": {
         "additionalProperties": false,
@@ -223,11 +239,15 @@
     "notification": {
       "create": true,
       "identity": "name",
+      "kind": "provider",
       "path": "/api/v1/notification",
       "pattern": ".+",
-      "provider": true,
       "references": {
-        "tagNames": "tag"
+        "tagNames": {
+          "field": "tags",
+          "many": true,
+          "resource": "tag"
+        }
       },
       "settings": {
         "additionalProperties": false,

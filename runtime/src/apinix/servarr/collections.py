@@ -22,12 +22,6 @@ def snapshot(client: httpx.Client, collection: Collection) -> dict[str, Settings
 type Catalog = dict[str, dict[str, Settings]]
 
 
-def id_field(field: str) -> str:
-    if field.endswith("Names"):
-        return field.removesuffix("Names") + "s"
-    return field + "Id"
-
-
 def lookup(catalog: Catalog, target: str, name: str) -> int:
     row = catalog[target].get(name)
     if row is None:
@@ -42,17 +36,19 @@ def resolve_references(
     collection: Collection, desired: Settings, catalog: Catalog
 ) -> Settings:
     result = desired.copy()
-    for field, target in collection.references.items():
+    for field, ref in collection.references.items():
         if field not in result:
             continue
-        wire = id_field(field)
+        wire = ref.field
         if wire in result:
             raise ValueError(f"Specify only one of {field} and {wire}")
         value = result.pop(field)
-        if isinstance(value, list):
-            result[wire] = [lookup(catalog, target, key) for key in value]
+        if ref.many:
+            if not isinstance(value, list):
+                raise TypeError(f"{field}: expected a list")
+            result[wire] = [lookup(catalog, ref.resource, key) for key in value]
         else:
-            result[wire] = lookup(catalog, target, str(value))
+            result[wire] = lookup(catalog, ref.resource, str(value))
 
     if "scores" in result:
         scores = mapping(result.pop("scores"), "scores")
@@ -77,14 +73,14 @@ class Plan:
 
     def prepare(self, key: str, base: Settings, *, verify: bool = False) -> Settings:
         desired = self.collection.entries[key]
-        if self.collection.provider:
+        if self.collection.kind == "provider":
             label = f"{self.collection.name}.{key}"
             return provider_settings(
                 label, base, desired, self.credentials, verify=verify
             )
-        if self.collection.name == "customformat":
+        if self.collection.kind == "customformat":
             return format_settings(base, desired, self.template)
-        if self.collection.template:
+        if self.collection.kind == "profile":
             result = profile_settings(base, desired)
             if "scores" in result:
                 result["formatItems"] = base.get("formatItems", [])
@@ -128,7 +124,7 @@ def plan_collection(
     current = catalog[collection.name]
     template = None
     if collection.template and (
-        collection.name == "customformat" or collection.entries.keys() - current.keys()
+        collection.kind == "customformat" or collection.entries.keys() - current.keys()
     ):
         response = client.get(collection.template)
         response.raise_for_status()
@@ -143,9 +139,9 @@ def plan_collection(
 
         base = row or {collection.identity: key}
         if row is None and collection.template:
-            if collection.provider:
+            if collection.kind == "provider":
                 base = select_template(template, desired) | base
-            elif collection.name != "customformat":
+            elif collection.kind != "customformat":
                 base = mapping(template, label) | base
             base.pop("id", None)
 
@@ -154,7 +150,7 @@ def plan_collection(
         # A name replaces the numeric ID in the template or existing row.
         body = base.copy()
         for field in collection.references.keys() & fields.keys():
-            body.pop(id_field(field), None)
+            body.pop(collection.references[field].field, None)
         body.update(fields)
 
         if row is None:
@@ -180,9 +176,10 @@ def plan_collections(
 ) -> list[Plan]:
     models = {collection.name: collection for collection in collections}
     catalog = {name: snapshot(client, model) for name, model in models.items()}
-    dependencies = {name: model.dependencies for name, model in models.items()}
-    if "importlist" in models and "rootfolder" in models:
-        dependencies["importlist"].add("rootfolder")
+    dependencies = {
+        name: model.dependencies | (model.after & models.keys())
+        for name, model in models.items()
+    }
     order = TopologicalSorter(dependencies).static_order()
     return [
         plan_collection(client, models[name], catalog, credentials) for name in order

@@ -218,6 +218,11 @@ def test_provider_fields_are_keyed_by_name() -> None:
     )
     resource = collections(OpenAPI.model_validate(document(paths)), 1)["indexer"]
     assert resource["template"] == "/api/v1/indexer/schema"
+    assert resource["references"]["tagNames"] == {
+        "resource": "tag",
+        "field": "tags",
+        "many": True,
+    }
     fields = resource["settings"]["properties"]
     assert isinstance(fields, dict)
     assert "supportsSearch" not in fields
@@ -244,3 +249,4 @@ def test_format_choices_and_scores() -> None:
     rules = formats["specifications"]["additionalProperties"]
     assert set(rules["properties"]) == {"implementation", "negate", "fields"}
     assert profiles["scores"]["additionalProperties"]["type"] == "integer"
+    assert resources["qualityprofile"]["requires"] == {"scores": "customformat"}

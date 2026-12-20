@@ -85,5 +85,5 @@ let
   };
 in
 lib.mapAttrs (resource: _: { Apinix = fixtures.${resource}; }) (
-  lib.filterAttrs (_: spec: spec.provider or false) schema.resources
+  lib.filterAttrs (_: spec: spec.kind or null == "provider") schema.resources
 )
