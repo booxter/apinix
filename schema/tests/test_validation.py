@@ -41,6 +41,15 @@ def test_invalid_operations() -> None:
     rows["requires"] = {"key": "missing"}
     with pytest.raises(ValueError, match="unknown reference targets"):
         validate(api, {}, {"rows": rows})
+    del rows["requires"]
+    rows["create"] = True
+    with pytest.raises(ValueError, match="capabilities"):
+        validate(api, {}, {"rows": rows})
+    rows["create"] = False
+    rows["after"] = ["rows"]
+    with pytest.raises(ValueError, match="cycle"):
+        validate(api, {}, {"rows": rows})
+    del rows["after"]
     write["method"] = "PUT"
     with pytest.raises(ValueError, match="Missing PUT"):
         validate(api, {}, {"rows": rows})

@@ -1,4 +1,5 @@
 import re
+from graphlib import TopologicalSorter
 
 from openapi_pydantic.v3.v3_0 import OpenAPI, Operation, Parameter, PathItem
 
@@ -93,6 +94,32 @@ def check_write(
             raise ValueError(f"{path}: missing request fields {sorted(absent)}")
 
 
+def check_collection(name: str, resource: Collection) -> None:
+    insert = "insert" in resource
+    update = "write" in resource or bool(resource.get("parts"))
+    # A fully custom adapter owns the complete lifecycle.
+    custom = resource.get("kind") and not insert and not update
+    if not custom and (insert, update) != (resource["create"], resource["update"]):
+        raise ValueError(f"{name}: capabilities disagree with operations")
+    if "parts" in resource and (
+        "write" in resource or set(resource["parts"]) - wire_fields(resource)
+    ):
+        raise ValueError(f"{name}: invalid part bindings")
+    if resource.get("identityOnly") and (
+        resource["update"] or not isinstance(resource["identity"], str)
+    ):
+        raise ValueError(f"{name}: invalid identity-only collection")
+    if "keyQuery" in resource and ("envelope" in resource or resource.get("paged")):
+        raise ValueError(f"{name}: conflicting read modes")
+    for alias, ref in resource.get("references", {}).items():
+        fields = properties(resource["settings"])
+        *parents, leaf = alias.split(".")
+        for parent in parents:
+            fields = properties(fields.get(parent, {}))
+        if leaf not in fields or ref["field"] not in fields:
+            raise ValueError(f"{name}: invalid reference {alias}")
+
+
 def validate(
     api: OpenAPI, sections: dict[str, Section], resources: dict[str, Collection]
 ) -> None:
@@ -121,6 +148,11 @@ def validate(
         for operation in resource.get("parts", {}).values():
             check_write(api, operation, fields)
         targets = {ref["resource"] for ref in resource.get("references", {}).values()}
+        targets.update(resource.get("after", []))
         targets.update(resource.get("requires", {}).values())
         if missing := targets - resources.keys():
             raise ValueError(f"{name}: unknown reference targets {sorted(missing)}")
+        check_collection(name, resource)
+    TopologicalSorter(
+        {name: set(resource.get("after", [])) for name, resource in resources.items()}
+    ).prepare()
