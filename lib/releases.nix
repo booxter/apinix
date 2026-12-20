@@ -33,13 +33,13 @@ in
     builtins.mapAttrs (
       name: _:
       let
-        version = pkgs.${name}.version;
+        packageVersion = pkgs.${name}.version;
         upstream = {
           directory = upstreamDirectory name;
           package = discover discoveryPkgs name;
         };
         translate =
-          source:
+          version: source:
           pkgs.runCommand "${name}-settings-${version}"
             {
               nativeBuildInputs = [ (pkgs.callPackage ../python { }).schema ];
@@ -49,9 +49,15 @@ in
             '';
       in
       {
-        inherit upstream translate;
+        inherit
+          name
+          packageVersion
+          upstream
+          translate
+          ;
+        versions = import ./package-versions.nix { inherit (pkgs) lib; } (../. + "/${upstream.directory}");
         directory = directory name;
-        package = translate (../. + "/${upstream.directory}");
+        package = translate packageVersion (../. + "/${upstream.directory}");
       }
     ) applications;
 }

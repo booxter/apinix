@@ -14,11 +14,18 @@ let
     schema:
     let
       directory = ../. + "/${schema.directory}";
+      versions = import ../lib/package-versions.nix { inherit (pkgs) lib; } directory;
+      compare = version: ''
+        diff -ru ${directory}/${version} ${
+          schema.translate version (../. + "/${schema.upstream.directory}")
+        }/${version}
+      '';
     in
+    assert pkgs.lib.assertMsg (
+      versions == schema.versions
+    ) "Upstream and schema releases differ for ${schema.name}";
     assert checkOptions directory;
-    ''
-      diff -ru ${directory} ${schema.package}
-    '';
+    pkgs.lib.concatMapStringsSep "\n" compare versions;
   # Walk the original captures independently of the generated options inventory.
   checkPublished =
     name: schema:
@@ -52,7 +59,9 @@ let
     in
     ''
       diff -qr ${upstream.package} ${repeat}
-      diff -qr ${../. + "/${upstream.directory}"} ${upstream.package}
+      diff -qr ${
+        ../. + "/${upstream.directory}"
+      }/${schema.packageVersion} ${upstream.package}/${schema.packageVersion}
     '';
 in
 {

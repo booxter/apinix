@@ -17,7 +17,7 @@ let
         if name == "update" then
           schema
           // {
-            package = schema.translate schema.upstream.package;
+            package = schema.translate schema.packageVersion schema.upstream.package;
           }
         else
           schema
