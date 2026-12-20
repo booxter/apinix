@@ -23,13 +23,26 @@ let
   optionsLink = api: "[NixOS options](/${optionPath api})";
   upstreamLink = api: "[Upstream API](/${apiPath api})";
 
+  versionLinks =
+    path: current:
+    let
+      apis = inventory.${current.name};
+      link =
+        api:
+        let
+          label = "v${toString api.version}";
+        in
+        if api.version == current.version then "**${label}**" else "[${label}](/${path api})";
+    in
+    lib.optionalString (builtins.length apis > 1) " · API ${lib.concatMapStringsSep " / " link apis}";
+
   apiPage = api: ''
     ---
     template: api.html
     title: ${apiTitle api} API
     ---
 
-    **${apiTitle api}** · ${guideLink api} · ${optionsLink api} · **Upstream API**
+    **${apiTitle api}** · ${guideLink api} · ${optionsLink api} · **Upstream API**${versionLinks apiPath api}
   '';
 
   servicePage =
@@ -86,7 +99,8 @@ let
     }
     // lib.mergeAttrsList (
       map (api: {
-        "${optionPath api}" = render api "${guideLink api} · **NixOS options** · ${upstreamLink api}";
+        "${optionPath api}" =
+          render api "${guideLink api} · **NixOS options** · ${upstreamLink api}${versionLinks optionPath api}";
         "${apiPath api}" = apiPage api;
       }) apis
     );
