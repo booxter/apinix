@@ -11,8 +11,11 @@ from apinix_aurral.schema.openapi import discover
 
 def test_discovered_operations() -> None:
     for source in Path(os.environ["AURRAL_UPSTREAM"]).iterdir():
-        api = discover(source)
+        api = discover(source, "1.2.3-test")
         validate(api)
+        info = api["info"]
+        assert isinstance(info, dict)
+        assert info["version"] == "1.2.3-test"
         paths = api["paths"]
         assert isinstance(paths, dict)
         operations = [

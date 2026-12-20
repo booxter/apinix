@@ -23,7 +23,7 @@ in
             { nativeBuildInputs = [ (pkgs.callPackage ../../python { }).schema ]; }
             ''
               mkdir "$out"
-              apinix-aurral-openapi ${source} "$out/openapi.json"
+              apinix-aurral-openapi ${source} "$out/openapi.json" --version ${pkgs.aurral.version}
             '';
       };
   };

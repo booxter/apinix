@@ -96,7 +96,7 @@ def parameters(path: str, inputs: dict[str, Schema]) -> list[Schema]:
     ]
 
 
-def discover(source: Path) -> Schema:
+def discover(source: Path, version: str) -> Schema:
     routes = msgspec.json.decode(
         (source / "routes.json").read_bytes(), type=dict[str, Route]
     )
@@ -120,7 +120,7 @@ def discover(source: Path) -> Schema:
         "openapi": "3.0.3",
         "info": {
             "title": "Aurral (discovered)",
-            "version": source.name,
+            "version": version,
             "description": (
                 "Apinix reads Aurral's Hono routes, TypeScript types and Valibot "
                 "validators. Untyped fields and checks inside handlers may be missing."
@@ -135,5 +135,7 @@ def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("source", type=Path)
     parser.add_argument("output", type=Path)
+    parser.add_argument("--version", required=True)
     args = parser.parse_args()
-    args.output.write_text(json.dumps(discover(args.source), indent=2) + "\n")
+    api = discover(args.source, args.version)
+    args.output.write_text(json.dumps(api, indent=2) + "\n")

@@ -163,7 +163,7 @@ def users(fields: RequestFields, server_settings: Section) -> Collection:
 
 
 def translate(source: Path) -> Iterator[tuple[str, dict[str, object]]]:
-    api = OpenAPI.model_validate(discover(source))
+    api = OpenAPI.model_validate(discover(source, source.name))
     fields = RequestFields(api)
     registry = msgspec.json.decode(
         (source / "models/registry.json").read_bytes(), type=Registry
