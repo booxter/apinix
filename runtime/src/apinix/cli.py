@@ -5,7 +5,7 @@ from pathlib import Path
 import httpx
 
 from .client import SettingsResource
-from .collections import plan_creations
+from .collections import plan_collection
 from .manifest import load_manifest
 from .reconcile import reconcile
 
@@ -39,7 +39,8 @@ def run(
         timeout=30,
     ) as client:
         plans = [
-            plan_creations(client, collection) for collection in declaration.collections
+            plan_collection(client, collection)
+            for collection in declaration.collections
         ]
         for section in declaration.sections:
             resource = SettingsResource(client, section.path)
@@ -53,9 +54,12 @@ def run(
             for plan in plans:
                 plan.apply(client)
 
-    created = [
-        f"{plan.collection.name}.{key}" for plan in plans for key in plan.missing
-    ]
+    created: list[str] = []
+    for plan in plans:
+        for change in plan.changes:
+            labels = created if change.identifier is None else changes
+            labels.append(f"{plan.collection.name}.{change.key}")
+
     report = []
     if changes:
         action = "Would update" if preview else "Updated"

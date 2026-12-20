@@ -20,7 +20,9 @@ class Collection:
     name: str
     path: str
     identity: str
-    keys: list[str]
+    entries: dict[str, Settings]
+    create: bool
+    update: bool
 
 
 @dataclass(frozen=True)
@@ -73,15 +75,22 @@ def load_manifest(schema: Path, manifest: Path) -> Manifest:
         if not isinstance(identity, str) or not isinstance(pattern, str):
             raise TypeError(f"{name}: missing collection identity or pattern")
 
-        entries = mapping(value, name)
-        for key, fields in entries.items():
+        entries = {}
+        for key, fields in mapping(value, name).items():
             if not re.fullmatch(pattern, key):
                 raise ValueError(f"{name}: invalid {identity} {key!r}")
-            validate(definition.get("settings"), fields, f"{name}.{key}")
+            entries[key] = validate(definition.get("settings"), fields, f"{name}.{key}")
 
         if entries:
             collections.append(
-                Collection(name, api_path(definition, name), identity, list(entries))
+                Collection(
+                    name,
+                    api_path(definition, name),
+                    identity,
+                    entries,
+                    definition.get("create") is True,
+                    definition.get("update") is True,
+                )
             )
 
     return Manifest(sections, collections)

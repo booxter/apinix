@@ -25,12 +25,20 @@ def run(httpserver: HTTPServer, tmp_path: Path) -> Run:
         for name in ("ui", "indexer", "naming")
     }
     resources = {
+        "source": {
+            "path": "/source",
+            "identity": "name",
+            "pattern": ".+",
+            "settings": model,
+            "update": True,
+        },
         "tag": {
             "path": "/tag",
             "identity": "label",
+            "create": True,
             "pattern": "[a-z0-9-]+",
             "settings": {"type": "object", "additionalProperties": False},
-        }
+        },
     }
     schema.write_text(json.dumps({"sections": sections, "resources": resources}))
     manifest = tmp_path / "manifest.json"
@@ -179,3 +187,25 @@ def test_create_then_stop_managing_a_tag(
 def test_empty_collection_needs_no_requests(run: Run, httpserver: HTTPServer) -> None:
     assert run({"resources": {"tag": {}}}, False) == 0
     assert not httpserver.log
+
+
+def test_update_existing_resource(run: Run, httpserver: HTTPServer) -> None:
+    row = {"name": "one", "id": 3, "enabled": False, "other": 42}
+    desired = row | {"enabled": True}
+    httpserver.expect_oneshot_request("/source", method="GET").respond_with_json([row])
+    httpserver.expect_oneshot_request(
+        "/source/3", method="PUT", json=desired
+    ).respond_with_json(desired)
+    httpserver.expect_request("/source", method="GET").respond_with_json([desired])
+    declaration = {"resources": {"source": {"one": {"enabled": True}}}}
+    assert run(declaration, False) == 0
+    assert run(declaration, False) == 0
+
+
+def test_update_only_missing(
+    run: Run, httpserver: HTTPServer, capsys: pytest.CaptureFixture[str]
+) -> None:
+    httpserver.expect_request("/source", method="GET").respond_with_json([])
+    declaration = {"resources": {"source": {"one": {"enabled": True}}}}
+    assert run(declaration, False) == 1
+    assert "cannot be created" in capsys.readouterr().err
