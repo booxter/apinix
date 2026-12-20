@@ -1,13 +1,7 @@
 from copy import deepcopy
 
-from .manifest import mapping
 from .reconcile import Settings
-
-
-def rows(value: object, field: str) -> list[Settings]:
-    if not isinstance(value, list):
-        raise TypeError(f"{field}: expected an array")
-    return [mapping(row, field) for row in value]
+from .records import mapping, rows
 
 
 def choice(item: Settings) -> Settings:

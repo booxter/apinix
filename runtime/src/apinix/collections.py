@@ -5,25 +5,11 @@ import httpx
 
 from .credentials import Credentials
 from .formats import apply_scores, format_settings
-from .manifest import Collection, mapping
+from .manifest import Collection
 from .profiles import profile_settings
 from .providers import provider_settings, select_template
 from .reconcile import Settings, differences
-
-
-def indexed(rows: object, identity: str) -> dict[str, Settings]:
-    if not isinstance(rows, list):
-        raise TypeError("Expected an array of resources")
-
-    result = {}
-    for row in rows:
-        key = row
-        for part in identity.split("."):
-            key = key.get(part) if isinstance(key, dict) else None
-        if not isinstance(key, str) or not key or key in result:
-            raise ValueError(f"Missing or ambiguous {identity}")
-        result[key] = row
-    return result
+from .records import indexed, mapping
 
 
 def snapshot(client: httpx.Client, collection: Collection) -> dict[str, Settings]:
@@ -68,7 +54,6 @@ class Plan:
     changes: list[Change]
     catalog: Catalog
     credentials: Credentials
-
     template: object = None
 
     def prepare(self, key: str, base: Settings, *, verify: bool = False) -> Settings:

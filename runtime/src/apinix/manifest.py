@@ -6,6 +6,7 @@ from pathlib import Path
 from jsonschema import Draft7Validator
 
 from .reconcile import Settings
+from .records import mapping
 
 
 @dataclass(frozen=True)
@@ -42,12 +43,6 @@ class Collection:
 class Manifest:
     sections: list[Section]
     collections: list[Collection]
-
-
-def mapping(value: object, name: str) -> dict[str, object]:
-    if not isinstance(value, dict):
-        raise TypeError(f"{name}: expected an object")
-    return value
 
 
 def api_path(definition: Settings, name: str, key: str = "path") -> str:

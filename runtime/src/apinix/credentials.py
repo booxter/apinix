@@ -6,7 +6,7 @@ from dataclasses import dataclass, field
 from pathlib import Path
 from tempfile import NamedTemporaryFile
 
-from .manifest import mapping
+from .records import mapping
 
 
 @dataclass

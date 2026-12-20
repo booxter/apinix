@@ -1,19 +1,12 @@
 from copy import deepcopy
 
 from .credentials import Credentials
-from .manifest import mapping
-from .profiles import rows
 from .reconcile import Settings
+from .records import indexed, mapping, rows
 
 
 def named_fields(resource: Settings) -> dict[str, Settings]:
-    fields = {}
-    for field in rows(resource.get("fields"), "fields"):
-        name = field.get("name")
-        if not isinstance(name, str) or name in fields:
-            raise ValueError("Missing or ambiguous field name")
-        fields[name] = field
-    return fields
+    return indexed(resource.get("fields"))
 
 
 def select_template(templates: object, desired: Settings) -> Settings:
