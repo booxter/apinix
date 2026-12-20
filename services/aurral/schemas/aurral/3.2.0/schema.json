@@ -1,5 +1,374 @@
 {
-  "resources": {},
+  "resources": {
+    "libraryFolders": {
+      "create": true,
+      "envelope": "folders",
+      "identifierType": "string",
+      "identity": "path",
+      "identityOnly": true,
+      "insert": {
+        "method": "POST",
+        "path": "/library/files/read-only-folders"
+      },
+      "path": "/library/files/read-only-folders",
+      "pattern": ".+",
+      "settings": {
+        "additionalProperties": false,
+        "properties": {},
+        "type": "object"
+      },
+      "update": false
+    },
+    "plugins": {
+      "create": false,
+      "envelope": "plugins",
+      "identifierType": "string",
+      "identity": "id",
+      "keyed": true,
+      "kind": "plugins",
+      "partial": true,
+      "path": "/plugins",
+      "pattern": ".+",
+      "settings": {
+        "additionalProperties": false,
+        "properties": {
+          "deezer": {
+            "additionalProperties": false,
+            "properties": {
+              "capabilities": {
+                "additionalProperties": {
+                  "type": "boolean"
+                },
+                "type": "object"
+              },
+              "enabled": {
+                "type": "boolean"
+              },
+              "priority": {
+                "maximum": 1000.0,
+                "minimum": 1.0,
+                "type": "integer"
+              },
+              "settings": {
+                "additionalProperties": false,
+                "properties": {},
+                "type": "object"
+              }
+            },
+            "type": "object"
+          },
+          "lidarr": {
+            "additionalProperties": false,
+            "properties": {
+              "capabilities": {
+                "additionalProperties": {
+                  "type": "boolean"
+                },
+                "type": "object"
+              },
+              "enabled": {
+                "type": "boolean"
+              },
+              "priority": {
+                "maximum": 1000.0,
+                "minimum": 1.0,
+                "type": "integer"
+              },
+              "settings": {
+                "additionalProperties": false,
+                "properties": {
+                  "apiKeyFile": {
+                    "description": "Absolute path to a file containing apiKey.",
+                    "pattern": "^/",
+                    "secretFor": "apiKey",
+                    "type": "string"
+                  },
+                  "inheritMonitoringDefaults": {
+                    "description": "Use root folder monitoring defaults for new artists",
+                    "type": "boolean"
+                  },
+                  "rootFolder": {
+                    "description": "Root folder for new artists",
+                    "type": "string"
+                  },
+                  "url": {
+                    "description": "Lidarr URL",
+                    "type": "string"
+                  }
+                },
+                "type": "object"
+              }
+            },
+            "type": "object"
+          },
+          "metadata": {
+            "additionalProperties": false,
+            "properties": {
+              "capabilities": {
+                "additionalProperties": {
+                  "type": "boolean"
+                },
+                "type": "object"
+              },
+              "enabled": {
+                "type": "boolean"
+              },
+              "priority": {
+                "maximum": 1000.0,
+                "minimum": 1.0,
+                "type": "integer"
+              },
+              "settings": {
+                "additionalProperties": false,
+                "properties": {
+                  "clean": {
+                    "description": "Clean tags",
+                    "type": "boolean"
+                  },
+                  "covers": {
+                    "description": "Embed covers",
+                    "type": "boolean"
+                  },
+                  "details": {
+                    "description": "Add release details",
+                    "type": "boolean"
+                  },
+                  "dryRun": {
+                    "description": "Dry run",
+                    "type": "boolean"
+                  },
+                  "lyricsEmbed": {
+                    "description": "Embed lyrics",
+                    "type": "boolean"
+                  },
+                  "lyricsFile": {
+                    "description": "Save lyrics files",
+                    "type": "boolean"
+                  },
+                  "preferDigital": {
+                    "description": "Prefer digital covers",
+                    "type": "boolean"
+                  },
+                  "replace": {
+                    "description": "Replace existing values",
+                    "type": "boolean"
+                  },
+                  "replayGain": {
+                    "description": "Add ReplayGain",
+                    "type": "boolean"
+                  },
+                  "sweep": {
+                    "description": "Sweep the library every night",
+                    "type": "boolean"
+                  },
+                  "sweepHour": {
+                    "description": "Hour to start the sweep",
+                    "type": "number"
+                  }
+                },
+                "type": "object"
+              }
+            },
+            "type": "object"
+          },
+          "news": {
+            "additionalProperties": false,
+            "properties": {
+              "capabilities": {
+                "additionalProperties": {
+                  "type": "boolean"
+                },
+                "type": "object"
+              },
+              "enabled": {
+                "type": "boolean"
+              },
+              "priority": {
+                "maximum": 1000.0,
+                "minimum": 1.0,
+                "type": "integer"
+              },
+              "settings": {
+                "additionalProperties": false,
+                "properties": {
+                  "feeds": {
+                    "description": "Feed URLs",
+                    "type": "string"
+                  }
+                },
+                "type": "object"
+              }
+            },
+            "type": "object"
+          },
+          "organizer": {
+            "additionalProperties": false,
+            "properties": {
+              "capabilities": {
+                "additionalProperties": {
+                  "type": "boolean"
+                },
+                "type": "object"
+              },
+              "enabled": {
+                "type": "boolean"
+              },
+              "priority": {
+                "maximum": 1000.0,
+                "minimum": 1.0,
+                "type": "integer"
+              },
+              "settings": {
+                "additionalProperties": false,
+                "properties": {
+                  "albumFolder": {
+                    "description": "Album folder",
+                    "type": "string"
+                  },
+                  "dryRun": {
+                    "description": "Dry run",
+                    "type": "boolean"
+                  },
+                  "folder": {
+                    "description": "Your folder",
+                    "type": "string"
+                  },
+                  "multiDiscTrackFile": {
+                    "description": "Track file on albums with several discs",
+                    "type": "string"
+                  },
+                  "trackFile": {
+                    "description": "Track file",
+                    "type": "string"
+                  },
+                  "wait": {
+                    "description": "Minutes to wait after an album's last download",
+                    "type": "number"
+                  }
+                },
+                "type": "object"
+              }
+            },
+            "type": "object"
+          },
+          "road-trip": {
+            "additionalProperties": false,
+            "properties": {
+              "capabilities": {
+                "additionalProperties": {
+                  "type": "boolean"
+                },
+                "type": "object"
+              },
+              "enabled": {
+                "type": "boolean"
+              },
+              "priority": {
+                "maximum": 1000.0,
+                "minimum": 1.0,
+                "type": "integer"
+              },
+              "settings": {
+                "additionalProperties": false,
+                "properties": {},
+                "type": "object"
+              }
+            },
+            "type": "object"
+          },
+          "setlists": {
+            "additionalProperties": false,
+            "properties": {
+              "capabilities": {
+                "additionalProperties": {
+                  "type": "boolean"
+                },
+                "type": "object"
+              },
+              "enabled": {
+                "type": "boolean"
+              },
+              "priority": {
+                "maximum": 1000.0,
+                "minimum": 1.0,
+                "type": "integer"
+              },
+              "settings": {
+                "additionalProperties": false,
+                "properties": {
+                  "apiKeyFile": {
+                    "description": "Absolute path to a file containing apiKey.",
+                    "pattern": "^/",
+                    "secretFor": "apiKey",
+                    "type": "string"
+                  }
+                },
+                "type": "object"
+              }
+            },
+            "type": "object"
+          }
+        },
+        "type": "object"
+      },
+      "update": true,
+      "write": {
+        "method": "PUT",
+        "path": "/plugins/{id}"
+      }
+    },
+    "users": {
+      "create": true,
+      "identifier": "id",
+      "identifierType": "integer",
+      "identity": "username",
+      "insert": {
+        "method": "POST",
+        "omit": [
+          "status"
+        ],
+        "path": "/users"
+      },
+      "partial": true,
+      "path": "/users",
+      "pattern": ".+",
+      "settings": {
+        "additionalProperties": false,
+        "onCreate": {
+          "required": [
+            "passwordFile"
+          ]
+        },
+        "properties": {
+          "passwordFile": {
+            "createOnly": true,
+            "description": "Absolute path to a file containing password.",
+            "pattern": "^/",
+            "secretFor": "password",
+            "type": "string"
+          },
+          "permissions": {
+            "additionalProperties": {
+              "type": "boolean"
+            },
+            "type": "object"
+          },
+          "role": {
+            "type": "string"
+          },
+          "status": {
+            "type": "string"
+          }
+        },
+        "type": "object"
+      },
+      "update": true,
+      "write": {
+        "method": "PATCH",
+        "path": "/users/{id}"
+      }
+    }
+  },
   "sections": {
     "playlistWorker": {
       "partial": true,
