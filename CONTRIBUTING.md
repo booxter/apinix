@@ -71,6 +71,19 @@ work that needs the applied state, such as ordering newly created profiles.
 Keep custom lifecycles such as plugin installation in the adapter. Test
 shared behavior with a synthetic API in `python/runtime/tests/test_engine.py`.
 
+### Package releases
+
+Run `nix run .#list-releases` to see local pins. Use
+`nix run .#check-releases` to check for missing versions and
+`nix run .#update-releases -- radarr` to add them for one application.
+Omit the application to update all services.
+
+These commands use [Multiverse](https://github.com/fzakaria/nixpkgs-multiverse)
+for unstable history and the latest snapshot of each supported stable
+channel. A superseded stable-only version may be missing. Existing pins
+are retained. For a specific revision, use
+`nix run .#add-release -- radarr --rev <full-nixpkgs-commit>`.
+
 ### Updating and testing
 
 | Change | Command |

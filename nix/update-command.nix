@@ -11,11 +11,11 @@ pkgs.writeShellApplication {
     ${
       if name == "add-release" then
         ''
-          if [[ $# != 3 || "$2" != --rev || ! "$3" =~ ^[0-9a-f]{40}$ ]]; then
-            echo "Usage: add-release <application> --rev <nixpkgs-commit>" >&2
+          if [[ $# -lt 3 || $# -gt 4 || "$2" != --rev || ! "$3" =~ ^[0-9a-f]{40}$ ]]; then
+            echo "Usage: add-release <application> --rev <nixpkgs-commit> [expected-version]" >&2
             exit 1
           fi
-          args=(--argstr service "$1" --argstr rev "$3")
+          args=(--argstr service "$1" --argstr rev "$3" --argstr version "''${4:-}")
         ''
       else
         ''

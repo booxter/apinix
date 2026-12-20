@@ -66,6 +66,7 @@ let
 in
 {
   inherit lint;
+  releases = import ./tests/releases.nix { inherit pkgs; };
   update = import ./tests/update.nix { inherit pkgs schemas; };
   runtime = packages.apinix;
   inherit (packages) docs;

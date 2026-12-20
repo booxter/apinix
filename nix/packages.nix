@@ -45,18 +45,24 @@ let
 in
 {
   inherit schemas;
-  packages = generated // {
-    inherit docs;
-    docs-serve = pkgs.writeShellApplication {
-      name = "docs-serve";
-      text = ''
-        exec ${pkgs.python3}/bin/python -m http.server --bind 127.0.0.1 --directory ${docs} "$@"
-      '';
+  packages =
+    generated
+    // (import ./release-commands.nix {
+      inherit pkgs;
+      add = updater "add-release";
+    })
+    // {
+      inherit docs;
+      docs-serve = pkgs.writeShellApplication {
+        name = "docs-serve";
+        text = ''
+          exec ${pkgs.python3}/bin/python -m http.server --bind 127.0.0.1 --directory ${docs} "$@"
+        '';
+      };
+      apinix = (pkgs.callPackage ../python { }).runtime;
+      update-upstream = updater "update-upstream";
+      update-schemas = updater "update-schemas";
+      update = updater "update";
+      add-release = updater "add-release";
     };
-    apinix = (pkgs.callPackage ../python { }).runtime;
-    update-upstream = updater "update-upstream";
-    update-schemas = updater "update-schemas";
-    update = updater "update";
-    add-release = updater "add-release";
-  };
 }
