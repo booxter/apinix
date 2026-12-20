@@ -3,46 +3,50 @@
 import json
 import shlex
 
-url = "http://127.0.0.1:8787/api/v3/config/mediamanagement"
-curl = ["curl", "-fsS", "-H", "X-Api-Key: apinix-radarr-test-key"]
+machine.wait_for_unit("multi-user.target")
+fixture = json.loads(machine.succeed("cat /etc/test.json"))
+name = fixture["name"]
+url = fixture["url"]
+test = fixture["test"]
+curl = ["curl", "-fsS", "-H", f"X-Api-Key: {fixture['key']}"]
+apply_settings = f"systemctl start apinix-{name}"
+preview = f"apinix-{name}-preview"
 
 
 def read_settings():
     return json.loads(machine.succeed(shlex.join([*curl, url])))
 
 
-def assert_managed(settings):
-    assert settings["copyUsingHardlinks"] is False
-    assert settings["recycleBinCleanupDays"] == 17
+def assert_settings(expected):
+    actual = read_settings()
+    for field, value in expected.items():
+        assert actual[field] == value, (field, actual[field], value)
+    return actual
 
 
 with subtest("boot applies the declared settings"):
-    machine.wait_for_unit("multi-user.target")
-    settings = read_settings()
-    assert_managed(settings)
+    initial = assert_settings(test["managed"])
 
 with subtest("a second run leaves the server converged"):
-    machine.succeed("systemctl start apinix-radarr")
-    assert machine.succeed("apinix-radarr-preview").strip() == "No changes"
-    assert read_settings() == settings
+    machine.succeed(apply_settings)
+    assert machine.succeed(preview).strip() == "No changes"
+    assert read_settings() == initial
 
 with subtest("preview detects drift without writing"):
-    settings["copyUsingHardlinks"] = True
-    settings["minimumFreeSpaceWhenImporting"] = 321
-    target = f"{url}/{settings['id']}"
-    machine.succeed(
-        shlex.join([*curl, "-X", "PUT", "--json", json.dumps(settings), target])
-    )
-    assert "copyUsingHardlinks" in machine.succeed("apinix-radarr-preview")
-    assert read_settings()["copyUsingHardlinks"] is True
+    changes = test["drift"] | test["unmanaged"]
+    target = f"{url}/{initial['id']}"
+    body = json.dumps(initial | changes)
+    machine.succeed(shlex.join([*curl, "-X", "PUT", "--json", body, target]))
+    report = machine.succeed(preview)
+    for field in test["drift"]:
+        assert field in report
+    assert_settings(changes)
 
 with subtest("reconciliation preserves unmanaged changes"):
-    machine.succeed("systemctl start apinix-radarr")
-    settings = read_settings()
-    assert_managed(settings)
-    assert settings["minimumFreeSpaceWhenImporting"] == 321
+    machine.succeed(apply_settings)
+    settings = assert_settings(test["managed"] | test["unmanaged"])
 
-with subtest("Radarr persists both settings across restart"):
-    machine.succeed("systemctl restart radarr")
+with subtest("settings persist across restart"):
+    machine.succeed(f"systemctl restart {name}")
     machine.wait_until_succeeds(shlex.join([*curl, url]))
     assert read_settings() == settings

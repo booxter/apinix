@@ -6,6 +6,7 @@
 }:
 let
   applications = import ./services/servarr/applications.nix;
+  test = import ./services/servarr/tests { inherit pkgs module; };
   checkSchema = name: ''
     diff -u ${./services/servarr/schemas + "/${name}.json"} ${packages."${name}-schema"}
   '';
@@ -26,6 +27,4 @@ in
     touch "$out"
   '';
 }
-// pkgs.lib.optionalAttrs pkgs.stdenv.hostPlatform.isLinux {
-  radarr = import ./services/servarr/tests { inherit pkgs module; };
-}
+// pkgs.lib.optionalAttrs pkgs.stdenv.hostPlatform.isLinux (pkgs.lib.mapAttrs test applications)

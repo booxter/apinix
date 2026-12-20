@@ -1,23 +1,38 @@
 { pkgs, module }:
+name:
+{ apiVersion, section }:
 let
-  key = "apinix-radarr-test-key";
-in
-pkgs.testers.runNixOSTest {
-  name = "apinix-radarr";
-  containers.machine = {
-    imports = [ module ];
-    services.radarr = {
-      enable = true;
-      settings.auth.apiKey = key;
-      settings.server.port = 8787;
-    };
-    apinix.radarr = {
-      enable = true;
-      apiKeyFile = toString (pkgs.writeText "test-api-key" key);
-      settings.mediamanagement = {
+  key = "apinix-${name}-test-key";
+  port = 8787;
+  cases = {
+    mediamanagement = {
+      managed = {
         copyUsingHardlinks = false;
         recycleBinCleanupDays = 17;
       };
+      drift.copyUsingHardlinks = true;
+      unmanaged.minimumFreeSpaceWhenImporting = 321;
+    };
+  };
+  test = cases.${section};
+in
+pkgs.testers.runNixOSTest {
+  name = "apinix-${name}";
+  containers.machine = {
+    imports = [ module ];
+    services.${name} = {
+      enable = true;
+      settings.auth.apiKey = key;
+      settings.server.port = port;
+    };
+    apinix.${name} = {
+      enable = true;
+      apiKeyFile = toString (pkgs.writeText "test-api-key" key);
+      settings.${section} = test.managed;
+    };
+    environment.etc."test.json".text = builtins.toJSON {
+      inherit name key test;
+      url = "http://127.0.0.1:${toString port}/api/v${toString apiVersion}/config/${section}";
     };
   };
   testScript = builtins.readFile ./test.py;
