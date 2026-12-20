@@ -30,7 +30,8 @@ The workflow publishes the site after checks pass on `main`.
 
 ## Add a service
 
-Follow the [service guide](services/README.md) to register a family.
+Follow the [service guide](https://github.com/booxter/apinix/blob/main/services/README.md)
+to register a family.
 The projects in `python/` provide shared types, reconciliation and schema
 generation. Each family owns its Python package and NixOS tests.
 
