@@ -1,5 +1,5 @@
 from apinix_core.contract import Write
-from apinix_schema.fields import object_schema, properties, reference_field, secret
+from apinix_schema.fields import add_references, object_schema, properties, secret
 from apinix_schema.model import Collection, FieldSchema, Reference
 from apinix_schema.openapi import RequestFields
 from apinix_schema.resources import collection
@@ -81,11 +81,14 @@ def users(fields: RequestFields) -> Collection:
             resource="libraries", field="OrderedViews", many=True
         ),
     }
-    for alias, link in links.items():
-        group, name = alias.split(".")
-        properties(settings[group])[name] = reference_field(link) | {
-            "description": f"Select {link['field']} by library name.",
-        }
+    add_references(
+        settings,
+        links,
+        descriptions={
+            alias: f"Select {link['field']} by library name."
+            for alias, link in links.items()
+        },
+    )
 
     result = collection(
         "/Users",

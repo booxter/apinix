@@ -16,16 +16,28 @@ def secret(name: str, description: str | None = None) -> FieldSchema:
     }
 
 
-def reference_field(
-    link: Reference, *, nonempty: bool = False, unique: bool = False
-) -> FieldSchema:
-    name: FieldSchema = {"type": "string"}
-    if nonempty:
-        name["minLength"] = 1
-    field: FieldSchema = {"type": "array", "items": name} if link["many"] else name
-    if unique and link["many"]:
-        field["uniqueItems"] = True
-    return field
+def add_references(
+    fields: Fields,
+    links: dict[str, Reference],
+    *,
+    nonempty: bool = False,
+    unique: bool = False,
+    descriptions: dict[str, str] | None = None,
+) -> None:
+    for path, link in links.items():
+        *parents, alias = path.split(".")
+        target = fields
+        for parent in parents:
+            target = properties(target[parent])
+        name: FieldSchema = {"type": "string"}
+        if nonempty:
+            name["minLength"] = 1
+        field: FieldSchema = {"type": "array", "items": name} if link["many"] else name
+        if unique and link["many"]:
+            field["uniqueItems"] = True
+        if descriptions and path in descriptions:
+            field["description"] = descriptions[path]
+        target[alias] = field
 
 
 def properties(model: object) -> Fields:

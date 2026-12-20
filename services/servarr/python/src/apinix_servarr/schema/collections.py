@@ -4,7 +4,7 @@ from typing import Literal
 from openapi_pydantic.v3.v3_0 import OpenAPI
 
 from apinix_core.contract import Variant, Write
-from apinix_schema.fields import Fields, reference_field
+from apinix_schema.fields import Fields, add_references
 from apinix_schema.model import Collection, CollectionOptions, Reference
 from apinix_schema.openapi import request_model, writable_fields
 from apinix_schema.resources import collection
@@ -94,24 +94,28 @@ COLLECTIONS = {
 }
 
 
-def add_references(resource: Collection, fields: dict[str, dict[str, object]]) -> None:
-    for key in list(fields):
-        if key in {"tags", "defaultTags", "excludedTags", "indexerIds"}:
-            alias = key.removesuffix("s").removesuffix("Id") + "Names"
-            target = "indexer" if key == "indexerIds" else "tag"
-            many = True
-        elif key.endswith("ProfileId") or key in {"downloadClientId", "indexerId"}:
-            alias = key.removesuffix("Id")
-            target = alias.removeprefix("default").lower()
-            if target not in COLLECTIONS:
-                continue
-            many = False
-        else:
-            continue
-
-        link = Reference(resource=target, field=key, many=many)
-        fields[alias] = reference_field(link, nonempty=True, unique=True)
-        resource.setdefault("references", {})[alias] = link
+REFERENCES = {
+    "tagNames": Reference(resource="tag", field="tags", many=True),
+    "defaultTagNames": Reference(resource="tag", field="defaultTags", many=True),
+    "excludedTagNames": Reference(resource="tag", field="excludedTags", many=True),
+    "indexerNames": Reference(resource="indexer", field="indexerIds", many=True),
+    **{
+        alias: Reference(
+            resource=alias.removeprefix("default").lower(),
+            field=alias + "Id",
+            many=False,
+        )
+        for alias in (
+            "indexer",
+            "downloadClient",
+            "appProfile",
+            "qualityProfile",
+            "metadataProfile",
+            "defaultQualityProfile",
+            "defaultMetadataProfile",
+        )
+    },
+}
 
 
 def collection_identity(
@@ -165,7 +169,10 @@ def add_template(
         }
         fields["specifications"] = specification_fields(api, model)
     elif kind in {"provider", "indexer"}:
-        resource["variant"] = {**variant(), "secrets": "secretFiles"}
+        resource["variant"] = {
+            **variant(),
+            "secrets": "secretFiles",
+        }
         provider_fields(api, model, fields)
     elif kind == "profile":
         profile_fields(api, model, fields)
@@ -205,7 +212,12 @@ def describe_collection(
         resource["kind"] = policy.kind
         if policy.kind != "delay":
             add_template(api, resource, route, fields)
-    add_references(resource, fields)
+    links = {
+        alias: link for alias, link in REFERENCES.items() if link["field"] in fields
+    }
+    if links:
+        resource["references"] = links
+        add_references(fields, links, nonempty=True, unique=True)
     return resource
 
 
