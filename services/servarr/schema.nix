@@ -14,7 +14,7 @@ let
       (throw "Missing SwaggerGen dependency for ${name}")
       (throw "Multiple SwaggerGen versions for ${name}")
       package.nugetDeps;
-  cli = callPackage ../../nix/swagger-cli.nix { } swagger.version;
+  cli = callPackage ./discovery/swagger-cli.nix { } swagger.version;
 in
 runCommand "${name}-settings-${package.version}"
   {
