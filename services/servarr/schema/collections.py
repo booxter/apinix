@@ -1,11 +1,13 @@
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from typing import Literal
 
 from openapi_pydantic.v3.v3_0 import OpenAPI
 
+from ..contract import Variant, Write
 from ..fields import Fields, reference_field
-from ..model import Collection, Reference
+from ..model import Collection, CollectionOptions, Reference
 from ..openapi import request_model, writable_fields
+from ..resources import collection
 from .discovery import CollectionRoute, collection_route, writable_collections
 from .profiles import profile_fields, scores
 from .providers import provider_fields
@@ -20,6 +22,9 @@ class Policy:
     kind: Literal["provider", "profile", "specifications"] | None = None
     after: tuple[str, ...] = ()
     exclude: tuple[str, ...] = ()
+    include: tuple[str, ...] = ()
+    constraints: Fields = field(default_factory=dict)
+    defaults: Fields = field(default_factory=dict)
 
 
 # Library contents and operational actions are outside configuration management.
@@ -40,12 +45,20 @@ DEPRECATED = {"languageprofile"}
 
 
 COLLECTIONS = {
-    "delayprofile": Policy(("tags",)),
+    "delayprofile": Policy(("tags",), constraints={"order": {"minimum": 1}}),
     "importlistexclusion": Policy(("tvdbId",), fallback=("foreignId",)),
     # Radarr inherits provider fields here but its mapper only persists movie data.
-    "exclusions": Policy(("tmdbId",)),
+    "exclusions": Policy(("tmdbId",), include=("tmdbId", "movieTitle", "movieYear")),
     "remotepathmapping": Policy(("host", "remotePath")),
-    "releaseprofile": Policy("name", fallback=("required", "ignored")),
+    # Older APIs accept strings here but return arrays.
+    "releaseprofile": Policy(
+        "name",
+        fallback=("required", "ignored"),
+        defaults={
+            key: {"type": "array", "items": {"type": "string"}}
+            for key in ("required", "ignored")
+        },
+    ),
     "autotagging": Policy("name", kind="specifications"),
     "customfilter": Policy(("type", "label")),
     "appprofile": Policy("name"),
@@ -103,25 +116,33 @@ def collection_identity(
     keys = (identity,) if isinstance(identity, str) else identity
     if policy.fallback and keys[0] not in (route.model.properties or {}):
         identity = keys = policy.fallback
-    for field in keys:
-        if field.split(".")[0] not in (route.model.properties or {}):
-            raise ValueError(f"{path}: missing identity {field}")
+    for key in keys:
+        if key.split(".")[0] not in (route.model.properties or {}):
+            raise ValueError(f"{path}: missing identity {key}")
 
     return identity if isinstance(identity, str) else list(identity)
 
 
-def adjust_fields(name: str, fields: Fields) -> Fields:
-    if name == "delayprofile":
-        fields["order"]["minimum"] = 1
-    if name == "exclusions":
-        return {key: fields[key] for key in ("tmdbId", "movieTitle", "movieYear")}
-    if name == "releaseprofile":
-        # Older APIs also accept comma-separated strings but return arrays.
-        for key in ("required", "ignored"):
-            if fields.get(key) == {}:
-                fields[key] = {"type": "array", "items": {"type": "string"}}
-
+def adjust_fields(policy: Policy, fields: Fields) -> Fields:
+    if policy.include:
+        fields = {key: fields[key] for key in policy.include}
+    for key in ("id", *policy.exclude):
+        fields.pop(key, None)
+    for key, constraints in policy.constraints.items():
+        fields[key].update(constraints)
+    for key, default in policy.defaults.items():
+        if fields.get(key) == {}:
+            fields[key] = default.copy()
     return fields
+
+
+def variant() -> Variant:
+    return {
+        "discriminator": "implementation",
+        "fields": "fields",
+        "name": "name",
+        "value": "value",
+    }
 
 
 def add_template(
@@ -136,23 +157,14 @@ def add_template(
     model = request_model(api, route.write)
     if kind == "specifications":
         resource["variant"] = {
-            "discriminator": "implementation",
-            "fields": "fields",
-            "name": "name",
-            "value": "value",
+            **variant(),
             "group": "specifications",
             "member": "name",
             "omit": ["presets"],
         }
         fields["specifications"] = specification_fields(api, model)
     elif kind == "provider":
-        resource["variant"] = {
-            "discriminator": "implementation",
-            "fields": "fields",
-            "name": "name",
-            "value": "value",
-            "secrets": "secretFiles",
-        }
+        resource["variant"] = {**variant(), "secrets": "secretFiles"}
         provider_fields(api, model, fields)
     elif kind == "profile":
         profile_fields(api, model, fields)
@@ -163,34 +175,22 @@ def add_template(
 
 
 def describe_collection(
-    api: OpenAPI, name: str, path: str, policy: Policy, route: CollectionRoute
+    api: OpenAPI, path: str, policy: Policy, route: CollectionRoute
 ) -> Collection:
     identity = collection_identity(path, route, policy)
-    fields = adjust_fields(name, writable_fields(api, route.write))
+    fields = adjust_fields(policy, writable_fields(api, route.write))
     if isinstance(identity, str):
         if route.create and fields.get(identity, {}).get("type") != "string":
             raise ValueError(f"{path}: missing string identity {identity}")
         fields.pop(identity, None)
-    for key in ("id", *policy.exclude):
-        fields.pop(key, None)
 
-    resource = Collection(
-        path=path,
-        identity=identity,
-        pattern=policy.pattern,
-        create=route.create,
-        update=route.update,
-        settings={
-            "type": "object",
-            "properties": fields,
-            "additionalProperties": False,
-        },
-    )
-    resource["identifier"] = "id"
+    options = CollectionOptions(identifier="id")
     if route.create:
-        resource["insert"] = {"method": "POST", "path": path}
-    if route.update:
-        resource["write"] = {"method": "PUT", "path": path + "/{id}"}
+        options["insert"] = {"method": "POST", "path": path}
+    write = Write(method="PUT", path=path + "/{id}") if route.update else None
+    resource = collection(
+        path, identity, fields, pattern=policy.pattern, write=write, **options
+    )
     if route.paged:
         resource["envelope"] = "records"
         resource["pagination"] = {
@@ -214,7 +214,7 @@ def collections(api: OpenAPI, version: int) -> dict[str, Collection]:
         route = collection_route(api, path)
         if not route:
             continue
-        resources[name] = describe_collection(api, name, path, policy, route)
+        resources[name] = describe_collection(api, path, policy, route)
 
     # Compare the emitted inventory with upstream, including update-only routes.
     candidates = writable_collections(api, version)
