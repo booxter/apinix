@@ -82,5 +82,7 @@ def test_recursive_request_needs_a_projection() -> None:
             "paths": {},
         }
     )
+    nested = inline_references(api, {"$ref": "#/components/schemas/Node"})
+    assert properties(nested)["child"] == {"type": "object"}
     with pytest.raises(ValueError, match="Recursive settings"):
         RequestFields(api).component("Node")

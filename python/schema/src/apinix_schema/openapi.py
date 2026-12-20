@@ -105,9 +105,11 @@ def inline_references(
 
     ref = value.get("$ref")
     if isinstance(ref, str):
-        if ref in parents:
-            raise ValueError(f"Recursive settings schema: {ref}")
         model = resolve(api, Reference.model_validate(value))
+        if ref in parents:
+            # Nix options form a finite tree. Keep the recursive edge open
+            # and let the server validate deeper entries.
+            return {"type": "object"} if model.type == DataType.OBJECT else {}
         return inline_references(api, normalize(model), (*parents, ref))
 
     return {key: inline_references(api, item, parents) for key, item in value.items()}

@@ -2,7 +2,7 @@ let
   values = import ./values.nix;
   sample =
     field:
-    if field == true || field == { } then
+    if field == true || !(field ? type) then
       "sample"
     else if field.type == "any" then
       "example"
@@ -10,8 +10,8 @@ let
       "/run/secret"
     else if field.type == "array" then
       [ (sample field.items) ]
-    else if field.type == "object" && field ? properties then
-      builtins.mapAttrs (_: sample) field.properties
+    else if field.type == "object" && (field ? properties || !(field ? additionalProperties)) then
+      builtins.mapAttrs (_: sample) (field.properties or { })
     else if field.type == "object" then
       { example = sample field.additionalProperties; }
     else
