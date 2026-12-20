@@ -1,15 +1,17 @@
-"""Build an OpenAPI document from Aurral's typed Hono routes."""
+"""Build an OpenAPI document from Aurral's captured routes."""
 
 import argparse
 import json
 import re
 from pathlib import Path
-from typing import TypedDict
+from typing import NotRequired, TypedDict
 
 import msgspec
 
 from apinix_schema.components import Schema, mapping
 from apinix_schema.fields import properties
+
+from .registry import read_registry
 
 
 class Response(TypedDict, total=False):
@@ -18,6 +20,7 @@ class Response(TypedDict, total=False):
 
 
 class Route(TypedDict):
+    handler: NotRequired[str]
     input: dict[str, Schema]
     responses: list[Response]
 
@@ -100,6 +103,17 @@ def discover(source: Path, version: str) -> Schema:
     routes = msgspec.json.decode(
         (source / "routes.json").read_bytes(), type=dict[str, Route]
     )
+    description = (
+        "Apinix reads Aurral's Hono routes, TypeScript types and Valibot "
+        "validators. Untyped fields and checks inside handlers may be missing."
+    )
+    settings = routes["POST /settings"]
+    if "handler" in settings:
+        read_registry(source).describe(settings["input"]["json"])
+        description = (
+            "This release uses Express. Apinix reads the settings handler "
+            "and download client registry. Other routes are not included."
+        )
     paths: dict[str, Schema] = {}
     for key, route in routes.items():
         method, raw = key.split(" ")
@@ -109,7 +123,10 @@ def discover(source: Path, version: str) -> Schema:
             raise ValueError(f"Duplicate route {key}")
         inputs = route["input"]
         operation: Schema = {
-            "x-apinix-source": {"router": "backend/routes/api.ts", "operation": key},
+            "x-apinix-source": {
+                "router": route.get("handler", "backend/routes/api.ts"),
+                "operation": key,
+            },
             "parameters": parameters(path, inputs),
             "responses": responses(route["responses"]),
         }
@@ -121,10 +138,7 @@ def discover(source: Path, version: str) -> Schema:
         "info": {
             "title": "Aurral (discovered)",
             "version": version,
-            "description": (
-                "Apinix reads Aurral's Hono routes, TypeScript types and Valibot "
-                "validators. Untyped fields and checks inside handlers may be missing."
-            ),
+            "description": description,
         },
         "servers": [{"url": "/api"}],
         "paths": paths,

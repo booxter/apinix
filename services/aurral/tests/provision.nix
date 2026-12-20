@@ -2,7 +2,11 @@
   pkgs,
   module,
   servicePkgs,
+  resources,
 }:
+let
+  plugins = resources ? plugins;
+in
 pkgs.testers.runNixOSTest {
   name = "apinix-aurral-provision";
   containers.machine = {
@@ -14,7 +18,7 @@ pkgs.testers.runNixOSTest {
     ];
     services.aurral = {
       enable = true;
-      plugins = [ servicePkgs.aurralPlugins.lidarr ];
+      plugins = pkgs.lib.optional plugins servicePkgs.aurralPlugins.lidarr;
       directories = [ "/srv/music" ];
       environment.LIBRARY_FOLDER = "/var/lib/aurral-music";
     };
@@ -35,6 +39,8 @@ pkgs.testers.runNixOSTest {
             permissions.addAlbum = false;
           };
         };
+      }
+      // pkgs.lib.optionalAttrs plugins {
         plugins.lidarr = {
           priority = 12;
           capabilities.downloadSource = false;
@@ -61,8 +67,10 @@ pkgs.testers.runNixOSTest {
     machine.succeed(
         f"{curl} {api}/users | jq -e " +
         """'length == 2 and any(.[]; .username == "listener" and .status == "disabled" and .permissions.addAlbum == false)'""",
-        f"{curl} {api}/plugins | jq -e --rawfile key /run/password " +
-        """'.plugins[] | select(.id == "lidarr") | .priority == 12 and .settings.apiKey == ($key|rtrimstr("\\n"))'""",
+        ${pkgs.lib.optionalString plugins ''
+          f"{curl} {api}/plugins | jq -e --rawfile key /run/password " +
+          """'.plugins[] | select(.id == "lidarr") | .priority == 12 and .settings.apiKey == ($key|rtrimstr("\\n"))'""",
+        ''}
         "systemctl restart aurral",
         "systemctl start apinix-aurral",
     )

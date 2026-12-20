@@ -121,16 +121,19 @@ ACTIONS = routes(
 )
 
 
+REVIEWED = SETUP | UNMANAGED | PERSONAL | MEDIA | ACTIONS
+
+
 def check_routes(
     api: OpenAPI, sections: dict[str, Section], resources: dict[str, Collection]
 ) -> None:
     # Reads and deletes are documented. Neither can introduce a managed write.
+    managed = managed_routes(sections, resources)
     remaining = {
         route
-        for route in operations(api) - managed_routes(sections, resources)
+        for route in operations(api) - managed
         if not route.startswith(("GET ", "DELETE "))
     }
-    reviewed = SETUP | UNMANAGED | PERSONAL | MEDIA | ACTIONS
-    check_coverage("Aurral operations", remaining, reviewed)
-    if stale := reviewed - remaining:
-        raise ValueError(f"Stale Aurral classifications: {sorted(stale)}")
+    check_coverage("Aurral operations", remaining, REVIEWED)
+    if overlap := REVIEWED & managed:
+        raise ValueError(f"Duplicate Aurral operations: {sorted(overlap)}")

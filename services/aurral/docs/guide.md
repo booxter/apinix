@@ -3,6 +3,10 @@
 For an existing server, save the server API key in the file named in
 [the example](../services/aurral.md).
 
+Older releases using Express support the date format and download clients.
+Complete their setup wizard first. Select your package on the options page
+to see which settings are available.
+
 ## Set up a new server
 
 To skip the wizard, use this module on first boot. Apinix creates the

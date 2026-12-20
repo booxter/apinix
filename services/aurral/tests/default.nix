@@ -1,4 +1,11 @@
-{ pkgs, module }:
+{
+  pkgs,
+  module,
+  sections,
+}:
+let
+  express = !(sections ? playlistWorker);
+in
 pkgs.testers.runNixOSTest {
   name = "apinix-aurral";
   containers.machine = { lib, ... }: {
@@ -17,14 +24,20 @@ pkgs.testers.runNixOSTest {
       settings = {
         server = {
           dateTimeFormat = "day-first";
-          qualityProfile.intervalDays = 6;
-          inbox.news = false;
           integrations = {
             ytdlp.priority = 42;
-            prowlarr.apiKeyFile = "/run/connection";
+            slskd.apiKeyFile = "/run/connection";
+          }
+          // lib.optionalAttrs (!express) {
             prowlarr.indexers."1".priority = 27;
           };
+        }
+        // lib.optionalAttrs (!express) {
+          qualityProfile.intervalDays = 6;
+          inbox.news = false;
         };
+      }
+      // lib.optionalAttrs (!express) {
         playlistWorker.concurrency = 2;
       };
     };
@@ -54,7 +67,30 @@ pkgs.testers.runNixOSTest {
         machine.succeed("systemctl start apinix-aurral")
         assert "No changes" in machine.succeed("apinix-aurral-preview")
 
-    post("onboarding/complete", {"authUser": "owner", "authPassword": "test-password"})
+    owner = {"authUser": "owner", "authPassword": "test-password"}
+    ${
+      if express then
+        ''
+          # The Express wizard requires a Lidarr connection and issues the
+          # server key through an authenticated session.
+          owner["lidarr"] = {
+              "url": "http://127.0.0.1:8686", "apiKey": "test",
+              "qualityProfileId": 1, "metadataProfileId": 1,
+          }
+          post("onboarding/complete", owner)
+          login = shlex.quote(json.dumps({"username": "owner", "password": "test-password"}))
+          machine.succeed(
+              f"umask 077; curl -fsS --json {login} {api}/auth/login | "
+              """jq -er '"Authorization: Bearer " + .token' > /run/session""",
+              f"curl -fsS -H @/run/session {api}/auth/api-key | jq -er .apiKey > /run/key",
+              "sed 's/^/X-Api-Key: /' /run/key > /run/header",
+          )
+        ''
+      else
+        ''
+          post("onboarding/complete", owner)
+        ''
+    }
     post("settings", {
         "inbox": {"shows": False},
         "integrations": {"prowlarr": {"indexers": {"2": {"priority": 31}}}},
@@ -68,9 +104,9 @@ pkgs.testers.runNixOSTest {
     apply()
     machine.succeed(
         f"{curl} {api}/settings | jq -e --rawfile key /run/connection " +
-        r"""'.inbox.shows == false and .inbox.news == false
+        r"""'.inbox.shows == false ${pkgs.lib.optionalString (!express) "and .inbox.news == false"}
         and .integrations.prowlarr.indexers["2"].priority == 31
-        and .integrations.prowlarr.apiKey == ($key|rtrimstr("\n"))'"""
+        and .integrations.slskd.apiKey == ($key|rtrimstr("\n"))'"""
     )
   '';
 }

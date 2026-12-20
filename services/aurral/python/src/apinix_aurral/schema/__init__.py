@@ -3,7 +3,6 @@
 from collections.abc import Iterator
 from pathlib import Path
 
-import msgspec
 from openapi_pydantic.v3.v3_0 import OpenAPI
 
 from apinix_core.contract import Write
@@ -23,34 +22,7 @@ from apinix_schema.validation import check_coverage, validate
 from .coverage import check_routes
 from .openapi import discover
 from .plugins import plugins
-
-
-class ClientField(msgspec.Struct):
-    key: str
-    label: str
-    type: str
-    secret: bool = False
-    min: int | None = None
-    max: int | None = None
-
-    def annotate(self, field: FieldSchema) -> None:
-        field["description"] = self.label
-        if self.min is not None:
-            field["minimum"] = self.min
-        if self.max is not None:
-            field["maximum"] = self.max
-
-
-class Client(msgspec.Struct):
-    fields: list[ClientField]
-
-
-class Registry(msgspec.Struct, rename="camel"):
-    tiers: list[dict[str, object]]
-    date_formats: list[str]
-    clients: dict[str, Client]
-    sensitive: list[tuple[str, str]]
-    integrations: list[str]
+from .registry import Registry, read_registry
 
 
 def integrations(model: FieldSchema, registry: Registry) -> None:
@@ -59,9 +31,12 @@ def integrations(model: FieldSchema, registry: Registry) -> None:
     # requires a separate credential handoff.
     groups.pop("general")
     # readAppSettings explicitly removes this legacy object.
-    groups.pop("musicbrainz")
+    groups.pop("musicbrainz", None)
     check_coverage(
-        "Aurral integrations", set(groups), set(registry.integrations), {"webhooks"}
+        "Aurral integrations",
+        set(groups),
+        set(registry.integrations),
+        {"webhooks", "plex"},
     )
     check_coverage(
         "Aurral integration models",
@@ -80,7 +55,7 @@ def integrations(model: FieldSchema, registry: Registry) -> None:
                 sensitive.add((name, item.key))
 
     for name, key in sorted(sensitive):
-        if name in groups:
+        if name in groups and key in properties(groups[name]):
             protect(model, f"{name}.{key}")
     # These credentials are outside the encrypted storage registry.
     for path in (
@@ -94,6 +69,15 @@ def integrations(model: FieldSchema, registry: Registry) -> None:
 
 def server(fields: RequestFields, registry: Registry) -> Section:
     result = settings_section(fields, "/settings")
+    result["partial"] = True
+    if registry.tiers is None:
+        # Express accepts untyped settings. Only expose the registered controls.
+        options = properties(result["settings"])
+        result["settings"] = object_schema(
+            {key: options[key] for key in ("dateTimeFormat", "integrations")}
+        )
+        return result
+
     supplement(
         fields,
         result,
@@ -104,15 +88,16 @@ def server(fields: RequestFields, registry: Registry) -> Section:
         "dateTimeFormat",
         "integrations",
     )
-    result["partial"] = True
     # The handler defaults omitted inbox flags and replaces permission maps.
+    options = properties(result["settings"])
+    replace = ["inbox"]
+    if "defaultPermissions" in properties(options["security"]):
+        replace.append("security.defaultPermissions")
     result["replaceFields"] = [
-        "inbox",
-        "security.defaultPermissions",
+        *replace,
         "integrations.prowlarr.indexers",
         "integrations.news.groups",
     ]
-    options = properties(result["settings"])
     integrations(options["integrations"], registry)
     options["dateTimeFormat"]["enum"] = registry.date_formats
     profile = properties(options["qualityProfile"])
@@ -145,7 +130,8 @@ def users(fields: RequestFields, server_settings: Section) -> Collection:
     options.pop("password")
     # Aurral uses the same permission map for account defaults and users.
     security = properties(server_settings["settings"])["security"]
-    options["permissions"] = properties(security)["defaultPermissions"]
+    if "defaultPermissions" in properties(security):
+        options["permissions"] = properties(security)["defaultPermissions"]
     initial = properties(fields.posted("/users"))
     options["password"] = initial["password"]
     protect(model, "password")
@@ -165,26 +151,25 @@ def users(fields: RequestFields, server_settings: Section) -> Collection:
 def translate(source: Path) -> Iterator[tuple[str, dict[str, object]]]:
     api = OpenAPI.model_validate(discover(source, source.name))
     fields = RequestFields(api)
-    registry = msgspec.json.decode(
-        (source / "models/registry.json").read_bytes(), type=Registry
-    )
-    sections = {
-        "server": server(fields, registry),
-        "playlistWorker": worker_settings(fields),
-    }
-    sections["playlistWorker"]["partial"] = True
-    resources = {
-        "plugins": plugins(fields, source),
-        "users": users(fields, sections["server"]),
-        "libraryFolders": collection(
+    registry = read_registry(source)
+    sections = {"server": server(fields, registry)}
+    resources: dict[str, Collection] = {}
+    if "/playlists/worker/settings" in api.paths:
+        sections["playlistWorker"] = worker_settings(fields)
+        sections["playlistWorker"]["partial"] = True
+    if "/plugins/{id}" in api.paths:
+        resources["plugins"] = plugins(fields, source)
+    if "/users" in api.paths:
+        resources["users"] = users(fields, sections["server"])
+    if "/library/files/read-only-folders" in api.paths:
+        resources["libraryFolders"] = collection(
             "/library/files/read-only-folders",
             "path",
             object_schema({}),
             envelope="folders",
             identityOnly=True,
             insert=Write(method="POST", path="/library/files/read-only-folders"),
-        ),
-    }
+        )
     identify(api, sections, resources)
     validate(api, sections, resources, adapters=frozenset({"plugins"}))
     check_routes(api, sections, resources)
