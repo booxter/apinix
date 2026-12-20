@@ -127,13 +127,13 @@ def test_versioned_settings() -> None:
         OpenAPI.model_validate(document(routes("/api/v1/config/ui"))),
         1,
         "7",
-        lambda _: [],
+        {},
     )
     newer = extract(
         OpenAPI.model_validate(document(routes("/api/v2/settings/ui"))),
         2,
         "7",
-        lambda _: [],
+        {},
     )
     assert isinstance(result["sections"], dict)
     assert isinstance(newer["sections"], dict)
@@ -256,7 +256,7 @@ def test_profiles_use_named_choices() -> None:
         OpenAPI.model_validate(document(paths)),
         1,
         {"qualityprofile": model},
-        lambda _: template,
+        {"/api/v1/qualityprofile/schema": template},
     )
     assert model["choices"] == {"items": ["Standard", "HD"]}
 
@@ -269,7 +269,7 @@ def test_classify_every_template() -> None:
     }
     api = OpenAPI.model_validate(document(paths))
     with pytest.raises(ValueError, match="/api/v1/new/schema"):
-        discover_templates(api, 1, {}, lambda _: {})
+        discover_templates(api, 1, {}, {})
 
 
 def test_delay_template_keeps_order_and_omits_defaults() -> None:
@@ -287,7 +287,14 @@ def test_delay_template_keeps_order_and_omits_defaults() -> None:
         {"name": "Two", "protocol": "Second"},
     ]
     discover_templates(
-        api, 1, resources, lambda _: {"items": [item | {"delay": 7} for item in items]}
+        api,
+        1,
+        resources,
+        {
+            "/api/v1/delayprofile/schema": {
+                "items": [item | {"delay": 7} for item in items]
+            }
+        },
     )
     assert resources["delayprofile"]["examples"]["items"] == items
 

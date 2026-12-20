@@ -8,20 +8,17 @@ DRIVERS = entry_points(group="apinix.schema")
 
 def main(argv: list[str] | None = None) -> None:
     parser = argparse.ArgumentParser(
-        description="Extract a settings schema from OpenAPI"
+        description="Translate upstream documents into Apinix schemas"
     )
     parser.add_argument("driver", choices=sorted(DRIVERS.names))
     parser.add_argument("source", type=Path)
-    parser.add_argument("--executable", required=True, type=Path)
-    parser.add_argument("--version", required=True)
     parser.add_argument("--output", required=True, type=Path)
     args = parser.parse_args(argv)
 
     try:
         args.output.mkdir(parents=True, exist_ok=True)
         driver = DRIVERS[args.driver].load()
-        outputs = driver.generate(args.executable, args.version, args.source)
-        for filename, result in outputs:
+        for filename, result in driver.translate(args.source):
             target = args.output / filename
             target.write_text(json.dumps(result, indent=2, sort_keys=True) + "\n")
     except (KeyError, OSError, RuntimeError, TypeError, ValueError) as error:

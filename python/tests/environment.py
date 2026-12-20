@@ -12,14 +12,18 @@ def check(component: str, families: list[str]) -> None:
         module = adapter.load()
         if component == "runtime":
             assert callable(module.run)
+        elif component == "discovery":
+            assert callable(module.discover)
         else:
-            assert callable(module.generate)
+            assert callable(module.translate)
 
-    if component == "runtime":
+    if component != "schema":
         for name in ("apinix_schema", "openapi_pydantic", "pydantic"):
             assert find_spec(name) is None, name
-    else:
+    if component != "runtime":
         assert find_spec("apinix") is None
+    if component != "discovery":
+        assert find_spec("apinix_discovery") is None
 
 
 if __name__ == "__main__":

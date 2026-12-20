@@ -1,4 +1,6 @@
-from collections.abc import Callable, Iterator
+import json
+import re
+from collections.abc import Iterator
 from pathlib import Path
 
 from openapi_pydantic.v3.v3_0 import OpenAPI
@@ -13,8 +15,6 @@ from .collections import COLLECTIONS, collections
 from .discovery import discover
 from .implementations import implementations
 from .profiles import profile_choices, protocols
-from .server import serve
-from .swagger import documents
 
 
 def provider_template(resource: Collection, data: object) -> None:
@@ -40,7 +40,7 @@ def discover_templates(
     api: OpenAPI,
     version: int,
     resources: dict[str, Collection],
-    get: Callable[[str], object],
+    templates: dict[str, object],
 ) -> None:
     prefix = f"/api/v{version}/"
     for path, route in api.paths.items():
@@ -56,14 +56,14 @@ def discover_templates(
         extract_template = TEMPLATES.get(resource.get("kind", ""))
         if not extract_template:
             raise ValueError(f"Unclassified template: {path}")
-        extract_template(resource, get(path))
+        extract_template(resource, templates[path])
 
 
 def extract(
-    api: OpenAPI, version: int, release: str, get: Callable[[str], object]
+    api: OpenAPI, version: int, release: str, templates: dict[str, object]
 ) -> dict[str, object]:
     resources = collections(api, version)
-    discover_templates(api, version, resources, get)
+    discover_templates(api, version, resources, templates)
     sections = discover(api, version)
     identify(api, sections, resources)
     validate(api, sections, resources, adapters=ADAPTERS)
@@ -74,10 +74,18 @@ def extract(
     }
 
 
-def generate(
-    executable: Path, release: str, assembly: Path
-) -> Iterator[tuple[str, dict[str, object]]]:
-    apis = list(documents(assembly))
-    with serve(executable) as server:
-        for version, api in apis:
-            yield f"v{version}.json", extract(api, version, release, server.get)
+def translate(source: Path) -> Iterator[tuple[str, dict[str, object]]]:
+    documents = sorted(source.glob("*/openapi.json"))
+    if not documents:
+        raise ValueError(f"No versioned OpenAPI documents under {source}")
+    for path in documents:
+        directory = path.parent
+        match = re.fullmatch(r"v([0-9]+)", directory.name)
+        if not match:
+            raise ValueError(f"Invalid API directory: {directory.name}")
+        api = OpenAPI.model_validate_json(path.read_bytes())
+        templates = json.loads((directory / "templates.json").read_bytes())
+        yield (
+            f"{directory.name}.json",
+            extract(api, int(match[1]), source.name, templates),
+        )

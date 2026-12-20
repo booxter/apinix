@@ -15,10 +15,12 @@ let
 
   # Measure the engine together with its adapters, including shared policy.
   coverage =
-    component: other:
+    component:
     let
       sources = lib.concatStringsSep "," python.coverageModules.${component};
       suite = tests component;
+      others = lib.remove component (builtins.attrNames python.environments);
+      omit = lib.concatMapStringsSep "," (other: "*/apinix_*/${other}/*,*/apinix_*/${other}.py") others;
     in
     pkgs.runCommand "apinix-${component}-coverage"
       (
@@ -32,7 +34,7 @@ let
         }
       )
       ''
-        coverage run --source=${sources} --omit='*/apinix_*/${other}/*' \
+        coverage run --source=${sources} --omit='${omit}' \
           -m pytest -p no:cacheprovider --import-mode=importlib --rootdir=${suite} ${suite}
         coverage report --fail-under=85
         touch "$out"
@@ -49,10 +51,12 @@ in
       [
         "runtime"
         "schema"
+        "discovery"
       ]
     }
     touch "$out"
   '';
-  runtime-coverage = coverage "runtime" "schema";
-  schema-coverage = coverage "schema" "runtime";
+  runtime-coverage = coverage "runtime";
+  schema-coverage = coverage "schema";
+  discovery-coverage = coverage "discovery";
 }

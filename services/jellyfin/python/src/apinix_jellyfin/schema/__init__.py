@@ -10,7 +10,6 @@ from apinix_schema.resources import identify, section
 from apinix_schema.validation import validate
 
 from .resources import resources
-from .server import discover
 
 # Jellyfin publishes these credentials as ordinary strings. Until they carry
 # format: password, require files for these exact properties to avoid store leaks.
@@ -54,18 +53,17 @@ def sections(api: OpenAPI, stores: dict[str, str]) -> dict[str, Section]:
     return result
 
 
-def generate(
-    executable: Path, release: str, stores: Path
-) -> Iterator[tuple[str, dict[str, object]]]:
-    api = discover(executable)
-    settings = sections(api, json.loads(stores.read_bytes()))
+def translate(source: Path) -> Iterator[tuple[str, dict[str, object]]]:
+    api = OpenAPI.model_validate_json((source / "openapi.json").read_bytes())
+    stores = json.loads((source / "stores.json").read_bytes())
+    settings = sections(api, stores)
     collections = resources(RequestFields(api, SECRETS))
     identify(api, settings, collections)
     validate(api, settings, collections, custom_writes=frozenset({"plugins"}))
     yield (
         "schema.json",
         {
-            "version": release,
+            "version": source.name,
             "sections": settings,
             "resources": collections,
         },

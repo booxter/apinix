@@ -29,7 +29,10 @@ class Server:
             connection.close()
 
     def get(self, path: str) -> object:
-        return json.loads(self.read(path))
+        data = self.read(path)
+        if any(value.encode() in data for value in self.headers.values()):
+            raise ValueError(f"GET {path}: response contains discovery credentials")
+        return json.loads(data)
 
     def wait(self, process: subprocess.Popen[bytes], path: str) -> bytes:
         """Return the first successful probe so it can serve as the document."""

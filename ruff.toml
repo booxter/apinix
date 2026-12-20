@@ -14,7 +14,10 @@ ignore = [
 ]
 
 [lint.isort]
-known-first-party = ["apinix", "apinix_core", "apinix_discovery", "apinix_jellyfin", "apinix_schema", "apinix_servarr"]
+known-first-party = [
+  "apinix", "apinix_core", "apinix_discovery", "apinix_jellyfin",
+  "apinix_schema", "apinix_servarr",
+]
 
 [lint.per-file-ignores]
 # Pytest and NixOS scripts use assertions and literal fixture values.

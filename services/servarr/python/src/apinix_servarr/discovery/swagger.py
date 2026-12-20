@@ -3,9 +3,8 @@ import re
 from collections.abc import Iterator
 from pathlib import Path
 
-from openapi_pydantic.v3.v3_0 import OpenAPI
-
-from apinix_schema.process import read_output
+from apinix_discovery import openapi
+from apinix_discovery.process import read_output
 
 
 def versions(output: bytes) -> list[int]:
@@ -20,10 +19,10 @@ def versions(output: bytes) -> list[int]:
     return result
 
 
-def documents(assembly: Path) -> Iterator[tuple[int, OpenAPI]]:
+def documents(assembly: Path) -> Iterator[tuple[int, dict[str, object]]]:
     names = read_output(["dotnet-swagger", "list", "--output"], str(assembly))
     for version in versions(names):
         data = read_output(
             ["dotnet-swagger", "tofile", "--output"], str(assembly), f"v{version}"
         )
-        yield version, OpenAPI.model_validate_json(data.decode("utf-8-sig"))
+        yield version, openapi(data)

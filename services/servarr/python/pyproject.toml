@@ -9,8 +9,12 @@ requires-python = ">=3.13"
 dependencies = ["apinix-core"]
 
 [project.optional-dependencies]
+discovery = ["apinix-discovery"]
 runtime = ["apinix", "httpx"]
 schema = ["apinix-schema", "openapi-pydantic", "pydantic"]
+
+[project.entry-points."apinix.discovery"]
+servarr = "apinix_servarr.discovery"
 
 [project.entry-points."apinix.runtime"]
 servarr = "apinix_servarr.runtime"

@@ -5,8 +5,8 @@ from contextlib import contextmanager
 from pathlib import Path
 from tempfile import TemporaryDirectory
 
-from apinix_schema.process import running
-from apinix_schema.server import Server
+from apinix_discovery.process import running
+from apinix_discovery.server import Server
 
 
 @contextmanager

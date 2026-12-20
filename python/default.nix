@@ -11,11 +11,13 @@ let
     apinix-core = core;
     apinix = engines.runtime;
     apinix-schema = engines.schema;
+    apinix-discovery = engines.discovery;
   };
   core = build { root = ./core; };
   engines = {
     runtime = build { root = ./runtime; };
     schema = build { root = ./schema; };
+    discovery = build { root = ./discovery; };
   };
   families = import ../services;
   adapters = lib.mapAttrs (_: family: build family.python) families;
@@ -62,10 +64,20 @@ in
   inherit environments;
   runtime = commands "runtime" [
     engines.schema
+    engines.discovery
     py.pydantic
     py.openapi-pydantic
   ];
-  schema = commands "schema" [ engines.runtime ];
+  schema = commands "schema" [
+    engines.runtime
+    engines.discovery
+  ];
+  discovery = commands "discovery" [
+    engines.runtime
+    engines.schema
+    py.pydantic
+    py.openapi-pydantic
+  ];
   development = python3.withPackages (
     _: lib.unique (packages ++ [ py.coverage ] ++ lib.concatMap (pkg: pkg.testInputs) packages)
   );

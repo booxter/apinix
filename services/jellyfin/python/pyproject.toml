@@ -9,8 +9,12 @@ requires-python = ">=3.13"
 dependencies = ["apinix-core"]
 
 [project.optional-dependencies]
+discovery = ["apinix-discovery"]
 runtime = ["apinix", "httpx"]
 schema = ["apinix-schema", "openapi-pydantic"]
+
+[project.entry-points."apinix.discovery"]
+jellyfin = "apinix_jellyfin.discovery"
 
 [project.entry-points."apinix.runtime"]
 jellyfin = "apinix_jellyfin.runtime"

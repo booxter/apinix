@@ -2,7 +2,7 @@ import sys
 
 import pytest
 
-from apinix_schema.process import read_output
+from apinix_discovery.process import read_output
 
 
 def test_complete_output_from_long_running_process() -> None:

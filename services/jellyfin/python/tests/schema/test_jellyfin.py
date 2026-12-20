@@ -1,12 +1,7 @@
-import shutil
-from pathlib import Path
-
-import pytest
 from openapi_pydantic.v3.v3_0 import OpenAPI
 
 from apinix_jellyfin.schema import SECRETS, sections
 from apinix_jellyfin.schema.resources import resources
-from apinix_jellyfin.schema.server import discover
 from apinix_schema.openapi import RequestFields
 
 
@@ -100,13 +95,6 @@ def test_configuration_credentials_stay_out_of_settings() -> None:
         properties = entry["settings"]["properties"]
         assert isinstance(properties, dict)
         assert set(properties) == allowed
-
-
-def test_failed_startup() -> None:
-    executable = shutil.which("false")
-    assert executable
-    with pytest.raises(RuntimeError, match="exited during startup"):
-        discover(Path(executable))
 
 
 def test_user_policy_can_be_partially_declared() -> None:
