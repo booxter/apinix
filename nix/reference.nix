@@ -33,6 +33,36 @@ let
     ])
   ) options;
 
+  resourceInfo =
+    resource:
+    let
+      keys = lib.toList resource.identity;
+      identity = lib.concatMapStringsSep " and " (key: "`${key}`") keys;
+      operations = lib.concatStringsSep " and " (
+        lib.optional resource.create "create" ++ lib.optional resource.update "update"
+      );
+      reference =
+        alias: ref:
+        "`${alias}` selects ${
+          if ref.many then "entries" else "an entry"
+        } from [`${ref.resource}`](#resources-${ref.resource}) by name.";
+      references = lib.mapAttrsToList reference (resource.references or { });
+      dependency = field: target: "`${field}` uses names from [`${target}`](#resources-${target}).";
+    in
+    lib.concatStringsSep "\n\n" (
+      [
+        (
+          if builtins.isList resource.identity then
+            "The key is a local label. Apinix matches entries by ${identity}."
+          else
+            "Use ${identity} as the key."
+        )
+        "Apinix can ${operations} entries."
+      ]
+      ++ references
+      ++ lib.mapAttrsToList dependency (resource.requires or { })
+    );
+
   group =
     kind: key:
     let
@@ -45,7 +75,17 @@ let
 
       `${path}`
 
+      ${lib.optionalString (kind == "resources") (resourceInfo api.schema.resources.${key})}
+
       ${if fields == { } then "Use `{ }` to declare an entry." else table path fields}
+      ${lib.concatStringsSep "\n" (
+        lib.mapAttrsToList (
+          field: option:
+          lib.optionalString (
+            option.description != null && !(lib.hasPrefix "Manage the ``" option.description)
+          ) "- `${lib.removePrefix "${path}." field}` — ${option.description}"
+        ) fields
+      )}
     '';
 
   groups =
