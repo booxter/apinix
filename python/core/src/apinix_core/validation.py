@@ -1,0 +1,68 @@
+"""Check the generated contract at discovery and when loading a declaration."""
+
+import msgspec
+
+from .contract import Write
+from .model import Collection, Section
+
+
+def decode[T](name: str, value: object, model: type[T]) -> T:
+    try:
+        result = msgspec.convert(value, type=model)
+    except msgspec.ValidationError as error:
+        raise ValueError(f"{name}: {error}") from error
+    # TypedDict conversion discards unknown keys, including misspelled bindings.
+    if result != value:
+        raise ValueError(f"{name}: unknown contract field")
+    return result
+
+
+def check_write(write: Write) -> None:
+    path = write["path"]
+    if set(write.get("query", {})) & set(write.get("constants", {})):
+        raise ValueError(f"{path}: duplicate query binding")
+    if "body" in write and "project" in write:
+        raise ValueError(f"{path}: ambiguous request body")
+
+
+def section(name: str, value: object) -> Section:
+    result = decode(name, value, Section)
+    if "write" not in result:
+        raise ValueError(f"{name}: missing settings update")
+    check_write(result["write"])
+    return result
+
+
+def check_variant(name: str, result: Collection) -> None:
+    if "variant" not in result:
+        if "implementations" in result:
+            raise ValueError(f"{name}: missing variant")
+        return
+    variant = result["variant"]
+    if variant["name"] == variant["value"] or ("group" in variant) != (
+        "member" in variant
+    ):
+        raise ValueError(f"{name}: invalid variant storage")
+    if not result.get("implementations"):
+        raise ValueError(f"{name}: missing implementations")
+
+
+def collection(name: str, value: object) -> Collection:
+    result = decode(name, value, Collection)
+    if not result["identity"]:
+        raise ValueError(f"{name}: empty identity")
+    if "pagination" in result and "envelope" not in result:
+        raise ValueError(f"{name}: paginated responses require an envelope")
+    if "keyQuery" in result and "envelope" in result:
+        raise ValueError(f"{name}: conflicting read modes")
+    check_variant(name, result)
+    for child in result.get("children", {}).values():
+        if child.get("groupQuery") == child["parentQuery"]:
+            raise ValueError(f"{name}: conflicting child parameters")
+    if "insert" in result:
+        check_write(result["insert"])
+    if "write" in result:
+        check_write(result["write"])
+    for part in result.get("parts", {}).values():
+        check_write(part)
+    return result

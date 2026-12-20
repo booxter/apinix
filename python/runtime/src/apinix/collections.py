@@ -67,16 +67,16 @@ def resolve_references(
         parent, field = reference_parent(result, path)
         if field not in parent:
             continue
-        wire = ref.field
+        wire = ref["field"]
         if wire in parent:
             raise ValueError(f"Specify only one of {field} and {wire}")
         value = parent.pop(field)
-        if ref.many:
+        if ref["many"]:
             if not isinstance(value, list):
                 raise TypeError(f"{field}: expected a list")
-            parent[wire] = [lookup(ref.resource, key) for key in value]
+            parent[wire] = [lookup(ref["resource"], key) for key in value]
         else:
-            parent[wire] = lookup(ref.resource, str(value))
+            parent[wire] = lookup(ref["resource"], str(value))
 
     return result
 

@@ -1,6 +1,6 @@
 from apinix_core.contract import Write
+from apinix_core.model import Collection, FieldSchema, Reference
 from apinix_schema.fields import add_references, object_schema, properties, secret
-from apinix_schema.model import Collection, FieldSchema, Reference
 from apinix_schema.openapi import RequestFields
 from apinix_schema.resources import collection
 

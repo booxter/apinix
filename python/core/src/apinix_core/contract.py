@@ -1,11 +1,15 @@
-from typing import Literal, NotRequired, TypedDict
+from typing import Annotated, Literal, NotRequired, TypedDict
 
+from msgspec import Meta
+
+type ApiPath = Annotated[str, Meta(pattern=r"^/([^/]|$)")]
+type FieldName = Annotated[str, Meta(min_length=1)]
 type IdentifierType = Literal["integer", "string"]
 
 
 class Write(TypedDict):
     method: Literal["POST", "PUT"]
-    path: str
+    path: ApiPath
     query: NotRequired[dict[str, str]]
     constants: NotRequired[dict[str, str]]
     # Either project a JSON object or send one field as the entire body.
@@ -14,14 +18,14 @@ class Write(TypedDict):
 
 
 class Variant(TypedDict):
-    discriminator: str
-    fields: str
-    name: str
-    value: str
-    member: NotRequired[str]
+    discriminator: FieldName
+    fields: FieldName
+    name: FieldName
+    value: FieldName
+    member: NotRequired[FieldName]
     omit: NotRequired[list[str]]
-    secrets: NotRequired[str]
-    group: NotRequired[str]
+    secrets: NotRequired[FieldName]
+    group: NotRequired[FieldName]
 
 
 class Pagination(TypedDict):
@@ -32,7 +36,7 @@ class Pagination(TypedDict):
 
 class Child(TypedDict):
     # The last declaration key selects the path. An outer key can scope it.
-    path: str
+    path: ApiPath
     method: Literal["POST", "PUT"]
     parentQuery: str
     groupQuery: NotRequired[str]

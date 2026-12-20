@@ -4,8 +4,8 @@ from typing import Unpack
 from openapi_pydantic.v3.v3_0 import DataType, OpenAPI, Schema
 
 from apinix_core.contract import IdentifierType, Write
+from apinix_core.model import Collection, CollectionOptions, FieldSchema, Section
 
-from .model import Collection, CollectionOptions, FieldSchema, Section
 from .openapi import array_item, resolve, response_model
 
 

@@ -5,27 +5,9 @@ import httpx
 
 from apinix_core.contract import Child
 
-from .operations import api_path, bind_path
+from .operations import bind_path
 from .reconcile import Settings, overlay
 from .records import mapping
-
-
-def load_child(value: object) -> Child:
-    spec = mapping(value, "child")
-    parent = spec.get("parentQuery")
-    if not isinstance(parent, str) or spec.get("method") not in ("POST", "PUT"):
-        raise ValueError("Expected a child method and parent parameter")
-    child: Child = {
-        "path": api_path(spec, "child"),
-        "method": "PUT" if spec["method"] == "PUT" else "POST",
-        "parentQuery": parent,
-    }
-    if "groupQuery" in spec:
-        group = spec["groupQuery"]
-        if not isinstance(group, str) or group == parent:
-            raise ValueError("Invalid child group parameter")
-        child["groupQuery"] = group
-    return child
 
 
 @dataclass(frozen=True)

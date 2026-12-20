@@ -4,7 +4,7 @@ from pathlib import Path
 
 from openapi_pydantic.v3.v3_0 import OpenAPI
 
-from apinix_schema.model import Section
+from apinix_core.model import Section
 from apinix_schema.openapi import RequestFields
 from apinix_schema.resources import identify, section
 from apinix_schema.validation import validate

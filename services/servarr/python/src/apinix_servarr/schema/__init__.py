@@ -3,7 +3,7 @@ from pathlib import Path
 
 from openapi_pydantic.v3.v3_0 import OpenAPI
 
-from apinix_schema.model import Collection
+from apinix_core.model import Collection
 from apinix_schema.openapi import inline_references
 from apinix_schema.resources import identify
 from apinix_schema.validation import validate

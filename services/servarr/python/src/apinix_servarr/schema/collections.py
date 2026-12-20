@@ -4,8 +4,8 @@ from typing import Literal
 from openapi_pydantic.v3.v3_0 import OpenAPI
 
 from apinix_core.contract import Variant, Write
+from apinix_core.model import Collection, CollectionOptions, Reference
 from apinix_schema.fields import Fields, add_references, object_schema
-from apinix_schema.model import Collection, CollectionOptions, Reference
 from apinix_schema.openapi import request_model, writable_fields
 from apinix_schema.resources import collection
 

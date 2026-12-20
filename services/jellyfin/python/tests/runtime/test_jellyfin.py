@@ -35,7 +35,7 @@ def declaration(password: Path) -> Manifest:
                 "system",
                 "/system",
                 {"Name": "Home"},
-                Write.load({"path": "/system", "method": "POST"}),
+                Write({"path": "/system", "method": "POST"}),
                 {},
             )
         ],

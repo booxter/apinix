@@ -1,13 +1,20 @@
 from typing import NotRequired, TypedDict
 
-from apinix_core.contract import Child, IdentifierType, Pagination, Variant, Write
+from apinix_core.contract import (
+    ApiPath,
+    Child,
+    IdentifierType,
+    Pagination,
+    Variant,
+    Write,
+)
 
 type FieldSchema = dict[str, object]
 type Implementations = dict[str, dict[str, FieldSchema]]
 
 
 class Section(TypedDict):
-    path: str
+    path: ApiPath
     identifierType: NotRequired[IdentifierType]
     settings: FieldSchema
     write: NotRequired[Write]
@@ -29,7 +36,7 @@ class CollectionOptions(TypedDict, total=False):
     envelope: str
     identityOnly: bool
     pagination: Pagination
-    template: str
+    template: ApiPath
     kind: str
     implementations: Implementations
     variant: Variant

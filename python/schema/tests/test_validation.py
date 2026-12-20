@@ -7,7 +7,7 @@ from apinix_schema.validation import validate
 
 if TYPE_CHECKING:
     from apinix_core.contract import Write
-    from apinix_schema.model import Collection
+    from apinix_core.model import Collection
 
 
 @pytest.mark.parametrize(
@@ -32,6 +32,29 @@ if TYPE_CHECKING:
         ({"keyQuery": "unbound"}, "unknown parameters"),
         ({"requires": {"key": "missing"}}, "unknown reference targets"),
         ({"create": True}, "capabilities"),
+        ({"create": 1}, "bool"),
+        (
+            {
+                "write": {
+                    "method": "POST",
+                    "path": "/rows",
+                    "project": {},
+                    "body": "name",
+                }
+            },
+            "ambiguous request body",
+        ),
+        (
+            {
+                "write": {
+                    "method": "POST",
+                    "path": "/rows",
+                    "query": {"q": "name"},
+                    "constants": {"q": "fixed"},
+                }
+            },
+            "duplicate query binding",
+        ),
         ({"after": ["rows"]}, "cycle"),
         ({"implementations": {"Type": {}}}, "missing variant"),
         (

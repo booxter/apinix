@@ -11,13 +11,6 @@ from .reconcile import Settings
 from .records import mapping
 
 
-def api_path(definition: Settings, name: str, key: str = "path") -> str:
-    path = definition.get(key)
-    if not isinstance(path, str) or not path.startswith("/") or path.startswith("//"):
-        raise ValueError(f"{name}: expected an API path relative to the endpoint")
-    return path
-
-
 def checked_identifier(
     value: object, kind: IdentifierType | None, name: str
 ) -> int | str:
@@ -46,29 +39,6 @@ def bindings(value: object) -> dict[str, str]:
 @dataclass(frozen=True)
 class Write:
     spec: WriteSpec
-
-    @classmethod
-    def load(cls, value: object) -> "Write":
-        spec = mapping(value, "write")
-        method = spec.get("method")
-        if method not in ("POST", "PUT"):
-            raise ValueError("Expected a POST or PUT operation")
-        body = spec.get("body")
-        if body is not None and not isinstance(body, str):
-            raise TypeError("Expected a body field")
-        operation: WriteSpec = {
-            "method": "PUT" if method == "PUT" else "POST",
-            "path": api_path(spec, "write"),
-        }
-        if body is not None:
-            operation["body"] = body
-        if "project" in spec:
-            if body is not None:
-                raise ValueError("Ambiguous request body")
-            operation["project"] = bindings(spec["project"])
-        operation["query"] = bindings(spec.get("query", {}))
-        operation["constants"] = bindings(spec.get("constants", {}))
-        return cls(operation)
 
     def settings_id(
         self, row: Settings, kind: IdentifierType | None

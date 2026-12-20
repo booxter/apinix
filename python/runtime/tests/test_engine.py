@@ -11,7 +11,16 @@ from apinix.reconcile import Settings
 
 
 @pytest.mark.parametrize(
-    "invalid", [{"kind": "unsupported"}, {"update": True}, {"create": True}]
+    "invalid",
+    [
+        {"kind": "unsupported"},
+        {"update": True},
+        {"create": True},
+        {"create": "yes"},
+        {"write": {"path": "//other", "method": "PUT"}},
+        {"insert": {"path": "/rows", "method": "GET"}},
+        {"write": {"path": "/rows", "method": "POST", "typo": {}}},
+    ],
 )
 def test_bad_adapter_blocks_the_entire_plan(
     httpserver: HTTPServer, invalid: Settings
@@ -20,14 +29,20 @@ def test_bad_adapter_blocks_the_entire_plan(
         "path": "/objects",
         "identity": "name",
         "pattern": ".+",
+        "create": False,
+        "update": False,
         "settings": {"type": "object"},
     }
     first = load_collection("first", model, {"ok": {}})
-    second = load_collection("second", model | invalid, {"later": {}})
-    with pytest.raises(ValueError, match="second"):
+
+    def run() -> None:
+        second = load_collection("second", model | invalid, {"later": {}})
         Service().run(
             httpserver.url_for("/"), {}, Manifest([], [first, second]), preview=False
         )
+
+    with pytest.raises(ValueError, match="second"):
+        run()
     assert not httpserver.log
 
 
@@ -38,6 +53,8 @@ def test_reconcile_project_with_owner_and_preferences(
         "identity": "slug",
         "identifier": "uid",
         "pattern": ".+",
+        "create": False,
+        "update": False,
         "settings": {"type": "object"},
     }
     schema = tmp_path / "schema.json"

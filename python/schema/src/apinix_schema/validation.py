@@ -3,10 +3,11 @@ from graphlib import TopologicalSorter
 
 from openapi_pydantic.v3.v3_0 import OpenAPI, Operation, Parameter, PathItem
 
+from apinix_core import validation
 from apinix_core.contract import Child, Write
+from apinix_core.model import Collection, Section
 
 from .fields import properties
-from .model import Collection, Section
 from .openapi import request_schema, resolve
 
 
@@ -63,13 +64,9 @@ def check_write(
     if not operation:
         raise ValueError(f"Missing {write['method']} {path}")
     bound = set(write.get("query", {})) | set(write.get("constants", {}))
-    if set(write.get("query", {})) & set(write.get("constants", {})):
-        raise ValueError(f"{path}: duplicate query binding")
     check_parameters(
         template, route, operation, bound, identifier=identifier or template != path
     )
-    if "body" in write and "project" in write:
-        raise ValueError(f"{path}: ambiguous request body")
 
     project = write.get("project", {})
     sources = set(project.values()) | set(write.get("query", {}).values())
@@ -100,18 +97,12 @@ def check_sensitivity(name: str, resource: Collection) -> None:
 
 def check_variant(name: str, resource: Collection) -> None:
     if "variant" not in resource:
-        if "implementations" in resource:
-            raise ValueError(f"{name}: missing variant")
         return
     variant = resource["variant"]
-    if not resource.get("implementations") or not resource.get("template"):
+    if not resource.get("template"):
         raise ValueError(f"{name}: missing templates")
     check_sensitivity(name, resource)
     fields = properties(resource["settings"])
-    if variant["name"] == variant["value"] or ("group" in variant) != (
-        "member" in variant
-    ):
-        raise ValueError(f"{name}: invalid variant storage")
     if "group" in variant:
         if "secrets" in variant:
             raise ValueError(f"{name}: unsupported grouped credentials")
@@ -132,8 +123,6 @@ def check_child(api: OpenAPI, child: Child) -> None:
         raise ValueError(f"{path}: expected keyed child read and write")
     params = {child["parentQuery"]}
     if "groupQuery" in child:
-        if child["groupQuery"] in params:
-            raise ValueError(f"{path}: conflicting child parameters")
         params.add(child["groupQuery"])
     for operation in [route.get, write]:
         check_parameters(path, route, operation, params, identifier=True)
@@ -157,10 +146,6 @@ def check_collection(name: str, resource: Collection, *, custom: bool) -> None:
         resource["update"] or not isinstance(resource["identity"], str)
     ):
         raise ValueError(f"{name}: invalid identity-only collection")
-    if "pagination" in resource and "envelope" not in resource:
-        raise ValueError(f"{name}: paginated responses require an envelope")
-    if "keyQuery" in resource and "envelope" in resource:
-        raise ValueError(f"{name}: conflicting read modes")
     for alias, ref in resource.get("references", {}).items():
         fields = properties(resource["settings"])
         *parents, leaf = alias.split(".")
@@ -220,8 +205,7 @@ def validate(
     custom_writes: frozenset[str] = frozenset(),
 ) -> None:
     for name, section in sections.items():
-        if "write" not in section:
-            raise ValueError(f"{name}: missing settings update")
+        validation.section(name, section)
         path, route = route_for(api, section["path"])
         if not route.get:
             raise ValueError(f"{name}: missing settings read")
@@ -231,6 +215,7 @@ def validate(
         check_write(api, section["write"], wire_fields(section))
 
     for name, resource in resources.items():
+        validation.collection(name, resource)
         kind = resource.get("kind")
         if kind is not None and kind not in adapters and kind not in custom_writes:
             raise ValueError(f"{name}: unsupported adapter {kind}")

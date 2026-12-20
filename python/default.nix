@@ -9,7 +9,7 @@ let
   py = python3.pkgs;
   core = build {
     root = ./core;
-    dependencies = [ ];
+    dependencies = [ py.msgspec ];
   };
   runtime = build {
     root = ./runtime;

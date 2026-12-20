@@ -10,12 +10,12 @@ from apinix.resources import read_collection
 
 
 def settings(client: httpx.Client) -> SettingsResource:
-    write = Write.load({"method": "PUT", "path": "/settings/{version}"})
+    write = Write({"method": "PUT", "path": "/settings/{version}"})
     return SettingsResource(client, Section("test", "/settings", {}, write, {}))
 
 
 def test_string_route_id() -> None:
-    write = Write.load({"method": "PUT", "path": "/settings/{key}"})
+    write = Write({"method": "PUT", "path": "/settings/{key}"})
     assert write.settings_id({"key": "blue"}, "string") == "blue"
     for invalid in (1, "", ".."):
         with pytest.raises(ValueError, match="identifier"):

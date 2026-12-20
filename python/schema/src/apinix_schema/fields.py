@@ -1,4 +1,4 @@
-from .model import FieldSchema, Reference
+from apinix_core.model import FieldSchema, Reference
 
 type Fields = dict[str, FieldSchema]
 

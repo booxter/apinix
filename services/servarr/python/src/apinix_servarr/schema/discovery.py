@@ -2,8 +2,8 @@ from dataclasses import dataclass
 
 from openapi_pydantic.v3.v3_0 import OpenAPI, Operation, Schema
 
+from apinix_core.model import Section
 from apinix_schema.fields import object_schema
-from apinix_schema.model import Section
 from apinix_schema.openapi import array_item, resolve, response_model, writable_fields
 from apinix_schema.resources import section
 

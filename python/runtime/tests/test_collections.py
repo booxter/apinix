@@ -5,8 +5,9 @@ import pytest
 
 from apinix.client import MissingResourceError
 from apinix.collections import CollectionResource, Lookup, plan_collections
-from apinix.manifest import Collection, Reference, load_collection
+from apinix.manifest import Collection, load_collection
 from apinix.reconcile import Settings, overlay
+from apinix_core.model import Reference
 
 
 @dataclass
@@ -156,6 +157,7 @@ def test_nested_references_follow_new_and_existing_entries() -> None:
             "path": "/teams",
             "settings": {"type": "object"},
             "create": True,
+            "update": False,
             "variant": {
                 "group": "rules",
                 "name": "key",
@@ -187,7 +189,9 @@ def test_nested_reference_to_new_resource() -> None:
         "accounts",
         {"alice": {"policy": {"names": ["Movies"]}}},
     )
-    accounts.model.references["policy.names"] = Reference("libraries", "ids", many=True)
+    accounts.model.references["policy.names"] = Reference(
+        resource="libraries", field="ids", many=True
+    )
     for plan in plan_collections([accounts, libraries]):
         plan.apply()
     assert accounts.records["uid-0"]["policy"] == {"ids": ["uid-0"]}
@@ -204,6 +208,7 @@ def test_top_level_variant_references() -> None:
             "path": "/teams",
             "settings": {"type": "object"},
             "create": True,
+            "update": False,
             "variant": {
                 "discriminator": "kind",
                 "fields": "parameters",

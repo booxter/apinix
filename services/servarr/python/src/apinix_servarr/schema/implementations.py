@@ -1,6 +1,6 @@
 from pydantic import BaseModel, Field, TypeAdapter
 
-from apinix_schema.model import FieldSchema, Implementations
+from apinix_core.model import FieldSchema, Implementations
 from apinix_servarr.shared import is_secret
 
 

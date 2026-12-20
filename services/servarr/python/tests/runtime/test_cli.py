@@ -38,6 +38,7 @@ def run(httpserver: HTTPServer, tmp_path: Path) -> Run:
             "identity": "name",
             "pattern": ".+",
             "settings": model,
+            "create": False,
             "update": True,
         },
         "tag": {
@@ -45,6 +46,7 @@ def run(httpserver: HTTPServer, tmp_path: Path) -> Run:
             "insert": {"method": "POST", "path": "/tag"},
             "identity": "label",
             "create": True,
+            "update": False,
             "pattern": "[a-z0-9-]+",
             "settings": {"type": "object", "additionalProperties": False},
         },
