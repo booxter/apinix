@@ -47,15 +47,31 @@ def check_reference(page: Page, spec: Path) -> None:
             assert BASE + sibling.parent.relative_to(ROOT).as_posix() + "/" in targets
 
 
+def check_palette(page: Page, spec: Path) -> None:
+    docs = page.context.new_page()
+    docs.route("**/*", serve)
+    docs.goto(BASE)
+    for mode in ("dark", "light"):
+        docs.get_by_title(f"Use {mode} mode").click()
+        check_reference(page, spec)
+        background = docs.locator("body").evaluate(
+            "body => getComputedStyle(body).backgroundColor"
+        )
+        expect(page.locator("body")).to_have_css("background-color", background)
+    docs.close()
+
+
 with sync_playwright() as playwright:
     browser = playwright.chromium.launch(executable_path=os.environ["CHROMIUM"])
-    page = browser.new_page()
+    context = browser.new_context(color_scheme="light")
+    page = context.new_page()
     page.route("**/*", serve)
     failures: list[str] = []
     page.on("requestfailed", lambda request: failures.append(request.url))
     page.on("pageerror", lambda error: failures.append(str(error)))
     documents = sorted((ROOT / "api").rglob("openapi.json"))
     assert documents
+    check_palette(page, documents[0])
     for document in documents:
         check_reference(page, document)
         assert not failures, failures
