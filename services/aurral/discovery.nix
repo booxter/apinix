@@ -1,4 +1,4 @@
-{ aurral, callPackage, stdenvNoCC }:
+{ aurral, aurralPlugins, callPackage, stdenvNoCC, jq }:
 let
   capture = callPackage ../../lib/capture.nix { };
 in
@@ -10,7 +10,9 @@ stdenvNoCC.mkDerivation {
   dontBuild = true;
   installPhase = ''
     dest="$out/${aurral.version}"
-    mkdir -p "$dest"
-    node ${./capture}/routes.cjs ${capture.compiler} "$PWD/tsconfig.json" "$dest/routes.json"
+    mkdir -p "$dest/models"
+    node ${./capture}/routes.cjs ${capture.compiler} "$PWD/tsconfig.json" \
+      "$dest/routes.json" "$dest/models/registry.json"
+    ${jq}/bin/jq -sS . ${aurralPlugins.lidarr.src}/*/manifest.json > "$dest/models/plugins.json"
   '';
 }

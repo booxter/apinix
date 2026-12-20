@@ -41,3 +41,5 @@ for (const group of variants(mounted)) {
 }
 if (!Object.keys(routes).length) throw new Error('Missing Hono route schema');
 fs.writeFileSync(output, JSON.stringify(routes, null, 2) + '\n');
+const registry = require('./registry.cjs')(ts, program, checker);
+fs.writeFileSync(process.argv[5], JSON.stringify(registry, null, 2) + '\n');

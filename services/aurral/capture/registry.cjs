@@ -1,0 +1,35 @@
+// Only read literal registry data. Importing the clients starts application
+// services and requires an initialized database.
+module.exports = function registry(ts, program, checker) {
+  function literal(node) {
+    if (ts.isCallExpression(node) && node.expression.getText() === 'Object.freeze') {
+      return literal(node.arguments[0]);
+    }
+    if (ts.isObjectLiteralExpression(node)) {
+      return Object.fromEntries(node.properties.map(p => [p.name.text, literal(p.initializer)]));
+    }
+    if (ts.isArrayLiteralExpression(node)) return node.elements.map(literal);
+    if (ts.isStringLiteral(node)) return node.text;
+    if (ts.isNumericLiteral(node)) return Number(node.text);
+    if (node.kind === ts.SyntaxKind.TrueKeyword) return true;
+    if (node.kind === ts.SyntaxKind.FalseKeyword) return false;
+    if (ts.isIdentifier(node)) {
+      const symbol = checker.getSymbolAtLocation(node);
+      const target = symbol.flags & ts.SymbolFlags.Alias ? checker.getAliasedSymbol(symbol) : symbol;
+      return literal(target.valueDeclaration.initializer);
+    }
+    throw new Error('Unsupported registry expression: ' + node.getText());
+  }
+
+  function declaration(file, name) {
+    const source = program.getSourceFile(file);
+    const declarations = source.statements.filter(ts.isVariableStatement)
+      .flatMap(s => s.declarationList.declarations);
+    return literal(declarations.find(d => d.name.text === name).initializer);
+  }
+
+  return {
+    clients: declaration('backend/services/download/downloadClientSettings.ts', 'definitions'),
+    tiers: declaration('lib/qualityTiers.ts', 'QUALITY_TIERS'),
+  };
+};
