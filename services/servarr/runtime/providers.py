@@ -1,6 +1,5 @@
 from copy import deepcopy
 
-from ..masked import Credentials
 from ..reconcile import Settings
 from ..records import indexed, mapping, rows
 
@@ -54,50 +53,17 @@ def update_fields(resource: Settings, desired: Settings) -> dict[str, Settings]:
         if key not in fields:
             raise ValueError(f"Unknown implementation field: {key}")
         field = fields[key]
-        if (
-            field.get("privacy", "normal") != "normal"
-            or field.get("type") == "password"
-            or key.casefold() == "apikey"
-        ):
-            raise ValueError(f"Use secretFiles for {key}")
-        if field.get("type") == "checkbox" and not isinstance(value, bool):
-            raise TypeError(f"Expected a boolean for {key}")
+        check_field(key, field, value)
         field["value"] = value
     return fields
 
 
-def provider_settings(
-    label: str,
-    current: Settings,
-    desired: Settings,
-    credentials: Credentials,
-    *,
-    verify: bool = False,
-) -> Settings:
-    result = desired.copy()
-    if "implementation" in desired and desired["implementation"] != current.get(
-        "implementation"
+def check_field(key: str, field: Settings, value: object) -> None:
+    if (
+        field.get("privacy", "normal") != "normal"
+        or field.get("type") == "password"
+        or key.casefold() == "apikey"
     ):
-        raise ValueError(f"{label}: implementation differs")
-    public = mapping(result.pop("fields", {}), "fields")
-    private = mapping(result.pop("secretFiles", {}), "secretFiles")
-    if not public and not private:
-        return result
-
-    resource = deepcopy(current)
-    fields = update_fields(resource, public)
-    for name, source in private.items():
-        if name in public or name not in fields or not isinstance(source, str):
-            raise ValueError(f"{label}: invalid credential field {name}")
-        value = credentials.read(source)
-        identifier = current.get("id")
-        changed = identifier is None or credentials.changed(
-            label, identifier, name, value
-        )
-        if verify:
-            if not fields[name].get("value"):
-                raise ValueError(f"{label}: credential {name} missing after update")
-        elif changed or not fields[name].get("value"):
-            fields[name]["value"] = value
-    result["fields"] = resource["fields"]
-    return result
+        raise ValueError(f"Use secretFiles for {key}")
+    if field.get("type") == "checkbox" and not isinstance(value, bool):
+        raise TypeError(f"Expected a boolean for {key}")

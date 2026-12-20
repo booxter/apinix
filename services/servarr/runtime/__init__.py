@@ -8,6 +8,7 @@ from ..manifest import Collection, Manifest
 from ..masked import Credentials
 from .collections import ServarrCollection
 from .delay import plan_order
+from .providers import check_field, tracker_templates
 
 
 class Servarr(Service):
@@ -15,7 +16,13 @@ class Servarr(Service):
         self.credentials = credentials
 
     def collection(self, client: httpx.Client, model: Collection) -> ServarrCollection:
-        return ServarrCollection(client, model, self.credentials)
+        return ServarrCollection(
+            client,
+            model,
+            self.credentials,
+            tracker_templates if model.name == "indexer" else None,
+            check_field,
+        )
 
     def plan(self, plans: list[Plan]) -> list[str]:
         self.order = plan_order(plans)

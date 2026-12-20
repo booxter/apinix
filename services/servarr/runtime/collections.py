@@ -1,21 +1,13 @@
-from dataclasses import dataclass
-from functools import cached_property
-
 from ..client import MissingResource
 from ..collections import Lookup
-from ..masked import Credentials
 from ..reconcile import Settings
 from ..records import mapping
 from ..resources import HttpCollection
 from .profiles import prepare_profile
-from .providers import provider_settings, select_template
 from .specifications import specification_settings
 
 
-@dataclass
 class ServarrCollection(HttpCollection):
-    credentials: Credentials
-
     def read(self) -> list[Settings]:
         entries = super().read()
         if self.model.name == "delayprofile" and not any(
@@ -29,14 +21,6 @@ class ServarrCollection(HttpCollection):
         if type(identifier) is not int:
             raise ValueError(f"{self.model.name}: missing resource ID")
         return identifier
-
-    @cached_property
-    def template(self) -> object:
-        if not self.model.template:
-            return None
-        response = self.client.get(self.model.template)
-        response.raise_for_status()
-        return response.json()
 
     def prepare(
         self,
@@ -52,16 +36,6 @@ class ServarrCollection(HttpCollection):
         if self.model.name == "delayprofile":
             desired.pop("order", None)
         match self.model.kind:
-            case "provider":
-                if current is None:
-                    base = select_template(
-                        self.template, desired, indexer=self.model.name == "indexer"
-                    )
-                    base.pop("id", None)
-                label = f"{self.model.name}.{key}"
-                fields = provider_settings(
-                    label, base, desired, self.credentials, verify=verify
-                )
             case "specifications":
                 fields = specification_settings(base, desired, self.template)
             case "profile":
@@ -70,7 +44,7 @@ class ServarrCollection(HttpCollection):
                     base.pop("id", None)
                 fields = prepare_profile(base, desired, self.model.requires, lookup)
             case _:
-                return self.fields(key, current, desired)
+                return super().prepare(key, current, desired, lookup, verify=verify)
         if current is not None:
             return fields
 

@@ -1,4 +1,5 @@
 from dataclasses import dataclass
+from functools import cached_property
 
 import httpx
 
@@ -6,9 +7,11 @@ from .collections import Identifier, Lookup
 from .contract import Pagination
 from .credentials import resolve_secrets
 from .manifest import Collection, validate
+from .masked import Credentials
 from .operations import bindings
 from .reconcile import Settings, overlay
 from .records import mapping, merge_lists, rows
+from .variants import CheckField, Narrow, merge_fields, select_template
 
 
 def read_collection(
@@ -49,6 +52,15 @@ def read_collection(
 class HttpCollection:
     client: httpx.Client
     model: Collection
+    credentials: Credentials | None = None
+    narrow: Narrow | None = None
+    check_field: CheckField | None = None
+
+    @cached_property
+    def template(self) -> object:
+        if not self.model.template:
+            raise ValueError(f"{self.model.name}: missing template route")
+        return self.client.get(self.model.template).raise_for_status().json()
 
     def read(self) -> list[Settings]:
         model = self.model
@@ -89,7 +101,29 @@ class HttpCollection:
         *,
         verify: bool,
     ) -> Settings:
-        return self.fields(key, current, desired)
+        variant = self.model.variant
+        if not variant:
+            return self.fields(key, current, desired)
+        if current is None:
+            base = select_template(variant, self.template, desired, self.narrow)
+            base.pop(self.model.identifier, None)
+        else:
+            base = current
+        fields = merge_fields(
+            variant,
+            base,
+            desired,
+            self.check_field,
+            credentials=self.credentials,
+            label=f"{self.model.name}.{key}",
+            identifier=base.get(self.model.identifier),
+            verify=verify,
+        )
+        if current is not None:
+            return fields
+        if isinstance(self.model.identity, str):
+            base[self.model.identity] = key
+        return base | fields
 
     def fields(self, key: str, current: Settings | None, desired: Settings) -> Settings:
         model = self.model

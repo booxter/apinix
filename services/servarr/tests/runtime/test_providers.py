@@ -2,9 +2,39 @@ from pathlib import Path
 
 import pytest
 
+from apinix.contract import Variant
 from apinix.masked import Credentials
 from apinix.reconcile import Settings
-from apinix.servarr.providers import named_fields, provider_settings, select_template
+from apinix.servarr.providers import check_field, named_fields, tracker_templates
+from apinix.variants import merge_fields, select_template
+
+variant: Variant = {
+    "discriminator": "implementation",
+    "fields": "fields",
+    "name": "name",
+    "value": "value",
+    "secrets": "secretFiles",
+}
+
+
+def provider_settings(
+    label: str,
+    current: Settings,
+    desired: Settings,
+    credentials: Credentials,
+    *,
+    verify: bool = False,
+) -> Settings:
+    return merge_fields(
+        variant,
+        current,
+        desired,
+        check_field,
+        label=label,
+        credentials=credentials,
+        identifier=current.get("id"),
+        verify=verify,
+    )
 
 
 def test_provider_template() -> None:
@@ -16,7 +46,7 @@ def test_provider_template() -> None:
         ],
     }
     desired: Settings = {"implementation": "One", "fields": {"enabled": True}}
-    base = select_template([template], desired)
+    base = select_template(variant, [template], desired)
     credentials = Credentials(None, b"key")
     updated = provider_settings("test", base, desired, credentials)
     fields = named_fields(updated)
@@ -25,7 +55,7 @@ def test_provider_template() -> None:
     assert "value" not in named_fields(template)["enabled"]
 
     with pytest.raises(ValueError, match="ambiguous"):
-        select_template([template, template], desired)
+        select_template(variant, [template, template], desired)
     with pytest.raises(ValueError, match="Unknown"):
         provider_settings("test", base, {"fields": {"typo": 1}}, credentials)
     with pytest.raises(TypeError, match="boolean"):
@@ -36,9 +66,12 @@ def test_generic_indexer_excludes_tracker_presets() -> None:
     tracker = {"implementation": "Newznab", "name": "Example"}
     generic = tracker | {"name": "Generic Newznab"}
     desired: Settings = {"implementation": "Newznab"}
-    assert select_template([tracker, generic], desired, indexer=True) == generic
+    assert (
+        select_template(variant, [tracker, generic], desired, narrow=tracker_templates)
+        == generic
+    )
     with pytest.raises(ValueError, match="ambiguous"):
-        select_template([tracker, generic], desired)
+        select_template(variant, [tracker, generic], desired)
 
 
 def test_indexer_base_template_uses_definition_name() -> None:
@@ -49,7 +82,10 @@ def test_indexer_base_template_uses_definition_name() -> None:
     }
     preset = base | {"name": "Tracker"}
     desired: Settings = {"implementation": "TorrentRssIndexer"}
-    assert select_template([preset, base], desired, indexer=True) == base
+    assert (
+        select_template(variant, [preset, base], desired, narrow=tracker_templates)
+        == base
+    )
 
 
 def test_tracker_definition_selects_one_indexer() -> None:
@@ -64,10 +100,13 @@ def test_tracker_definition_selects_one_indexer() -> None:
         "implementation": "Cardigann",
         "fields": {"definitionFile": "two"},
     }
-    assert select_template(templates, desired, indexer=True) == templates[1]
+    assert (
+        select_template(variant, templates, desired, narrow=tracker_templates)
+        == templates[1]
+    )
     desired["fields"] = {"definitionFile": "missing"}
     with pytest.raises(ValueError, match="Missing"):
-        select_template(templates, desired, indexer=True)
+        select_template(variant, templates, desired, narrow=tracker_templates)
 
 
 def test_api_key_is_private_even_when_the_template_says_otherwise() -> None:
