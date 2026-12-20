@@ -144,8 +144,6 @@ def nested_references(
 
 
 def pagination(definition: Settings) -> Pagination | None:
-    if definition.get("paged"):
-        return {"page": "page", "query": "page", "total": "totalRecords"}
     if "pagination" not in definition:
         return None
     fields = bindings(definition["pagination"])
@@ -213,7 +211,7 @@ def load_collection(name: str, definition: Settings, value: object) -> Collectio
         },
         envelope=str(definition["envelope"])
         if "envelope" in definition
-        else ("records" if definition.get("paged") else None),
+        else None,
         key_query=str(definition["keyQuery"]) if "keyQuery" in definition else None,
         identity_only=definition.get("identityOnly") is True,
         pagination=pagination(definition),
