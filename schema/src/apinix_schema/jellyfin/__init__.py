@@ -82,6 +82,35 @@ def sections(api: OpenAPI) -> dict[str, object]:
     return result
 
 
+def collection(path: str, properties: dict[str, object]) -> dict[str, object]:
+    return {
+        "path": path,
+        "identity": "Name",
+        "pattern": ".+",
+        "create": True,
+        "update": True,
+        "settings": {
+            "type": "object",
+            "additionalProperties": False,
+            "properties": properties,
+        },
+    }
+
+
+def libraries(api: OpenAPI) -> dict[str, object]:
+    path = "/Library/VirtualFolders"
+    body = posted(api, path)
+    properties = body["properties"]
+    assert isinstance(properties, dict)
+    return collection(
+        path,
+        {
+            "collectionType": component(api, "CollectionTypeOptions"),
+            "libraryOptions": properties["LibraryOptions"],
+        },
+    )
+
+
 def generate(executable: Path, release: str) -> Iterator[tuple[str, dict[str, object]]]:
     api = discover(executable)
     yield (
@@ -89,6 +118,6 @@ def generate(executable: Path, release: str) -> Iterator[tuple[str, dict[str, ob
         {
             "version": release,
             "sections": sections(api),
-            "resources": {},
+            "resources": {"libraries": libraries(api)},
         },
     )

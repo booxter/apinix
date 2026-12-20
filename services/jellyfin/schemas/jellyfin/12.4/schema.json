@@ -1,5 +1,315 @@
 {
-  "resources": {},
+  "resources": {
+    "libraries": {
+      "create": true,
+      "identity": "Name",
+      "path": "/Library/VirtualFolders",
+      "pattern": ".+",
+      "settings": {
+        "additionalProperties": false,
+        "properties": {
+          "collectionType": {
+            "description": "The collection type options.",
+            "enum": [
+              "movies",
+              "tvshows",
+              "music",
+              "musicvideos",
+              "homevideos",
+              "boxsets",
+              "books",
+              "mixed"
+            ],
+            "type": "string"
+          },
+          "libraryOptions": {
+            "additionalProperties": false,
+            "description": "Gets or sets library options.",
+            "properties": {
+              "AllowEmbeddedSubtitles": {
+                "description": "An enum representing the options to disable embedded subs.",
+                "enum": [
+                  "AllowAll",
+                  "AllowText",
+                  "AllowImage",
+                  "AllowNone"
+                ],
+                "type": "string"
+              },
+              "AutomaticRefreshIntervalDays": {
+                "format": "int32",
+                "maximum": 2147483647,
+                "minimum": -2147483648,
+                "type": "integer"
+              },
+              "AutomaticallyAddToCollection": {
+                "type": "boolean"
+              },
+              "CustomTagDelimiters": {
+                "items": {
+                  "type": "string"
+                },
+                "type": "array"
+              },
+              "DelimiterWhitelist": {
+                "items": {
+                  "type": "string"
+                },
+                "type": "array"
+              },
+              "DisabledLocalMetadataReaders": {
+                "items": {
+                  "type": "string"
+                },
+                "type": "array"
+              },
+              "DisabledLyricFetchers": {
+                "items": {
+                  "type": "string"
+                },
+                "type": "array"
+              },
+              "DisabledMediaSegmentProviders": {
+                "items": {
+                  "type": "string"
+                },
+                "type": "array"
+              },
+              "DisabledSubtitleFetchers": {
+                "items": {
+                  "type": "string"
+                },
+                "type": "array"
+              },
+              "EnableAutomaticSeriesGrouping": {
+                "type": "boolean"
+              },
+              "EnableChapterImageExtraction": {
+                "type": "boolean"
+              },
+              "EnableEmbeddedEpisodeInfos": {
+                "type": "boolean"
+              },
+              "EnableEmbeddedExtrasTitles": {
+                "type": "boolean"
+              },
+              "EnableEmbeddedTitles": {
+                "type": "boolean"
+              },
+              "EnableInternetProviders": {
+                "deprecated": true,
+                "type": "boolean"
+              },
+              "EnableLUFSScan": {
+                "type": "boolean"
+              },
+              "EnablePhotos": {
+                "type": "boolean"
+              },
+              "EnableRealtimeMonitor": {
+                "type": "boolean"
+              },
+              "EnableTrickplayImageExtraction": {
+                "type": "boolean"
+              },
+              "Enabled": {
+                "type": "boolean"
+              },
+              "ExtractChapterImagesDuringLibraryScan": {
+                "type": "boolean"
+              },
+              "ExtractTrickplayImagesDuringLibraryScan": {
+                "type": "boolean"
+              },
+              "LocalMetadataReaderOrder": {
+                "items": {
+                  "type": "string"
+                },
+                "type": "array"
+              },
+              "LyricFetcherOrder": {
+                "items": {
+                  "type": "string"
+                },
+                "type": "array"
+              },
+              "MediaSegmentProviderOrder": {
+                "items": {
+                  "type": "string"
+                },
+                "type": "array"
+              },
+              "MetadataCountryCode": {
+                "description": "Gets or sets the metadata country code.",
+                "type": "string"
+              },
+              "MetadataSavers": {
+                "items": {
+                  "type": "string"
+                },
+                "type": "array"
+              },
+              "PathInfos": {
+                "items": {
+                  "additionalProperties": false,
+                  "properties": {
+                    "Path": {
+                      "type": "string"
+                    }
+                  },
+                  "type": "object"
+                },
+                "type": "array"
+              },
+              "PreferNonstandardArtistsTag": {
+                "default": false,
+                "type": "boolean"
+              },
+              "PreferredMetadataLanguage": {
+                "description": "Gets or sets the preferred metadata language.",
+                "type": "string"
+              },
+              "RequirePerfectSubtitleMatch": {
+                "type": "boolean"
+              },
+              "SaveLocalMetadata": {
+                "type": "boolean"
+              },
+              "SaveLyricsWithMedia": {
+                "default": false,
+                "type": "boolean"
+              },
+              "SaveSubtitlesWithMedia": {
+                "type": "boolean"
+              },
+              "SaveTrickplayWithMedia": {
+                "default": false,
+                "type": "boolean"
+              },
+              "SeasonZeroDisplayName": {
+                "type": "string"
+              },
+              "SkipSubtitlesIfAudioTrackMatches": {
+                "type": "boolean"
+              },
+              "SkipSubtitlesIfEmbeddedSubtitlesPresent": {
+                "type": "boolean"
+              },
+              "SubtitleDownloadLanguages": {
+                "items": {
+                  "type": "string"
+                },
+                "type": "array"
+              },
+              "SubtitleFetcherOrder": {
+                "items": {
+                  "type": "string"
+                },
+                "type": "array"
+              },
+              "TypeOptions": {
+                "items": {
+                  "additionalProperties": false,
+                  "properties": {
+                    "ImageFetcherOrder": {
+                      "items": {
+                        "type": "string"
+                      },
+                      "type": "array"
+                    },
+                    "ImageFetchers": {
+                      "items": {
+                        "type": "string"
+                      },
+                      "type": "array"
+                    },
+                    "ImageOptions": {
+                      "items": {
+                        "additionalProperties": false,
+                        "properties": {
+                          "Limit": {
+                            "description": "Gets or sets the limit.",
+                            "format": "int32",
+                            "maximum": 2147483647,
+                            "minimum": -2147483648,
+                            "type": "integer"
+                          },
+                          "MinWidth": {
+                            "description": "Gets or sets the minimum width.",
+                            "format": "int32",
+                            "maximum": 2147483647,
+                            "minimum": -2147483648,
+                            "type": "integer"
+                          },
+                          "Type": {
+                            "description": "Gets or sets the type.",
+                            "enum": [
+                              "Primary",
+                              "Art",
+                              "Backdrop",
+                              "Banner",
+                              "Logo",
+                              "Thumb",
+                              "Disc",
+                              "Box",
+                              "Screenshot",
+                              "Menu",
+                              "Chapter",
+                              "BoxRear",
+                              "Profile"
+                            ],
+                            "type": "string"
+                          }
+                        },
+                        "type": "object"
+                      },
+                      "type": "array"
+                    },
+                    "MetadataFetcherOrder": {
+                      "items": {
+                        "type": "string"
+                      },
+                      "type": "array"
+                    },
+                    "MetadataFetchers": {
+                      "items": {
+                        "type": "string"
+                      },
+                      "type": "array"
+                    },
+                    "SimilarItemProviderOrder": {
+                      "items": {
+                        "type": "string"
+                      },
+                      "type": "array"
+                    },
+                    "SimilarItemProviders": {
+                      "items": {
+                        "type": "string"
+                      },
+                      "type": "array"
+                    },
+                    "Type": {
+                      "type": "string"
+                    }
+                  },
+                  "type": "object"
+                },
+                "type": "array"
+              },
+              "UseCustomTagDelimiters": {
+                "default": false,
+                "type": "boolean"
+              }
+            },
+            "type": "object"
+          }
+        },
+        "type": "object"
+      },
+      "update": true
+    }
+  },
   "sections": {
     "branding": {
       "path": "/Branding/Configuration",
