@@ -203,7 +203,9 @@ assert lib.assertMsg (
 
   ${groups "settings"}
 
-  ## Resources
+  ${lib.optionalString (api.schema.resources != { }) ''
+    ## Resources
 
-  ${groups "resources"}
+    ${groups "resources"}
+  ''}
 ''

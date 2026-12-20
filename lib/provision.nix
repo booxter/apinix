@@ -27,6 +27,7 @@ in
   options.apinix.${service}.provision.administrator = lib.mkOption {
     type = lib.types.nullOr lib.types.nonEmptyStr;
     default = null;
+    visible = cfg.resources ? users;
     description = "Name of the declared administrator for a new local ${title} server.";
   };
 
@@ -35,7 +36,11 @@ in
     assertions = [
       {
         assertion = admin ? passwordFile && validAdmin admin;
-        message = "Declare the initial ${title} user with passwordFile and active administrator privileges.";
+        message =
+          if cfg.resources ? users then
+            "Declare the initial ${title} user with passwordFile and active administrator privileges."
+          else
+            "This ${title} package has no user options. Complete setup and set apinix.${service}.apiKeyFile.";
       }
       {
         assertion = cfg.apiKeyFile == key && local cfg;
