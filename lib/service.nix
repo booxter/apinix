@@ -25,7 +25,9 @@ let
   schemaFile = versions.schemaFile (cfg.apiVersion or null);
   schema = builtins.fromJSON (builtins.readFile schemaFile);
   sectionOption = import ./options.nix { inherit lib; };
-  mayRestart = lib.any (section: section ? restartOn) (builtins.attrValues schema.sections);
+  mayRestart = lib.any (key: schema.sections.${key}.restart or false) (
+    builtins.attrNames (nonempty cfg.settings)
+  );
   restart = pkgs.writeShellScript "apinix-restart-${name}" ''
     set -eu
     marker=/var/lib/apinix-${name}/restart-required

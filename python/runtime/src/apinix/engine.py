@@ -20,7 +20,6 @@ class SettingsResource:
     client: httpx.Client
     section: Section
     restart_marker: Path | None = None
-    restart: bool = False
 
     def read(self) -> Settings:
         response = retry_read(
@@ -37,7 +36,7 @@ class SettingsResource:
             settings,
             operation.settings_id(settings, self.section.identifier_type),
         )
-        if self.restart and self.restart_marker:
+        if self.section.restart and self.restart_marker:
             self.restart_marker.touch()
 
 
@@ -109,15 +108,12 @@ class Service:
         settings = {}
         for section in declaration.sections:
             try:
-                target = SettingsResource(client, section, self.restart_marker)
-                plan = plan_settings(
-                    target,
+                settings[section.name] = plan_settings(
+                    SettingsResource(client, section, self.restart_marker),
                     section.desired,
                     partial(merge_lists, identities=section.lists),
                     partial=section.partial,
                 )
-                target.restart = bool(section.restart_on.intersection(plan.changes))
-                settings[section.name] = plan
             except (ValueError, httpx.HTTPError) as error:
                 raise ValueError(f"{section.name}: {error}") from error
         return Reconciliation(settings, collections, self.finalizers(collections))

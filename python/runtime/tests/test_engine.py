@@ -57,7 +57,7 @@ def test_partial_update_and_restart(httpserver: HTTPServer, tmp_path: Path) -> N
                         "settings": {"type": "object"},
                         "write": {"method": "POST", "path": "/network"},
                         "partial": True,
-                        "restartOn": ["proxy"],
+                        "restart": True,
                     }
                 },
                 "resources": {},

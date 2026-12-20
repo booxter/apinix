@@ -25,7 +25,7 @@ class Section:
     lists: dict[str, str]
     identifier_type: IdentifierType | None = None
     partial: bool = False
-    restart_on: frozenset[str] = frozenset()
+    restart: bool = False
 
 
 @dataclass(frozen=True)
@@ -207,7 +207,7 @@ def load_manifest(schema: Path, manifest: Path) -> Manifest:
                     definition.get("lists", {}),
                     definition.get("identifierType"),
                     partial=definition.get("partial", False),
-                    restart_on=frozenset(definition.get("restartOn", [])),
+                    restart=definition.get("restart", False),
                 )
             )
 
