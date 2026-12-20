@@ -21,6 +21,8 @@ let
         {
           Guides = [
             { "Preview and apply" = "guides/changes.md"; }
+            { "Match entries" = "guides/resources.md"; }
+            { "Choose an API version" = "guides/versions.md"; }
             { "Keep keys private" = "guides/secrets.md"; }
           ];
         }
