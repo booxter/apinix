@@ -5,6 +5,10 @@
 }:
 let
   schema = builtins.fromJSON (builtins.readFile (release.schemaFile release.default));
+  libraries = builtins.filter (server: schema.resources ? "${server}Libraries") [
+    "jellyfin"
+    "plex"
+  ];
   agents = pkgs.lib.filterAttrs (name: _: pkgs.lib.hasPrefix "notifications" name) schema.sections;
   # Seerr checks both remote endpoints before it persists a connection.
   endpoints = pkgs.linkFarm "media-endpoints" {
@@ -185,7 +189,7 @@ pkgs.testers.runNixOSTest {
     assert after == invocation()
 
     # Library IDs are assigned at run time. Use the same schema and CLI as the unit.
-    for server in ("jellyfin", "plex"):
+    for server in ${builtins.toJSON libraries}:
         machine.succeed(
             f"curl -fsS -X POST -H @/run/header {api}/settings/{server}/library/sync "
             f"| jq -e --arg name {server}Libraries "

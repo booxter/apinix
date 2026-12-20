@@ -5,7 +5,9 @@ import pytest
 from jsonschema import Draft7Validator
 from openapi_pydantic.v3.v3_0 import OpenAPI
 
+from apinix_schema.coverage import operations
 from apinix_seerr.schema import extract
+from apinix_seerr.schema.coverage import REVIEWED
 from apinix_seerr.schema.openapi import child, discover
 
 
@@ -37,8 +39,9 @@ def test_unclassified_route(source: Path) -> None:
         extract(api, source.parent.name)
 
 
-def test_removed_route(source: Path) -> None:
-    api = OpenAPI.model_validate(discover(source))
-    del api.paths["/settings/discover/reset"]
-    with pytest.raises(ValueError, match=r"Stale.*GET /settings/discover/reset"):
-        extract(api, source.parent.name)
+def test_reviewed_operations_exist() -> None:
+    releases = Path(os.environ["SEERR_UPSTREAM"]).glob("*/v*")
+    known = set().union(
+        *(operations(OpenAPI.model_validate(discover(source))) for source in releases)
+    )
+    assert not REVIEWED - known

@@ -128,6 +128,10 @@ def resources(fields: RequestFields) -> dict[str, Collection]:
         write = Write(
             method="PUT", path=path + "/{libraryId}", project={"enabled": "enabled"}
         )
+        # Earlier GET endpoints replace the entire enabled set, including
+        # libraries the user never declared. Only offer individual writes.
+        if write["path"] not in fields.api.paths:
+            continue
         result[f"{server}Libraries"] = collection(
             path, "id", fields.request(write), write=write
         )

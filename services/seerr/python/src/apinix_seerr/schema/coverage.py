@@ -122,6 +122,9 @@ OUTSIDE = reads("""
 }
 
 
+REVIEWED = SUPPORT | SETUP | ACTIONS | UNMANAGED | OUTSIDE
+
+
 def check_routes(
     api: OpenAPI, sections: dict[str, Section], resources: dict[str, Collection]
 ) -> None:
@@ -132,7 +135,12 @@ def check_routes(
         for key in managed
         if key.startswith("POST /settings/notifications/")
     }
-    reviewed = SUPPORT | SETUP | ACTIONS | UNMANAGED | OUTSIDE | tests
-    check_coverage("Seerr operations", candidates, managed, reviewed)
-    if stale := reviewed - (candidates - managed):
-        raise ValueError(f"Stale Seerr classifications: {sorted(stale)}")
+    # Before the per-library PUT, GET also accepted a bulk enable list.
+    bulk = {
+        f"GET /settings/{server}/library"
+        for server in ("plex", "jellyfin")
+        if f"{server}Libraries" not in resources
+    }
+    check_coverage("Seerr operations", candidates, managed, REVIEWED, tests, bulk)
+    if stale := (tests - candidates) | (REVIEWED & managed):
+        raise ValueError(f"Invalid Seerr classifications: {sorted(stale)}")
