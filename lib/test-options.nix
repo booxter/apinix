@@ -9,17 +9,21 @@ let
     packageVersion = radarr.version;
   };
   schema = builtins.fromJSON (builtins.readFile (versions.schemaFile versions.default));
-  evaluateSection =
-    section: settings:
+  evaluateOption =
+    option: settings:
     (lib.evalModules {
       modules = [
         {
-          options.settings = import ./options.nix { inherit lib; } section.settings;
+          options.settings = option;
         }
         { config = { inherit settings; }; }
       ];
     }).config.settings;
 
+  evaluateSection = section: evaluateOption (import ./options.nix { inherit lib; } section.settings);
+  evaluateTags = evaluateOption (
+    import ./collection-option.nix { inherit lib; } "tag" schema.resources.tag
+  );
   values = import ./test-values.nix;
   checkSection =
     section:
@@ -40,12 +44,13 @@ let
   );
 
   evaluate = evaluateSection schema.sections.mediamanagement;
-  rejected =
-    settings:
+  rejects =
+    evaluator: settings:
     let
-      result = evaluate settings;
+      result = evaluator settings;
     in
     !(builtins.tryEval (builtins.deepSeq result true)).success;
+  rejected = rejects evaluate;
 
   declared = {
     copyUsingHardlinks = false;
@@ -55,6 +60,9 @@ let
   };
 in
 assert builtins.all checkSchema schemas;
+assert evaluateTags { anime-1 = { }; } == { anime-1 = { }; };
+assert rejects evaluateTags { Mixed = { }; };
+assert rejects evaluateTags { anime.label = "another"; };
 assert evaluate { } == { };
 assert evaluate (declared // { chmodFolder = null; }) == declared;
 assert rejected { fileDate = "never"; };

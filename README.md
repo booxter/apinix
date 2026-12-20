@@ -19,6 +19,22 @@ read and update endpoints. Apinix skips sections without writable fields
 and excludes `host` and `general` because they contain credentials and
 connection settings.
 
+## Tags
+
+Declare tags by label on any supported application. An empty attribute set
+means the tag should exist.
+
+```nix
+apinix.radarr.resources.tag = {
+  anime = { };
+  family-hd = { };
+};
+```
+
+Use lowercase ASCII letters, digits and hyphens. Apinix creates missing
+tags and leaves other tags alone. Renaming a declaration creates the new
+tag and keeps the old one. Removing a declaration leaves the tag in place.
+
 ## API versions
 
 Apinix uses the schemas for the exact version of `services.<application>.package`.
@@ -85,6 +101,6 @@ systemctl start apinix-radarr.service
 Omit a setting or set it to `null` to leave its current value alone.
 Removing a declaration does not reset the setting.
 
-Apinix validates the full declaration before writing. It applies sections
-one at a time and checks each update by reading it back. If the server
-rejects a later update, earlier changes remain in effect.
+Apinix validates the full declaration before writing. It updates settings
+first, then creates missing tags. It reads back changes to verify them.
+If the server rejects a later write, earlier changes remain in effect.

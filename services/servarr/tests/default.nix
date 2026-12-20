@@ -7,7 +7,12 @@ let
   port = 8787;
 
   sections = import ./fixtures.nix { inherit (pkgs) lib; } name schema;
+  resources.tag = {
+    apinix-test = { };
+    retained = { };
+  };
 in
+assert builtins.attrNames resources == builtins.attrNames schema.resources;
 pkgs.testers.runNixOSTest {
   name = "apinix-${name}-v${toString apiVersion}";
   containers.machine = {
@@ -22,9 +27,11 @@ pkgs.testers.runNixOSTest {
       enable = true;
       apiKeyFile = toString (pkgs.writeText "test-api-key" key);
       settings = builtins.mapAttrs (_: test: test.managed) sections;
+      inherit resources;
     };
     environment.etc."test.json".text = builtins.toJSON {
       inherit name key sections;
+      tagUrl = "http://127.0.0.1:${toString port}${schema.resources.tag.path}";
       urls = builtins.mapAttrs (
         _: section: "http://127.0.0.1:${toString port}${section.path}"
       ) schema.sections;

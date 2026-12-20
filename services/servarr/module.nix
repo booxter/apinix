@@ -22,8 +22,14 @@ let
   schema = builtins.fromJSON (builtins.readFile schemaFile);
   sectionOption = import ../../lib/options.nix { inherit lib; };
   runtime = pkgs.callPackage ../../runtime { };
-  declared = lib.filterAttrs (_: values: values != { }) cfg.settings;
-  manifest = (pkgs.formats.json { }).generate "${name}-settings.json" { settings = declared; };
+  collectionOption = import ../../lib/collection-option.nix { inherit lib; };
+
+  # An empty entry declares existence. Only omit empty collections.
+  nonempty = lib.filterAttrs (_: values: values != { });
+  manifest = (pkgs.formats.json { }).generate "${name}-settings.json" {
+    settings = nonempty cfg.settings;
+    resources = nonempty cfg.resources;
+  };
   command = [
     (lib.getExe runtime)
     "--url"
@@ -56,6 +62,12 @@ in
     settings = lib.mkOption {
       type = lib.types.submodule {
         options = lib.mapAttrs (_: section: sectionOption section.settings) schema.sections;
+      };
+      default = { };
+    };
+    resources = lib.mkOption {
+      type = lib.types.submodule {
+        options = lib.mapAttrs collectionOption schema.resources;
       };
       default = { };
     };
