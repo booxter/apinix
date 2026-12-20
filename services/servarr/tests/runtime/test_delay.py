@@ -15,13 +15,16 @@ def test_only_explicitly_ranked_profiles_move() -> None:
 
 
 @pytest.mark.parametrize(
-    "entries",
+    ("entries", "message"),
     [
-        {"default": {"tags": [], "order": 1}},
-        {"gap": {"tags": [2], "order": 2}},
-        {"a": {"tags": [1], "order": 1}, "b": {"tags": [2], "order": 1}},
+        ({"default": {"tags": [], "order": 1}}, "default profile"),
+        ({"gap": {"tags": [2], "order": 2}}, "without gaps"),
+        (
+            {"a": {"tags": [1], "order": 1}, "b": {"tags": [2], "order": 1}},
+            "unique positive integers",
+        ),
     ],
 )
-def test_reject_invalid_order(entries: dict[str, Settings]) -> None:
-    with pytest.raises(ValueError):
+def test_reject_invalid_order(entries: dict[str, Settings], message: str) -> None:
+    with pytest.raises(ValueError, match=message):
         ranked_profiles(entries)

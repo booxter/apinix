@@ -1,6 +1,10 @@
+from typing import TYPE_CHECKING
+
 from apinix.contract import Variant
-from apinix.reconcile import Settings
 from apinix.variants import merge_group
+
+if TYPE_CHECKING:
+    from apinix.reconcile import Settings
 
 variant: Variant = {
     "discriminator": "implementation",

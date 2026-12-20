@@ -2,6 +2,9 @@
 # The NixOS test driver provides machine and subtest.
 import json
 import shlex
+from typing import Any
+
+Row = dict[str, Any]
 
 machine.wait_for_unit("multi-user.target")
 fixture = json.loads(machine.succeed("cat /etc/test.json"))
@@ -18,7 +21,7 @@ resources = fixture["resources"]
 tag_url = collections["tag"]
 
 
-def rows(resource):
+def rows(resource: str) -> list[Row]:
     data = json.loads(machine.succeed(shlex.join([*curl, collections[resource]])))
     if isinstance(data, dict):
         assert len(data["records"]) == data["totalRecords"]
@@ -26,10 +29,10 @@ def rows(resource):
     return data
 
 
-def entry(resource, key):
+def entry(resource: str, key: str) -> Row:
     identity = fixture["identities"][resource]
 
-    def matches(row):
+    def matches(row: Row) -> bool:
         if isinstance(identity, list):
             expected = resources[resource][key]
             if identity == ["tags"]:
@@ -45,7 +48,7 @@ def entry(resource, key):
     return match
 
 
-def check_references(resource, actual, expected):
+def check_references(resource: str, actual: Row, expected: Row) -> None:
     for alias, ref in fixture["references"][resource].items():
         if alias not in expected:
             continue
@@ -57,13 +60,13 @@ def check_references(resource, actual, expected):
         assert actual[ref["field"]] == value, (resource, alias)
 
 
-def check_quality():
+def check_quality() -> None:
     quality, expected = next(iter(resources["qualitydefinition"].items()))
     row = entry("qualitydefinition", quality)
     assert row["title"] == expected["title"], row
 
 
-def check_profile():
+def check_profile() -> Row:
     profile = entry("qualityprofile", "Apinix")
     (selected,) = [
         item
@@ -82,7 +85,7 @@ def check_profile():
     return profile
 
 
-def check_root():
+def check_root() -> Row:
     path, expected = next(iter(resources["rootfolder"].items()))
     root = entry("rootfolder", path)
     assert root["accessible"], root
@@ -93,25 +96,25 @@ def check_root():
     return root
 
 
-def tags():
+def tags() -> dict[str, int]:
     entries = rows("tag")
     result = {row["label"]: row["id"] for row in entries}
     assert len(result) == len(entries), entries
     return result
 
 
-def read(section):
+def read(section: str) -> Row:
     return json.loads(machine.succeed(shlex.join([*curl, urls[section]])))
 
 
-def update(section, changes):
+def update(section: str, changes: Row) -> None:
     current = read(section)
     target = f"{urls[section]}/{current['id']}"
     body = json.dumps(current | changes)
     machine.succeed(shlex.join([*curl, "-X", "PUT", "--json", body, target]))
 
 
-def check(section, expected):
+def check(section: str, expected: Row) -> Row:
     actual = read(section)
     for field, value in expected.items():
         assert actual[field] == value, (section, field, actual[field], value)
@@ -180,7 +183,7 @@ with subtest("declared providers keep their values"):
             assert values[field] == value, (resource, field)
 
 
-def title_field(custom_format):
+def title_field(custom_format: Row) -> Row:
     (title,) = [s for s in custom_format["specifications"] if s["name"] == "Title"]
     (field,) = [f for f in title["fields"] if f["name"] == "value"]
     return field
@@ -321,7 +324,8 @@ with subtest("preview and restore a missing tag without disturbing other tags"):
     body = json.dumps({"label": "unmanaged"})
     machine.succeed(shlex.join([*curl, "--json", body, tag_url]))
     before = tags()
-    assert "apinix-test" not in before and "unmanaged" in before
+    assert "apinix-test" not in before
+    assert "unmanaged" in before
     assert machine.succeed(preview).strip() == "Would create tag.apinix-test"
     assert tags() == before
 

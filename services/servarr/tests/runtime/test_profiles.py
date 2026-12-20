@@ -1,7 +1,11 @@
+from typing import TYPE_CHECKING
+
 import pytest
 
-from apinix.reconcile import Settings
 from apinix.servarr.profiles import prepare_profile, profile_choices
+
+if TYPE_CHECKING:
+    from apinix.reconcile import Settings
 
 
 def test_preserve_other_choices_and_resolve_group_cutoff() -> None:

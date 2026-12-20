@@ -1,7 +1,10 @@
 from pathlib import Path
+from typing import TYPE_CHECKING
 
 from apinix.credentials import resolve_secrets
-from apinix.reconcile import Settings
+
+if TYPE_CHECKING:
+    from apinix.reconcile import Settings
 
 
 def test_nested_credential_files(tmp_path: Path) -> None:

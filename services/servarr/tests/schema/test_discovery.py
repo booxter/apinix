@@ -283,7 +283,8 @@ def test_format_choices_and_scores() -> None:
     resources = collections(OpenAPI.model_validate(document(paths)), 1)
     formats = resources["customformat"]["settings"]["properties"]
     profiles = resources["qualityprofile"]["settings"]["properties"]
-    assert isinstance(formats, dict) and isinstance(profiles, dict)
+    assert isinstance(formats, dict)
+    assert isinstance(profiles, dict)
     rules = formats["specifications"]["additionalProperties"]
     assert set(rules["properties"]) == {"implementation", "negate", "fields"}
     assert profiles["scores"]["additionalProperties"]["type"] == "integer"
@@ -304,7 +305,7 @@ def test_collection_candidates_include_creates_and_updates() -> None:
 def test_unknown_writable_collection_requires_a_decision() -> None:
     paths = collection_routes("newfeature", {}) | collection_routes("movie", {})
     with pytest.raises(
-        ValueError, match="Unclassified API v1 collections: newfeature$"
+        ValueError, match=r"Unclassified API v1 collections: newfeature$"
     ):
         collections(OpenAPI.model_validate(document(paths)), 1)
 
@@ -316,7 +317,7 @@ def test_unknown_writable_collection_requires_a_decision() -> None:
         ("indexerIds", "indexerNames", True),
     ],
 )
-def test_indexer_references(wire: str, alias: str, many: bool) -> None:
+def test_indexer_references(wire: str, alias: str, *, many: bool) -> None:
     field = (
         {"type": "array", "items": {"type": "integer"}} if many else {"type": "integer"}
     )

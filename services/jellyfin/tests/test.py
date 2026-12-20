@@ -2,29 +2,40 @@ import json
 import secrets
 import subprocess
 from pathlib import Path
+from typing import Any
 from urllib.request import Request, urlopen
+
+Row = dict[str, Any]
 
 sections = json.loads(Path("/etc/sections.json").read_text())
 token = ""
 
 
-def api(path, data=None):
+def api(path: str, data: Row | None = None) -> Row | list[Row] | None:
     headers = {
         "Content-Type": "application/json",
-        "Authorization": f'MediaBrowser Client="Test", Device="NixOS", DeviceId="test", Version="1", Token="{token}"',
+        "Authorization": (
+            'MediaBrowser Client="Test", Device="NixOS", DeviceId="test", '
+            f'Version="1", Token="{token}"'
+        ),
     }
     body = json.dumps(data).encode() if data is not None else None
     request = Request("http://127.0.0.1:8096" + path, body, headers)
-    with urlopen(request, timeout=30) as response:
+    # The scheme and loopback host are fixed by the test above.
+    with urlopen(request, timeout=30) as response:  # noqa: S310
         return json.loads(response.read() or "null")
 
 
-def preview():
-    return subprocess.check_output(["apinix-jellyfin-preview"], text=True).strip()
+def preview() -> str:
+    return subprocess.check_output(
+        ["/run/current-system/sw/bin/apinix-jellyfin-preview"], text=True
+    ).strip()
 
 
-def apply():
-    subprocess.run(["systemctl", "start", "apinix-jellyfin"], check=True)
+def apply() -> None:
+    subprocess.run(
+        ["/run/current-system/sw/bin/systemctl", "start", "apinix-jellyfin"], check=True
+    )
     assert preview() == "No changes"
 
 
@@ -61,11 +72,13 @@ password_file = Path("/run/alice")
 password_file.touch(mode=0o600)
 password_file.write_text(password)
 report = preview()
-assert "users.alice" in report and password not in report
+assert "users.alice" in report
+assert password not in report
 assert not any(user["Name"] == "alice" for user in api("/Users"))
 assert "scheduledTasks.DeleteCacheFiles" in report
 assert "apiKeys.Example" in report
-assert guide not in report and certificate not in report
+assert guide not in report
+assert certificate not in report
 assert "libraries.Movies" in report
 assert not api("/Library/VirtualFolders")
 for name, section in sections.items():
@@ -80,11 +93,12 @@ assert provider["Password"] == guide
 assert provider["ChannelMappings"] == [{"Name": "tuner", "Value": "provider"}]
 assert api("/System/Configuration/network")["CertificatePassword"] == certificate
 options = api("/System/Configuration")["TrickplayOptions"]
-assert options["ProcessThreads"] == 4 and options["TileWidth"] == 8
+assert options["ProcessThreads"] == 4
+assert options["TileWidth"] == 8
 apply()
 
 
-def movies():
+def movies() -> Row:
     (folder,) = api("/Library/VirtualFolders")
     assert folder["Name"] == "Movies"
     return folder
@@ -107,7 +121,7 @@ assert not updated["EnableRealtimeMonitor"]
 assert updated["TypeOptions"][0]["ImageFetchers"] == ["TheMovieDb"]
 
 
-def alice():
+def alice() -> Row:
     return next(user for user in api("/Users") if user["Name"] == "alice")
 
 

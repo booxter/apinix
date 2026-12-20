@@ -1,11 +1,14 @@
 from pathlib import Path
+from typing import TYPE_CHECKING
 
 import pytest
 
 from apinix.contract import Variant
 from apinix.masked import Credentials, MaskedFields
-from apinix.reconcile import Settings
 from apinix.variants import merge_fields, select_template
+
+if TYPE_CHECKING:
+    from apinix.reconcile import Settings
 
 variant: Variant = {
     "discriminator": "kind",

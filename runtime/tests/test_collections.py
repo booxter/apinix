@@ -184,7 +184,7 @@ def test_nested_reference_to_new_resource() -> None:
         "accounts",
         {"alice": {"policy": {"names": ["Movies"]}}},
     )
-    accounts.model.references["policy.names"] = Reference("libraries", "ids", True)
+    accounts.model.references["policy.names"] = Reference("libraries", "ids", many=True)
     for plan in plan_collections([accounts, libraries]):
         plan.apply()
     assert accounts.records["uid-0"]["policy"] == {"ids": ["uid-0"]}

@@ -1,11 +1,13 @@
-from typing import cast
+from typing import TYPE_CHECKING, cast
 
 import pytest
 from openapi_pydantic.v3.v3_0 import OpenAPI
 
-from apinix_schema.contract import Write
-from apinix_schema.model import Collection
 from apinix_schema.validation import validate
+
+if TYPE_CHECKING:
+    from apinix_schema.contract import Write
+    from apinix_schema.model import Collection
 
 
 @pytest.mark.parametrize(
@@ -73,7 +75,7 @@ def test_invalid_operations(changes: dict[str, object], error: str) -> None:
         "update": True,
     }
     with pytest.raises(ValueError, match=error):
-        validate(api, {}, {"rows": cast(Collection, dict(rows) | changes)})
+        validate(api, {}, {"rows": cast("Collection", dict(rows) | changes)})
 
 
 def test_path_parameter_must_match_route() -> None:
