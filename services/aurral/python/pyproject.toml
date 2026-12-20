@@ -9,7 +9,11 @@ requires-python = ">=3.13"
 dependencies = ["apinix-core"]
 
 [project.optional-dependencies]
+runtime = ["apinix", "httpx"]
 schema = ["apinix-schema", "openapi-pydantic", "msgspec"]
+
+[project.entry-points."apinix.runtime"]
+aurral = "apinix_aurral.runtime"
 
 [project.entry-points."apinix.schema"]
 aurral = "apinix_aurral.schema"
@@ -18,7 +22,7 @@ aurral = "apinix_aurral.schema"
 apinix-aurral-openapi = "apinix_aurral.schema.openapi:main"
 
 [dependency-groups]
-test = ["pytest", "openapi-spec-validator"]
+test = ["pytest", "pytest-httpserver", "openapi-spec-validator"]
 
 [tool.pytest.ini_options]
 addopts = "--import-mode=importlib"
