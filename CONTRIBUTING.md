@@ -82,10 +82,15 @@ If an API cannot be tested, list its number in the application's
 `untested` list in `services/servarr/applications.nix`
 and document why.
 
-Start with a small, independently testable resource. Prefer a versioned
-upstream API specification. Let the server validate declarations and use
-read-back to detect ignored changes. Reserve local workarounds for issues
-that prevent safe reconciliation, and document why they are necessary.
+Start with a small, independently testable resource. Use the upstream
+API specification and live metadata for writable fields, types, sensitivity
+and constraints. Seek corrections upstream. Leave unknown types open and
+report ambiguous selections. Let the server reject invalid requests and
+use read-back to surface ignored changes.
+
+Keep local rules for operations the schema cannot describe, such as
+matching existing objects and preserving unmanaged state. Document any
+exception needed to keep credentials private. Test it on the packaged server.
 
 Include a NixOS test that applies the declaration to the real service,
 checks convergence and corrects drift without changing unmanaged fields.
