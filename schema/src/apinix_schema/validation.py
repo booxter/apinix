@@ -4,7 +4,8 @@ from graphlib import TopologicalSorter
 from openapi_pydantic.v3.v3_0 import OpenAPI, Operation, Parameter, PathItem
 
 from .contract import Child, Write
-from .model import Collection, FieldSchema, Section
+from .fields import properties
+from .model import Collection, Section
 from .openapi import request_schema, resolve
 
 
@@ -43,15 +44,6 @@ def check_parameters(
         raise ValueError(f"{path}: unknown parameters {sorted(unknown)}")
     if missing := {p.name for p in query if p.required} - bound:
         raise ValueError(f"{path}: missing parameters {sorted(missing)}")
-
-
-def properties(model: object) -> dict[str, FieldSchema]:
-    if not isinstance(model, dict):
-        raise TypeError("Expected an object schema")
-    fields = model.get("properties", {})
-    if not isinstance(fields, dict):
-        raise TypeError("Expected object properties")
-    return fields
 
 
 def wire_fields(section: Section) -> set[str]:

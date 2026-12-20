@@ -26,3 +26,12 @@ def reference_field(
     if unique and link["many"]:
         field["uniqueItems"] = True
     return field
+
+
+def properties(model: object) -> Fields:
+    if not isinstance(model, dict):
+        raise TypeError("Expected an object schema")
+    fields = model.get("properties", {})
+    if not isinstance(fields, dict):
+        raise TypeError("Expected object properties")
+    return fields

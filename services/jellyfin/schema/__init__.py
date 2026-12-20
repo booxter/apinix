@@ -7,6 +7,7 @@ from openapi_pydantic.v3.v3_0 import OpenAPI
 from ..model import Collection, Section
 from ..model import Reference as Link
 from ..openapi import RequestFields
+from ..resources import section
 from ..validation import validate
 from .server import discover
 
@@ -23,32 +24,26 @@ def sections(api: OpenAPI, stores: dict[str, str]) -> dict[str, Section]:
     if not route.get or not route.post:
         raise ValueError("Jellyfin no longer supports named configurations")
 
-    result: dict[str, Section] = {}
+    fields = RequestFields(api, SECRETS)
+    branding = root + "/Branding"
+    # Branding has its own request model to protect the splash screen path.
+    result = {
+        "system": section(root, fields.posted(root), {"method": "POST", "path": root}),
+        "branding": section(
+            "/Branding/Configuration",
+            fields.posted(branding),
+            {"method": "POST", "path": branding},
+        ),
+    }
     for name, model in stores.items():
-        # Branding uses a dedicated DTO to protect the splash screen path.
         if name == "branding":
             continue
-        settings = RequestFields(api, SECRETS).component(model)
+        settings = fields.component(model)
         settings.pop("required", None)
         path = f"{root}/{name}"
-        result[name] = {
-            "path": path,
-            "write": {"method": "POST", "path": path},
-            "settings": settings,
-        }
+        result[name] = section(path, settings, {"method": "POST", "path": path})
     if "livetv" in result:
         result["livetv"]["lists"] = {"ListingProviders": "Id", "TunerHosts": "Id"}
-
-    result["system"] = {
-        "path": root,
-        "write": {"method": "POST", "path": root},
-        "settings": posted(api, root),
-    }
-    result["branding"] = {
-        "path": "/Branding/Configuration",
-        "write": {"method": "POST", "path": root + "/Branding"},
-        "settings": posted(api, root + "/Branding"),
-    }
     return result
 
 
