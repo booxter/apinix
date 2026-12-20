@@ -1,16 +1,20 @@
 {
   lib,
   runCommand,
-  sonarr,
+  releases,
 }:
 let
-  versions = import ../../../lib/versions.nix { inherit lib; };
-  release = {
-    directory = ../schemas/sonarr;
-    packageVersion = sonarr.version;
-  };
-  all = versions release;
+  matchesVersion =
+    release: version:
+    let
+      schema = builtins.fromJSON (builtins.readFile (release.schemaFile version));
+      prefix = "/api/v${toString version}/";
+      routes = builtins.attrValues schema.sections ++ builtins.attrValues schema.resources;
+    in
+    routes != [ ] && builtins.all (route: lib.hasPrefix prefix route.path) routes;
+
+  checkRelease =
+    release: release.available != [ ] && builtins.all (matchesVersion release) release.available;
 in
-assert builtins.elem 3 all.tested && builtins.elem 5 all.tested;
-assert all.default == 5;
+assert builtins.all checkRelease (builtins.attrValues releases);
 runCommand "check-servarr-versions" { } "touch $out"

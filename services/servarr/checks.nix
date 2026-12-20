@@ -2,17 +2,20 @@ applications:
 { pkgs, module }:
 let
   test = import ./tests { inherit pkgs module; };
-  testsFor =
+  versionsFor = pkgs.callPackage ../../lib/versions.nix { };
+  releases = builtins.mapAttrs (
     name: policy:
-    let
-      versions = pkgs.callPackage ../../lib/versions.nix { } (
-        policy
-        // {
-          directory = ./schemas + "/${name}";
-          packageVersion = pkgs.${name}.version;
-        }
-      );
-    in
+    versionsFor (
+      policy
+      // {
+        directory = ./schemas + "/${name}";
+        packageVersion = pkgs.${name}.version;
+      }
+    )
+  ) applications;
+
+  testsFor =
+    name: versions:
     builtins.listToAttrs (
       map (apiVersion: {
         name = "${name}-v${toString apiVersion}";
@@ -22,12 +25,11 @@ let
         };
       }) versions.tested
     );
-
 in
 {
   servarr-options = pkgs.callPackage ./tests/options.nix { };
-  servarr-versions = pkgs.callPackage ./tests/versions.nix { };
+  servarr-versions = pkgs.callPackage ./tests/versions.nix { inherit releases; };
 }
 // pkgs.lib.optionalAttrs pkgs.stdenv.hostPlatform.isLinux (
-  pkgs.lib.concatMapAttrs testsFor applications
+  pkgs.lib.concatMapAttrs testsFor releases
 )
