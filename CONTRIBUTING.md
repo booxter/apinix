@@ -3,7 +3,30 @@
 Use `nix develop` for local tooling. Run `nix fmt` and `nix flake check`
 before submitting a change.
 
-Register each service family in [services/default.nix](services/default.nix).
+## Update the website
+
+Run `nix run .#docs-serve` and open [the local site](http://127.0.0.1:8000/).
+Stop and restart the command after edits. To build without serving, run
+`nix build .#docs`.
+
+Keep guides short. Start with a task and a working example. Leave
+application release numbers out of the text. The site generates the
+service list and API options from the same modules and schemas users get.
+
+- Put general guides in `docs/guides/` and link them in `nix/docs.nix`.
+- Put shared advice for a family in `services/<family>/docs/guide.md`.
+- Add a standalone NixOS module in `docs/examples/<application>.nix`
+  under the family directory. The service page includes it automatically.
+  Keep extra examples in that directory too. See the Servarr guide for
+  how to include them.
+
+Add new files to Git so Nix sees them. Run `nix flake check` to check
+the examples, option coverage and site links. Only commit the sources.
+The workflow publishes the site after checks pass on `main`.
+
+## Add a service
+
+Register each service family in `services/default.nix`.
 Keep its NixOS module, schema builds and integration tests together under
 `services/<family>/`. Put API discovery and conventions in
 `schema/src/apinix_schema/<family>/`, and authentication and resource
@@ -19,7 +42,7 @@ Each API gets a NixOS check named `<application>-v<version>`. On Darwin,
 use a Linux builder, for example
 `nix build --no-link .#checks.x86_64-linux.sonarr-v5`.
 If an API cannot be tested, list its number in the application's
-`untested` list in [applications.nix](services/servarr/applications.nix)
+`untested` list in `services/servarr/applications.nix`
 and document why.
 
 Start with a small, independently testable resource. Prefer a versioned

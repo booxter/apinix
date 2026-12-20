@@ -28,7 +28,8 @@ let
           ++ site.guides;
         }
       ]
-      ++ site.navigation;
+      ++ site.navigation
+      ++ [ { Contributing = "contributing.md"; } ];
     }
   );
 in
@@ -38,6 +39,7 @@ pkgs.runCommand "apinix-docs" { nativeBuildInputs = [ python ]; } ''
   cp ${../docs}/mkdocs.yml base.yml
   cp ${config} mkdocs.yml
   cp ${../docs}/getting-started.md docs/
+  cp ${../CONTRIBUTING.md} docs/contributing.md
   cp ${../docs}/guides/*.md docs/guides/
   ln -s ${
     pkgs.linkFarm "apinix-examples" (
