@@ -4,7 +4,6 @@
   directory,
   url,
   versioned ? false,
-  validate ? (value: value),
   untested ? [ ],
 }:
 {
@@ -104,7 +103,6 @@ in
         options = lib.mapAttrs collectionOption schema.resources;
       };
       default = { };
-      apply = validate;
     };
   }
   // lib.optionalAttrs versioned {

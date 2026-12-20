@@ -1,10 +1,26 @@
 {
   lib,
+  module,
+  pkgs,
   runCommand,
 }:
 let
   evaluateOption = import ../../../lib/tests/evaluate.nix { inherit lib; };
   sample = import ../../../lib/tests/sample.nix;
+
+  # Partial updates can omit the implementation, bypassing its field types.
+  acceptsPartial =
+    fields:
+    let
+      system = import (pkgs.path + "/nixos/lib/eval-config.nix") {
+        system = "x86_64-linux";
+        modules = [
+          module
+          { apinix.radarr.resources.indexer.sample = { inherit fields; }; }
+        ];
+      };
+    in
+    (builtins.tryEval (builtins.deepSeq system.config.apinix.radarr.resources true)).success;
 
   checkImplementations =
     resource: definition:
@@ -58,5 +74,7 @@ let
   schemas = builtins.filter (lib.hasSuffix ".json") (lib.filesystem.listFilesRecursive ../schemas);
 
 in
+assert acceptsPartial { port = 1234; };
+assert !(acceptsPartial { apiKey = "inline"; });
 assert builtins.all checkSchema schemas;
 runCommand "check-servarr-options" { } "touch $out"

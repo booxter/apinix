@@ -17,7 +17,7 @@ let
     );
 in
 {
-  servarr-options = pkgs.callPackage ./tests/options.nix { };
+  servarr-options = pkgs.callPackage ./tests/options.nix { inherit module; };
   servarr-versions = pkgs.callPackage ./tests/versions.nix { inherit releases; };
 }
 // pkgs.lib.optionalAttrs pkgs.stdenv.hostPlatform.isLinux (
