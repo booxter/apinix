@@ -213,6 +213,7 @@ def plan_collections(resources: Iterable[CollectionResource]) -> list[Plan]:
         plans.append(plan_collection(resource, catalog))
     return plans
 
+
 def apply_plans(plans: list[Plan], *, preview: bool) -> tuple[list[str], list[str]]:
     updated: list[str] = []
     created: list[str] = []

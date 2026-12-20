@@ -24,6 +24,7 @@ def indexed(value: object, identity: str = "name") -> dict[str, Settings]:
         result[key] = row
     return result
 
+
 def merge_entries(current: object, desired: object, identity: str) -> list[Settings]:
     """Use declared membership and order, preserving fields by identity."""
     previous = indexed(current, identity)

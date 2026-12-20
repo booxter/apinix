@@ -4,9 +4,11 @@ from pathlib import Path
 import httpx
 
 from ..client import connect, retry_read
+from ..collections import apply_plans, plan_collections
 from ..manifest import Manifest, Section
 from ..reconcile import Settings, reconcile
 from ..records import mapping
+from .libraries import Libraries
 
 
 @dataclass
@@ -36,8 +38,14 @@ def run(
     )
     changes: list[str] = []
     with connect(url, {"Authorization": authorization}) as client:
+        plans = retry_read(
+            lambda: plan_collections(
+                Libraries(client, model) for model in declaration.collections
+            )
+        )
         for section in declaration.sections:
             resource = Configuration(client, section)
             fields = reconcile(resource, section.desired, preview=preview)
             changes.extend(f"{section.name}.{field}" for field in fields)
-    return changes, []
+        updated, created = apply_plans(plans, preview=preview)
+    return changes + updated, created
