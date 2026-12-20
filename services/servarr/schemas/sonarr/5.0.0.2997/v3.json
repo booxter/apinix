@@ -1,5 +1,68 @@
 {
   "resources": {
+    "autotagging": {
+      "create": true,
+      "identity": "name",
+      "kind": "specifications",
+      "path": "/api/v3/autotagging",
+      "pattern": ".+",
+      "references": {
+        "tagNames": {
+          "field": "tags",
+          "many": true,
+          "resource": "tag"
+        }
+      },
+      "settings": {
+        "additionalProperties": false,
+        "properties": {
+          "removeTagsAutomatically": {
+            "type": "boolean"
+          },
+          "specifications": {
+            "additionalProperties": {
+              "additionalProperties": false,
+              "properties": {
+                "fields": {
+                  "additionalProperties": true,
+                  "type": "object"
+                },
+                "implementation": {
+                  "type": "string"
+                },
+                "negate": {
+                  "type": "boolean"
+                },
+                "required": {
+                  "type": "boolean"
+                }
+              },
+              "type": "object"
+            },
+            "type": "object"
+          },
+          "tagNames": {
+            "items": {
+              "minLength": 1,
+              "type": "string"
+            },
+            "type": "array",
+            "uniqueItems": true
+          },
+          "tags": {
+            "items": {
+              "format": "int32",
+              "type": "integer"
+            },
+            "type": "array",
+            "uniqueItems": true
+          }
+        },
+        "type": "object"
+      },
+      "template": "/api/v3/autotagging/schema",
+      "update": true
+    },
     "customfilter": {
       "create": true,
       "identity": "label",

@@ -32,6 +32,10 @@ builtins.intersectAttrs schema.resources {
     enableInteractiveSearch = true;
     minimumSeeders = 3;
   };
+  autotagging.Apinix = {
+    tagNames = [ "retained" ];
+    specifications.Monitored.implementation = "MonitoredSpecification";
+  };
   tag = {
     apinix-test = { };
     retained = { };

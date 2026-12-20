@@ -137,6 +137,13 @@ with subtest("providers match their live implementation templates"):
         for field, value in expected.get("fields", {}).items():
             assert values[field] == value, (resource, field)
 
+if "autotagging" in resources:
+    with subtest("automatic tags use the declared condition"):
+        rule = entry("autotagging", "Apinix")
+        check_references("autotagging", rule, resources["autotagging"]["Apinix"])
+        (condition,) = rule["specifications"]
+        assert condition["implementation"] == "MonitoredSpecification"
+
 with subtest("managed collection fields match the declaration"):
     for resource in ("appprofile", "customfilter"):
         for key, expected in resources.get(resource, {}).items():
