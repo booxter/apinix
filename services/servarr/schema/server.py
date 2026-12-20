@@ -1,7 +1,7 @@
 import json
 import os
 import secrets
-from collections.abc import Iterator
+from collections.abc import Generator
 from contextlib import contextmanager
 from dataclasses import dataclass
 from http import HTTPStatus
@@ -31,7 +31,7 @@ class Server:
 
 
 @contextmanager
-def serve(executable: Path) -> Iterator[Server]:
+def serve(executable: Path) -> Generator[Server]:
     # Each Nix build has a separate loopback interface and an empty data directory.
     server = Server(8787, secrets.token_hex(16))
     prefix = executable.name.upper()

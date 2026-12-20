@@ -1,7 +1,7 @@
 import os
 import signal
 import subprocess
-from collections.abc import Iterator
+from collections.abc import Generator
 from contextlib import contextmanager, suppress
 from pathlib import Path
 from select import select
@@ -12,7 +12,7 @@ from time import monotonic
 @contextmanager
 def running(
     command: list[str], *, env: dict[str, str] | None = None
-) -> Iterator[subprocess.Popen[bytes]]:
+) -> Generator[subprocess.Popen[bytes]]:
     # Swagger starts the host in a child process. Its startup logs may
     # contain credentials generated for the temporary instance.
     # The discovery adapter supplies a packaged executable and separate arguments.

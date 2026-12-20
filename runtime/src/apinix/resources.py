@@ -84,6 +84,7 @@ class HttpCollection(CollectionResource):
             raise ValueError(f"{self.model.name}: missing template route")
         return self.client.get(self.model.template).raise_for_status().json()
 
+    @override
     def read(self) -> list[Settings]:
         model = self.model
         if model.key_query:
@@ -116,6 +117,7 @@ class HttpCollection(CollectionResource):
                         )
         return entries
 
+    @override
     def identifier(self, row: Settings) -> Identifier:
         value = row.get(self.model.identifier)
         if type(value) is int or (
@@ -198,6 +200,7 @@ class HttpCollection(CollectionResource):
                 fields[wire] = declared
         return resolve_secrets(model.settings, fields)
 
+    @override
     def write(self, current: Settings | None, fields: Settings) -> None:
         model = self.model
         children = {

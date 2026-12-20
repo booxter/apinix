@@ -1,4 +1,5 @@
 import json
+from typing import override
 from urllib.parse import quote
 
 from ..reconcile import Settings, overlay
@@ -7,6 +8,7 @@ from ..resources import HttpCollection
 
 
 class Plugins(HttpCollection):
+    @override
     def validate(self) -> None:
         # Installation and activation are commands, with no ordinary row write.
         if (
@@ -19,6 +21,7 @@ class Plugins(HttpCollection):
         ):
             raise ValueError("Incompatible plugin lifecycle")
 
+    @override
     def read(self) -> list[Settings]:
         result = []
         for plugin in super().read():
@@ -42,6 +45,7 @@ class Plugins(HttpCollection):
             result.append(plugin)
         return result
 
+    @override
     def fields(self, key: str, current: Settings | None, desired: Settings) -> Settings:
         fields = super().fields(key, current, desired)
         name = fields.pop("name", None)
@@ -61,6 +65,7 @@ class Plugins(HttpCollection):
             fields["configuration"] = mapping(json.loads(configuration), key)
         return fields
 
+    @override
     def write(self, current: Settings | None, fields: Settings) -> None:
         if current is None:
             name = quote(str(fields["Name"]), safe="")

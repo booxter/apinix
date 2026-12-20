@@ -14,9 +14,11 @@ class Directory(CollectionResource):
     model: Collection
     records: dict[str, Settings]
 
+    @override
     def read(self) -> object:
         return list(self.records.values())
 
+    @override
     def identifier(self, row: Settings) -> str:
         return str(row["uid"])
 
@@ -34,6 +36,7 @@ class Directory(CollectionResource):
             return desired
         return {"slug": key} | desired
 
+    @override
     def write(self, current: Settings | None, fields: Settings) -> None:
         body = overlay(current or {}, fields)
         uid = (

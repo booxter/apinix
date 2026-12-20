@@ -1,4 +1,5 @@
 from pathlib import Path
+from typing import override
 
 import httpx
 
@@ -9,6 +10,7 @@ from .plugins import Plugins
 
 
 class Jellyfin(Service):
+    @override
     def collection(self, client: httpx.Client, model: Collection) -> HttpCollection:
         if model.kind == "plugins":
             return Plugins(client, model)

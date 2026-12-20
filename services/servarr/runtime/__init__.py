@@ -1,4 +1,5 @@
 from pathlib import Path
+from typing import override
 
 import httpx
 
@@ -12,6 +13,7 @@ from .providers import check_field, tracker_templates
 
 
 class Servarr(Service):
+    @override
     def collection(self, client: httpx.Client, model: Collection) -> ServarrCollection:
         if model.kind not in (None, "profile", "provider", "specifications"):
             raise ValueError(f"{model.name}: unsupported adapter {model.kind}")
@@ -29,6 +31,7 @@ class Servarr(Service):
             check_field=check_field,
         )
 
+    @override
     def finalizers(self, plans: list[Plan], /) -> Finalizers:
         order = plan_order(plans)
         return {"delayprofile.order": order.apply} if order else {}
