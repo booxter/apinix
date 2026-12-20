@@ -1,7 +1,7 @@
 from openapi_pydantic.v3.v3_0 import OpenAPI, Schema
 
 from ..openapi import normalize, resolve
-from .formats import item_schema
+from .specifications import item_schema
 
 
 def profile_fields(
@@ -32,3 +32,9 @@ def profile_fields(
 
     if "cutoff" in fields:
         fields["cutoff"] = {"type": "string", "minLength": 1}
+
+
+def scores(api: OpenAPI, model: Schema) -> dict[str, object]:
+    item = item_schema(api, model, "formatItems")
+    score = resolve(api, (item.properties or {})["score"])
+    return {"type": "object", "additionalProperties": normalize(score)}

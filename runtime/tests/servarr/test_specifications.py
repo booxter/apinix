@@ -1,5 +1,5 @@
 from apinix.reconcile import Settings
-from apinix.servarr.formats import format_settings
+from apinix.servarr.specifications import specification_settings
 
 
 def test_merge_specifications() -> None:
@@ -7,7 +7,7 @@ def test_merge_specifications() -> None:
     current: Settings = {"specifications": [{"name": "other", "fields": []}]}
     spec = {"implementation": "Title", "fields": {"value": "match"}}
     desired: Settings = {"specifications": {"rule": spec}}
-    result = format_settings(current, desired, [template])
+    result = specification_settings(current, desired, [template])
     assert result == {
         "specifications": [
             {"name": "other", "fields": []},
@@ -18,4 +18,4 @@ def test_merge_specifications() -> None:
             },
         ]
     }
-    assert format_settings(result, desired, []) == result
+    assert specification_settings(result, desired, []) == result

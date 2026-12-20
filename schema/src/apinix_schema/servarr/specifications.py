@@ -10,7 +10,7 @@ def item_schema(api: OpenAPI, model: Schema, key: str) -> Schema:
     return resolve(api, array.items)
 
 
-def format_specifications(api: OpenAPI, model: Schema) -> dict[str, object]:
+def specification_fields(api: OpenAPI, model: Schema) -> dict[str, object]:
     specification = item_schema(api, model, "specifications")
     fields = {
         name: normalize(resolve(api, field))
@@ -26,9 +26,3 @@ def format_specifications(api: OpenAPI, model: Schema) -> dict[str, object]:
             "additionalProperties": False,
         },
     }
-
-
-def scores(api: OpenAPI, model: Schema) -> dict[str, object]:
-    item = item_schema(api, model, "formatItems")
-    score = resolve(api, (item.properties or {})["score"])
-    return {"type": "object", "additionalProperties": normalize(score)}

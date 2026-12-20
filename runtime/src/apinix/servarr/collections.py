@@ -8,9 +8,9 @@ from ..manifest import Collection
 from ..reconcile import Settings
 from ..records import mapping
 from .credentials import Credentials
-from .formats import format_settings
 from .profiles import prepare_profile
 from .providers import provider_settings, select_template
+from .specifications import specification_settings
 
 
 @dataclass
@@ -67,8 +67,8 @@ class ServarrCollection:
                 fields = provider_settings(
                     label, base, desired, self.credentials, verify=verify
                 )
-            case "customformat":
-                fields = format_settings(base, desired, self.template)
+            case "specifications":
+                fields = specification_settings(base, desired, self.template)
             case "profile":
                 if current is None:
                     base = mapping(self.template, self.model.name).copy()

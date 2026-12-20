@@ -125,7 +125,7 @@
     "customformat": {
       "create": true,
       "identity": "name",
-      "kind": "customformat",
+      "kind": "specifications",
       "path": "/api/v5/customformat",
       "pattern": ".+",
       "settings": {

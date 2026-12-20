@@ -5,9 +5,9 @@ from openapi_pydantic.v3.v3_0 import OpenAPI
 
 from ..openapi import request_model, writable_fields
 from .discovery import Section, collection_route, writable_collections
-from .formats import format_specifications, scores
-from .profiles import profile_fields
+from .profiles import profile_fields, scores
 from .providers import provider_fields
+from .specifications import specification_fields
 
 
 class Reference(TypedDict):
@@ -32,7 +32,7 @@ class Collection(Section):
 class Policy:
     identity: str
     pattern: str = ".+"
-    kind: Literal["provider", "profile", "customformat"] | None = None
+    kind: Literal["provider", "profile", "specifications"] | None = None
     after: tuple[str, ...] = ()
     exclude: tuple[str, ...] = ()
 
@@ -82,7 +82,7 @@ COLLECTIONS = {
     # Title is editable and weight is derived from the built-in quality.
     "qualitydefinition": Policy("quality.name", exclude=("quality", "weight")),
     "qualityprofile": Policy("name", kind="profile"),
-    "customformat": Policy("name", kind="customformat"),
+    "customformat": Policy("name", kind="specifications"),
     "metadataprofile": Policy("name", kind="profile"),
     "rootfolder": Policy(
         "path",
@@ -161,8 +161,8 @@ def collections(api: OpenAPI, version: int) -> dict[str, Collection]:
                 raise ValueError(f"Missing resource template: {template}")
             resource["template"] = template
             model = request_model(api, route.write)
-            if policy.kind == "customformat":
-                fields["specifications"] = format_specifications(api, model)
+            if policy.kind == "specifications":
+                fields["specifications"] = specification_fields(api, model)
             elif policy.kind == "provider":
                 provider_fields(api, model, fields)
             elif policy.kind == "profile":

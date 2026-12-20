@@ -5,7 +5,7 @@ from ..records import indexed, mapping
 from .providers import select_template, update_fields
 
 
-def format_settings(
+def specification_settings(
     current: Settings, desired: Settings, templates: object
 ) -> Settings:
     result = desired.copy()
