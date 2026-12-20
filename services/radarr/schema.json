@@ -1,0 +1,90 @@
+{
+  "path": "/api/v3/config/mediamanagement",
+  "settings": {
+    "additionalProperties": false,
+    "properties": {
+      "autoRenameFolders": {
+        "type": "boolean"
+      },
+      "autoUnmonitorPreviouslyDownloadedMovies": {
+        "type": "boolean"
+      },
+      "chmodFolder": {
+        "type": "string"
+      },
+      "chownGroup": {
+        "type": "string"
+      },
+      "copyUsingHardlinks": {
+        "type": "boolean"
+      },
+      "createEmptyMovieFolders": {
+        "type": "boolean"
+      },
+      "deleteEmptyFolders": {
+        "type": "boolean"
+      },
+      "downloadPropersAndRepacks": {
+        "enum": [
+          "preferAndUpgrade",
+          "doNotUpgrade",
+          "doNotPrefer"
+        ],
+        "type": "string"
+      },
+      "enableMediaInfo": {
+        "type": "boolean"
+      },
+      "extraFileExtensions": {
+        "type": "string"
+      },
+      "fileDate": {
+        "enum": [
+          "none",
+          "cinemas",
+          "release"
+        ],
+        "type": "string"
+      },
+      "importExtraFiles": {
+        "type": "boolean"
+      },
+      "minimumFreeSpaceWhenImporting": {
+        "format": "int32",
+        "type": "integer"
+      },
+      "pathsDefaultStatic": {
+        "type": "boolean"
+      },
+      "recycleBin": {
+        "type": "string"
+      },
+      "recycleBinCleanupDays": {
+        "format": "int32",
+        "type": "integer"
+      },
+      "rescanAfterRefresh": {
+        "enum": [
+          "always",
+          "afterManual",
+          "never"
+        ],
+        "type": "string"
+      },
+      "scriptImportPath": {
+        "type": "string"
+      },
+      "setPermissionsLinux": {
+        "type": "boolean"
+      },
+      "skipFreeSpaceCheckWhenImporting": {
+        "type": "boolean"
+      },
+      "useScriptImport": {
+        "type": "boolean"
+      }
+    },
+    "type": "object"
+  },
+  "version": "7.0.3.10918"
+}

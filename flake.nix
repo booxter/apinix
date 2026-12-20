@@ -4,7 +4,7 @@
   inputs.nixpkgs.url = "https://channels.nixos.org/nixpkgs-26.11/nixexprs.tar.zst";
 
   outputs =
-    { nixpkgs, ... }:
+    { self, nixpkgs }:
     let
       eachSystem =
         f:
@@ -40,7 +40,17 @@
         default = pkgs.mkShell { packages = tools pkgs; };
       });
 
+      packages = eachSystem (pkgs: {
+        radarr-schema = pkgs.callPackage ./services/radarr/schema.nix { };
+      });
+
       checks = eachSystem (pkgs: {
+        schema = pkgs.runCommand "check-radarr-schema" { } ''
+          diff -u ${./services/radarr/schema.json} ${
+            self.packages.${pkgs.stdenv.hostPlatform.system}.radarr-schema
+          }
+          touch "$out"
+        '';
         lint = pkgs.runCommand "apinix-lint" { nativeBuildInputs = tools pkgs; } ''
           cd ${./.}
           find . -name '*.nix' -exec nixfmt --check {} +
