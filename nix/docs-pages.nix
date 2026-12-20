@@ -36,6 +36,19 @@ let
     in
     lib.optionalString (builtins.length apis > 1) " · API ${lib.concatMapStringsSep " / " link apis}";
 
+  sourceLinks =
+    api:
+    let
+      document = builtins.fromJSON (builtins.readFile api.openapi);
+      homepage = pkgs.${api.name}.meta.homepage or null;
+      docs = document.externalDocs.url or null;
+    in
+    lib.concatStringsSep " · " (
+      [ ''[Download OpenAPI](openapi.json){ download="openapi.json" }'' ]
+      ++ lib.optional (homepage != null) "[${title api.name} project](${homepage})"
+      ++ lib.optional (docs != null) "[Documentation](${docs})"
+    );
+
   apiPage = api: ''
     ---
     template: api.html
@@ -43,6 +56,8 @@ let
     ---
 
     **${apiTitle api}** · ${guideLink api} · ${optionsLink api} · **Upstream API**${versionLinks apiPath api}
+
+    ${sourceLinks api}
   '';
 
   servicePage =
