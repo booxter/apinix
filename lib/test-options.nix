@@ -37,10 +37,23 @@ let
     };
   };
   values = import ./test-values.nix;
+  sample =
+    field:
+    if field == true then
+      "sample"
+    else if field.type == "array" then
+      [ (sample field.items) ]
+    else if field.type == "object" && field ? properties then
+      builtins.mapAttrs (_: sample) field.properties
+    else if field.type == "object" then
+      { example = sample field.additionalProperties; }
+    else
+      builtins.head (values field);
+
   checkSection =
     section:
     let
-      settings = builtins.mapAttrs (_: field: builtins.head (values field)) section.settings.properties;
+      settings = sample section.settings;
     in
     evaluateSection section settings == settings;
 
@@ -49,7 +62,9 @@ let
     let
       model = builtins.fromJSON (builtins.readFile file);
     in
-    builtins.all checkSection (builtins.attrValues model.sections);
+    builtins.all checkSection (
+      builtins.attrValues model.sections ++ builtins.attrValues model.resources
+    );
 
   schemas = builtins.filter (lib.hasSuffix ".json") (
     lib.filesystem.listFilesRecursive ../services/servarr/schemas
