@@ -46,7 +46,10 @@ def test_bad_adapter_blocks_the_entire_plan(
     assert not httpserver.log
 
 
-def test_partial_update_and_restart(httpserver: HTTPServer, tmp_path: Path) -> None:
+@pytest.mark.parametrize("replace", [True, False])
+def test_partial_update_and_restart(
+    httpserver: HTTPServer, tmp_path: Path, *, replace: bool
+) -> None:
     schema = tmp_path / "schema.json"
     schema.write_text(
         json.dumps(
@@ -57,6 +60,7 @@ def test_partial_update_and_restart(httpserver: HTTPServer, tmp_path: Path) -> N
                         "settings": {"type": "object"},
                         "write": {"method": "POST", "path": "/network"},
                         "partial": True,
+                        "replaceFields": ["proxy"] if replace else [],
                         "restart": True,
                     }
                 },
@@ -76,11 +80,12 @@ def test_partial_update_and_restart(httpserver: HTTPServer, tmp_path: Path) -> N
         httpserver.expect_ordered_request("/network", method="GET").respond_with_json(
             {"proxy": {"enabled": False, "password": "private"}, "same": 1}
         )
+    proxy = {"enabled": True, "password": "private"} if replace else {"enabled": True}
     httpserver.expect_ordered_request(
-        "/network", method="POST", json={"proxy": {"enabled": True}}
+        "/network", method="POST", json={"proxy": proxy}
     ).respond_with_json({})
     httpserver.expect_request("/network", method="GET").respond_with_json(
-        {"proxy": {"enabled": True}, "same": 1}
+        {"proxy": proxy, "same": 1}
     )
 
     assert service.run(url, {}, declaration, preview=True) == (["network.proxy"], [])

@@ -20,6 +20,7 @@ class Section(TypedDict):
     write: NotRequired[Write]
     lists: NotRequired[dict[str, str]]
     partial: NotRequired[bool]
+    replaceFields: NotRequired[list[str]]
     restart: NotRequired[bool]
 
 

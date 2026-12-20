@@ -1,6 +1,5 @@
 from collections.abc import Callable
 from dataclasses import dataclass
-from functools import partial
 from pathlib import Path
 from typing import ClassVar
 
@@ -11,7 +10,7 @@ from .collections import Plan, plan_collections
 from .manifest import Collection, Manifest, Section
 from .masked import Credentials
 from .ordered import OrderedResource
-from .reconcile import Settings, SettingsPlan, plan_settings
+from .reconcile import Settings, SettingsPlan, overlay, plan_settings
 from .records import mapping, merge_lists
 from .resources import HttpCollection
 
@@ -21,6 +20,15 @@ class SettingsResource:
     client: httpx.Client
     section: Section
     restart_marker: Path | None = None
+
+    def prepare(self, current: Settings, desired: Settings) -> Settings:
+        fields = merge_lists(current, desired, self.section.lists)
+        # Some partial endpoints replace selected subobjects as a whole.
+        previous = {
+            name: current[name]
+            for name in self.section.replace_fields.intersection(fields, current)
+        }
+        return overlay(previous, fields)
 
     def read(self) -> Settings:
         response = retry_read(
@@ -115,10 +123,11 @@ class Service:
         }
         for section in declaration.sections:
             try:
+                endpoint = SettingsResource(client, section, self.restart_marker)
                 settings[section.name] = plan_settings(
-                    SettingsResource(client, section, self.restart_marker),
+                    endpoint,
                     section.desired,
-                    partial(merge_lists, identities=section.lists),
+                    endpoint.prepare,
                     partial=section.partial,
                 )
             except (ValueError, httpx.HTTPError) as error:

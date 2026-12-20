@@ -25,6 +25,7 @@ class Section:
     lists: dict[str, str]
     identifier_type: IdentifierType | None = None
     partial: bool = False
+    replace_fields: frozenset[str] = frozenset()
     restart: bool = False
 
 
@@ -216,6 +217,7 @@ def load_manifest(schema: Path, manifest: Path) -> Manifest:
                     definition.get("lists", {}),
                     definition.get("identifierType"),
                     partial=definition.get("partial", False),
+                    replace_fields=frozenset(definition.get("replaceFields", [])),
                     restart=definition.get("restart", False),
                 )
             )
