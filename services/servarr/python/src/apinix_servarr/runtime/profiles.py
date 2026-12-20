@@ -38,9 +38,6 @@ def profile_choices(current: Settings, desired: Settings) -> Settings:
                 raise ValueError(f"Unknown or duplicate {field} choice: {key}")
             item = available.pop(key)
             item.update({k: v for k, v in declaration.items() if k != "name"})
-            if "allowed" in declaration and item.get("items"):
-                for member in rows(item["items"], field):
-                    member["allowed"] = declaration["allowed"]
             selected.append(item)
         # Only a complete quality list specifies an ordering.
         result[field] = selected if field == "items" and not available else items

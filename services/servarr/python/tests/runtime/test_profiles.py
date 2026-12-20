@@ -15,7 +15,7 @@ def test_preserve_other_choices_and_resolve_group_cutoff() -> None:
     change: Settings = {"items": [{"name": "HD", "allowed": True}], "cutoff": "HD"}
     assert profile_choices(profile, change) == {
         "cutoff": 5,
-        "items": [other, group | {"allowed": True, "items": [{"allowed": True}]}],
+        "items": [other, group | {"allowed": True}],
     }
     assert group["allowed"] is False
     with pytest.raises(ValueError, match="Unknown cutoff"):

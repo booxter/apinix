@@ -14,7 +14,7 @@ class DelayProfiles(HttpCollection):
     @override
     def read(self) -> list[Settings]:
         entries = super().read()
-        if not any(row.get("id") == 1 and row.get("tags") == [] for row in entries):
+        if not any(row.get("tags") == [] for row in entries):
             raise MissingResourceError("Missing built-in delay profile")
         return entries
 
