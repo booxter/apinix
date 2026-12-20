@@ -119,7 +119,13 @@
       "variant": {
         "discriminator": "implementation",
         "fields": "fields",
-        "group": "specifications"
+        "group": "specifications",
+        "member": "name",
+        "name": "name",
+        "omit": [
+          "presets"
+        ],
+        "value": "value"
       },
       "write": {
         "method": "PUT",
@@ -258,7 +264,13 @@
       "variant": {
         "discriminator": "implementation",
         "fields": "fields",
-        "group": "specifications"
+        "group": "specifications",
+        "member": "name",
+        "name": "name",
+        "omit": [
+          "presets"
+        ],
+        "value": "value"
       },
       "write": {
         "method": "PUT",
@@ -1313,7 +1325,9 @@
       "variant": {
         "discriminator": "implementation",
         "fields": "fields",
-        "secrets": "secretFiles"
+        "name": "name",
+        "secrets": "secretFiles",
+        "value": "value"
       },
       "write": {
         "method": "PUT",
@@ -1599,7 +1613,9 @@
       "variant": {
         "discriminator": "implementation",
         "fields": "fields",
-        "secrets": "secretFiles"
+        "name": "name",
+        "secrets": "secretFiles",
+        "value": "value"
       },
       "write": {
         "method": "PUT",
@@ -2108,7 +2124,9 @@
       "variant": {
         "discriminator": "implementation",
         "fields": "fields",
-        "secrets": "secretFiles"
+        "name": "name",
+        "secrets": "secretFiles",
+        "value": "value"
       },
       "write": {
         "method": "PUT",
@@ -2216,7 +2234,9 @@
       "variant": {
         "discriminator": "implementation",
         "fields": "fields",
-        "secrets": "secretFiles"
+        "name": "name",
+        "secrets": "secretFiles",
+        "value": "value"
       },
       "write": {
         "method": "PUT",
@@ -3179,7 +3199,9 @@
       "variant": {
         "discriminator": "implementation",
         "fields": "fields",
-        "secrets": "secretFiles"
+        "name": "name",
+        "secrets": "secretFiles",
+        "value": "value"
       },
       "write": {
         "method": "PUT",

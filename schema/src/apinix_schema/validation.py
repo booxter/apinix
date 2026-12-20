@@ -103,6 +103,10 @@ def check_variant(name: str, resource: Collection) -> None:
     if not resource.get("implementations") or not resource.get("template"):
         raise ValueError(f"{name}: missing templates")
     fields = properties(resource["settings"])
+    if variant["name"] == variant["value"] or ("group" in variant) != (
+        "member" in variant
+    ):
+        raise ValueError(f"{name}: invalid variant storage")
     if "group" in variant:
         group = fields.get(variant["group"], {})
         fields = properties(group.get("additionalProperties", {}))

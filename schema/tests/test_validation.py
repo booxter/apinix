@@ -53,7 +53,12 @@ def test_invalid_operations() -> None:
     rows["implementations"] = {"Type": {}}
     with pytest.raises(ValueError, match="missing variant"):
         validate(api, {}, {"rows": rows})
-    rows["variant"] = {"discriminator": "type", "fields": "values"}
+    rows["variant"] = {
+        "discriminator": "type",
+        "fields": "values",
+        "name": "key",
+        "value": "data",
+    }
     rows["template"] = "/rows"
     with pytest.raises(ValueError, match="invalid variant fields"):
         validate(api, {}, {"rows": rows})
@@ -96,3 +101,41 @@ def test_path_parameter_must_match_route() -> None:
             },
             {},
         )
+
+
+def test_grouped_variant_requires_member_identity() -> None:
+    api = OpenAPI.model_validate(
+        {
+            "openapi": "3.0.4",
+            "info": {"title": "Demo", "version": "1"},
+            "paths": {"/rows": {"get": {"responses": {}}, "post": {"responses": {}}}},
+        }
+    )
+    row: Collection = {
+        "path": "/rows",
+        "identity": "key",
+        "pattern": ".+",
+        "create": True,
+        "insert": {"path": "/rows", "method": "POST"},
+        "update": False,
+        "settings": {
+            "properties": {
+                "items": {
+                    "additionalProperties": {"properties": {"type": {}, "values": {}}}
+                }
+            }
+        },
+        "template": "/rows",
+        "variant": {
+            "group": "items",
+            "discriminator": "type",
+            "fields": "values",
+            "name": "key",
+            "value": "data",
+        },
+        "implementations": {"A": {}},
+    }
+    with pytest.raises(ValueError, match="variant storage"):
+        validate(api, {}, {"rows": row})
+    row["variant"]["member"] = "key"
+    validate(api, {}, {"rows": row})

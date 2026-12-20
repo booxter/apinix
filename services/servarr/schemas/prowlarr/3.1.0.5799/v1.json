@@ -1553,7 +1553,9 @@
       "variant": {
         "discriminator": "implementation",
         "fields": "fields",
-        "secrets": "secretFiles"
+        "name": "name",
+        "secrets": "secretFiles",
+        "value": "value"
       },
       "write": {
         "method": "PUT",
@@ -2408,7 +2410,9 @@
       "variant": {
         "discriminator": "implementation",
         "fields": "fields",
-        "secrets": "secretFiles"
+        "name": "name",
+        "secrets": "secretFiles",
+        "value": "value"
       },
       "write": {
         "method": "PUT",
@@ -6407,7 +6411,9 @@
       "variant": {
         "discriminator": "implementation",
         "fields": "fields",
-        "secrets": "secretFiles"
+        "name": "name",
+        "secrets": "secretFiles",
+        "value": "value"
       },
       "write": {
         "method": "PUT",
@@ -6528,7 +6534,9 @@
       "variant": {
         "discriminator": "implementation",
         "fields": "fields",
-        "secrets": "secretFiles"
+        "name": "name",
+        "secrets": "secretFiles",
+        "value": "value"
       },
       "write": {
         "method": "PUT",
@@ -7177,7 +7185,9 @@
       "variant": {
         "discriminator": "implementation",
         "fields": "fields",
-        "secrets": "secretFiles"
+        "name": "name",
+        "secrets": "secretFiles",
+        "value": "value"
       },
       "write": {
         "method": "PUT",

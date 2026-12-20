@@ -14,6 +14,10 @@ class Write(TypedDict):
 class Variant(TypedDict):
     discriminator: str
     fields: str
+    name: str
+    value: str
+    member: NotRequired[str]
+    omit: NotRequired[list[str]]
     secrets: NotRequired[str]
     group: NotRequired[str]
 

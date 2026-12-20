@@ -168,13 +168,19 @@ def collections(api: OpenAPI, version: int) -> dict[str, Collection]:
                 resource["variant"] = {
                     "discriminator": "implementation",
                     "fields": "fields",
+                    "name": "name",
+                    "value": "value",
                     "group": "specifications",
+                    "member": "name",
+                    "omit": ["presets"],
                 }
                 fields["specifications"] = specification_fields(api, model)
             elif policy.kind == "provider":
                 resource["variant"] = {
                     "discriminator": "implementation",
                     "fields": "fields",
+                    "name": "name",
+                    "value": "value",
                     "secrets": "secretFiles",
                 }
                 provider_fields(api, model, fields)
