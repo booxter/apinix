@@ -17,7 +17,7 @@ let
     else if field.type == "any" then
       lib.types.anything
     else if field.type == "object" && field ? properties then
-      lib.types.submodule { options = lib.mapAttrs option field.properties; }
+      objectType field.properties
     else if
       field.type == "object" && (field.additionalProperties == true || field.additionalProperties == { })
     then
@@ -52,32 +52,32 @@ let
       default = null;
       description = field.description or "Manage the ``${name}`` setting.";
     };
+  objectType =
+    properties:
+    lib.types.submodule (
+      { config, ... }:
+      let
+        # Keep the selector's own type independent of its value. An existing
+        # entry or plugin may have no template at evaluation time.
+        selected = config.implementation or null;
+        template = if selected == null then null else implementations.${selected} or null;
+        dependent = import ./implementation-options.nix { inherit lib; } template;
+      in
+      {
+        options = lib.mapAttrs option (
+          properties
+          // lib.optionalAttrs (properties ? implementation && properties ? fields) {
+            fields = if template == null then properties.fields else dependent.fields;
+          }
+          // lib.optionalAttrs (properties ? implementation && properties ? secretFiles) {
+            secretFiles = if template == null then properties.secretFiles else dependent.secretFiles;
+          }
+        );
+      }
+    );
 in
 lib.mkOption {
-  type = lib.types.submodule (
-    { config, ... }:
-    let
-      overrides =
-        if config.implementation == null then
-          { }
-        else if builtins.hasAttr config.implementation implementations then
-          import ./implementation-options.nix { inherit lib; } implementations.${config.implementation}
-        else
-          # Installed plugins can supply additional templates at runtime.
-          { };
-    in
-    {
-      # Only dependent fields may read config.implementation. The selector
-      # itself must have a fixed type to avoid recursive module evaluation.
-      options = lib.mapAttrs option (
-        schema.properties
-        // lib.optionalAttrs (implementations != { }) {
-          fields = overrides.fields or schema.properties.fields;
-          secretFiles = overrides.secretFiles or schema.properties.secretFiles;
-        }
-      );
-    }
-  );
+  type = objectType schema.properties;
   default = { };
   # Only null means unmanaged. Empty strings, zero and false are explicit.
   apply = declared;

@@ -39,6 +39,32 @@ let
       };
     }
   );
+  evaluateRules = evaluateOption (
+    import ../options.nix
+      {
+        inherit lib;
+        implementations.Range.min = "integer";
+      }
+      {
+        properties.rules = {
+          type = "object";
+          additionalProperties = {
+            type = "object";
+            properties = {
+              implementation.type = "string";
+              fields = {
+                type = "object";
+                additionalProperties = true;
+              };
+            };
+          };
+        };
+      }
+  );
+  range.rules.first = {
+    implementation = "Range";
+    fields.min = 0;
+  };
   provider = {
     implementation = "Webhook";
     fields.url = "https://example.org";
@@ -120,6 +146,19 @@ assert rejects evaluateProvider {
   local = {
     implementation = "Client";
     fields.port = "80";
+  };
+};
+assert evaluateRules range == range;
+assert rejects evaluateRules {
+  rules.first = {
+    implementation = "Range";
+    fields.min = "low";
+  };
+};
+assert rejects evaluateRules {
+  rules.first = {
+    implementation = "Range";
+    secretFiles.min = "/run/min";
   };
 };
 assert nested { items = [ { allowed = false; } ]; } == { items = [ { allowed = false; } ]; };
