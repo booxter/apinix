@@ -19,19 +19,24 @@ let
   apiPath = api: "${apiDirectory api}/index.md";
   apiTitle =
     api: title api.name + lib.optionalString (api.version != null) " v${toString api.version}";
+  guideLink = api: "[Guide](/${servicePath api.name})";
+  optionsLink = api: "[NixOS options](/${optionPath api})";
+  upstreamLink = api: "[Upstream API](/${apiPath api})";
+
   apiPage = api: ''
     ---
     template: api.html
     title: ${apiTitle api} API
     ---
 
-    **${apiTitle api}**
+    **${apiTitle api}** · ${guideLink api} · ${optionsLink api} · **Upstream API**
   '';
 
   servicePage =
     name: apis:
     let
-      inherit (builtins.head apis) family;
+      first = builtins.head apis;
+      inherit (first) family;
       row =
         api:
         let
@@ -44,7 +49,7 @@ let
             else
               "Untested";
         in
-        "| [${version} options](../${optionPath api}) | ${status} |";
+        "| ${version} | ${status} | ${optionsLink api} · ${upstreamLink api} |";
     in
     ''
       # ${title name}
@@ -60,15 +65,15 @@ let
 
       [More ${title family} examples](../guides/${family}.md)
 
-      ## NixOS options
+      ## Reference
 
       ${
-        if (builtins.head apis).version == null then
-          "[All options](../${optionPath (builtins.head apis)})"
+        if first.version == null then
+          "${optionsLink first} · ${upstreamLink first}"
         else
           ''
-            | API | Status |
-            | --- | --- |
+            | API | Status | Reference |
+            | --- | --- | --- |
             ${lib.concatMapStringsSep "\n" row apis}
           ''
       }
@@ -81,7 +86,7 @@ let
     }
     // lib.mergeAttrsList (
       map (api: {
-        "${optionPath api}" = render api;
+        "${optionPath api}" = render api "${guideLink api} · **NixOS options** · ${upstreamLink api}";
         "${apiPath api}" = apiPage api;
       }) apis
     );

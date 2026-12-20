@@ -1,4 +1,4 @@
-lib: api:
+lib: api: navigation:
 let
   inherit (api) name version options;
   prefix = "apinix.${name}";
@@ -157,6 +157,8 @@ assert lib.assertMsg (
 ''
   # ${title}${lib.optionalString (version != null) " · API v${toString version}"}
 
+  ${navigation}
+
   ${if api.tested then "Covered by NixOS tests" else "Untested"}${
     lib.optionalString (version != null && version == api.defaultVersion) " · Default API"
   }
@@ -169,8 +171,6 @@ assert lib.assertMsg (
 
   A default of `null` leaves the current value alone. Replace `<name>` with
   your entry's key. A `*` stands for one item in a list.
-
-  [View the ${title} example](../../services/${name}.md)
 
   ## Settings
 
