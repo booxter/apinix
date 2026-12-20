@@ -6,6 +6,9 @@
       "path": "/api/v1/applications",
       "pattern": ".+",
       "provider": true,
+      "references": {
+        "tagNames": "tag"
+      },
       "settings": {
         "additionalProperties": false,
         "properties": {
@@ -31,6 +34,14 @@
             ],
             "type": "string"
           },
+          "tagNames": {
+            "items": {
+              "minLength": 1,
+              "type": "string"
+            },
+            "type": "array",
+            "uniqueItems": true
+          },
           "tags": {
             "items": {
               "format": "int32",
@@ -53,6 +64,9 @@
       "path": "/api/v1/downloadclient",
       "pattern": ".+",
       "provider": true,
+      "references": {
+        "tagNames": "tag"
+      },
       "settings": {
         "additionalProperties": false,
         "properties": {
@@ -100,6 +114,14 @@
             },
             "type": "object"
           },
+          "tagNames": {
+            "items": {
+              "minLength": 1,
+              "type": "string"
+            },
+            "type": "array",
+            "uniqueItems": true
+          },
           "tags": {
             "items": {
               "format": "int32",
@@ -122,6 +144,10 @@
       "path": "/api/v1/indexer",
       "pattern": ".+",
       "provider": true,
+      "references": {
+        "downloadClient": "downloadclient",
+        "tagNames": "tag"
+      },
       "settings": {
         "additionalProperties": false,
         "properties": {
@@ -130,6 +156,10 @@
             "maximum": 2147483647,
             "minimum": -2147483648,
             "type": "integer"
+          },
+          "downloadClient": {
+            "minLength": 1,
+            "type": "string"
           },
           "downloadClientId": {
             "format": "int32",
@@ -166,6 +196,14 @@
             },
             "type": "object"
           },
+          "tagNames": {
+            "items": {
+              "minLength": 1,
+              "type": "string"
+            },
+            "type": "array",
+            "uniqueItems": true
+          },
           "tags": {
             "items": {
               "format": "int32",
@@ -188,6 +226,9 @@
       "path": "/api/v1/notification",
       "pattern": ".+",
       "provider": true,
+      "references": {
+        "tagNames": "tag"
+      },
       "settings": {
         "additionalProperties": false,
         "properties": {
@@ -225,6 +266,14 @@
               "type": "string"
             },
             "type": "object"
+          },
+          "tagNames": {
+            "items": {
+              "minLength": 1,
+              "type": "string"
+            },
+            "type": "array",
+            "uniqueItems": true
           },
           "tags": {
             "items": {

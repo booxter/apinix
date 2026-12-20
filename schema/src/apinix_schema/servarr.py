@@ -116,7 +116,15 @@ def collections(api: OpenAPI, version: int) -> dict[str, Collection]:
                     fields["scores"] = scores(api, model)
 
         for key in list(fields):
-            if key.endswith("ProfileId"):
+            if key in {"tags", "defaultTags"}:
+                alias = key.removesuffix("s") + "Names"
+                fields[alias] = {
+                    "type": "array",
+                    "items": {"type": "string", "minLength": 1},
+                    "uniqueItems": True,
+                }
+                resources[name].setdefault("references", {})[alias] = "tag"
+            elif key.endswith("ProfileId") or key == "downloadClientId":
                 target = key.removesuffix("Id").removeprefix("default").lower()
                 if target in COLLECTIONS:
                     alias = key.removesuffix("Id")

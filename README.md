@@ -108,6 +108,10 @@ apinix.radarr.resources.notification.local = {
 };
 ```
 
+Use `tagNames` in place of numeric `tags`, or `defaultTagNames` for Lidarr root
+folders. Indexers can select a download client by `downloadClient`. Referenced
+entries must already exist or be declared in the same configuration.
+
 Only put public values in `fields`. They enter the Nix store. Supply private
 values through absolute runtime paths in `secretFiles`. The systemd unit
 loads those files as credentials. Preview needs permission to read them

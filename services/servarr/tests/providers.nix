@@ -28,6 +28,8 @@ let
     };
     indexer = {
       implementation = "Newznab";
+      tagNames = [ "retained" ];
+      downloadClient = "Apinix";
       fields.baseUrl = url;
       secretFiles.apiKey = credential;
     }

@@ -38,6 +38,20 @@ def snapshot(client: httpx.Client, collection: Collection) -> dict[str, Settings
 type Catalog = dict[str, dict[str, Settings]]
 
 
+def id_field(field: str) -> str:
+    if field.endswith("Names"):
+        return field.removesuffix("Names") + "s"
+    return field + "Id"
+
+
+def lookup(catalog: Catalog, target: str, name: str) -> int:
+    row = catalog[target].get(name)
+    identifier = row.get("id") if row else None
+    if type(identifier) is not int:
+        raise ValueError(f"Unknown {target}: {name}")
+    return identifier
+
+
 def resolve_references(
     collection: Collection, desired: Settings, catalog: Catalog
 ) -> Settings:
@@ -45,13 +59,15 @@ def resolve_references(
     for field, target in collection.references.items():
         if field not in result:
             continue
-        if field + "Id" in result:
-            raise ValueError(f"Specify only one of {field} and {field}Id")
-        name = str(result.pop(field))
-        row = catalog[target].get(name)
-        if row is None or type(row.get("id")) is not int:
-            raise ValueError(f"Unknown {target}: {name}")
-        result[field + "Id"] = row["id"]
+        wire = id_field(field)
+        if wire in result:
+            raise ValueError(f"Specify only one of {field} and {wire}")
+        value = result.pop(field)
+        if isinstance(value, list):
+            result[wire] = [lookup(catalog, target, key) for key in value]
+        else:
+            result[wire] = lookup(catalog, target, str(value))
+
     if "scores" in result:
         scores = mapping(result.pop("scores"), "scores")
         result["formatItems"] = apply_scores(result, scores, catalog["customformat"])
@@ -152,7 +168,7 @@ def plan_collection(
         # A name replaces the numeric ID in the template or existing row.
         body = base.copy()
         for field in collection.references.keys() & fields.keys():
-            body.pop(field + "Id", None)
+            body.pop(id_field(field), None)
         body.update(fields)
 
         if row is None:
