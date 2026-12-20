@@ -16,7 +16,9 @@ function route(file, method, url) {
     .map(statement => statement.expression)
     .filter(call => ts.isCallExpression(call) &&
       call.expression.name?.text === method && call.arguments[0]?.text === url);
-  if (matches.length !== 1) throw new Error(`Expected one ${method} ${file} ${url}`);
+  if (matches.length !== 1) {
+    throw new Error(`Expected one ${method} ${file} ${url}`);
+  }
   return matches[0];
 }
 
