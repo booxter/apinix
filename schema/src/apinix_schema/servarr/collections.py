@@ -4,7 +4,7 @@ from typing import Literal, NotRequired, TypedDict
 from openapi_pydantic.v3.v3_0 import OpenAPI
 
 from ..openapi import request_model, writable_fields
-from .discovery import Section, collection_route
+from .discovery import Section, collection_route, writable_collections
 from .formats import format_specifications, scores
 from .profiles import profile_fields
 from .providers import provider_fields
@@ -35,6 +35,35 @@ class Policy:
     kind: Literal["provider", "profile", "customformat"] | None = None
     after: tuple[str, ...] = ()
     exclude: tuple[str, ...] = ()
+
+
+# Library contents and operational actions are outside configuration management.
+LIBRARY = {
+    "album",
+    "artist",
+    "trackfile",
+    "movie",
+    "moviefile",
+    "collection",
+    "series",
+    "episode",
+    "episodefile",
+}
+ACTIONS = {"command", "manualimport", "release", "search"}
+# Sonarr v3 accepts writes but always returns a fixed deprecated profile.
+DEPRECATED = {"languageprofile"}
+PENDING = {
+    "metadata",
+    "indexerproxy",
+    "appprofile",
+    "customfilter",
+    "autotagging",
+    "releaseprofile",
+    "remotepathmapping",
+    "exclusions",
+    "importlistexclusion",
+    "delayprofile",
+}
 
 
 COLLECTIONS = {
@@ -84,6 +113,13 @@ def add_references(resource: Collection, fields: dict[str, dict[str, object]]) -
 
 
 def collections(api: OpenAPI, version: int) -> dict[str, Collection]:
+    candidates = writable_collections(api, version)
+    unknown = candidates - COLLECTIONS.keys() - LIBRARY - ACTIONS - DEPRECATED - PENDING
+    if unknown:
+        raise ValueError(
+            f"Unclassified API v{version} collections: {', '.join(sorted(unknown))}"
+        )
+
     resources = {}
     for name, policy in COLLECTIONS.items():
         path = f"/api/v{version}/{name}"

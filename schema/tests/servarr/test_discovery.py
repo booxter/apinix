@@ -265,3 +265,11 @@ def test_collection_candidates_include_creates_and_updates() -> None:
         "create",
         "update",
     }
+
+
+def test_unknown_writable_collection_requires_a_decision() -> None:
+    paths = collection_routes("newfeature", {}) | collection_routes("movie", {})
+    with pytest.raises(
+        ValueError, match="Unclassified API v1 collections: newfeature$"
+    ):
+        collections(OpenAPI.model_validate(document(paths)), 1)
