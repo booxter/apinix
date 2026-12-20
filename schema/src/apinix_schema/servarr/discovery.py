@@ -20,6 +20,25 @@ class CollectionRoute:
     update: bool
 
 
+def writable_collections(api: OpenAPI, version: int) -> set[str]:
+    """Servarr lists collections at the API root and updates individual IDs."""
+    prefix = f"/api/v{version}/"
+    names = set()
+    for path, route in api.paths.items():
+        name = path.removeprefix(prefix)
+        if not name or "/" in name or not route.get:
+            continue
+        item = api.paths.get(path + "/{id}")
+        if (
+            route.post
+            or route.put
+            or route.patch
+            or (item and (item.put or item.patch))
+        ):
+            names.add(name)
+    return names
+
+
 def collection_route(api: OpenAPI, path: str) -> CollectionRoute | None:
     route = api.paths.get(path)
     if not route:

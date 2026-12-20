@@ -6,7 +6,11 @@ from openapi_pydantic.v3.v3_0 import OpenAPI
 
 from apinix_schema.cli import main
 from apinix_schema.servarr.collections import collections
-from apinix_schema.servarr.discovery import discover, specifications
+from apinix_schema.servarr.discovery import (
+    discover,
+    specifications,
+    writable_collections,
+)
 
 
 def routes(path: str, model: str = "Settings") -> dict[str, object]:
@@ -250,3 +254,14 @@ def test_format_choices_and_scores() -> None:
     assert set(rules["properties"]) == {"implementation", "negate", "fields"}
     assert profiles["scores"]["additionalProperties"]["type"] == "integer"
     assert resources["qualityprofile"]["requires"] == {"scores": "customformat"}
+
+
+def test_collection_candidates_include_creates_and_updates() -> None:
+    paths = collection_routes("create", {}) | routes("/api/v1/update")
+    paths.update(routes("/api/v1/config/ui"))
+    paths.update(routes("/api/v2/other"))
+    paths["/api/v1/status"] = {"get": {"responses": {}}}
+    assert writable_collections(OpenAPI.model_validate(document(paths)), 1) == {
+        "create",
+        "update",
+    }
