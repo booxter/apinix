@@ -286,8 +286,8 @@ def test_indexer_references(wire: str, alias: str, many: bool) -> None:
     field = (
         {"type": "array", "items": {"type": "integer"}} if many else {"type": "integer"}
     )
-    paths = collection_routes("appprofile", {wire: field})
-    resource = collections(OpenAPI.model_validate(document(paths)), 1)["appprofile"]
+    paths = collection_routes("releaseprofile", {wire: field})
+    resource = collections(OpenAPI.model_validate(document(paths)), 1)["releaseprofile"]
     assert resource["references"][alias] == {
         "field": wire,
         "resource": "indexer",

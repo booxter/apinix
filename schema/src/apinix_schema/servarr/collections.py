@@ -53,7 +53,6 @@ LIBRARY = {
 ACTIONS = {"command", "manualimport", "release", "search"}
 # Sonarr v3 accepts writes but always returns a fixed deprecated profile.
 DEPRECATED = {"languageprofile"}
-PENDING: set[str] = set()
 
 
 COLLECTIONS = {
@@ -118,13 +117,6 @@ def add_references(resource: Collection, fields: dict[str, dict[str, object]]) -
 
 
 def collections(api: OpenAPI, version: int) -> dict[str, Collection]:
-    candidates = writable_collections(api, version)
-    unknown = candidates - COLLECTIONS.keys() - LIBRARY - ACTIONS - DEPRECATED - PENDING
-    if unknown:
-        raise ValueError(
-            f"Unclassified API v{version} collections: {', '.join(sorted(unknown))}"
-        )
-
     resources = {}
     for name, policy in COLLECTIONS.items():
         path = f"/api/v{version}/{name}"
@@ -191,4 +183,11 @@ def collections(api: OpenAPI, version: int) -> dict[str, Collection]:
         add_references(resource, fields)
         resources[name] = resource
 
+    # Compare the emitted inventory with upstream, including update-only routes.
+    candidates = writable_collections(api, version)
+    unknown = candidates - resources.keys() - LIBRARY - ACTIONS - DEPRECATED
+    if unknown:
+        raise ValueError(
+            f"Unclassified API v{version} collections: {', '.join(sorted(unknown))}"
+        )
     return resources
