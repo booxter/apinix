@@ -58,3 +58,9 @@ def test_static_choices_and_array_shapes() -> None:
     assert result["genres"]["items"] == {"type": "string"}
     assert result["ids"]["items"] == {"type": "integer"}
     assert result["server"] == {"type": "any"}
+
+
+def test_condition_without_fields() -> None:
+    assert implementations([{"implementation": "Monitored", "fields": []}]) == {
+        "Monitored": {}
+    }

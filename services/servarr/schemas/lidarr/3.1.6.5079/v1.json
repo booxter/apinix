@@ -3,6 +3,52 @@
     "autotagging": {
       "create": true,
       "identity": "name",
+      "implementations": {
+        "GenreSpecification": {
+          "value": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          }
+        },
+        "MetadataProfileSpecification": {
+          "value": {
+            "type": "integer"
+          }
+        },
+        "MonitoredSpecification": {},
+        "QualityProfileSpecification": {
+          "value": {
+            "type": "integer"
+          }
+        },
+        "RootFolderSpecification": {
+          "value": {
+            "type": "string"
+          }
+        },
+        "StatusSpecification": {
+          "status": {
+            "enum": [
+              -1,
+              0,
+              1
+            ],
+            "enumNames": [
+              "Deleted",
+              "Continuing",
+              "Ended"
+            ],
+            "type": "integer"
+          }
+        },
+        "TagSpecification": {
+          "value": {
+            "type": "integer"
+          }
+        }
+      },
       "kind": "specifications",
       "path": "/api/v1/autotagging",
       "pattern": ".+",
@@ -95,6 +141,53 @@
     "customformat": {
       "create": true,
       "identity": "name",
+      "implementations": {
+        "IndexerFlagSpecification": {
+          "value": {
+            "enum": [
+              1,
+              2,
+              4,
+              8,
+              16,
+              32,
+              64
+            ],
+            "enumNames": [
+              "Freeleech",
+              "Halfleech",
+              "DoubleUpload",
+              "Internal",
+              "Scene",
+              "Freeleech75",
+              "Freeleech25"
+            ],
+            "type": "integer"
+          }
+        },
+        "ReleaseGroupSpecification": {
+          "value": {
+            "description": "Custom Format RegEx is Case Insensitive",
+            "type": "string"
+          }
+        },
+        "ReleaseTitleSpecification": {
+          "value": {
+            "description": "Custom Format RegEx is Case Insensitive",
+            "type": "string"
+          }
+        },
+        "SizeSpecification": {
+          "max": {
+            "description": "Release must be less than or equal to this size",
+            "type": "number"
+          },
+          "min": {
+            "description": "Release must be greater than this size",
+            "type": "number"
+          }
+        }
+      },
       "kind": "specifications",
       "path": "/api/v1/customformat",
       "pattern": ".+",

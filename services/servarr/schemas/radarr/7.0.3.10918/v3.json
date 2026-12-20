@@ -3,6 +3,210 @@
     "autotagging": {
       "create": true,
       "identity": "name",
+      "implementations": {
+        "GenreSpecification": {
+          "value": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          }
+        },
+        "KeywordSpecification": {
+          "value": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          }
+        },
+        "MonitoredSpecification": {},
+        "OriginalLanguageSpecification": {
+          "value": {
+            "enum": [
+              0,
+              51,
+              50,
+              31,
+              34,
+              41,
+              29,
+              38,
+              10,
+              39,
+              25,
+              6,
+              7,
+              1,
+              42,
+              16,
+              19,
+              2,
+              57,
+              4,
+              20,
+              23,
+              26,
+              22,
+              9,
+              44,
+              58,
+              5,
+              8,
+              49,
+              21,
+              36,
+              24,
+              46,
+              48,
+              52,
+              56,
+              15,
+              33,
+              12,
+              18,
+              30,
+              27,
+              55,
+              11,
+              40,
+              35,
+              47,
+              3,
+              37,
+              14,
+              53,
+              43,
+              45,
+              28,
+              17,
+              32,
+              54,
+              13
+            ],
+            "enumNames": [
+              "Unknown",
+              "Afrikaans",
+              "Albanian",
+              "Arabic",
+              "Bengali",
+              "Bosnian",
+              "Bulgarian",
+              "Catalan",
+              "Chinese",
+              "Croatian",
+              "Czech",
+              "Danish",
+              "Dutch",
+              "English",
+              "Estonian",
+              "Finnish",
+              "Flemish",
+              "French",
+              "Georgian",
+              "German",
+              "Greek",
+              "Hebrew",
+              "Hindi",
+              "Hungarian",
+              "Icelandic",
+              "Indonesian",
+              "Irish",
+              "Italian",
+              "Japanese",
+              "Kannada",
+              "Korean",
+              "Latvian",
+              "Lithuanian",
+              "Macedonian",
+              "Malayalam",
+              "Marathi",
+              "Mongolian",
+              "Norwegian",
+              "Persian",
+              "Polish",
+              "Portuguese",
+              "Portuguese (Brazil)",
+              "Romanian",
+              "Romansh",
+              "Russian",
+              "Serbian",
+              "Slovak",
+              "Slovenian",
+              "Spanish",
+              "Spanish (Latino)",
+              "Swedish",
+              "Tagalog",
+              "Tamil",
+              "Telugu",
+              "Thai",
+              "Turkish",
+              "Ukrainian",
+              "Urdu",
+              "Vietnamese"
+            ],
+            "type": "integer"
+          }
+        },
+        "QualityProfileSpecification": {
+          "value": {
+            "type": "integer"
+          }
+        },
+        "RootFolderSpecification": {
+          "value": {
+            "type": "string"
+          }
+        },
+        "RuntimeSpecification": {
+          "max": {
+            "type": "integer"
+          },
+          "min": {
+            "type": "integer"
+          }
+        },
+        "StatusSpecification": {
+          "status": {
+            "enum": [
+              -1,
+              0,
+              1,
+              2,
+              3
+            ],
+            "enumNames": [
+              "Deleted",
+              "TBA",
+              "Announced",
+              "InCinemas",
+              "Released"
+            ],
+            "type": "integer"
+          }
+        },
+        "StudioSpecification": {
+          "value": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          }
+        },
+        "TagSpecification": {
+          "value": {
+            "type": "integer"
+          }
+        },
+        "YearSpecification": {
+          "max": {
+            "type": "integer"
+          },
+          "min": {
+            "type": "integer"
+          }
+        }
+      },
       "kind": "specifications",
       "path": "/api/v3/autotagging",
       "pattern": ".+",
@@ -95,6 +299,283 @@
     "customformat": {
       "create": true,
       "identity": "name",
+      "implementations": {
+        "EditionSpecification": {
+          "value": {
+            "description": "Custom Format RegEx is Case Insensitive",
+            "type": "string"
+          }
+        },
+        "IndexerFlagSpecification": {
+          "value": {
+            "enum": [
+              1,
+              2,
+              4,
+              8,
+              16,
+              32,
+              128,
+              256,
+              512,
+              2048
+            ],
+            "enumNames": [
+              "G Freeleech",
+              "G Halfleech",
+              "G DoubleUpload",
+              "PTP Golden",
+              "PTP Approved",
+              "G Internal",
+              "G Scene",
+              "G Freeleech75",
+              "G Freeleech25",
+              "Nuked"
+            ],
+            "type": "integer"
+          }
+        },
+        "LanguageSpecification": {
+          "exceptLanguage": {
+            "description": "Matches if any language other than the selected language is present",
+            "type": "boolean"
+          },
+          "value": {
+            "enum": [
+              -1,
+              -2,
+              0,
+              51,
+              50,
+              31,
+              34,
+              41,
+              29,
+              38,
+              10,
+              39,
+              25,
+              6,
+              7,
+              1,
+              42,
+              16,
+              19,
+              2,
+              57,
+              4,
+              20,
+              23,
+              26,
+              22,
+              9,
+              44,
+              58,
+              5,
+              8,
+              49,
+              21,
+              36,
+              24,
+              46,
+              48,
+              52,
+              56,
+              15,
+              33,
+              12,
+              18,
+              30,
+              27,
+              55,
+              11,
+              40,
+              35,
+              47,
+              3,
+              37,
+              14,
+              53,
+              43,
+              45,
+              28,
+              17,
+              32,
+              54,
+              13
+            ],
+            "enumNames": [
+              "Any",
+              "Original",
+              "Unknown",
+              "Afrikaans",
+              "Albanian",
+              "Arabic",
+              "Bengali",
+              "Bosnian",
+              "Bulgarian",
+              "Catalan",
+              "Chinese",
+              "Croatian",
+              "Czech",
+              "Danish",
+              "Dutch",
+              "English",
+              "Estonian",
+              "Finnish",
+              "Flemish",
+              "French",
+              "Georgian",
+              "German",
+              "Greek",
+              "Hebrew",
+              "Hindi",
+              "Hungarian",
+              "Icelandic",
+              "Indonesian",
+              "Irish",
+              "Italian",
+              "Japanese",
+              "Kannada",
+              "Korean",
+              "Latvian",
+              "Lithuanian",
+              "Macedonian",
+              "Malayalam",
+              "Marathi",
+              "Mongolian",
+              "Norwegian",
+              "Persian",
+              "Polish",
+              "Portuguese",
+              "Portuguese (Brazil)",
+              "Romanian",
+              "Romansh",
+              "Russian",
+              "Serbian",
+              "Slovak",
+              "Slovenian",
+              "Spanish",
+              "Spanish (Latino)",
+              "Swedish",
+              "Tagalog",
+              "Tamil",
+              "Telugu",
+              "Thai",
+              "Turkish",
+              "Ukrainian",
+              "Urdu",
+              "Vietnamese"
+            ],
+            "type": "integer"
+          }
+        },
+        "QualityModifierSpecification": {
+          "value": {
+            "enum": [
+              0,
+              1,
+              2,
+              3,
+              4,
+              5
+            ],
+            "enumNames": [
+              "NONE",
+              "REGIONAL",
+              "SCREENER",
+              "RAWHD",
+              "BRDISK",
+              "REMUX"
+            ],
+            "type": "integer"
+          }
+        },
+        "ReleaseGroupSpecification": {
+          "value": {
+            "description": "Custom Format RegEx is Case Insensitive",
+            "type": "string"
+          }
+        },
+        "ReleaseTitleSpecification": {
+          "value": {
+            "description": "Custom Format RegEx is Case Insensitive",
+            "type": "string"
+          }
+        },
+        "ResolutionSpecification": {
+          "value": {
+            "enum": [
+              0,
+              360,
+              480,
+              540,
+              576,
+              720,
+              1080,
+              2160
+            ],
+            "enumNames": [
+              "Unknown",
+              "R360p",
+              "R480p",
+              "R540p",
+              "R576p",
+              "R720p",
+              "R1080p",
+              "R2160p"
+            ],
+            "type": "integer"
+          }
+        },
+        "SizeSpecification": {
+          "max": {
+            "description": "Release must be less than or equal to this size",
+            "type": "number"
+          },
+          "min": {
+            "description": "Release must be greater than this size",
+            "type": "number"
+          }
+        },
+        "SourceSpecification": {
+          "value": {
+            "enum": [
+              0,
+              1,
+              2,
+              3,
+              4,
+              5,
+              6,
+              7,
+              8,
+              9
+            ],
+            "enumNames": [
+              "UNKNOWN",
+              "CAM",
+              "TELESYNC",
+              "TELECINE",
+              "WORKPRINT",
+              "DVD",
+              "TV",
+              "WEBDL",
+              "WEBRIP",
+              "BLURAY"
+            ],
+            "type": "integer"
+          }
+        },
+        "YearSpecification": {
+          "max": {
+            "type": "integer"
+          },
+          "min": {
+            "type": "integer"
+          }
+        }
+      },
       "kind": "specifications",
       "path": "/api/v3/customformat",
       "pattern": ".+",

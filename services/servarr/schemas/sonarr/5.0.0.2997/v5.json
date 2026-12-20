@@ -3,6 +3,205 @@
     "autotagging": {
       "create": true,
       "identity": "name",
+      "implementations": {
+        "GenreSpecification": {
+          "value": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          }
+        },
+        "MonitoredSpecification": {},
+        "NetworkSpecification": {
+          "value": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          }
+        },
+        "OriginalCountrySpecification": {
+          "value": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          }
+        },
+        "OriginalLanguageSpecification": {
+          "value": {
+            "enum": [
+              0,
+              26,
+              47,
+              41,
+              28,
+              38,
+              10,
+              39,
+              25,
+              6,
+              7,
+              1,
+              42,
+              16,
+              19,
+              2,
+              52,
+              4,
+              20,
+              23,
+              27,
+              22,
+              9,
+              44,
+              53,
+              5,
+              8,
+              21,
+              36,
+              24,
+              45,
+              49,
+              29,
+              15,
+              37,
+              12,
+              18,
+              33,
+              35,
+              51,
+              11,
+              40,
+              31,
+              46,
+              3,
+              34,
+              14,
+              43,
+              32,
+              17,
+              30,
+              50,
+              48,
+              13
+            ],
+            "enumNames": [
+              "Unknown",
+              "Arabic",
+              "Azerbaijani",
+              "Bosnian",
+              "Bulgarian",
+              "Catalan",
+              "Chinese",
+              "Croatian",
+              "Czech",
+              "Danish",
+              "Dutch",
+              "English",
+              "Estonian",
+              "Finnish",
+              "Flemish",
+              "French",
+              "Georgian",
+              "German",
+              "Greek",
+              "Hebrew",
+              "Hindi",
+              "Hungarian",
+              "Icelandic",
+              "Indonesian",
+              "Irish",
+              "Italian",
+              "Japanese",
+              "Korean",
+              "Latvian",
+              "Lithuanian",
+              "Macedonian",
+              "Malay",
+              "Malayalam",
+              "Norwegian",
+              "Persian",
+              "Polish",
+              "Portuguese",
+              "Portuguese (Brazil)",
+              "Romanian",
+              "Romansh",
+              "Russian",
+              "Serbian",
+              "Slovak",
+              "Slovenian",
+              "Spanish",
+              "Spanish (Latino)",
+              "Swedish",
+              "Tamil",
+              "Thai",
+              "Turkish",
+              "Ukrainian",
+              "Urdu",
+              "Uzbek",
+              "Vietnamese"
+            ],
+            "type": "integer"
+          }
+        },
+        "QualityProfileSpecification": {
+          "value": {
+            "type": "integer"
+          }
+        },
+        "RootFolderSpecification": {
+          "value": {
+            "type": "string"
+          }
+        },
+        "SeriesTypeSpecification": {
+          "value": {
+            "enum": [
+              0,
+              1,
+              2
+            ],
+            "enumNames": [
+              "Standard",
+              "Daily",
+              "Anime"
+            ],
+            "type": "integer"
+          }
+        },
+        "StatusSpecification": {
+          "status": {
+            "enum": [
+              -1,
+              0,
+              1,
+              2
+            ],
+            "enumNames": [
+              "Deleted",
+              "Continuing",
+              "Ended",
+              "Upcoming"
+            ],
+            "type": "integer"
+          }
+        },
+        "TagSpecification": {
+          "value": {
+            "type": "integer"
+          }
+        },
+        "YearSpecification": {
+          "max": {
+            "type": "integer"
+          },
+          "min": {
+            "type": "integer"
+          }
+        }
+      },
       "kind": "specifications",
       "path": "/api/v5/autotagging",
       "pattern": ".+",
@@ -1097,6 +1296,249 @@
     "customformat": {
       "create": true,
       "identity": "name",
+      "implementations": {
+        "IndexerFlagSpecification": {
+          "value": {
+            "enum": [
+              1,
+              2,
+              4,
+              8,
+              16,
+              32,
+              64,
+              128,
+              256
+            ],
+            "enumNames": [
+              "Freeleech",
+              "Halfleech",
+              "DoubleUpload",
+              "Internal",
+              "Scene",
+              "Freeleech75",
+              "Freeleech25",
+              "Nuked",
+              "Subtitles"
+            ],
+            "type": "integer"
+          }
+        },
+        "LanguageSpecification": {
+          "exceptLanguage": {
+            "description": "Matches if any language other than the selected language is present",
+            "type": "boolean"
+          },
+          "value": {
+            "enum": [
+              -2,
+              0,
+              26,
+              47,
+              41,
+              28,
+              38,
+              10,
+              39,
+              25,
+              6,
+              7,
+              1,
+              42,
+              16,
+              19,
+              2,
+              52,
+              4,
+              20,
+              23,
+              27,
+              22,
+              9,
+              44,
+              53,
+              5,
+              8,
+              21,
+              36,
+              24,
+              45,
+              49,
+              29,
+              15,
+              37,
+              12,
+              18,
+              33,
+              35,
+              51,
+              11,
+              40,
+              31,
+              46,
+              3,
+              34,
+              14,
+              43,
+              32,
+              17,
+              30,
+              50,
+              48,
+              13
+            ],
+            "enumNames": [
+              "Original",
+              "Unknown",
+              "Arabic",
+              "Azerbaijani",
+              "Bosnian",
+              "Bulgarian",
+              "Catalan",
+              "Chinese",
+              "Croatian",
+              "Czech",
+              "Danish",
+              "Dutch",
+              "English",
+              "Estonian",
+              "Finnish",
+              "Flemish",
+              "French",
+              "Georgian",
+              "German",
+              "Greek",
+              "Hebrew",
+              "Hindi",
+              "Hungarian",
+              "Icelandic",
+              "Indonesian",
+              "Irish",
+              "Italian",
+              "Japanese",
+              "Korean",
+              "Latvian",
+              "Lithuanian",
+              "Macedonian",
+              "Malay",
+              "Malayalam",
+              "Norwegian",
+              "Persian",
+              "Polish",
+              "Portuguese",
+              "Portuguese (Brazil)",
+              "Romanian",
+              "Romansh",
+              "Russian",
+              "Serbian",
+              "Slovak",
+              "Slovenian",
+              "Spanish",
+              "Spanish (Latino)",
+              "Swedish",
+              "Tamil",
+              "Thai",
+              "Turkish",
+              "Ukrainian",
+              "Urdu",
+              "Uzbek",
+              "Vietnamese"
+            ],
+            "type": "integer"
+          }
+        },
+        "ReleaseGroupSpecification": {
+          "value": {
+            "description": "Custom Format RegEx is Case Insensitive",
+            "type": "string"
+          }
+        },
+        "ReleaseTitleSpecification": {
+          "value": {
+            "description": "Custom Format RegEx is Case Insensitive",
+            "type": "string"
+          }
+        },
+        "ReleaseTypeSpecification": {
+          "value": {
+            "enum": [
+              0,
+              1,
+              2,
+              3,
+              4
+            ],
+            "enumNames": [
+              "Unknown",
+              "Single Episode",
+              "Multi-Episode",
+              "Season Pack",
+              "Multi-Season Pack"
+            ],
+            "type": "integer"
+          }
+        },
+        "ResolutionSpecification": {
+          "value": {
+            "enum": [
+              0,
+              360,
+              480,
+              540,
+              576,
+              720,
+              1080,
+              2160
+            ],
+            "enumNames": [
+              "Unknown",
+              "R360p",
+              "R480p",
+              "R540p",
+              "R576p",
+              "R720p",
+              "R1080p",
+              "R2160p"
+            ],
+            "type": "integer"
+          }
+        },
+        "SizeSpecification": {
+          "max": {
+            "description": "Release must be less than or equal to this size",
+            "type": "number"
+          },
+          "min": {
+            "description": "Release must be greater than this size",
+            "type": "number"
+          }
+        },
+        "SourceSpecification": {
+          "value": {
+            "enum": [
+              0,
+              1,
+              2,
+              3,
+              4,
+              5,
+              6,
+              7
+            ],
+            "enumNames": [
+              "Unknown",
+              "Television",
+              "TelevisionRaw",
+              "Web",
+              "WebRip",
+              "DVD",
+              "Bluray",
+              "BlurayRaw"
+            ],
+            "type": "integer"
+          }
+        }
+      },
       "kind": "specifications",
       "path": "/api/v5/customformat",
       "pattern": ".+",

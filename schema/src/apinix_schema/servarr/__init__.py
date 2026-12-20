@@ -13,7 +13,7 @@ def extract(
 ) -> dict[str, object]:
     resources = collections(api, version)
     for resource in resources.values():
-        if resource.get("kind") == "provider":
+        if resource.get("kind") in {"provider", "specifications"}:
             resource["implementations"] = implementations(get(resource["template"]))
 
     return {

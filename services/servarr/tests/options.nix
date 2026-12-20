@@ -31,7 +31,7 @@ let
     in
     evaluateSection section settings == settings;
 
-  checkProviders =
+  checkImplementations =
     resource: definition:
     let
       option = import ../../../lib/collection-option.nix { inherit lib; } resource definition;
@@ -44,19 +44,34 @@ let
         {
           inherit implementation;
           fields = lib.mapAttrs (_: sample) public;
+        }
+        // lib.optionalAttrs (definition.kind == "provider") {
           secretFiles = lib.mapAttrs (_: _: "/run/secret") private;
         };
-      entries = lib.mapAttrs entry definition.implementations;
+      templates = lib.mapAttrs entry definition.implementations;
+      entries =
+        if definition.kind == "specifications" then
+          {
+            sample.specifications = templates;
+          }
+        else
+          templates;
     in
-    entries != { } && evaluateOption option entries == entries;
+    templates != { } && evaluateOption option entries == entries;
 
   checkSchema =
     file:
     let
       model = builtins.fromJSON (builtins.readFile file);
-      providers = lib.filterAttrs (_: r: r.kind or null == "provider") model.resources;
+      templated = lib.filterAttrs (
+        _: r:
+        builtins.elem (r.kind or null) [
+          "provider"
+          "specifications"
+        ]
+      ) model.resources;
     in
-    lib.all lib.id (lib.mapAttrsToList checkProviders providers)
+    lib.all lib.id (lib.mapAttrsToList checkImplementations templated)
     && builtins.all checkSection (
       builtins.attrValues model.sections ++ builtins.attrValues model.resources
     );
