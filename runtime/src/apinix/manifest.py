@@ -25,6 +25,7 @@ class Collection:
     update: bool
     template: str | None
     references: dict[str, str]
+    provider: bool = False
 
 
 @dataclass(frozen=True)
@@ -97,6 +98,7 @@ def load_manifest(schema: Path, manifest: Path) -> Manifest:
                     if "template" in definition
                     else None,
                     {key: str(target) for key, target in references.items()},
+                    provider=definition.get("provider") is True,
                 )
             )
 

@@ -6,12 +6,18 @@ import httpx
 
 from .client import SettingsResource
 from .collections import plan_collections
+from .credentials import Credentials
 from .manifest import load_manifest
 from .reconcile import reconcile
 
 
 def run(
-    url: str, schema: Path, manifest: Path, key_file: Path, preview: bool
+    url: str,
+    schema: Path,
+    manifest: Path,
+    key_file: Path,
+    preview: bool,
+    state: Path | None,
 ) -> list[str]:
     endpoint = httpx.URL(url)
     if endpoint.scheme != "https" and endpoint.host not in {
@@ -38,7 +44,8 @@ def run(
         transport=httpx.HTTPTransport(retries=7),
         timeout=30,
     ) as client:
-        plans = plan_collections(client, declaration.collections)
+        credentials = Credentials(state, key.encode())
+        plans = plan_collections(client, declaration.collections, credentials)
         for section in declaration.sections:
             resource = SettingsResource(client, section.path)
             try:
@@ -50,6 +57,7 @@ def run(
         if not preview:
             for plan in plans:
                 plan.apply(client)
+            credentials.save()
 
     created: list[str] = []
     for plan in plans:
@@ -73,12 +81,18 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--schema", required=True, type=Path)
     parser.add_argument("--manifest", required=True, type=Path)
     parser.add_argument("--api-key-file", required=True, type=Path)
+    parser.add_argument("--state", type=Path)
     parser.add_argument("--preview", action="store_true")
     args = parser.parse_args(argv)
 
     try:
         report = run(
-            args.url, args.schema, args.manifest, args.api_key_file, args.preview
+            args.url,
+            args.schema,
+            args.manifest,
+            args.api_key_file,
+            args.preview,
+            args.state,
         )
     except (OSError, TypeError, ValueError, httpx.HTTPError) as error:
         print(f"apinix: {error}", file=sys.stderr)

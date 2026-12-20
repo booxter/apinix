@@ -30,6 +30,12 @@ let
     settings = nonempty cfg.settings;
     resources = nonempty cfg.resources;
   };
+  credentials = lib.unique (
+    lib.concatMap (
+      entries:
+      lib.concatMap (entry: builtins.attrValues (entry.secretFiles or { })) (builtins.attrValues entries)
+    ) (builtins.attrValues cfg.resources)
+  );
   command = [
     (lib.getExe runtime)
     "--url"
@@ -38,6 +44,8 @@ let
     "${schemaFile}"
     "--manifest"
     manifest
+    "--state"
+    "/var/lib/apinix-${name}/credentials.json"
     "--api-key-file"
   ];
   preview = command ++ [
@@ -101,7 +109,12 @@ in
       serviceConfig = {
         Type = "oneshot";
         DynamicUser = true;
-        LoadCredential = "api-key:${cfg.apiKeyFile}";
+        StateDirectory = "apinix-${name}";
+        StateDirectoryMode = "0700";
+        LoadCredential = [
+          "api-key:${cfg.apiKeyFile}"
+        ]
+        ++ map (path: "${builtins.hashString "sha256" path}:${path}") credentials;
         ExecStart = utils.escapeSystemdExecArgs command + " %d/api-key";
       };
     };

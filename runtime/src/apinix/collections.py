@@ -3,8 +3,10 @@ from graphlib import TopologicalSorter
 
 import httpx
 
+from .credentials import Credentials
 from .manifest import Collection, mapping
 from .profiles import profile_settings
+from .providers import provider_settings, select_template
 from .reconcile import Settings, differences
 
 
@@ -61,6 +63,7 @@ class Plan:
     collection: Collection
     changes: list[Change]
     catalog: Catalog
+    credentials: Credentials
 
     def apply(self, client: httpx.Client) -> None:
         if not self.changes:
@@ -82,7 +85,11 @@ class Plan:
             if key not in actual:
                 raise ValueError(f"{label}: missing after creation or update")
             expected = resolve_references(self.collection, desired, self.catalog)
-            if self.collection.template:
+            if self.collection.provider:
+                expected = provider_settings(
+                    label, actual[key], expected, self.credentials, verify=True
+                )
+            elif self.collection.template:
                 expected = profile_settings(actual[key], expected)
             remaining = differences(actual[key], expected)
             if remaining:
@@ -92,7 +99,10 @@ class Plan:
 
 
 def plan_collection(
-    client: httpx.Client, collection: Collection, catalog: Catalog
+    client: httpx.Client,
+    collection: Collection,
+    catalog: Catalog,
+    credentials: Credentials,
 ) -> Plan:
     current = catalog[collection.name]
     changes = []
@@ -108,14 +118,28 @@ def plan_collection(
             if template is None:
                 response = client.get(collection.template)
                 response.raise_for_status()
-                template = mapping(response.json(), label)
-            base = template | base
+                template = response.json()
+            if collection.provider:
+                base = select_template(template, desired) | base
+            else:
+                base = mapping(template, label) | base
             base.pop("id", None)
 
-        fields = profile_settings(base, desired) if collection.template else desired
+        if collection.provider:
+            fields = provider_settings(label, base, desired, credentials)
+        elif collection.template:
+            fields = profile_settings(base, desired)
+        else:
+            fields = desired
         resolved = resolve_references(collection, fields, catalog)
+        # A name replaces the numeric ID in the template or existing row.
+        body = base.copy()
+        for field in collection.references.keys() & fields.keys():
+            body.pop(field + "Id", None)
+        body.update(fields)
+
         if row is None:
-            changes.append(Change(key, base | fields))
+            changes.append(Change(key, body))
             # A planned creation has no server ID until its collection is applied.
             current[key] = {"id": -1}
             continue
@@ -127,20 +151,23 @@ def plan_collection(
         identifier = row.get("id")
         if type(identifier) is not int:
             raise ValueError(f"{label}: missing resource ID")
-        body = row.copy()
-        for field in collection.references.keys() & fields.keys():
-            body.pop(field + "Id", None)
-        changes.append(Change(key, body | fields, identifier))
+        changes.append(Change(key, body, identifier))
 
-    return Plan(collection, changes, catalog)
+    return Plan(collection, changes, catalog, credentials)
 
 
-def plan_collections(client: httpx.Client, collections: list[Collection]) -> list[Plan]:
+def plan_collections(
+    client: httpx.Client, collections: list[Collection], credentials: Credentials
+) -> list[Plan]:
     models = {collection.name: collection for collection in collections}
     catalog = {name: snapshot(client, model) for name, model in models.items()}
     dependencies = {
         name: set(model.references.values()) & models.keys()
         for name, model in models.items()
     }
+    if "importlist" in models and "rootfolder" in models:
+        dependencies["importlist"].add("rootfolder")
     order = TopologicalSorter(dependencies).static_order()
-    return [plan_collection(client, models[name], catalog) for name in order]
+    return [
+        plan_collection(client, models[name], catalog, credentials) for name in order
+    ]
