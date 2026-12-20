@@ -19,26 +19,29 @@ class Reference(TypedDict):
     many: bool
 
 
-class Collection(Section):
+class CollectionOptions(TypedDict, total=False):
+    identifier: str
+    insert: Write
+    children: dict[str, Child]
+    parts: dict[str, Write]
+    keyQuery: str
+    envelope: str
+    identityOnly: bool
+    pagination: Pagination
+    template: str
+    kind: str
+    implementations: Implementations
+    variant: Variant
+    choices: dict[str, list[str]]
+    protocols: list[dict[str, str]]
+    references: dict[str, Reference]
+    requires: dict[str, str]
+    after: list[str]
+
+
+class Collection(Section, CollectionOptions):
     identity: str | list[str]
     pattern: str
     create: bool
     # This is a JSON key, independent of dict.update().
     update: bool  # ty: ignore[incompatible-attribute-override]
-    identifier: NotRequired[str]
-    insert: NotRequired[Write]
-    children: NotRequired[dict[str, Child]]
-    parts: NotRequired[dict[str, Write]]
-    keyQuery: NotRequired[str]
-    envelope: NotRequired[str]
-    identityOnly: NotRequired[bool]
-    pagination: NotRequired[Pagination]
-    template: NotRequired[str]
-    kind: NotRequired[str]
-    implementations: NotRequired[Implementations]
-    variant: NotRequired[Variant]
-    choices: NotRequired[dict[str, list[str]]]
-    protocols: NotRequired[list[dict[str, str]]]
-    references: NotRequired[dict[str, Reference]]
-    requires: NotRequired[dict[str, str]]
-    after: NotRequired[list[str]]

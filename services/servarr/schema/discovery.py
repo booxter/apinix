@@ -2,8 +2,10 @@ from dataclasses import dataclass
 
 from openapi_pydantic.v3.v3_0 import OpenAPI, Operation, Schema
 
+from ..fields import object_schema
 from ..model import Section
 from ..openapi import array_item, resolve, response_model, writable_fields
+from ..resources import section
 
 
 @dataclass(frozen=True)
@@ -93,15 +95,9 @@ def discover(api: OpenAPI, version: int) -> dict[str, Section]:
                 f"Conflicting settings routes: {sections[name]['path']} and {path}"
             )
 
-        sections[name] = {
-            "path": path,
-            "write": {"method": "PUT", "path": update_path},
-            "settings": {
-                "type": "object",
-                "properties": fields,
-                "additionalProperties": False,
-            },
-        }
+        sections[name] = section(
+            path, object_schema(fields), {"method": "PUT", "path": update_path}
+        )
 
     if not sections:
         raise ValueError(f"No writable settings found under {prefix}")
