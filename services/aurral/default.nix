@@ -31,8 +31,20 @@ in
     root = ./python;
     checkEnv.AURRAL_UPSTREAM = "${./upstream/aurral}";
   };
-  module = { config, ... }: {
+  module = { config, lib, ... }: {
     imports = [
+      (import ../../lib/provision.nix {
+        service = "aurral";
+        validAdmin = admin: admin.role or null == "admin" && admin.status or "active" == "active";
+        environment =
+          server:
+          server.environment
+          // {
+            AURRAL_DATA_DIR = server.dataDir;
+            PORT = toString server.port;
+          };
+        directories = server: lib.optional (server.dataDir == "/var/lib/aurral") "aurral";
+      })
       (import ../../lib/service.nix {
         name = "aurral";
         adapter = "aurral";
@@ -40,6 +52,17 @@ in
         url = "http://127.0.0.1:${toString config.services.aurral.port}/api";
       })
     ];
+    config =
+      lib.mkIf
+        (
+          config.apinix.aurral.enable
+          && config.apinix.aurral.provision.administrator != null
+          && config.services.aurral.environmentFile != null
+        )
+        {
+          systemd.services.apinix-aurral-setup.serviceConfig.EnvironmentFile =
+            config.services.aurral.environmentFile;
+        };
   };
   docs = ./docs;
   checks =

@@ -24,10 +24,14 @@ in
           validAdmin = admin: admin.policy.IsAdministrator or false && !(admin.policy.IsDisabled or false);
           local = settings: settings.url == "http://127.0.0.1:8096";
           arguments = server: [
-            "--datadir" server.dataDir
-            "--configdir" server.configDir
-            "--cachedir" server.cacheDir
-            "--logdir" server.logDir
+            "--datadir"
+            server.dataDir
+            "--configdir"
+            server.configDir
+            "--cachedir"
+            server.cacheDir
+            "--logdir"
+            server.logDir
           ];
         })
         (import ../../lib/service.nix {

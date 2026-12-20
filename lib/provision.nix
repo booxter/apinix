@@ -1,4 +1,11 @@
-{ service, validAdmin, arguments ? (_: [ ]), environment ? (_: { }), local ? (_: true), directories ? (_: [ ]) }:
+{
+  service,
+  validAdmin,
+  arguments ? (_: [ ]),
+  environment ? (_: { }),
+  local ? (_: true),
+  directories ? (_: [ ]),
+}:
 {
   config,
   lib,
@@ -56,11 +63,14 @@ in
           StateDirectoryMode = "0700";
           WorkingDirectory = server.dataDir;
           LoadCredential = "password:${admin.passwordFile or "/dev/null"}";
-          ExecStart = utils.escapeSystemdExecArgs ([
-            "${runtime}/bin/apinix-${service}-provision"
-            name
-            (lib.getExe server.package)
-          ] ++ arguments server);
+          ExecStart = utils.escapeSystemdExecArgs (
+            [
+              "${runtime}/bin/apinix-${service}-provision"
+              name
+              (lib.getExe server.package)
+            ]
+            ++ arguments server
+          );
         };
       };
     };

@@ -19,6 +19,7 @@ aurral = "apinix_aurral.runtime"
 aurral = "apinix_aurral.schema"
 
 [project.scripts]
+apinix-aurral-provision = "apinix_aurral.runtime.provision:main"
 apinix-aurral-openapi = "apinix_aurral.schema.openapi:main"
 
 [dependency-groups]
