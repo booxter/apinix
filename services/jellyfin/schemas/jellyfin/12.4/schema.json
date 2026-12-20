@@ -3,6 +3,7 @@
     "apiKeys": {
       "create": true,
       "envelope": "Items",
+      "identifierType": "string",
       "identity": "AppName",
       "identityOnly": true,
       "insert": {
@@ -24,6 +25,7 @@
     },
     "devices": {
       "create": true,
+      "identifierType": "string",
       "identity": "DeviceId",
       "insert": {
         "method": "POST",
@@ -61,6 +63,7 @@
     "libraries": {
       "create": true,
       "identifier": "ItemId",
+      "identifierType": "string",
       "identity": "Name",
       "insert": {
         "constants": {
@@ -416,6 +419,7 @@
     },
     "plugins": {
       "create": true,
+      "identifierType": "string",
       "identity": "Id",
       "kind": "plugins",
       "path": "/Plugins",
@@ -444,6 +448,7 @@
     "scheduledTasks": {
       "create": false,
       "identifier": "Id",
+      "identifierType": "string",
       "identity": "Key",
       "path": "/ScheduledTasks",
       "pattern": ".+",
@@ -568,6 +573,7 @@
       },
       "create": true,
       "identifier": "Id",
+      "identifierType": "string",
       "identity": "Name",
       "insert": {
         "method": "POST",

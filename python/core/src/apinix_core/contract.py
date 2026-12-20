@@ -1,5 +1,7 @@
 from typing import Literal, NotRequired, TypedDict
 
+type IdentifierType = Literal["integer", "string"]
+
 
 class Write(TypedDict):
     method: Literal["POST", "PUT"]

@@ -12,7 +12,16 @@ from apinix_servarr.schema.discovery import (
 def routes(path: str, model: str = "Settings") -> dict[str, object]:
     request = {"schema": {"$ref": f"#/components/schemas/{model}"}}
     return {
-        path: {"get": {"responses": {}}},
+        path: {
+            "get": {
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "content": {"application/json": request},
+                    }
+                }
+            }
+        },
         path + "/{id}": {
             "parameters": [
                 {
@@ -129,6 +138,7 @@ def test_versioned_settings() -> None:
     assert isinstance(result["sections"], dict)
     assert isinstance(newer["sections"], dict)
     assert result["version"] == newer["version"] == "7"
+    assert result["sections"]["ui"]["identifierType"] == "integer"
     assert result["sections"]["ui"]["path"] == "/api/v1/config/ui"
     assert newer["sections"]["ui"]["path"] == "/api/v2/settings/ui"
     assert result["sections"]["ui"]["settings"]["properties"] == {

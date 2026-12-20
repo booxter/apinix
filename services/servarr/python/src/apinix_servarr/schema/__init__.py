@@ -5,6 +5,7 @@ from openapi_pydantic.v3.v3_0 import OpenAPI
 
 from apinix_schema.model import Collection
 from apinix_schema.openapi import inline_references
+from apinix_schema.resources import identify
 from apinix_schema.validation import validate
 from apinix_servarr.shared import ADAPTERS
 
@@ -51,6 +52,7 @@ def extract(
     resources = collections(api, version)
     discover_templates(api, version, resources, get)
     sections = discover(api, version)
+    identify(api, sections, resources)
     validate(api, sections, resources, adapters=ADAPTERS)
     return {
         "version": release,

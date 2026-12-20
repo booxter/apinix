@@ -1,6 +1,6 @@
 from typing import NotRequired, TypedDict
 
-from apinix_core.contract import Child, Pagination, Variant, Write
+from apinix_core.contract import Child, IdentifierType, Pagination, Variant, Write
 
 type FieldSchema = dict[str, object]
 type Implementations = dict[str, dict[str, FieldSchema]]
@@ -8,6 +8,7 @@ type Implementations = dict[str, dict[str, FieldSchema]]
 
 class Section(TypedDict):
     path: str
+    identifierType: NotRequired[IdentifierType]
     settings: FieldSchema
     write: NotRequired[Write]
     lists: NotRequired[dict[str, str]]

@@ -3,6 +3,7 @@
     "autotagging": {
       "create": true,
       "identifier": "id",
+      "identifierType": "integer",
       "identity": "name",
       "implementations": {
         "GenreSpecification": {
@@ -287,6 +288,7 @@
     "connection": {
       "create": true,
       "identifier": "id",
+      "identifierType": "integer",
       "identity": "name",
       "implementations": {
         "Apprise": {
@@ -1305,6 +1307,7 @@
     "customfilter": {
       "create": true,
       "identifier": "id",
+      "identifierType": "integer",
       "identity": [
         "type",
         "label"
@@ -1343,6 +1346,7 @@
     "customformat": {
       "create": true,
       "identifier": "id",
+      "identifierType": "integer",
       "identity": "name",
       "implementations": {
         "IndexerFlagSpecification": {
@@ -1646,6 +1650,7 @@
     "delayprofile": {
       "create": true,
       "identifier": "id",
+      "identifierType": "integer",
       "identity": [
         "tags"
       ],
@@ -1738,6 +1743,7 @@
     "downloadclient": {
       "create": true,
       "identifier": "id",
+      "identifierType": "integer",
       "identity": "name",
       "implementations": {
         "Aria2": {
@@ -2767,6 +2773,7 @@
       ],
       "create": true,
       "identifier": "id",
+      "identifierType": "integer",
       "identity": "name",
       "implementations": {
         "AniListImport": {
@@ -3962,6 +3969,7 @@
       "create": true,
       "envelope": "records",
       "identifier": "id",
+      "identifierType": "integer",
       "identity": [
         "tvdbId"
       ],
@@ -4000,6 +4008,7 @@
     "indexer": {
       "create": true,
       "identifier": "id",
+      "identifierType": "integer",
       "identity": "name",
       "implementations": {
         "BroadcastheNet": {
@@ -6058,6 +6067,7 @@
     "metadata": {
       "create": true,
       "identifier": "id",
+      "identifierType": "integer",
       "identity": "name",
       "implementations": {
         "PlexMetadata": {
@@ -6213,6 +6223,7 @@
     "qualitydefinition": {
       "create": false,
       "identifier": "id",
+      "identifierType": "integer",
       "identity": "quality.name",
       "path": "/api/v5/qualitydefinition",
       "pattern": ".+",
@@ -6256,6 +6267,7 @@
       },
       "create": true,
       "identifier": "id",
+      "identifierType": "integer",
       "identity": "name",
       "insert": {
         "method": "POST",
@@ -6349,6 +6361,7 @@
     "releaseprofile": {
       "create": true,
       "identifier": "id",
+      "identifierType": "integer",
       "identity": "name",
       "insert": {
         "method": "POST",
@@ -6462,6 +6475,7 @@
     "remotepathmapping": {
       "create": true,
       "identifier": "id",
+      "identifierType": "integer",
       "identity": [
         "host",
         "remotePath"
@@ -6496,6 +6510,7 @@
     "rootfolder": {
       "create": true,
       "identifier": "id",
+      "identifierType": "integer",
       "identity": "path",
       "insert": {
         "method": "POST",
@@ -6513,6 +6528,7 @@
     "tag": {
       "create": true,
       "identifier": "id",
+      "identifierType": "integer",
       "identity": "label",
       "insert": {
         "method": "POST",
@@ -6534,6 +6550,7 @@
   },
   "sections": {
     "downloadclient": {
+      "identifierType": "integer",
       "path": "/api/v5/settings/downloadclient",
       "settings": {
         "additionalProperties": false,
@@ -6559,6 +6576,7 @@
       }
     },
     "importlist": {
+      "identifierType": "integer",
       "path": "/api/v5/settings/importlist",
       "settings": {
         "additionalProperties": false,
@@ -6587,6 +6605,7 @@
       }
     },
     "indexer": {
+      "identifierType": "integer",
       "path": "/api/v5/settings/indexer",
       "settings": {
         "additionalProperties": false,
@@ -6624,6 +6643,7 @@
       }
     },
     "mediamanagement": {
+      "identifierType": "integer",
       "path": "/api/v5/settings/mediamanagement",
       "settings": {
         "additionalProperties": false,
@@ -6741,6 +6761,7 @@
       }
     },
     "metadata": {
+      "identifierType": "integer",
       "path": "/api/v5/settings/metadata",
       "settings": {
         "additionalProperties": false,
@@ -6760,6 +6781,7 @@
       }
     },
     "naming": {
+      "identifierType": "integer",
       "path": "/api/v5/settings/naming",
       "settings": {
         "additionalProperties": false,
@@ -6812,6 +6834,7 @@
       }
     },
     "ui": {
+      "identifierType": "integer",
       "path": "/api/v5/settings/ui",
       "settings": {
         "additionalProperties": false,
@@ -6864,6 +6887,7 @@
       }
     },
     "update": {
+      "identifierType": "integer",
       "path": "/api/v5/settings/update",
       "settings": {
         "additionalProperties": false,
