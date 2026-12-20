@@ -36,6 +36,7 @@ class Components:
             "type",
             "enum",
             "description",
+            "format",
             "properties",
             "items",
             "required",
@@ -50,7 +51,9 @@ class Components:
         if unknown := model.keys() - supported:
             raise ValueError(f"Unsupported schema keywords: {sorted(unknown)}")
         result = {
-            key: model[key] for key in ("type", "enum", "description") if key in model
+            key: model[key]
+            for key in ("type", "enum", "description", "format")
+            if key in model
         }
         if "properties" in model:
             result["properties"] = {

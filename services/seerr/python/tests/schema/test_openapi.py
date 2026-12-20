@@ -22,8 +22,17 @@ def test_discovered_api(source: Path) -> None:
         == upstream["paths"]["/settings/main"]["post"]
     )
     assert paths["/status"] == upstream["paths"]["/status"]
+    assert "requestBody" in child(paths, "/overrideRule", "post")
+    assert "requestBody" not in upstream["paths"]["/overrideRule"]["post"]
     schemas = child(api, "components", "schemas")
     assert "DiscoveredAllSettings" not in schemas
+    assert child(schemas, "DiscoveredBlocklistAdd")["required"] == [
+        "tmdbId",
+        "mediaType",
+        "user",
+    ]
+    assert "port" in child(schemas, "DiscoveredJellyfinLogin", "properties")
+    assert "sonarrServiceId" in child(schemas, "DiscoveredUpdateRule", "properties")
     assert "defaultQuotas" in child(schemas, "DiscoveredMainSettings", "properties")
     assert "embedPoster" in child(
         schemas, "DiscoveredNotificationAgentTelegram", "properties"
