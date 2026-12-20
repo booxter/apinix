@@ -49,7 +49,7 @@ def check_reference(page: Page, spec: Path) -> None:
     assert url + "openapi.json" in targets
 
     base = spec.parent.parent if discovered else spec.parent
-    if (base / "discovered").exists():
+    if (base / "openapi.json").exists() and (base / "discovered").exists():
         other = base if discovered else base / "discovered"
         assert BASE + other.relative_to(ROOT).as_posix() + "/" in targets
     pattern = "v*/discovered/openapi.json" if discovered else "v*/openapi.json"

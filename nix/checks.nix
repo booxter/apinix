@@ -29,11 +29,13 @@ let
     in
     ''
       (
-        cd ${source}
+        cd ${package}
         for spec in **/openapi.json; do
           page="${packages.docs}/api/${name}/$(dirname "$spec")"
-          cmp "$spec" "$page/openapi.json"
-          test -s "$page/index.html"
+          ${pkgs.lib.optionalString (schema.upstream.openapi or true) ''
+            cmp "${source}/$spec" "$page/openapi.json"
+            test -s "$page/index.html"
+          ''}
           cmp "${package}/$spec" "$page${suffix}/openapi.json"
           test -s "$page${suffix}/index.html"
         done

@@ -24,9 +24,9 @@ let
     in
     map (version: {
       inherit name version;
-      inherit (api) discovered;
+      inherit (api) discovered original;
       file = lib.optionalString (version != null) "v${toString version}/" + "openapi.json";
-    }) (if files ? "openapi.json" then [ null ] else versions)
+    }) (if versions == [ ] then [ null ] else versions)
   ) apis;
   allApis = lib.concatLists (builtins.attrValues documents);
   enriched = builtins.filter (api: api.discovered) allApis;
@@ -47,6 +47,9 @@ let
   guideLink = api: "[Guide](/${servicePath api.name})";
   optionsLink = api: "[NixOS options](/${optionPath api})";
   upstreamLink = api: "[Upstream API](/${apiPath api})";
+  referenceLink =
+    api:
+    if apis.${api.name}.original then upstreamLink api else "[Discovered API](/${discoveredPath api})";
 
   versionLinks =
     path: current:
@@ -67,7 +70,7 @@ let
     let
       document = builtins.fromJSON (builtins.readFile (apis.${api.name}.source + "/${api.file}"));
       homepage = pkgs.${api.name}.meta.homepage or null;
-      docs = document.externalDocs.url or null;
+      docs = if api.original then document.externalDocs.url or null else null;
     in
     lib.concatStringsSep " · " (
       [ ''[Download OpenAPI](openapi.json){ download="openapi.json" }'' ]
@@ -85,7 +88,7 @@ let
           (guideLink api)
           (optionsLink api)
         ]
-        ++ [ (if discovered then upstreamLink api else "**Upstream API**") ]
+        ++ lib.optional api.original (if discovered then upstreamLink api else "**Upstream API**")
         ++ lib.optional api.discovered (
           if discovered then "**Discovered API**" else "[Discovered API](/${discoveredPath api})"
         );
@@ -118,7 +121,7 @@ let
             else
               "Untested";
         in
-        "| ${version} | ${status} | ${optionsLink api} · ${upstreamLink api} |";
+        "| ${version} | ${status} | ${optionsLink api} · ${referenceLink api} |";
     in
     ''
       # ${title name}
@@ -138,7 +141,7 @@ let
 
       ${
         if first.version == null then
-          "${optionsLink first} · ${upstreamLink first}"
+          "${optionsLink first} · ${referenceLink first}"
         else
           ''
             | API | Status | Reference |
@@ -156,7 +159,7 @@ let
     // lib.mergeAttrsList (
       map (api: {
         "${optionPath api}" =
-          render api "${guideLink api} · **NixOS options** · ${upstreamLink api}${versionLinks optionPath api}";
+          render api "${guideLink api} · **NixOS options** · ${referenceLink api}${versionLinks optionPath api}";
       }) apis
     );
 
@@ -166,7 +169,7 @@ in
   specs = lib.mergeAttrsList (
     map (
       api:
-      {
+      lib.optionalAttrs api.original {
         "${apiDirectory api}/openapi.json" = apis.${api.name}.source + "/${api.file}";
       }
       // lib.optionalAttrs api.discovered {
@@ -179,7 +182,7 @@ in
     // lib.mergeAttrsList (
       map (
         api:
-        {
+        lib.optionalAttrs api.original {
           "${apiPath api}" = apiPage api false;
         }
         // lib.optionalAttrs api.discovered {
@@ -199,9 +202,12 @@ in
           lib.mapAttrsToList (name: _: "- [${title name}](${servicePath name})") inventory
         )
         + lib.optionalString (enriched != [ ]) (
-          "\n\n## Explore APIs\n\nCompare the original API with models extracted from the application's source.\n\n"
+          "\n\n## Explore APIs\n\nBrowse API models extracted from application source code.\n\n"
           + lib.concatMapStringsSep "\n" (
-            api: "- ${apiTitle api} · ${upstreamLink api} · [Discovered API](/${discoveredPath api})"
+            api:
+            "- ${apiTitle api} · "
+            + lib.optionalString api.original "${upstreamLink api} · "
+            + "[Discovered API](/${discoveredPath api})"
           ) enriched
         );
     };
@@ -213,7 +219,7 @@ in
       Services = lib.mapAttrsToList (name: _: { "${title name}" = servicePath name; }) inventory;
     }
     { "NixOS options" = referenceNav optionPath (lib.concatLists (builtins.attrValues inventory)); }
-    { "Upstream API" = referenceNav apiPath allApis; }
+    { "Upstream API" = referenceNav apiPath (builtins.filter (api: api.original) allApis); }
   ]
   ++ lib.optional (enriched != [ ]) { "Discovered API" = referenceNav discoveredPath enriched; };
 }
