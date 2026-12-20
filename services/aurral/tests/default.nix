@@ -22,6 +22,7 @@ pkgs.testers.runNixOSTest {
           integrations = {
             ytdlp.priority = 42;
             prowlarr.apiKeyFile = "/run/connection";
+            prowlarr.indexers."1".priority = 27;
           };
         };
         playlistWorker.concurrency = 2;
@@ -54,7 +55,10 @@ pkgs.testers.runNixOSTest {
         assert "No changes" in machine.succeed("apinix-aurral-preview")
 
     post("onboarding/complete", {"authUser": "owner", "authPassword": "test-password"})
-    post("settings", {"inbox": {"shows": False}})
+    post("settings", {
+        "inbox": {"shows": False},
+        "integrations": {"prowlarr": {"indexers": {"2": {"priority": 31}}}},
+    })
     assert "server." in machine.succeed("apinix-aurral-preview")
     apply()
     post("settings", {"dateTimeFormat": "browser"})
@@ -64,7 +68,9 @@ pkgs.testers.runNixOSTest {
     apply()
     machine.succeed(
         f"{curl} {api}/settings | jq -e --rawfile key /run/connection " +
-        """'.inbox.shows == false and .inbox.news == false and .integrations.prowlarr.apiKey == ($key|rtrimstr("\n"))'"""
+        r"""'.inbox.shows == false and .inbox.news == false
+        and .integrations.prowlarr.indexers["2"].priority == 31
+        and .integrations.prowlarr.apiKey == ($key|rtrimstr("\n"))'"""
     )
   '';
 }

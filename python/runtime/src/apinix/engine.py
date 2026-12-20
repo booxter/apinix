@@ -1,4 +1,5 @@
 from collections.abc import Callable
+from copy import deepcopy
 from dataclasses import dataclass
 from pathlib import Path
 from typing import ClassVar
@@ -7,7 +8,7 @@ import httpx
 
 from .client import connect, retry_read
 from .collections import Plan, plan_collections
-from .manifest import Collection, Manifest, Section
+from .manifest import Collection, Manifest, Section, reference_parent
 from .masked import Credentials
 from .ordered import OrderedResource
 from .reconcile import Settings, SettingsPlan, overlay, plan_settings
@@ -23,12 +24,20 @@ class SettingsResource:
 
     def prepare(self, current: Settings, desired: Settings) -> Settings:
         fields = merge_lists(current, desired, self.section.lists)
+        if not self.section.replace_fields:
+            return fields
         # Some partial endpoints replace selected subobjects as a whole.
-        previous = {
-            name: current[name]
-            for name in self.section.replace_fields.intersection(fields, current)
-        }
-        return overlay(previous, fields)
+        fields = deepcopy(fields)
+        for path in self.section.replace_fields:
+            declared, key = reference_parent(fields, path)
+            if key not in declared:
+                continue
+            previous, _ = reference_parent(current, path)
+            if key in previous:
+                declared[key] = overlay(
+                    mapping(previous[key], path), mapping(declared[key], path)
+                )
+        return fields
 
     def read(self) -> Settings:
         response = retry_read(

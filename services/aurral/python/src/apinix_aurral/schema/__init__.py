@@ -106,7 +106,12 @@ def server(fields: RequestFields, registry: Registry) -> Section:
     )
     result["partial"] = True
     # The handler defaults omitted inbox flags and replaces permission maps.
-    result["replaceFields"] = ["inbox", "security"]
+    result["replaceFields"] = [
+        "inbox",
+        "security.defaultPermissions",
+        "integrations.prowlarr.indexers",
+        "integrations.news.groups",
+    ]
     options = properties(result["settings"])
     integrations(options["integrations"], registry)
     options["dateTimeFormat"]["enum"] = registry.date_formats
