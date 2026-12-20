@@ -2,8 +2,7 @@
 fields:
 let
   public = lib.filterAttrs (_: field: field.type != "secret") fields;
-  # Some providers label API keys as ordinary text. Users can always
-  # supply textual values through a runtime credential instead.
+  # Text fields can also come from runtime credentials.
   private = lib.filterAttrs (
     _: field:
     builtins.elem field.type [

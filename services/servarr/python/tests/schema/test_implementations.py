@@ -25,7 +25,7 @@ def test_implementation_fields() -> None:
             "enabled": {"type": "boolean"},
             "tags": {"type": "array", "items": {"type": "any"}},
             "server": {"type": "any"},
-            "apiKey": {"type": "secret"},
+            "apiKey": {"type": "string"},
             "password": {"type": "secret"},
             "key": {"type": "secret"},
         }

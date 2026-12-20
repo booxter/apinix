@@ -5134,7 +5134,7 @@
         },
         "RetroFlix": {
           "apiKey": {
-            "type": "secret"
+            "type": "string"
           },
           "baseSettings.grabLimit": {
             "description": "The number of max grabs as specified by the respective unit that Prowlarr will allow to the site",
@@ -5517,7 +5517,7 @@
         },
         "SpeedApp": {
           "apiKey": {
-            "type": "secret"
+            "type": "string"
           },
           "baseSettings.grabLimit": {
             "description": "The number of max grabs as specified by the respective unit that Prowlarr will allow to the site",
@@ -6762,7 +6762,7 @@
         "MailGun": {
           "apiKey": {
             "description": "The API key generated from MailGun",
-            "type": "secret"
+            "type": "string"
           },
           "from": {
             "type": "string"

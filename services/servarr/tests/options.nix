@@ -16,11 +16,11 @@ let
         system = "x86_64-linux";
         modules = [
           module
-          { apinix.radarr.resources.indexer.sample = { inherit fields; }; }
+          { apinix.prowlarr.resources.indexer.sample = { inherit fields; }; }
         ];
       };
     in
-    (builtins.tryEval (builtins.deepSeq system.config.apinix.radarr.resources true)).success;
+    (builtins.tryEval (builtins.deepSeq system.config.apinix.prowlarr.resources true)).success;
 
   checkImplementations =
     resource: definition:
@@ -39,17 +39,15 @@ let
         // lib.optionalAttrs (definition.variant ? secrets) {
           secretFiles = lib.mapAttrs (_: _: "/run/secret") private;
         };
-      rejectsKey =
-        implementation: fields:
+      rejectsInline =
+        key:
         let
-          invalid = evaluateOption option {
-            test = {
-              inherit implementation;
-              fields.apiKey = "inline";
-            };
-          };
+          invalid = evaluateOption option { test.fields.${key} = "inline"; };
         in
-        !(fields ? apiKey) || !(builtins.tryEval (builtins.deepSeq invalid true)).success;
+        !(builtins.tryEval (builtins.deepSeq invalid true)).success;
+      secrets = lib.concatMapAttrs (
+        _: fields: lib.filterAttrs (_: field: field.type == "secret") fields
+      ) definition.implementations;
       templates = lib.mapAttrs entry definition.implementations;
       entries =
         if definition.variant ? group then
@@ -61,7 +59,7 @@ let
     in
     templates != { }
     && evaluateOption option entries == entries
-    && lib.all lib.id (lib.mapAttrsToList rejectsKey definition.implementations);
+    && lib.all rejectsInline (builtins.attrNames secrets);
 
   checkSchema =
     file:
@@ -75,6 +73,6 @@ let
 
 in
 assert acceptsPartial { port = 1234; };
-assert !(acceptsPartial { apiKey = "inline"; });
+assert !(acceptsPartial { password = "inline"; });
 assert builtins.all checkSchema schemas;
 runCommand "check-servarr-options" { } "touch $out"

@@ -115,12 +115,12 @@ def test_tracker_definition_selects_one_indexer() -> None:
         select_template(variant, templates, desired, narrow=tracker_templates)
 
 
-def test_api_key_is_private_even_when_the_template_says_otherwise() -> None:
+def test_public_text_field_follows_template_privacy() -> None:
     provider: Settings = {"fields": [{"name": "apiKey", "privacy": "normal"}]}
-    with pytest.raises(ValueError, match="secretFiles"):
-        provider_settings(
-            "test", provider, {"fields": {"apiKey": "bad"}}, Credentials(None, b"key")
-        )
+    result = provider_settings(
+        "test", provider, {"fields": {"apiKey": "public"}}, Credentials(None, b"key")
+    )
+    assert named_fields(result)["apiKey"]["value"] == "public"
 
 
 def test_masked_credentials_and_rotation(tmp_path: Path) -> None:

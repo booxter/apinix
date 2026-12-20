@@ -38,6 +38,7 @@ let
           password.type = "secret";
         };
         Client = {
+          password.type = "string";
           port.type = "integer";
           enabled.type = "boolean";
           mode = {
@@ -135,6 +136,20 @@ let
     mode = "auto";
   };
 in
+assert rejects evaluateProvider { local.fields.password = "inline"; };
+assert rejects evaluateProvider {
+  local = {
+    implementation = "Plugin";
+    fields.password = "inline";
+  };
+};
+assert
+  (evaluateProvider {
+    local = {
+      implementation = "Client";
+      fields.password = "public";
+    };
+  }).local.fields.password == "public";
 assert evaluateProvider { local = provider; } == { local = provider; };
 assert rejects evaluateProvider {
   local = provider // {

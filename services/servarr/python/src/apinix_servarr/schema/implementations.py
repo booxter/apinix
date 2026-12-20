@@ -38,7 +38,7 @@ class ImplementationField(BaseModel):
         return result
 
     def value_schema(self) -> FieldSchema:
-        if is_secret(self.name, self.type, self.privacy):
+        if is_secret(self.type, self.privacy):
             return {"type": "secret"}
         if self.type in REFERENCES:
             return {"type": "integer", "reference": REFERENCES[self.type]}

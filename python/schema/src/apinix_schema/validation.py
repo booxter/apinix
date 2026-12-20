@@ -88,6 +88,16 @@ def check_write(
             raise ValueError(f"{path}: missing request fields {sorted(absent)}")
 
 
+def check_sensitivity(name: str, resource: Collection) -> None:
+    variant = resource["variant"]
+    for implementation, fields in resource["implementations"].items():
+        for key, field in fields.items():
+            if field["type"] == "secret" and "secrets" not in variant:
+                raise ValueError(
+                    f"{name}.{implementation}: no secret binding for {key}"
+                )
+
+
 def check_variant(name: str, resource: Collection) -> None:
     if "variant" not in resource:
         if "implementations" in resource:
@@ -96,6 +106,7 @@ def check_variant(name: str, resource: Collection) -> None:
     variant = resource["variant"]
     if not resource.get("implementations") or not resource.get("template"):
         raise ValueError(f"{name}: missing templates")
+    check_sensitivity(name, resource)
     fields = properties(resource["settings"])
     if variant["name"] == variant["value"] or ("group" in variant) != (
         "member" in variant

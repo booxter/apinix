@@ -23,6 +23,5 @@ def choice_name(item: dict[str, object]) -> str:
     return name
 
 
-def is_secret(name: str, widget: object, privacy: object) -> bool:
-    # Some providers advertise API keys as ordinary text boxes.
-    return privacy != "normal" or widget == "password" or name.casefold() == "apikey"
+def is_secret(widget: object, privacy: object) -> bool:
+    return privacy != "normal" or widget == "password"
