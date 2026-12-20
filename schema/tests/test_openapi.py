@@ -1,6 +1,8 @@
+import pytest
 from openapi_pydantic.v3.v3_0 import OpenAPI
 
-from apinix_schema.openapi import inline_references, writable_fields
+from apinix_schema.fields import properties
+from apinix_schema.openapi import RequestFields, inline_references, writable_fields
 
 
 def test_writable_request_properties() -> None:
@@ -39,3 +41,46 @@ def test_writable_request_properties() -> None:
     assert fields["mode"]["enum"] == ["on", "off"]
     nested = {"items": {"$ref": "#/components/schemas/Mode"}}
     assert inline_references(api, nested) == {"items": fields["mode"]}
+
+
+def test_only_writable_fields_are_required() -> None:
+    model = {
+        "type": "object",
+        "properties": {
+            "id": {"type": "integer", "readOnly": True},
+            "token": {"type": "string"},
+            "name": {"type": "string"},
+        },
+        "required": ["id", "token", "name"],
+    }
+    api = OpenAPI.model_validate(
+        {
+            "openapi": "3.0.4",
+            "info": {"title": "Example", "version": "1"},
+            "components": {"schemas": {"Account": model}},
+            "paths": {},
+        }
+    )
+    account = RequestFields(api, frozenset({"token"})).component("Account")
+    assert account["required"] == ["tokenFile", "name"]
+    assert set(properties(account)) == {"tokenFile", "name"}
+
+
+def test_recursive_request_needs_a_projection() -> None:
+    api = OpenAPI.model_validate(
+        {
+            "openapi": "3.0.4",
+            "info": {"title": "Example", "version": "1"},
+            "components": {
+                "schemas": {
+                    "Node": {
+                        "type": "object",
+                        "properties": {"child": {"$ref": "#/components/schemas/Node"}},
+                    }
+                }
+            },
+            "paths": {},
+        }
+    )
+    with pytest.raises(ValueError, match="Recursive settings"):
+        RequestFields(api).component("Node")
