@@ -64,7 +64,7 @@ COLLECTIONS = {
     "remotepathmapping": Policy(("host", "remotePath")),
     "releaseprofile": Policy("name", fallback=("required", "ignored")),
     "autotagging": Policy("name", kind="specifications"),
-    "customfilter": Policy("label"),
+    "customfilter": Policy(("type", "label")),
     "appprofile": Policy("name"),
     "indexerproxy": Policy(
         "name",

@@ -92,7 +92,10 @@
     },
     "customfilter": {
       "create": true,
-      "identity": "label",
+      "identity": [
+        "type",
+        "label"
+      ],
       "path": "/api/v1/customfilter",
       "pattern": ".+",
       "settings": {
@@ -104,6 +107,9 @@
               "type": "object"
             },
             "type": "array"
+          },
+          "label": {
+            "type": "string"
           },
           "type": {
             "type": "string"

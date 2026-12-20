@@ -44,13 +44,25 @@ let
   cutoff = application.cutoff or quality;
 in
 builtins.intersectAttrs schema.resources {
-  customfilter.Apinix = {
+  customfilter.history = {
     type = "history";
+    label = "Apinix";
     filters = [
       {
         key = "sourceTitle";
         type = "contains";
         value = "Apinix";
+      }
+    ];
+  };
+  customfilter.indexers = {
+    type = "indexers";
+    label = "Apinix";
+    filters = [
+      {
+        key = "name";
+        type = "contains";
+        value = "Local";
       }
     ];
   };
