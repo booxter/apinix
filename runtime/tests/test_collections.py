@@ -3,9 +3,9 @@ from dataclasses import dataclass
 import pytest
 
 from apinix.client import MissingResource
-from apinix.collections import Identifier, Lookup, plan_collections
+from apinix.collections import Lookup, plan_collections
 from apinix.manifest import Collection, load_collection
-from apinix.reconcile import Settings
+from apinix.reconcile import Settings, overlay
 
 
 @dataclass
@@ -32,8 +32,13 @@ class Directory:
             return desired
         return {"slug": key} | desired
 
-    def write(self, identifier: Identifier | None, body: Settings) -> None:
-        uid = str(identifier) if identifier is not None else f"uid-{len(self.records)}"
+    def write(self, current: Settings | None, fields: Settings) -> None:
+        body = overlay(current or {}, fields)
+        uid = (
+            self.identifier(current)
+            if current is not None
+            else f"uid-{len(self.records)}"
+        )
         self.records[uid] = body | {"uid": uid}
 
 

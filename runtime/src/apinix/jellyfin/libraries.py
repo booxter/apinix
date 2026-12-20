@@ -2,9 +2,9 @@ from dataclasses import dataclass
 
 import httpx
 
-from ..collections import Identifier, Lookup
+from ..collections import Lookup
 from ..manifest import Collection
-from ..reconcile import Settings
+from ..reconcile import Settings, overlay
 from ..records import mapping, merge_entries
 
 
@@ -51,9 +51,10 @@ class Libraries:
             return {"Name": key, "CollectionType": kind, "LibraryOptions": options}
         return {"LibraryOptions": options}
 
-    def write(self, identifier: Identifier | None, body: Settings) -> None:
+    def write(self, current: Settings | None, fields: Settings) -> None:
+        body = overlay(current or {}, fields)
         options = {"LibraryOptions": body["LibraryOptions"]}
-        if identifier is None:
+        if current is None:
             params = {
                 "name": str(body["Name"]),
                 "collectionType": str(body["CollectionType"]),
@@ -64,5 +65,6 @@ class Libraries:
             ).raise_for_status()
         else:
             self.client.post(
-                self.model.path + "/LibraryOptions", json={"Id": identifier, **options}
+                self.model.path + "/LibraryOptions",
+                json={"Id": self.identifier(current), **options},
             ).raise_for_status()

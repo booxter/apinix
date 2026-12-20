@@ -4,9 +4,9 @@ from functools import cached_property
 import httpx
 
 from ..client import MissingResource
-from ..collections import Identifier, Lookup
+from ..collections import Lookup
 from ..manifest import Collection
-from ..reconcile import Settings
+from ..reconcile import Settings, overlay
 from ..records import mapping
 from .client import read_collection
 from .credentials import Credentials
@@ -35,12 +35,14 @@ class ServarrCollection:
             raise ValueError(f"{self.model.name}: missing resource ID")
         return identifier
 
-    def write(self, identifier: Identifier | None, body: Settings) -> None:
+    def write(self, current: Settings | None, fields: Settings) -> None:
         path = self.model.path
-        if identifier is None:
-            response = self.client.post(path, json=body)
+        if current is None:
+            response = self.client.post(path, json=fields)
         else:
-            response = self.client.put(f"{path}/{identifier}", json=body)
+            response = self.client.put(
+                f"{path}/{self.identifier(current)}", json=overlay(current, fields)
+            )
         response.raise_for_status()
 
     @cached_property
