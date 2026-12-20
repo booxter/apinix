@@ -139,3 +139,38 @@ def test_grouped_variant_requires_member_identity() -> None:
         validate(api, {}, {"rows": row})
     row["variant"]["member"] = "key"
     validate(api, {}, {"rows": row})
+
+
+def test_child_parameters_apply_to_reads_and_writes() -> None:
+    path = "/items/{key}"
+    params = [
+        {"name": "key", "in": "path", "required": True},
+        {"name": "owner", "in": "query", "required": True},
+    ]
+    api = OpenAPI.model_validate(
+        {
+            "openapi": "3.0.4",
+            "info": {"title": "Test", "version": "1"},
+            "paths": {
+                "/rows": {"get": {"responses": {}}},
+                path: {
+                    "parameters": params,
+                    "get": {"responses": {}},
+                    "put": {"responses": {}},
+                },
+            },
+        }
+    )
+    row: Collection = {
+        "path": "/rows",
+        "identity": "key",
+        "pattern": ".+",
+        "create": False,
+        "update": True,
+        "settings": {"properties": {"items": {}}},
+        "children": {"items": {"path": path, "method": "PUT", "parentQuery": "owner"}},
+    }
+    validate(api, {}, {"rows": row})
+    row["children"]["items"]["groupQuery"] = "owner"
+    with pytest.raises(ValueError, match="conflicting child"):
+        validate(api, {}, {"rows": row})

@@ -26,3 +26,11 @@ class Pagination(TypedDict):
     query: str
     page: str
     total: str
+
+
+class Child(TypedDict):
+    # The last declaration key selects the path. An outer key can scope it.
+    path: str
+    method: Literal["POST", "PUT"]
+    parentQuery: str
+    groupQuery: NotRequired[str]

@@ -1,6 +1,6 @@
 from typing import NotRequired, TypedDict
 
-from .contract import Pagination, Variant, Write
+from .contract import Child, Pagination, Variant, Write
 
 type FieldSchema = dict[str, object]
 type Implementations = dict[str, dict[str, FieldSchema]]
@@ -26,6 +26,7 @@ class Collection(Section):
     update: bool
     identifier: NotRequired[str]
     insert: NotRequired[Write]
+    children: NotRequired[dict[str, Child]]
     parts: NotRequired[dict[str, Write]]
     keyQuery: NotRequired[str]
     envelope: NotRequired[str]

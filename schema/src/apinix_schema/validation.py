@@ -3,7 +3,7 @@ from graphlib import TopologicalSorter
 
 from openapi_pydantic.v3.v3_0 import OpenAPI, Operation, Parameter, PathItem
 
-from .contract import Write
+from .contract import Child, Write
 from .model import Collection, FieldSchema, Section
 from .openapi import request_schema, resolve
 
@@ -117,9 +117,26 @@ def check_variant(name: str, resource: Collection) -> None:
         raise ValueError(f"{name}: invalid variant fields")
 
 
+def check_child(api: OpenAPI, child: Child) -> None:
+    path = child["path"]
+    route = route_for(api, path)
+    write = route.post if child["method"] == "POST" else route.put
+    if not route.get or not write or "{" not in path:
+        raise ValueError(f"{path}: expected keyed child read and write")
+    params = {child["parentQuery"]}
+    if "groupQuery" in child:
+        if child["groupQuery"] in params:
+            raise ValueError(f"{path}: conflicting child parameters")
+        params.add(child["groupQuery"])
+    for operation in [route.get, write]:
+        check_parameters(path, route, operation, params, identifier=True)
+
+
 def check_collection(name: str, resource: Collection) -> None:
     insert = "insert" in resource
-    update = "write" in resource or bool(resource.get("parts"))
+    update = "write" in resource or bool(
+        resource.get("parts") or resource.get("children")
+    )
     # A fully custom adapter owns the complete lifecycle.
     custom = resource.get("kind") and not insert and not update
     if not custom and (insert, update) != (resource["create"], resource["update"]):
@@ -174,6 +191,15 @@ def validate(
             check_write(api, resource["write"], fields)
         for operation in resource.get("parts", {}).values():
             check_write(api, operation, fields)
+        children = resource.get("children", {})
+        if children and (
+            not isinstance(resource["identity"], str)
+            or children.keys() - fields
+            or children.keys() & resource.get("parts", {}).keys()
+        ):
+            raise ValueError(f"{name}: invalid child fields")
+        for child in children.values():
+            check_child(api, child)
         targets = {ref["resource"] for ref in resource.get("references", {}).values()}
         check_variant(name, resource)
         targets.update(
