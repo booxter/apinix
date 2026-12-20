@@ -10,6 +10,9 @@ let
     managed = {
       showRelativeDates = false;
       firstDayOfWeek = 1;
+    }
+    // pkgs.lib.optionalAttrs (schema.sections.ui.settings.properties ? headerColor) {
+      headerColor = "gradient";
     };
     drift.showRelativeDates = true;
     unmanaged.enableColorImpairedMode = true;
