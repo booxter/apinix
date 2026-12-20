@@ -1,0 +1,32 @@
+{ lib }:
+schema:
+let
+  fieldType =
+    field:
+    if field ? enum then
+      lib.types.enum field.enum
+    else if field.type == "boolean" then
+      lib.types.bool
+    else if field.type == "integer" && field.format or null == "int32" then
+      lib.types.ints.s32
+    else if field.type == "string" then
+      lib.types.str
+    else
+      throw "Unsupported Apinix field: ${builtins.toJSON field}";
+
+  option =
+    name: field:
+    lib.mkOption {
+      type = lib.types.nullOr (fieldType field);
+      default = null;
+      description = field.description or "Manage the ``${name}`` setting.";
+    };
+in
+lib.mkOption {
+  type = lib.types.submodule {
+    options = lib.mapAttrs option schema.properties;
+  };
+  default = { };
+  # Only null means unmanaged. Empty strings, zero and false are explicit.
+  apply = lib.filterAttrs (_: value: value != null);
+}

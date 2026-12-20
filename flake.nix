@@ -54,6 +54,7 @@
       });
 
       checks = eachSystem (pkgs: {
+        options = pkgs.callPackage ./lib/test-options.nix { };
         schema = pkgs.runCommand "check-radarr-schema" { } ''
           diff -u ${./services/radarr/schema.json} ${
             self.packages.${pkgs.stdenv.hostPlatform.system}.radarr-schema
