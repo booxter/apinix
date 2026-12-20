@@ -53,6 +53,14 @@ let
           if ref.many then "entries" else "an entry"
         } from [`${ref.resource}`](#resources-${ref.resource}) by name.";
       references = lib.mapAttrsToList reference (resource.references or { });
+      builtinsFor =
+        field: names:
+        "Built-in choices for `${field}` include "
+        + lib.concatMapStringsSep ", " (name: "`${name}`") names
+        + ".";
+      protocol =
+        item:
+        "Use `name = ${lib.strings.escapeNixString item.name};` with `protocol = ${lib.strings.escapeNixString item.protocol};`.";
       dependency = field: target: "`${field}` uses names from [`${target}`](#resources-${target}).";
     in
     lib.concatStringsSep "\n\n" (
@@ -67,6 +75,8 @@ let
       ]
       ++ references
       ++ lib.mapAttrsToList dependency (resource.requires or { })
+      ++ lib.mapAttrsToList builtinsFor (resource.choices or { })
+      ++ map protocol (resource.protocols or [ ])
     );
 
   implementation = import ./implementation-doc.nix lib;
