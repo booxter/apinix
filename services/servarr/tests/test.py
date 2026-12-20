@@ -145,7 +145,7 @@ if "autotagging" in resources:
         assert condition["implementation"] == "MonitoredSpecification"
 
 with subtest("managed collection fields match the declaration"):
-    for resource in ("appprofile", "customfilter"):
+    for resource in ("appprofile", "customfilter", "releaseprofile"):
         for key, expected in resources.get(resource, {}).items():
             actual = entry(resource, key)
             check_references(resource, actual, expected)

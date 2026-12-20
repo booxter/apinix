@@ -53,7 +53,6 @@ ACTIONS = {"command", "manualimport", "release", "search"}
 # Sonarr v3 accepts writes but always returns a fixed deprecated profile.
 DEPRECATED = {"languageprofile"}
 PENDING = {
-    "releaseprofile",
     "remotepathmapping",
     "exclusions",
     "importlistexclusion",
@@ -62,6 +61,7 @@ PENDING = {
 
 
 COLLECTIONS = {
+    "releaseprofile": Policy("name"),
     "autotagging": Policy("name", kind="specifications"),
     "customfilter": Policy("label"),
     "appprofile": Policy("name"),
@@ -130,11 +130,18 @@ def collections(api: OpenAPI, version: int) -> dict[str, Collection]:
         route = collection_route(api, path)
         if not route:
             continue
+        if name == "releaseprofile" and "name" not in (route.model.properties or {}):
+            continue
         identity = policy.identity
         if identity.split(".")[0] not in (route.model.properties or {}):
             raise ValueError(f"{path}: missing identity {identity}")
 
         fields = writable_fields(api, route.write)
+        if name == "releaseprofile":
+            # Older APIs also accept comma-separated strings but return arrays.
+            for key in ("required", "ignored"):
+                if fields.get(key) == {}:
+                    fields[key] = {"type": "array", "items": {"type": "string"}}
         if route.create and fields.get(identity, {}).get("type") != "string":
             raise ValueError(f"{path}: missing string identity {identity}")
         for key in ("id", identity, *policy.exclude):

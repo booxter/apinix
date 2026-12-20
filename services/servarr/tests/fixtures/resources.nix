@@ -36,6 +36,16 @@ builtins.intersectAttrs schema.resources {
     tagNames = [ "retained" ];
     specifications.Monitored.implementation = "MonitoredSpecification";
   };
+  releaseprofile.Apinix = {
+    enabled = true;
+    required = [ "Apinix" ];
+    tagNames = [ "retained" ];
+  }
+  // supported "releaseprofile" {
+    indexer = "Apinix";
+    indexerNames = [ "Apinix" ];
+    airDateGracePeriod = 1;
+  };
   tag = {
     apinix-test = { };
     retained = { };

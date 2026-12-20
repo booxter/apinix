@@ -681,6 +681,110 @@
       "template": "/api/v5/qualityprofile/schema",
       "update": true
     },
+    "releaseprofile": {
+      "create": true,
+      "identity": "name",
+      "path": "/api/v5/releaseprofile",
+      "pattern": ".+",
+      "references": {
+        "excludedTagNames": {
+          "field": "excludedTags",
+          "many": true,
+          "resource": "tag"
+        },
+        "indexerNames": {
+          "field": "indexerIds",
+          "many": true,
+          "resource": "indexer"
+        },
+        "tagNames": {
+          "field": "tags",
+          "many": true,
+          "resource": "tag"
+        }
+      },
+      "settings": {
+        "additionalProperties": false,
+        "properties": {
+          "airDateGracePeriod": {
+            "format": "int32",
+            "maximum": 2147483647,
+            "minimum": -2147483648,
+            "type": "integer"
+          },
+          "airDateRestriction": {
+            "type": "boolean"
+          },
+          "allowSeasonPackWithoutAllEpisodesAired": {
+            "type": "boolean"
+          },
+          "enabled": {
+            "type": "boolean"
+          },
+          "excludedTagNames": {
+            "items": {
+              "minLength": 1,
+              "type": "string"
+            },
+            "type": "array",
+            "uniqueItems": true
+          },
+          "excludedTags": {
+            "items": {
+              "format": "int32",
+              "type": "integer"
+            },
+            "type": "array",
+            "uniqueItems": true
+          },
+          "ignored": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          },
+          "indexerIds": {
+            "items": {
+              "format": "int32",
+              "type": "integer"
+            },
+            "type": "array"
+          },
+          "indexerNames": {
+            "items": {
+              "minLength": 1,
+              "type": "string"
+            },
+            "type": "array",
+            "uniqueItems": true
+          },
+          "required": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          },
+          "tagNames": {
+            "items": {
+              "minLength": 1,
+              "type": "string"
+            },
+            "type": "array",
+            "uniqueItems": true
+          },
+          "tags": {
+            "items": {
+              "format": "int32",
+              "type": "integer"
+            },
+            "type": "array",
+            "uniqueItems": true
+          }
+        },
+        "type": "object"
+      },
+      "update": true
+    },
     "rootfolder": {
       "create": true,
       "identity": "path",
