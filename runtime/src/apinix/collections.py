@@ -1,9 +1,9 @@
 from dataclasses import dataclass
 from graphlib import TopologicalSorter
-from time import sleep
 
 import httpx
 
+from .client import MissingResource, retry_read
 from .credentials import Credentials
 from .formats import apply_scores, format_settings
 from .manifest import Collection
@@ -14,25 +14,9 @@ from .records import indexed, mapping
 
 
 def snapshot(client: httpx.Client, collection: Collection) -> dict[str, Settings]:
-    # Servarr clears its startup flag before seeding built-in profiles and
-    # qualities. An early GET can therefore succeed with an empty list.
-    seeded = collection.name in {
-        "qualitydefinition",
-        "qualityprofile",
-        "metadataprofile",
-    }
-    for delay in (0, 0.25, 0.5, 1, 2, 4):
-        if delay:
-            sleep(delay)
-        response = client.get(collection.path)
-        if response.status_code == 503:
-            continue
-        response.raise_for_status()
-        result = indexed(response.json(), collection.identity)
-        if result or not seeded:
-            return result
-
-    raise ValueError(f"{collection.name}: collection not ready after startup")
+    response = client.get(collection.path)
+    response.raise_for_status()
+    return indexed(response.json(), collection.identity)
 
 
 type Catalog = dict[str, dict[str, Settings]]
@@ -46,9 +30,11 @@ def id_field(field: str) -> str:
 
 def lookup(catalog: Catalog, target: str, name: str) -> int:
     row = catalog[target].get(name)
-    identifier = row.get("id") if row else None
+    if row is None:
+        raise MissingResource(f"Unknown {target}: {name}")
+    identifier = row.get("id")
     if type(identifier) is not int:
-        raise ValueError(f"Unknown {target}: {name}")
+        raise ValueError(f"{target}.{name}: missing resource ID")
     return identifier
 
 
@@ -118,7 +104,7 @@ class Plan:
                 response = client.put(f"{path}/{change.identifier}", json=body)
             response.raise_for_status()
 
-        actual = snapshot(client, self.collection)
+        actual = retry_read(lambda: snapshot(client, self.collection))
         self.catalog[self.collection.name] = actual
         for key in self.collection.entries:
             label = f"{self.collection.name}.{key}"
@@ -153,7 +139,7 @@ def plan_collection(
         label = f"{collection.name}.{key}"
         row = current.get(key)
         if row is None and not collection.create:
-            raise ValueError(f"{label}: missing and cannot be created")
+            raise MissingResource(f"{label}: missing and cannot be created")
 
         base = row or {collection.identity: key}
         if row is None and collection.template:

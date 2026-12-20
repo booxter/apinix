@@ -1,5 +1,6 @@
 from copy import deepcopy
 
+from .client import MissingResource
 from .providers import select_template, update_fields
 from .reconcile import Settings
 from .records import indexed, mapping
@@ -40,7 +41,7 @@ def apply_scores(
     entries = indexed(existing)
     for name, score in scores.items():
         if name not in formats:
-            raise ValueError(f"Unknown custom format: {name}")
+            raise MissingResource(f"Unknown custom format: {name}")
         if name not in entries:
             entries[name] = {"format": formats[name]["id"], "name": name}
         entries[name]["score"] = score

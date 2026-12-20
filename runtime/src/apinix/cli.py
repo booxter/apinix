@@ -4,7 +4,7 @@ from pathlib import Path
 
 import httpx
 
-from .client import SettingsResource
+from .client import SettingsResource, retry_read
 from .collections import plan_collections
 from .credentials import Credentials
 from .manifest import load_manifest
@@ -45,7 +45,9 @@ def run(
         timeout=30,
     ) as client:
         credentials = Credentials(state, key.encode())
-        plans = plan_collections(client, declaration.collections, credentials)
+        plans = retry_read(
+            lambda: plan_collections(client, declaration.collections, credentials)
+        )
         for section in declaration.sections:
             resource = SettingsResource(client, section.path)
             try:

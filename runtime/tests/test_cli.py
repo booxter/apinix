@@ -25,13 +25,6 @@ def run(httpserver: HTTPServer, tmp_path: Path) -> Run:
         for name in ("ui", "indexer", "naming")
     }
     resources = {
-        "qualitydefinition": {
-            "path": "/qualitydefinition",
-            "identity": "quality.name",
-            "pattern": ".+",
-            "settings": model,
-            "update": True,
-        },
         "source": {
             "path": "/source",
             "identity": "name",
@@ -121,10 +114,13 @@ def test_rejected_write(
     run: Run, httpserver: HTTPServer, capsys: pytest.CaptureFixture[str]
 ) -> None:
     httpserver.expect_request("/ui").respond_with_json({"id": 1, "enabled": False})
-    httpserver.expect_request("/ui/1", method="PUT").respond_with_data(status=403)
+    httpserver.expect_oneshot_request("/ui/1", method="PUT").respond_with_data(
+        status=503
+    )
     assert run({"settings": {"ui": {"enabled": True}}}, False) == 1
     error = capsys.readouterr().err
     assert "ui:" in error
+    assert "503" in error
     assert "test-secret" not in error
 
 
@@ -218,15 +214,17 @@ def test_update_only_missing(
     assert "cannot be created" in capsys.readouterr().err
 
 
-def test_startup_before_qualities_are_seeded(
+def test_startup_with_partially_populated_collection(
     run: Run, httpserver: HTTPServer, capsys: pytest.CaptureFixture[str]
 ) -> None:
-    path = "/qualitydefinition"
+    path = "/source"
     httpserver.expect_oneshot_request(path, method="GET").respond_with_data(status=503)
-    httpserver.expect_oneshot_request(path, method="GET").respond_with_json([])
-    httpserver.expect_request(path, method="GET").respond_with_json(
-        [{"id": 1, "quality": {"name": "HD"}, "enabled": True}]
+    httpserver.expect_oneshot_request(path, method="GET").respond_with_json(
+        [{"name": "other"}]
     )
-    declaration = {"resources": {"qualitydefinition": {"HD": {"enabled": True}}}}
+    httpserver.expect_request(path, method="GET").respond_with_json(
+        [{"id": 1, "name": "ready", "enabled": True}]
+    )
+    declaration = {"resources": {"source": {"ready": {"enabled": True}}}}
     assert run(declaration, False) == 0
     assert capsys.readouterr().out == "No changes\n"
