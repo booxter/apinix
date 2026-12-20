@@ -140,8 +140,8 @@ if "qualityprofile" in resources:
     with subtest("profile selects the expected cutoff and scores"):
         profile = check_profile()
 
-with subtest("all discovered providers match the installed service"):
-    for resource, implementations in fixture["providers"].items():
+with subtest("implementation fields match the installed service"):
+    for resource, implementations in fixture["implementations"].items():
         url = collections[resource] + "/schema"
         templates = json.loads(machine.succeed(shlex.join([*curl, url])))
         assert {item["implementation"] for item in templates} == implementations.keys()
@@ -174,6 +174,19 @@ with subtest("declared providers keep their values"):
         values = {field["name"]: field.get("value") for field in provider["fields"]}
         for field, value in expected.get("fields", {}).items():
             assert values[field] == value, (resource, field)
+
+
+def title_field(custom_format):
+    (title,) = [s for s in custom_format["specifications"] if s["name"] == "Title"]
+    (field,) = [f for f in title["fields"] if f["name"] == "value"]
+    return field
+
+
+if "customformat" in resources:
+    with subtest("custom format keeps the declared title condition"):
+        custom_format = entry("customformat", "Preferred")
+        assert title_field(custom_format)["value"] == "apinix"
+
 
 if "autotagging" in resources:
     with subtest("automatic tags use the declared condition"):
@@ -221,6 +234,16 @@ with subtest("preview reports all drift without writing"):
         machine.succeed(shlex.join([*curl, "-X", "PUT", "--json", body, target]))
         expected_changes.add(f"rootfolder.{root['path']}")
 
+    if "customformat" in resources:
+        title_field(custom_format)["value"] = "drift"
+        target = f"{collections['customformat']}/{custom_format['id']}"
+        machine.succeed(
+            shlex.join(
+                [*curl, "-X", "PUT", "--json", json.dumps(custom_format), target]
+            )
+        )
+        expected_changes.add("customformat.Preferred")
+
     if "scores" in resources.get("qualityprofile", {}).get("Apinix", {}):
         (score,) = [
             item for item in profile["formatItems"] if item["name"] == "Preferred"
@@ -263,6 +286,8 @@ with subtest("preview reports all drift without writing"):
 
 with subtest("reconciliation preserves unmanaged fields"):
     machine.succeed(apply_settings)
+    if "customformat" in resources:
+        assert title_field(entry("customformat", "Preferred"))["value"] == "apinix"
     if "delayprofile" in resources:
         assert entry("delayprofile", "priority")["order"] == 1
         assert entry("delayprofile", "tagged")["order"] == 2

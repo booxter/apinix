@@ -54,7 +54,10 @@ pkgs.testers.runNixOSTest {
       collections = builtins.mapAttrs (
         _: resource: "http://127.0.0.1:${toString port}${resource.path}"
       ) schema.resources;
-      providers = builtins.mapAttrs (resource: _: schema.resources.${resource}.implementations) providers;
+      providers = builtins.attrNames providers;
+      implementations = builtins.mapAttrs (_: spec: spec.implementations) (
+        pkgs.lib.filterAttrs (_: spec: spec ? implementations) schema.resources
+      );
       references = builtins.mapAttrs (_: resource: resource.references or { }) schema.resources;
       identities = builtins.mapAttrs (_: resource: resource.identity) schema.resources;
       urls = builtins.mapAttrs (
