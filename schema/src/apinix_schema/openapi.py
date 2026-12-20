@@ -11,6 +11,8 @@ from openapi_pydantic.v3.v3_0 import (
     Schema,
 )
 
+from .fields import secret
+
 
 def resolve(api: OpenAPI, model: Schema | Reference) -> Schema:
     if isinstance(model, Schema):
@@ -138,12 +140,7 @@ class RequestFields:
             properties: dict[str, object] = {}
             for name, child in writable_properties(self.api, model):
                 if name in self.secrets:
-                    properties[name + "File"] = {
-                        "type": "string",
-                        "pattern": "^/",
-                        "secretFor": name,
-                        "description": f"Absolute path to a file containing {name}.",
-                    }
+                    properties[name + "File"] = secret(name)
                 else:
                     properties[name] = self.field(child, parents)
             if model.required:

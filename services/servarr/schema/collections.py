@@ -3,6 +3,7 @@ from typing import Literal
 
 from openapi_pydantic.v3.v3_0 import OpenAPI
 
+from ..fields import Fields, reference_field
 from ..model import Collection, Reference
 from ..openapi import request_model, writable_fields
 from .discovery import CollectionRoute, collection_route, writable_collections
@@ -80,26 +81,19 @@ def add_references(resource: Collection, fields: dict[str, dict[str, object]]) -
         if key in {"tags", "defaultTags", "excludedTags", "indexerIds"}:
             alias = key.removesuffix("s").removesuffix("Id") + "Names"
             target = "indexer" if key == "indexerIds" else "tag"
-            fields[alias] = {
-                "type": "array",
-                "items": {"type": "string", "minLength": 1},
-                "uniqueItems": True,
-            }
+            many = True
         elif key.endswith("ProfileId") or key in {"downloadClientId", "indexerId"}:
             alias = key.removesuffix("Id")
             target = alias.removeprefix("default").lower()
             if target not in COLLECTIONS:
                 continue
-            fields[alias] = {"type": "string", "minLength": 1}
+            many = False
         else:
             continue
 
-        resource.setdefault("references", {})[alias] = Reference(
-            resource=target, field=key, many=fields[alias]["type"] == "array"
-        )
-
-
-type Fields = dict[str, dict[str, object]]
+        link = Reference(resource=target, field=key, many=many)
+        fields[alias] = reference_field(link, nonempty=True, unique=True)
+        resource.setdefault("references", {})[alias] = link
 
 
 def collection_identity(

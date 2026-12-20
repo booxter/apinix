@@ -1,5 +1,6 @@
 from openapi_pydantic.v3.v3_0 import OpenAPI, Reference, Schema
 
+from ..fields import object_schema
 from ..openapi import normalize, resolve
 
 
@@ -20,9 +21,5 @@ def specification_fields(api: OpenAPI, model: Schema) -> dict[str, object]:
     fields["fields"] = {"type": "object", "additionalProperties": True}
     return {
         "type": "object",
-        "additionalProperties": {
-            "type": "object",
-            "properties": fields,
-            "additionalProperties": False,
-        },
+        "additionalProperties": object_schema(fields),
     }
