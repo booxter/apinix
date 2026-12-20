@@ -59,7 +59,9 @@ class ServarrCollection:
         match self.model.kind:
             case "provider":
                 if current is None:
-                    base = select_template(self.template, desired)
+                    base = select_template(
+                        self.template, desired, indexer=self.model.name == "indexer"
+                    )
                     base.pop("id", None)
                 label = f"{self.model.name}.{key}"
                 fields = provider_settings(
@@ -70,11 +72,11 @@ class ServarrCollection:
             case "profile":
                 if current is None:
                     base = mapping(self.template, self.model.name).copy()
+                    base.pop("id", None)
                 fields = prepare_profile(base, desired, self.model.requires, lookup)
             case _:
                 fields = desired
         if current is not None:
             return fields
 
-        base.pop("id", None)
         return base | {self.model.identity: key} | fields

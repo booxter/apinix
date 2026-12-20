@@ -35,7 +35,28 @@ def test_provider_template() -> None:
 def test_generic_indexer_excludes_tracker_presets() -> None:
     tracker = {"implementation": "Newznab", "name": "Example"}
     generic = tracker | {"name": "Generic Newznab"}
-    assert select_template([tracker, generic], {"implementation": "Newznab"}) == generic
+    desired: Settings = {"implementation": "Newznab"}
+    assert select_template([tracker, generic], desired, indexer=True) == generic
+    with pytest.raises(ValueError, match="ambiguous"):
+        select_template([tracker, generic], desired)
+
+
+def test_tracker_definition_selects_one_indexer() -> None:
+    templates = [
+        {
+            "implementation": "Cardigann",
+            "fields": [{"name": "definitionFile", "value": name}],
+        }
+        for name in ("one", "two")
+    ]
+    desired: Settings = {
+        "implementation": "Cardigann",
+        "fields": {"definitionFile": "two"},
+    }
+    assert select_template(templates, desired, indexer=True) == templates[1]
+    desired["fields"] = {"definitionFile": "missing"}
+    with pytest.raises(ValueError, match="Missing"):
+        select_template(templates, desired, indexer=True)
 
 
 def test_masked_credentials_and_rotation(tmp_path: Path) -> None:
