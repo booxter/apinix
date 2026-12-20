@@ -2,16 +2,13 @@
 # committed pins and evaluating NixOS modules never resolve it.
 {
   service ? "",
-  stable ? [
-    "26.05"
-    "26.11"
-  ],
+  stable ? (import ./channels.nix).stable,
   local ? false,
   pins ? builtins.fromJSON (builtins.readFile ./releases.json),
-  multiverse ? (builtins.getFlake "github:fzakaria/nixpkgs-multiverse").multiverse.x86_64-linux,
+  multiverse ? (import ./channels.nix).multiverse,
 }:
 let
-  unstableSince = "2026-05-01";
+  inherit (import ./channels.nix) unstableSince;
 
   # Each offset points to the last unstable bump that carried the version.
   unstableReleases =

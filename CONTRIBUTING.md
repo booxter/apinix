@@ -80,8 +80,13 @@ Omit the application to update all services.
 
 These commands use [Multiverse](https://github.com/fzakaria/nixpkgs-multiverse)
 for unstable history and the latest snapshot of each supported stable
-channel. A superseded stable-only version may be missing. Existing pins
-are retained. For a specific revision, use
+channel. A superseded stable-only version may be missing. Keep the
+supported channels and the start of the oldest release window together
+in `nix/channels.nix`. Keep existing pins when a channel moves on.
+
+Pull requests test changed pins. The weekly run checks the Multiverse
+inventory, evaluates NixOS on each channel and tests every pinned release.
+For a specific revision, use
 `nix run .#add-release -- radarr --rev <full-nixpkgs-commit>`.
 
 Run the NixOS tests and repeat discovery for one pinned release with

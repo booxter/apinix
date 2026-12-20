@@ -39,6 +39,8 @@ corresponding entry point module. See [Jellyfin](jellyfin/python/pyproject.toml)
 ## Discovery
 
 Use the packaged server to obtain OpenAPI and any missing metadata.
+Take the server and its plugins from `servicePkgs`. Use `pkgs` for the
+discovery tools and the NixOS test system.
 Keep launch arguments, authentication and upstream conventions in the family.
 Use the shared [server](../python/discovery/src/apinix_discovery/server.py) for local probes.
 
@@ -51,7 +53,8 @@ Jellyfin stores the factory registrations in `stores.json`.
 
 Use [capture.nix](../lib/capture.nix) for bundled YAML and TypeScript models.
 Keep the original specification and extracted definitions in separate files.
-An optional `openapi` function builds a second document from those captures.
+An optional `openapi` function receives `{ source, packageVersion }` and
+builds a second document from that release's captures.
 The site publishes both documents. Without that function, the OpenAPI package
 contains the original specification.
 

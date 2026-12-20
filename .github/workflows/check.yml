@@ -2,6 +2,8 @@ name: Check
 
 on:
   pull_request:
+  schedule:
+    - cron: '23 6 * * 1'
   push:
     branches: [main]
 
@@ -10,6 +12,7 @@ permissions:
 
 jobs:
   checks:
+    if: github.event_name != 'schedule'
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4.4.0
@@ -29,6 +32,68 @@ jobs:
         if: github.event_name == 'push' && github.ref == 'refs/heads/main'
         with:
           path: result
+
+  channels:
+    if: github.event_name == 'schedule'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4.4.0
+        with:
+          persist-credentials: false
+      - uses: cachix/install-nix-action@v31.11.5
+      - run: nix run .#check-releases
+      - run: nix eval --impure --json --file nix/test-channels.nix
+
+  matrix:
+    if: github.event_name != 'push'
+    runs-on: ubuntu-latest
+    outputs:
+      releases: ${{ steps.select.outputs.releases }}
+    steps:
+      - uses: actions/checkout@v4.4.0
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - id: select
+        name: Select changed pins on pull requests and all pins weekly
+        env:
+          BASE: ${{ github.event.pull_request.base.sha }}
+        run: |
+          previous='{}'
+          if [[ -n "$BASE" ]] && git cat-file -e "$BASE:nix/releases.json"; then
+            previous=$(git show "$BASE:nix/releases.json")
+          fi
+          releases=$(jq -c --argjson previous "$previous" '
+            [to_entries[] | .key as $service | .value | to_entries[]
+             | select(.value != $previous[$service][.key])
+             | {service: $service, version: .key}]
+          ' nix/releases.json)
+          echo "releases=$releases" >> "$GITHUB_OUTPUT"
+
+  release:
+    needs: matrix
+    if: needs.matrix.outputs.releases != '[]'
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        include: ${{ fromJSON(needs.matrix.outputs.releases) }}
+    steps:
+      - uses: actions/checkout@v4.4.0
+        with:
+          persist-credentials: false
+      - uses: cachix/install-nix-action@v31.11.5
+        with:
+          extra_nix_config: |
+            extra-experimental-features = auto-allocate-uids cgroups
+            auto-allocate-uids = true
+      - name: Reproduce discovery and test the packaged server
+        env:
+          SERVICE: ${{ matrix.service }}
+          VERSION: ${{ matrix.version }}
+        run: |
+          nix build -L --no-link --impure -f nix/test-release.nix \
+            --argstr service "$SERVICE" --argstr version "$VERSION"
 
   pages:
     needs: checks
