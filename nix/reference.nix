@@ -73,8 +73,9 @@ let
     implementationName: fields:
     let
       row =
-        key: type:
+        key: schema:
         let
+          inherit (schema) type;
           field = lib.strings.escapeNixIdentifier key;
           option = if type == "secret" then "secretFiles.${field}" else "fields.${field}";
           label =

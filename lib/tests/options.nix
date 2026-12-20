@@ -29,12 +29,26 @@ let
       };
       implementations = {
         Webhook = {
-          url = "string";
-          password = "secret";
+          url.type = "string";
+          password.type = "secret";
         };
         Client = {
-          port = "integer";
-          enabled = "boolean";
+          port.type = "integer";
+          enabled.type = "boolean";
+          mode = {
+            type = "integer";
+            enum = [
+              0
+              2
+            ];
+          };
+          modes = {
+            type = "array";
+            items.enum = [
+              0
+              2
+            ];
+          };
         };
       };
     }
@@ -43,7 +57,7 @@ let
     import ../options.nix
       {
         inherit lib;
-        implementations.Range.min = "integer";
+        implementations.Range.min.type = "integer";
       }
       {
         properties.rules = {
@@ -146,6 +160,21 @@ assert rejects evaluateProvider {
   local = {
     implementation = "Client";
     fields.port = "80";
+  };
+};
+assert rejects evaluateProvider {
+  local = {
+    implementation = "Client";
+    fields.mode = 1;
+  };
+};
+assert rejects evaluateProvider {
+  local = {
+    implementation = "Client";
+    fields.modes = [
+      0
+      1
+    ];
   };
 };
 assert evaluateRules range == range;

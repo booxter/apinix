@@ -153,8 +153,13 @@ with subtest("all discovered providers match the installed service"):
                 implementation,
             )
             for field in template["fields"]:
+                if choices := field.get("selectOptions"):
+                    option = fields[field["name"]]
+                    item = option.get("items", option)
+                    assert item["enum"] == [choice["value"] for choice in choices]
+                    assert item["enumNames"] == [choice["name"] for choice in choices]
                 if field["privacy"] != "normal" or field["type"] == "password":
-                    assert fields[field["name"]] == "secret", (
+                    assert fields[field["name"]]["type"] == "secret", (
                         resource,
                         implementation,
                         field["name"],

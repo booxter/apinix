@@ -17,15 +17,15 @@ def test_implementation_fields() -> None:
     ]
     assert implementations([{"implementation": "Test", "fields": fields}]) == {
         "Test": {
-            "url": "string",
-            "port": "integer",
-            "ratio": "number",
-            "count": "integer",
-            "enabled": "boolean",
-            "tags": "array",
-            "server": "any",
-            "password": "secret",
-            "key": "secret",
+            "url": {"type": "string"},
+            "port": {"type": "integer"},
+            "ratio": {"type": "number"},
+            "count": {"type": "integer"},
+            "enabled": {"type": "boolean"},
+            "tags": {"type": "array", "items": {"type": "any"}},
+            "server": {"type": "any"},
+            "password": {"type": "secret"},
+            "key": {"type": "secret"},
         }
     }
 
@@ -34,8 +34,27 @@ def test_presets_share_one_contract() -> None:
     field = {"name": "url", "type": "url"}
     first = {"implementation": "Tracker", "fields": [field]}
     second = first | {"fields": [field | {"value": "https://example.org"}]}
-    assert implementations([first, second]) == {"Tracker": {"url": "string"}}
+    assert implementations([first, second]) == {"Tracker": {"url": {"type": "string"}}}
     with pytest.raises(ValueError, match="disagree"):
         implementations([first, second | {"fields": []}])
     with pytest.raises(ValueError, match="duplicate"):
         implementations([first | {"fields": [field, field]}])
+
+
+def test_static_choices_and_array_shapes() -> None:
+    choices = [{"name": "Enabled", "value": 1}, {"name": "Off", "value": 3}]
+    select = {"type": "select", "selectOptions": choices}
+    fields = [
+        select | {"name": "mode", "value": 0, "helpText": "Choose one."},
+        select | {"name": "modes", "value": []},
+        {"name": "genres", "type": "tag"},
+        {"name": "ids", "type": "textbox", "value": [20, 21]},
+        {"name": "server", "type": "select", "selectOptionsProviderAction": "lookup"},
+    ]
+    result = implementations([{"implementation": "Test", "fields": fields}])["Test"]
+    item = {"type": "integer", "enum": [1, 3], "enumNames": ["Enabled", "Off"]}
+    assert result["mode"] == item | {"description": "Choose one."}
+    assert result["modes"] == {"type": "array", "items": item}
+    assert result["genres"]["items"] == {"type": "string"}
+    assert result["ids"]["items"] == {"type": "integer"}
+    assert result["server"] == {"type": "any"}

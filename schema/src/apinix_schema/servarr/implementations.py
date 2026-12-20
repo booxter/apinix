@@ -1,51 +1,89 @@
 from pydantic import BaseModel, Field, TypeAdapter
 
+type FieldSchema = dict[str, object]
+type Implementations = dict[str, dict[str, FieldSchema]]
 
-class ProviderField(BaseModel):
+
+class Choice(BaseModel):
+    name: str
+    value: int
+
+
+class ImplementationField(BaseModel):
     name: str
     type: str
     privacy: str = "normal"
     is_float: bool = Field(False, alias="isFloat")
+    choices: list[Choice] | None = Field(None, alias="selectOptions")
+    help_text: str | None = Field(None, alias="helpText")
+    help_link: str | None = Field(None, alias="helpLink")
     value: object = None
 
-    def setting_type(self) -> str:
-        if self.privacy != "normal" or self.type == "password":
-            return "secret"
-        if self.type == "checkbox":
-            return "boolean"
-        if self.type == "number":
-            return "number" if self.is_float else "integer"
+    def describe(self) -> FieldSchema:
+        result = self.value_schema()
+        if self.help_text:
+            result["description"] = self.help_text
+        if self.help_link and self.help_link.startswith(("https://", "http://")):
+            result["helpLink"] = self.help_link
+        return result
 
-        # A textbox may hold a port or a list of addresses. Inspect the
-        # shape of its default without copying any values into the schema.
+    def value_schema(self) -> FieldSchema:
+        if self.privacy != "normal" or self.type == "password":
+            return {"type": "secret"}
+        if self.type == "checkbox":
+            return {"type": "boolean"}
+        if self.type == "number":
+            return {"type": "number" if self.is_float else "integer"}
+        if self.choices:
+            choice: FieldSchema = {
+                "type": "integer",
+                "enum": [item.value for item in self.choices],
+                "enumNames": [item.name for item in self.choices],
+            }
+            if isinstance(self.value, list):
+                return {"type": "array", "items": choice}
+            return choice
+
+        # A textbox may hold a port or a list. Inspect the shape of the
+        # default without copying any configured values into the schema.
         if isinstance(self.value, list) or self.type in {"tag", "keyValueList"}:
-            return "array"
+            return {"type": "array", "items": {"type": self.item_type()}}
         if type(self.value) is int:
-            return "integer"
-        if self.type in {"textbox", "url", "path", "filePath", "oAuth"}:
-            return "string"
+            return {"type": "integer"}
+        if self.type in {"textbox", "url", "path", "filePath", "rootFolder", "oAuth"}:
+            return {"type": "string"}
         # Dynamic selectors may only supply choices after authentication.
+        return {"type": "any"}
+
+    def item_type(self) -> str:
+        if self.type == "tag":
+            return "string"
+        if isinstance(self.value, list) and self.value:
+            if all(type(item) is int for item in self.value):
+                return "integer"
+            if all(isinstance(item, str) for item in self.value):
+                return "string"
         return "any"
 
 
 class Template(BaseModel):
     implementation: str
-    fields: list[ProviderField]
+    fields: list[ImplementationField]
 
 
 templates = TypeAdapter(list[Template])
 
 
-def implementations(data: object) -> dict[str, dict[str, str]]:
-    result: dict[str, dict[str, str]] = {}
+def implementations(data: object) -> Implementations:
+    result: Implementations = {}
     for template in templates.validate_python(data, strict=True):
         name = template.implementation
-        fields = {field.name: field.setting_type() for field in template.fields}
+        fields = {field.name: field.describe() for field in template.fields}
         if len(fields) != len(template.fields):
             raise ValueError(f"{name}: duplicate field names")
         if result.setdefault(name, fields) != fields:
             raise ValueError(f"{name}: presets disagree on implementation fields")
 
     if not result:
-        raise ValueError("No provider templates found")
+        raise ValueError("No implementation templates found")
     return result

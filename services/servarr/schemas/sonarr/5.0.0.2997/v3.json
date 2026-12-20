@@ -219,218 +219,943 @@
       "identity": "name",
       "implementations": {
         "Aria2": {
-          "directory": "string",
-          "host": "string",
-          "port": "integer",
-          "rpcPath": "string",
-          "secretToken": "secret",
-          "useSsl": "boolean"
+          "directory": {
+            "description": "Optional location to put downloads in, leave blank to use the default Aria2 location",
+            "type": "string"
+          },
+          "host": {
+            "type": "string"
+          },
+          "port": {
+            "type": "integer"
+          },
+          "rpcPath": {
+            "type": "string"
+          },
+          "secretToken": {
+            "type": "secret"
+          },
+          "useSsl": {
+            "type": "boolean"
+          }
         },
         "Deluge": {
-          "addPaused": "boolean",
-          "completedDirectory": "string",
-          "downloadDirectory": "string",
-          "host": "string",
-          "olderTvPriority": "integer",
-          "password": "secret",
-          "port": "integer",
-          "recentTvPriority": "integer",
-          "tvCategory": "string",
-          "tvImportedCategory": "string",
-          "urlBase": "string",
-          "useSsl": "boolean"
+          "addPaused": {
+            "type": "boolean"
+          },
+          "completedDirectory": {
+            "description": "Optional location to move completed downloads to, leave blank to use the default Deluge location",
+            "type": "string"
+          },
+          "downloadDirectory": {
+            "description": "Optional location to put downloads in, leave blank to use the default Deluge location",
+            "type": "string"
+          },
+          "host": {
+            "type": "string"
+          },
+          "olderTvPriority": {
+            "description": "Priority to use when grabbing episodes that aired over 14 days ago",
+            "enum": [
+              0,
+              1
+            ],
+            "enumNames": [
+              "Last",
+              "First"
+            ],
+            "type": "integer"
+          },
+          "password": {
+            "type": "secret"
+          },
+          "port": {
+            "type": "integer"
+          },
+          "recentTvPriority": {
+            "description": "Priority to use when grabbing episodes that aired within the last 14 days",
+            "enum": [
+              0,
+              1
+            ],
+            "enumNames": [
+              "Last",
+              "First"
+            ],
+            "type": "integer"
+          },
+          "tvCategory": {
+            "description": "Adding a category specific to Sonarr avoids conflicts with unrelated non-Sonarr downloads. Using a category is optional, but strongly recommended.",
+            "type": "string"
+          },
+          "tvImportedCategory": {
+            "description": "Category for Sonarr to set after it has imported the download. Sonarr will not remove torrents in that category even if seeding finished. Leave blank to keep same category.",
+            "type": "string"
+          },
+          "urlBase": {
+            "description": "Adds a prefix to the deluge json url, see http://[host]:[port]/[urlBase]/json",
+            "type": "string"
+          },
+          "useSsl": {
+            "description": "Use secure connection when connection to Deluge",
+            "type": "boolean"
+          }
         },
         "Flood": {
-          "additionalTags": "array",
-          "destination": "string",
-          "host": "string",
-          "password": "secret",
-          "port": "integer",
-          "postImportTags": "array",
-          "startOnAdd": "boolean",
-          "tags": "array",
-          "urlBase": "string",
-          "useSsl": "boolean",
-          "username": "secret"
+          "additionalTags": {
+            "description": "Adds properties of media as tags. Hints are examples.",
+            "items": {
+              "enum": [
+                0,
+                1,
+                2,
+                3,
+                4,
+                5,
+                6
+              ],
+              "enumNames": [
+                "TitleSlug",
+                "Quality",
+                "Languages",
+                "ReleaseGroup",
+                "Year",
+                "Indexer",
+                "Network"
+              ],
+              "type": "integer"
+            },
+            "type": "array"
+          },
+          "destination": {
+            "description": "Manually specifies download destination, leave blank to use the default",
+            "type": "string"
+          },
+          "host": {
+            "type": "string"
+          },
+          "password": {
+            "type": "secret"
+          },
+          "port": {
+            "type": "integer"
+          },
+          "postImportTags": {
+            "description": "Appends tags after a download is imported. Torrents with all these tags will be filtered from the queue and will not removed automatically.",
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          },
+          "startOnAdd": {
+            "type": "boolean"
+          },
+          "tags": {
+            "description": "Initial tags of a download. To be recognized, a download must have all initial tags. This avoids conflicts with unrelated downloads.",
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          },
+          "urlBase": {
+            "description": "Adds a prefix to the Flood API, such as [protocol]://[host]:[port]/[urlBase]/api",
+            "type": "string"
+          },
+          "useSsl": {
+            "description": "Use secure connection when connection to Flood",
+            "type": "boolean"
+          },
+          "username": {
+            "type": "secret"
+          }
         },
         "Hadouken": {
-          "category": "string",
-          "host": "string",
-          "password": "secret",
-          "port": "integer",
-          "urlBase": "string",
-          "useSsl": "boolean",
-          "username": "secret"
+          "category": {
+            "description": "Adding a category specific to Sonarr avoids conflicts with unrelated non-Sonarr downloads. Using a category is optional, but strongly recommended.",
+            "type": "string"
+          },
+          "host": {
+            "type": "string"
+          },
+          "password": {
+            "type": "secret"
+          },
+          "port": {
+            "type": "integer"
+          },
+          "urlBase": {
+            "description": "Adds a prefix to the Hadouken url, such as http://[host]:[port]/[urlBase]/api",
+            "type": "string"
+          },
+          "useSsl": {
+            "description": "Use secure connection when connection to Hadouken",
+            "type": "boolean"
+          },
+          "username": {
+            "type": "secret"
+          }
         },
         "NzbVortex": {
-          "apiKey": "secret",
-          "host": "string",
-          "olderTvPriority": "integer",
-          "port": "integer",
-          "recentTvPriority": "integer",
-          "tvCategory": "string",
-          "urlBase": "string"
+          "apiKey": {
+            "type": "secret"
+          },
+          "host": {
+            "type": "string"
+          },
+          "olderTvPriority": {
+            "description": "Priority to use when grabbing episodes that aired over 14 days ago",
+            "enum": [
+              -1,
+              0,
+              1
+            ],
+            "enumNames": [
+              "Low",
+              "Normal",
+              "High"
+            ],
+            "type": "integer"
+          },
+          "port": {
+            "type": "integer"
+          },
+          "recentTvPriority": {
+            "description": "Priority to use when grabbing episodes that aired within the last 14 days",
+            "enum": [
+              -1,
+              0,
+              1
+            ],
+            "enumNames": [
+              "Low",
+              "Normal",
+              "High"
+            ],
+            "type": "integer"
+          },
+          "tvCategory": {
+            "description": "Adding a category specific to Sonarr avoids conflicts with unrelated non-Sonarr downloads. Using a category is optional, but strongly recommended.",
+            "type": "string"
+          },
+          "urlBase": {
+            "description": "Adds a prefix to the NZBVortex url, such as http://[host]:[port]/[urlBase]/api",
+            "type": "string"
+          }
         },
         "Nzbget": {
-          "addPaused": "boolean",
-          "host": "string",
-          "olderTvPriority": "integer",
-          "password": "secret",
-          "port": "integer",
-          "recentTvPriority": "integer",
-          "tvCategory": "string",
-          "urlBase": "string",
-          "useSsl": "boolean",
-          "username": "secret"
+          "addPaused": {
+            "description": "This option requires at least NzbGet version 16.0",
+            "type": "boolean"
+          },
+          "host": {
+            "type": "string"
+          },
+          "olderTvPriority": {
+            "description": "Priority to use when grabbing episodes that aired over 14 days ago",
+            "enum": [
+              -100,
+              -50,
+              0,
+              50,
+              100,
+              900
+            ],
+            "enumNames": [
+              "VeryLow",
+              "Low",
+              "Normal",
+              "High",
+              "VeryHigh",
+              "Force"
+            ],
+            "type": "integer"
+          },
+          "password": {
+            "type": "secret"
+          },
+          "port": {
+            "type": "integer"
+          },
+          "recentTvPriority": {
+            "description": "Priority to use when grabbing episodes that aired within the last 14 days",
+            "enum": [
+              -100,
+              -50,
+              0,
+              50,
+              100,
+              900
+            ],
+            "enumNames": [
+              "VeryLow",
+              "Low",
+              "Normal",
+              "High",
+              "VeryHigh",
+              "Force"
+            ],
+            "type": "integer"
+          },
+          "tvCategory": {
+            "description": "Adding a category specific to Sonarr avoids conflicts with unrelated non-Sonarr downloads. Using a category is optional, but strongly recommended.",
+            "type": "string"
+          },
+          "urlBase": {
+            "description": "Adds a prefix to the NZBGet url, such as http://[host]:[port]/[urlBase]/jsonrpc",
+            "type": "string"
+          },
+          "useSsl": {
+            "description": "Use secure connection when connection to NZBGet",
+            "type": "boolean"
+          },
+          "username": {
+            "type": "secret"
+          }
         },
         "Pneumatic": {
-          "nzbFolder": "string",
-          "strmFolder": "string"
+          "nzbFolder": {
+            "description": "This folder will need to be reachable from XBMC",
+            "type": "string"
+          },
+          "strmFolder": {
+            "description": ".strm files in this folder will be import by drone",
+            "type": "string"
+          }
         },
         "QBittorrent": {
-          "addSeriesTags": "boolean",
-          "apiKey": "secret",
-          "contentLayout": "integer",
-          "firstAndLast": "boolean",
-          "host": "string",
-          "initialState": "integer",
-          "olderTvPriority": "integer",
-          "password": "secret",
-          "port": "integer",
-          "recentTvPriority": "integer",
-          "seedTimeType": "integer",
-          "sequentialOrder": "boolean",
-          "tvCategory": "string",
-          "tvImportedCategory": "string",
-          "urlBase": "string",
-          "useSsl": "boolean",
-          "username": "secret"
+          "addSeriesTags": {
+            "description": "Add series tags to new torrents added to the download client (qBittorrent 4.1.0+)",
+            "type": "boolean"
+          },
+          "apiKey": {
+            "type": "secret"
+          },
+          "contentLayout": {
+            "description": "Whether to use qBittorrent's configured content layout, the original layout from the torrent or always create a subfolder (qBittorrent 4.3.2+)",
+            "enum": [
+              0,
+              1,
+              2
+            ],
+            "enumNames": [
+              "Default",
+              "Original",
+              "Subfolder"
+            ],
+            "type": "integer"
+          },
+          "firstAndLast": {
+            "description": "Download first and last pieces first (qBittorrent 4.1.0+)",
+            "type": "boolean"
+          },
+          "host": {
+            "type": "string"
+          },
+          "initialState": {
+            "description": "Initial state for torrents added to qBittorrent. Note that Forced Torrents do not abide by seed restrictions",
+            "enum": [
+              0,
+              1,
+              2
+            ],
+            "enumNames": [
+              "Started",
+              "Force Started",
+              "Stopped"
+            ],
+            "type": "integer"
+          },
+          "olderTvPriority": {
+            "description": "Priority to use when grabbing episodes that aired over 14 days ago",
+            "enum": [
+              0,
+              1
+            ],
+            "enumNames": [
+              "Last",
+              "First"
+            ],
+            "type": "integer"
+          },
+          "password": {
+            "type": "secret"
+          },
+          "port": {
+            "type": "integer"
+          },
+          "recentTvPriority": {
+            "description": "Priority to use when grabbing episodes that aired within the last 14 days",
+            "enum": [
+              0,
+              1
+            ],
+            "enumNames": [
+              "Last",
+              "First"
+            ],
+            "type": "integer"
+          },
+          "seedTimeType": {
+            "description": "Send the indexer's Seed Time to qBittorrent as a total or an inactive seeding time limit (Inactive requires qBittorrent 4.6.0+)",
+            "enum": [
+              0,
+              1
+            ],
+            "enumNames": [
+              "Total",
+              "Inactive"
+            ],
+            "type": "integer"
+          },
+          "sequentialOrder": {
+            "description": "Download in sequential order (qBittorrent 4.1.0+)",
+            "type": "boolean"
+          },
+          "tvCategory": {
+            "description": "Adding a category specific to Sonarr avoids conflicts with unrelated non-Sonarr downloads. Using a category is optional, but strongly recommended.",
+            "type": "string"
+          },
+          "tvImportedCategory": {
+            "description": "Category for Sonarr to set after it has imported the download. Sonarr will not remove torrents in that category even if seeding finished. Leave blank to keep same category.",
+            "type": "string"
+          },
+          "urlBase": {
+            "description": "Adds a prefix to the qBittorrent url, such as http://[host]:[port]/[urlBase]/api",
+            "type": "string"
+          },
+          "useSsl": {
+            "description": "Use a secure connection. See Options -> Web UI -> 'Use HTTPS instead of HTTP' in qBittorrent.",
+            "type": "boolean"
+          },
+          "username": {
+            "type": "secret"
+          }
         },
         "RQBit": {
-          "host": "string",
-          "port": "integer",
-          "urlBase": "string",
-          "useSsl": "boolean"
+          "host": {
+            "type": "string"
+          },
+          "port": {
+            "type": "integer"
+          },
+          "urlBase": {
+            "type": "string"
+          },
+          "useSsl": {
+            "type": "boolean"
+          }
         },
         "RTorrent": {
-          "addStopped": "boolean",
-          "host": "string",
-          "olderTvPriority": "integer",
-          "password": "secret",
-          "port": "integer",
-          "recentTvPriority": "integer",
-          "tvCategory": "string",
-          "tvDirectory": "string",
-          "tvImportedCategory": "string",
-          "urlBase": "string",
-          "useSsl": "boolean",
-          "username": "secret"
+          "addStopped": {
+            "description": "Enabling will add torrents and magnets to rTorrent in a stopped state. This may break magnet files.",
+            "type": "boolean"
+          },
+          "host": {
+            "type": "string"
+          },
+          "olderTvPriority": {
+            "description": "Priority to use when grabbing episodes that aired over 14 days ago",
+            "enum": [
+              0,
+              1,
+              2,
+              3
+            ],
+            "enumNames": [
+              "VeryLow",
+              "Low",
+              "Normal",
+              "High"
+            ],
+            "type": "integer"
+          },
+          "password": {
+            "type": "secret"
+          },
+          "port": {
+            "type": "integer"
+          },
+          "recentTvPriority": {
+            "description": "Priority to use when grabbing episodes that aired within the last 14 days",
+            "enum": [
+              0,
+              1,
+              2,
+              3
+            ],
+            "enumNames": [
+              "VeryLow",
+              "Low",
+              "Normal",
+              "High"
+            ],
+            "type": "integer"
+          },
+          "tvCategory": {
+            "description": "Adding a category specific to Sonarr avoids conflicts with unrelated non-Sonarr downloads. Using a category is optional, but strongly recommended.",
+            "type": "string"
+          },
+          "tvDirectory": {
+            "description": "Optional location to put downloads in, leave blank to use the default rTorrent location",
+            "type": "string"
+          },
+          "tvImportedCategory": {
+            "description": "Category for Sonarr to set after it has imported the download. Sonarr will not remove torrents in that category even if seeding finished. Leave blank to keep same category.",
+            "type": "string"
+          },
+          "urlBase": {
+            "description": "Path to the XMLRPC endpoint, see http(s)://[host]:[port]/[urlPath]. This is usually RPC2 or [path to ruTorrent]/plugins/rpc/rpc.php when using ruTorrent.",
+            "type": "string"
+          },
+          "useSsl": {
+            "description": "Use secure connection when connection to rTorrent",
+            "type": "boolean"
+          },
+          "username": {
+            "type": "secret"
+          }
         },
         "Sabnzbd": {
-          "apiKey": "secret",
-          "host": "string",
-          "olderTvPriority": "integer",
-          "password": "secret",
-          "port": "integer",
-          "recentTvPriority": "integer",
-          "tvCategory": "string",
-          "urlBase": "string",
-          "useSsl": "boolean",
-          "username": "secret"
+          "apiKey": {
+            "type": "secret"
+          },
+          "host": {
+            "type": "string"
+          },
+          "olderTvPriority": {
+            "description": "Priority to use when grabbing episodes that aired over 14 days ago",
+            "enum": [
+              -100,
+              -2,
+              -1,
+              0,
+              1,
+              2
+            ],
+            "enumNames": [
+              "Default",
+              "Paused",
+              "Low",
+              "Normal",
+              "High",
+              "Force"
+            ],
+            "type": "integer"
+          },
+          "password": {
+            "type": "secret"
+          },
+          "port": {
+            "type": "integer"
+          },
+          "recentTvPriority": {
+            "description": "Priority to use when grabbing episodes that aired within the last 14 days",
+            "enum": [
+              -100,
+              -2,
+              -1,
+              0,
+              1,
+              2
+            ],
+            "enumNames": [
+              "Default",
+              "Paused",
+              "Low",
+              "Normal",
+              "High",
+              "Force"
+            ],
+            "type": "integer"
+          },
+          "tvCategory": {
+            "description": "Adding a category specific to Sonarr avoids conflicts with unrelated non-Sonarr downloads. Using a category is optional, but strongly recommended.",
+            "type": "string"
+          },
+          "urlBase": {
+            "description": "Adds a prefix to the Sabnzbd url, such as http://[host]:[port]/[urlBase]/api",
+            "type": "string"
+          },
+          "useSsl": {
+            "description": "Use secure connection when connection to Sabnzbd",
+            "type": "boolean"
+          },
+          "username": {
+            "type": "secret"
+          }
         },
         "TorrentBlackhole": {
-          "magnetFileExtension": "string",
-          "readOnly": "boolean",
-          "saveMagnetFiles": "boolean",
-          "torrentFolder": "string",
-          "watchFolder": "string"
+          "magnetFileExtension": {
+            "description": "Extension to use for magnet links, defaults to '.magnet'",
+            "type": "string"
+          },
+          "readOnly": {
+            "description": "Instead of moving files this will instruct Sonarr to Copy or Hardlink (depending on settings/system configuration)",
+            "type": "boolean"
+          },
+          "saveMagnetFiles": {
+            "description": "Save the magnet link if no .torrent file is available (only useful if the download client supports magnets saved to a file)",
+            "type": "boolean"
+          },
+          "torrentFolder": {
+            "description": "Folder in which Sonarr will store the .torrent file",
+            "type": "string"
+          },
+          "watchFolder": {
+            "description": "Folder from which Sonarr should import completed downloads",
+            "type": "string"
+          }
         },
         "TorrentDownloadStation": {
-          "host": "string",
-          "password": "secret",
-          "port": "integer",
-          "tvCategory": "string",
-          "tvDirectory": "string",
-          "useSsl": "boolean",
-          "username": "secret"
+          "host": {
+            "type": "string"
+          },
+          "password": {
+            "type": "secret"
+          },
+          "port": {
+            "type": "integer"
+          },
+          "tvCategory": {
+            "description": "Adding a category specific to Sonarr avoids conflicts with unrelated non-Sonarr downloads. Using a category is optional, but strongly recommended. Creates a [category] subdirectory in the output directory.",
+            "type": "string"
+          },
+          "tvDirectory": {
+            "description": "Optional shared folder to put downloads into, leave blank to use the default Download Station location",
+            "type": "string"
+          },
+          "useSsl": {
+            "description": "Use secure connection when connection to Download Station",
+            "type": "boolean"
+          },
+          "username": {
+            "type": "secret"
+          }
         },
         "TorrentFreeboxDownload": {
-          "addPaused": "boolean",
-          "apiUrl": "string",
-          "appId": "string",
-          "appToken": "secret",
-          "category": "string",
-          "destinationDirectory": "string",
-          "host": "string",
-          "olderPriority": "integer",
-          "port": "integer",
-          "recentPriority": "integer",
-          "useSsl": "boolean"
+          "addPaused": {
+            "type": "boolean"
+          },
+          "apiUrl": {
+            "description": "Define Freebox API base URL with API version, eg 'http://[host]:[port]/[api_base_url]/[api_version]/', defaults to '/api/v1/'",
+            "type": "string"
+          },
+          "appId": {
+            "description": "App ID given when creating access to Freebox API (ie 'app_id')",
+            "type": "string"
+          },
+          "appToken": {
+            "description": "App token retrieved when creating access to Freebox API (ie 'app_token')",
+            "type": "secret"
+          },
+          "category": {
+            "description": "Adding a category specific to Sonarr avoids conflicts with unrelated non-Sonarr downloads. Using a category is optional, but strongly recommended. Creates a [category] subdirectory in the output directory.",
+            "type": "string"
+          },
+          "destinationDirectory": {
+            "description": "Manually specifies download destination, leave blank to use the default",
+            "type": "string"
+          },
+          "host": {
+            "description": "Hostname or host IP address of the Freebox, defaults to 'mafreebox.freebox.fr' (will only work if on same network)",
+            "type": "string"
+          },
+          "olderPriority": {
+            "description": "Priority to use when grabbing episodes that aired over 14 days ago",
+            "enum": [
+              0,
+              1
+            ],
+            "enumNames": [
+              "Last",
+              "First"
+            ],
+            "type": "integer"
+          },
+          "port": {
+            "description": "Port used to access Freebox interface, defaults to '443'",
+            "type": "integer"
+          },
+          "recentPriority": {
+            "description": "Priority to use when grabbing episodes that aired within the last 14 days",
+            "enum": [
+              0,
+              1
+            ],
+            "enumNames": [
+              "Last",
+              "First"
+            ],
+            "type": "integer"
+          },
+          "useSsl": {
+            "description": "Use secure connection when connection to Freebox API",
+            "type": "boolean"
+          }
         },
         "Transmission": {
-          "addPaused": "boolean",
-          "host": "string",
-          "olderTvPriority": "integer",
-          "password": "secret",
-          "port": "integer",
-          "recentTvPriority": "integer",
-          "tvCategory": "string",
-          "tvDirectory": "string",
-          "tvImportedCategory": "string",
-          "urlBase": "string",
-          "useSsl": "boolean",
-          "username": "secret"
+          "addPaused": {
+            "type": "boolean"
+          },
+          "host": {
+            "type": "string"
+          },
+          "olderTvPriority": {
+            "description": "Priority to use when grabbing episodes that aired over 14 days ago",
+            "enum": [
+              0,
+              1
+            ],
+            "enumNames": [
+              "Last",
+              "First"
+            ],
+            "type": "integer"
+          },
+          "password": {
+            "type": "secret"
+          },
+          "port": {
+            "type": "integer"
+          },
+          "recentTvPriority": {
+            "description": "Priority to use when grabbing episodes that aired within the last 14 days",
+            "enum": [
+              0,
+              1
+            ],
+            "enumNames": [
+              "Last",
+              "First"
+            ],
+            "type": "integer"
+          },
+          "tvCategory": {
+            "description": "Adding a category specific to Sonarr avoids conflicts with unrelated non-Sonarr downloads. Using a category is optional, but strongly recommended. Transmission 4.0 and newer applies the category as a label; earlier versions create a [category] subdirectory in the output directory.",
+            "type": "string"
+          },
+          "tvDirectory": {
+            "description": "Optional location to put downloads in, leave blank to use the default Transmission location",
+            "type": "string"
+          },
+          "tvImportedCategory": {
+            "description": "Category for Sonarr to set after it has imported the download. Sonarr will not remove torrents in that category even if seeding finished. Leave blank to keep same category.",
+            "type": "string"
+          },
+          "urlBase": {
+            "description": "Adds a prefix to the Transmission rpc url, eg http://[host]:[port]/[urlBase]/rpc, defaults to '/transmission/'",
+            "type": "string"
+          },
+          "useSsl": {
+            "description": "Use secure connection when connection to Transmission",
+            "type": "boolean"
+          },
+          "username": {
+            "type": "secret"
+          }
         },
         "TriblerDownloadClient": {
-          "anonymityLevel": "integer",
-          "apiKey": "secret",
-          "host": "string",
-          "port": "integer",
-          "safeSeeding": "boolean",
-          "tvCategory": "string",
-          "tvDirectory": "string",
-          "urlBase": "string",
-          "useSsl": "boolean"
+          "anonymityLevel": {
+            "description": "Number of proxies to use when downloading content. To disable set to 0. Proxies reduce download/upload speed. See https://www.tribler.org/anonymity.html",
+            "type": "integer"
+          },
+          "apiKey": {
+            "description": "[api].key from triblerd.conf",
+            "type": "secret"
+          },
+          "host": {
+            "type": "string"
+          },
+          "port": {
+            "type": "integer"
+          },
+          "safeSeeding": {
+            "description": "When enabled, only seed through proxies.",
+            "type": "boolean"
+          },
+          "tvCategory": {
+            "description": "Adding a category specific to Sonarr avoids conflicts with unrelated non-Sonarr downloads. Using a category is optional, but strongly recommended.",
+            "type": "string"
+          },
+          "tvDirectory": {
+            "description": "Optional location to put downloads in, leave blank to use the default Tribler location",
+            "type": "string"
+          },
+          "urlBase": {
+            "description": "Adds a prefix to the Tribler url, such as http://[host]:[port]/[urlBase]",
+            "type": "string"
+          },
+          "useSsl": {
+            "description": "Use secure connection when connection to {clientName}",
+            "type": "boolean"
+          }
         },
         "UTorrent": {
-          "host": "string",
-          "intialState": "integer",
-          "olderTvPriority": "integer",
-          "password": "secret",
-          "port": "integer",
-          "recentTvPriority": "integer",
-          "tvCategory": "string",
-          "tvImportedCategory": "string",
-          "urlBase": "string",
-          "useSsl": "boolean",
-          "username": "secret"
+          "host": {
+            "type": "string"
+          },
+          "intialState": {
+            "description": "Initial state for torrents added to uTorrent",
+            "enum": [
+              0,
+              1,
+              2,
+              3
+            ],
+            "enumNames": [
+              "Start",
+              "ForceStart",
+              "Pause",
+              "Stop"
+            ],
+            "type": "integer"
+          },
+          "olderTvPriority": {
+            "description": "Priority to use when grabbing episodes that aired over 14 days ago",
+            "enum": [
+              0,
+              1
+            ],
+            "enumNames": [
+              "Last",
+              "First"
+            ],
+            "type": "integer"
+          },
+          "password": {
+            "type": "secret"
+          },
+          "port": {
+            "type": "integer"
+          },
+          "recentTvPriority": {
+            "description": "Priority to use when grabbing episodes that aired within the last 14 days",
+            "enum": [
+              0,
+              1
+            ],
+            "enumNames": [
+              "Last",
+              "First"
+            ],
+            "type": "integer"
+          },
+          "tvCategory": {
+            "description": "Adding a category specific to Sonarr avoids conflicts with unrelated non-Sonarr downloads. Using a category is optional, but strongly recommended.",
+            "type": "string"
+          },
+          "tvImportedCategory": {
+            "description": "Category for Sonarr to set after it has imported the download. Sonarr will not remove torrents in that category even if seeding finished. Leave blank to keep same category.",
+            "type": "string"
+          },
+          "urlBase": {
+            "description": "Adds a prefix to the uTorrent url, such as http://[host]:[port]/[urlBase]/api",
+            "type": "string"
+          },
+          "useSsl": {
+            "description": "Use secure connection when connection to uTorrent",
+            "type": "boolean"
+          },
+          "username": {
+            "type": "secret"
+          }
         },
         "UsenetBlackhole": {
-          "nzbFolder": "string",
-          "watchFolder": "string"
+          "nzbFolder": {
+            "description": "Folder in which Sonarr will store the .nzb file",
+            "type": "string"
+          },
+          "watchFolder": {
+            "description": "Folder from which Sonarr should import completed downloads",
+            "type": "string"
+          }
         },
         "UsenetDownloadStation": {
-          "host": "string",
-          "password": "secret",
-          "port": "integer",
-          "tvCategory": "string",
-          "tvDirectory": "string",
-          "useSsl": "boolean",
-          "username": "secret"
+          "host": {
+            "type": "string"
+          },
+          "password": {
+            "type": "secret"
+          },
+          "port": {
+            "type": "integer"
+          },
+          "tvCategory": {
+            "description": "Adding a category specific to Sonarr avoids conflicts with unrelated non-Sonarr downloads. Using a category is optional, but strongly recommended. Creates a [category] subdirectory in the output directory.",
+            "type": "string"
+          },
+          "tvDirectory": {
+            "description": "Optional shared folder to put downloads into, leave blank to use the default Download Station location",
+            "type": "string"
+          },
+          "useSsl": {
+            "description": "Use secure connection when connection to Download Station",
+            "type": "boolean"
+          },
+          "username": {
+            "type": "secret"
+          }
         },
         "Vuze": {
-          "addPaused": "boolean",
-          "host": "string",
-          "olderTvPriority": "integer",
-          "password": "secret",
-          "port": "integer",
-          "recentTvPriority": "integer",
-          "tvCategory": "string",
-          "tvDirectory": "string",
-          "tvImportedCategory": "string",
-          "urlBase": "string",
-          "useSsl": "boolean",
-          "username": "secret"
+          "addPaused": {
+            "type": "boolean"
+          },
+          "host": {
+            "type": "string"
+          },
+          "olderTvPriority": {
+            "description": "Priority to use when grabbing episodes that aired over 14 days ago",
+            "enum": [
+              0,
+              1
+            ],
+            "enumNames": [
+              "Last",
+              "First"
+            ],
+            "type": "integer"
+          },
+          "password": {
+            "type": "secret"
+          },
+          "port": {
+            "type": "integer"
+          },
+          "recentTvPriority": {
+            "description": "Priority to use when grabbing episodes that aired within the last 14 days",
+            "enum": [
+              0,
+              1
+            ],
+            "enumNames": [
+              "Last",
+              "First"
+            ],
+            "type": "integer"
+          },
+          "tvCategory": {
+            "description": "Adding a category specific to Sonarr avoids conflicts with unrelated non-Sonarr downloads. Using a category is optional, but strongly recommended. Transmission 4.0 and newer applies the category as a label; earlier versions create a [category] subdirectory in the output directory.",
+            "type": "string"
+          },
+          "tvDirectory": {
+            "description": "Optional location to put downloads in, leave blank to use the default Transmission location",
+            "type": "string"
+          },
+          "tvImportedCategory": {
+            "description": "Category for Sonarr to set after it has imported the download. Sonarr will not remove torrents in that category even if seeding finished. Leave blank to keep same category.",
+            "type": "string"
+          },
+          "urlBase": {
+            "description": "Adds a prefix to the Transmission rpc url, eg http://[host]:[port]/[urlBase]/rpc, defaults to '/transmission/'",
+            "type": "string"
+          },
+          "useSsl": {
+            "description": "Use secure connection when connection to Transmission",
+            "type": "boolean"
+          },
+          "username": {
+            "type": "secret"
+          }
         }
       },
       "kind": "provider",
@@ -507,150 +1232,1043 @@
       "identity": "name",
       "implementations": {
         "AniListImport": {
-          "accessToken": "string",
-          "expires": "string",
-          "importCancelled": "boolean",
-          "importCompleted": "boolean",
-          "importCurrent": "boolean",
-          "importDropped": "boolean",
-          "importFinished": "boolean",
-          "importHiatus": "boolean",
-          "importPaused": "boolean",
-          "importPlanning": "boolean",
-          "importReleasing": "boolean",
-          "importRepeating": "boolean",
-          "importUnreleased": "boolean",
-          "refreshToken": "string",
-          "signIn": "string",
-          "username": "string"
+          "accessToken": {
+            "type": "string"
+          },
+          "expires": {
+            "type": "string"
+          },
+          "importCancelled": {
+            "description": "Media: Series is cancelled",
+            "type": "boolean"
+          },
+          "importCompleted": {
+            "description": "List: Completed Watching",
+            "type": "boolean"
+          },
+          "importCurrent": {
+            "description": "List: Currently Watching",
+            "type": "boolean"
+          },
+          "importDropped": {
+            "description": "List: Dropped",
+            "type": "boolean"
+          },
+          "importFinished": {
+            "description": "Media: All episodes have aired",
+            "type": "boolean"
+          },
+          "importHiatus": {
+            "description": "Media: Series on Hiatus",
+            "type": "boolean"
+          },
+          "importPaused": {
+            "description": "List: On Hold",
+            "type": "boolean"
+          },
+          "importPlanning": {
+            "description": "List: Planning to Watch",
+            "type": "boolean"
+          },
+          "importReleasing": {
+            "description": "Media: Currently airing new episodes",
+            "type": "boolean"
+          },
+          "importRepeating": {
+            "description": "List: Currently Re-watching",
+            "type": "boolean"
+          },
+          "importUnreleased": {
+            "description": "Media: Airing has not yet started",
+            "type": "boolean"
+          },
+          "refreshToken": {
+            "type": "string"
+          },
+          "signIn": {
+            "type": "string"
+          },
+          "username": {
+            "description": "Username for the List to import from",
+            "type": "string"
+          }
         },
         "CustomImport": {
-          "baseUrl": "string"
+          "baseUrl": {
+            "description": "The URL for the series list",
+            "type": "string"
+          }
         },
         "MyAnimeListImport": {
-          "accessToken": "string",
-          "expires": "string",
-          "listStatus": "integer",
-          "minimumScore": "integer",
-          "refreshToken": "string",
-          "signIn": "string"
+          "accessToken": {
+            "type": "string"
+          },
+          "expires": {
+            "type": "string"
+          },
+          "listStatus": {
+            "description": "Type of list you want to import from, set to 'All' for all lists",
+            "enum": [
+              0,
+              1,
+              2,
+              3,
+              4,
+              5
+            ],
+            "enumNames": [
+              "All",
+              "Watching",
+              "Completed",
+              "On Hold",
+              "Dropped",
+              "Plan to Watch"
+            ],
+            "type": "integer"
+          },
+          "minimumScore": {
+            "description": "Minimum score for shows to be imported",
+            "type": "integer"
+          },
+          "refreshToken": {
+            "type": "string"
+          },
+          "signIn": {
+            "type": "string"
+          }
         },
         "PlexImport": {
-          "accessToken": "string",
-          "signIn": "string"
+          "accessToken": {
+            "type": "string"
+          },
+          "signIn": {
+            "type": "string"
+          }
         },
         "PlexRssImport": {
-          "url": "string"
+          "url": {
+            "helpLink": "https://app.plex.tv/desktop/#!/settings/watchlist",
+            "type": "string"
+          }
         },
         "SimklUserImport": {
-          "accessToken": "string",
-          "authUser": "string",
-          "expires": "string",
-          "listType": "integer",
-          "refreshToken": "string",
-          "showType": "integer",
-          "signIn": "string"
+          "accessToken": {
+            "type": "string"
+          },
+          "authUser": {
+            "type": "string"
+          },
+          "expires": {
+            "type": "string"
+          },
+          "listType": {
+            "description": "Type of list you're seeking to import from",
+            "enum": [
+              0,
+              1,
+              2,
+              3,
+              4
+            ],
+            "enumNames": [
+              "Watching",
+              "Plan To Watch",
+              "Hold",
+              "Completed",
+              "Dropped"
+            ],
+            "type": "integer"
+          },
+          "refreshToken": {
+            "type": "string"
+          },
+          "showType": {
+            "description": "Type of show you're seeking to import from",
+            "enum": [
+              0,
+              1
+            ],
+            "enumNames": [
+              "Shows",
+              "Anime"
+            ],
+            "type": "integer"
+          },
+          "signIn": {
+            "type": "string"
+          }
         },
         "SonarrImport": {
-          "apiKey": "string",
-          "baseUrl": "string",
-          "languageProfileIds": "array",
-          "profileIds": "array",
-          "rootFolderPaths": "array",
-          "syncSeasonMonitoring": "boolean",
-          "tagIds": "array"
+          "apiKey": {
+            "description": "API Key of the Sonarr instance to import from",
+            "type": "string"
+          },
+          "baseUrl": {
+            "description": "URL, including port, of the Sonarr instance to import from",
+            "type": "string"
+          },
+          "languageProfileIds": {
+            "description": "Language Profiles from the source instance to import from",
+            "items": {
+              "type": "any"
+            },
+            "type": "array"
+          },
+          "profileIds": {
+            "description": "Quality Profiles from the source instance to import from",
+            "items": {
+              "type": "any"
+            },
+            "type": "array"
+          },
+          "rootFolderPaths": {
+            "description": "Root Folders from the source instance to import from",
+            "items": {
+              "type": "any"
+            },
+            "type": "array"
+          },
+          "syncSeasonMonitoring": {
+            "description": "Sync season monitoring from Sonarr instance, if enabled 'Monitor' will be ignored",
+            "type": "boolean"
+          },
+          "tagIds": {
+            "description": "Tags from the source instance to import from",
+            "items": {
+              "type": "any"
+            },
+            "type": "array"
+          }
         },
         "TmdbAccountImport": {
-          "accountId": "string",
-          "accountListType": "integer",
-          "authToken": "secret",
-          "signIn": "string"
+          "accountId": {
+            "type": "string"
+          },
+          "accountListType": {
+            "description": "Select from the available preset account list types",
+            "enum": [
+              0,
+              1,
+              2,
+              3
+            ],
+            "enumNames": [
+              "Favorite",
+              "Rated",
+              "Recommended",
+              "Watchlist"
+            ],
+            "type": "integer"
+          },
+          "authToken": {
+            "type": "secret"
+          },
+          "signIn": {
+            "type": "string"
+          }
         },
         "TmdbDiscoverImport": {
-          "accountId": "string",
-          "airDateMaximumDays": "integer",
-          "airDateMinimumDays": "integer",
-          "authToken": "secret",
-          "includeNullFirstAirDates": "boolean",
-          "originalLanguage": "integer",
-          "signIn": "string",
-          "sortByType": "integer",
-          "voteAverageMinimum": "string",
-          "voteCountMinimum": "string",
-          "withCompanies": "string",
-          "withGenreTypes": "array",
-          "withKeywords": "string",
-          "withNetworks": "string"
+          "accountId": {
+            "type": "string"
+          },
+          "airDateMaximumDays": {
+            "description": "Filter series by maximum air date, in days relative to today (inclusive). Negative values are in the past",
+            "type": "integer"
+          },
+          "airDateMinimumDays": {
+            "description": "Filter series by minimum air date, in days relative to today (inclusive). Negative values are in the past",
+            "type": "integer"
+          },
+          "authToken": {
+            "type": "secret"
+          },
+          "includeNullFirstAirDates": {
+            "description": "Include series without a known first air date. When filtering by air date this adds thousands of undated series, so leave disabled unless you want them",
+            "type": "boolean"
+          },
+          "originalLanguage": {
+            "description": "Filter series by their original language",
+            "enum": [
+              0,
+              1,
+              2,
+              3,
+              4,
+              5,
+              6,
+              7,
+              8,
+              9,
+              10,
+              11,
+              12,
+              13,
+              14,
+              15,
+              16,
+              17,
+              18,
+              19,
+              20,
+              21,
+              22,
+              23,
+              24,
+              25,
+              26,
+              27,
+              28,
+              29,
+              30,
+              31,
+              32,
+              33,
+              34,
+              35,
+              36,
+              37,
+              38,
+              39,
+              40,
+              41,
+              42,
+              43,
+              44,
+              45,
+              46,
+              47,
+              48,
+              49,
+              50,
+              51,
+              52,
+              53,
+              54,
+              55,
+              56,
+              57,
+              58,
+              59,
+              60,
+              61,
+              62,
+              63,
+              64,
+              65,
+              66,
+              67,
+              68,
+              69,
+              70,
+              71,
+              72,
+              73,
+              74,
+              75,
+              76,
+              77,
+              78,
+              79,
+              80,
+              81,
+              82,
+              83,
+              84,
+              85,
+              86,
+              87,
+              88,
+              89,
+              90,
+              91,
+              92,
+              93,
+              94,
+              95,
+              96,
+              97,
+              98,
+              99,
+              100,
+              101,
+              102,
+              103,
+              104,
+              105,
+              106,
+              107,
+              108,
+              109,
+              110,
+              111,
+              112,
+              113,
+              114,
+              115,
+              116,
+              117,
+              118,
+              119,
+              120,
+              121,
+              122,
+              123,
+              124,
+              125,
+              126,
+              127,
+              128,
+              129,
+              130,
+              131,
+              132,
+              133,
+              134,
+              135,
+              136,
+              137,
+              138,
+              139,
+              140,
+              141,
+              142,
+              143,
+              144,
+              145,
+              146,
+              147,
+              148,
+              149,
+              150,
+              151,
+              152,
+              153,
+              154,
+              155,
+              156,
+              157,
+              158,
+              159,
+              160,
+              161,
+              162,
+              163,
+              164,
+              165,
+              166,
+              167,
+              168,
+              169,
+              170,
+              171,
+              172,
+              173,
+              174,
+              175,
+              176,
+              177,
+              178,
+              179,
+              180,
+              181,
+              182,
+              183,
+              184,
+              185,
+              186,
+              187
+            ],
+            "enumNames": [
+              "Any Language",
+              "Abkhazian",
+              "Afar",
+              "Afrikaans",
+              "Akan",
+              "Albanian",
+              "Amharic",
+              "Arabic",
+              "Aragonese",
+              "Armenian",
+              "Assamese",
+              "Avaric",
+              "Avestan",
+              "Aymara",
+              "Azerbaijani",
+              "Bambara",
+              "Bashkir",
+              "Basque",
+              "Belarusian",
+              "Bengali",
+              "Bislama",
+              "Bosnian",
+              "Breton",
+              "Bulgarian",
+              "Burmese",
+              "Cantonese",
+              "Catalan",
+              "Chamorro",
+              "Chechen",
+              "Chichewa; Nyanja",
+              "Chuvash",
+              "Cornish",
+              "Corsican",
+              "Cree",
+              "Croatian",
+              "Czech",
+              "Danish",
+              "Divehi",
+              "Dutch",
+              "Dzongkha",
+              "English",
+              "Esperanto",
+              "Estonian",
+              "Ewe",
+              "Faroese",
+              "Fijian",
+              "Finnish",
+              "French",
+              "Frisian",
+              "Fulah",
+              "Gaelic",
+              "Galician",
+              "Ganda",
+              "Georgian",
+              "German",
+              "Greek",
+              "Guarani",
+              "Gujarati",
+              "Haitian; Haitian Creole",
+              "Hausa",
+              "Hebrew",
+              "Herero",
+              "Hindi",
+              "Hiri Motu",
+              "Hungarian",
+              "Icelandic",
+              "Ido",
+              "Igbo",
+              "Indonesian",
+              "Interlingua",
+              "Interlingue",
+              "Inuktitut",
+              "Inupiaq",
+              "Irish",
+              "Italian",
+              "Japanese",
+              "Javanese",
+              "Kalaallisut",
+              "Kannada",
+              "Kanuri",
+              "Kashmiri",
+              "Kazakh",
+              "Khmer",
+              "Kikuyu",
+              "Kinyarwanda",
+              "Kirghiz",
+              "Komi",
+              "Kongo",
+              "Korean",
+              "Kuanyama",
+              "Kurdish",
+              "Lao",
+              "Latin",
+              "Latvian",
+              "Letzeburgesch",
+              "Limburgish",
+              "Lingala",
+              "Lithuanian",
+              "Luba-Katanga",
+              "Macedonian",
+              "Malagasy",
+              "Malay",
+              "Malayalam",
+              "Maltese",
+              "Mandarin",
+              "Manx",
+              "Maori",
+              "Marathi",
+              "Marshall",
+              "Moldavian",
+              "Mongolian",
+              "Nauru",
+              "Navajo",
+              "South Ndebele",
+              "North Ndebele",
+              "Ndonga",
+              "Nepali",
+              "No Language",
+              "Northern Sami",
+              "Norwegian",
+              "Norwegian Bokm\u00e5l",
+              "Norwegian Nynorsk",
+              "Occitan",
+              "Ojibwa",
+              "Oriya",
+              "Oromo",
+              "Ossetian; Ossetic",
+              "Pali",
+              "Persian",
+              "Polish",
+              "Portuguese",
+              "Punjabi",
+              "Pushto",
+              "Quechua",
+              "Raeto-Romance",
+              "Romanian",
+              "Rundi",
+              "Russian",
+              "Samoan",
+              "Sango",
+              "Sanskrit",
+              "Sardinian",
+              "Serbian",
+              "Serbo-Croatian",
+              "Shona",
+              "Sindhi",
+              "Sinhalese",
+              "Slavic",
+              "Slovak",
+              "Slovenian",
+              "Somali",
+              "Sotho",
+              "Spanish",
+              "Sundanese",
+              "Swahili",
+              "Swati",
+              "Swedish",
+              "Tagalog",
+              "Tahitian",
+              "Tajik",
+              "Tamil",
+              "Tatar",
+              "Telugu",
+              "Thai",
+              "Tibetan",
+              "Tigrinya",
+              "Tonga",
+              "Tsonga",
+              "Tswana",
+              "Turkish",
+              "Turkmen",
+              "Twi",
+              "Uighur",
+              "Ukrainian",
+              "Urdu",
+              "Uzbek",
+              "Venda",
+              "Vietnamese",
+              "Volap\u00fck",
+              "Walloon",
+              "Welsh",
+              "Wolof",
+              "Xhosa",
+              "Yi",
+              "Yiddish",
+              "Yoruba",
+              "Zhuang",
+              "Zulu"
+            ],
+            "type": "integer"
+          },
+          "signIn": {
+            "type": "string"
+          },
+          "sortByType": {
+            "description": "Sort filtered series by first air date, name, original name, popularity, vote average, or vote count",
+            "enum": [
+              0,
+              1,
+              2,
+              3,
+              4,
+              5,
+              6,
+              7,
+              8,
+              9,
+              10,
+              11
+            ],
+            "enumNames": [
+              "First Air Date | Ascending",
+              "First Air Date | Descending",
+              "Name | Ascending",
+              "Name | Descending",
+              "Original Name | Ascending",
+              "Original Name | Descending",
+              "Popularity | Ascending",
+              "Popularity | Descending",
+              "Vote Average | Ascending",
+              "Vote Average | Descending",
+              "Vote Count | Ascending",
+              "Vote Count | Descending"
+            ],
+            "type": "integer"
+          },
+          "voteAverageMinimum": {
+            "description": "Filter series by minimum vote average (0.00 - 10.00)",
+            "type": "string"
+          },
+          "voteCountMinimum": {
+            "description": "Filter series by minimum vote count",
+            "type": "string"
+          },
+          "withCompanies": {
+            "description": "Comma (AND) or pipe (OR) separated values for filtering",
+            "type": "string"
+          },
+          "withGenreTypes": {
+            "description": "Filter series by genre",
+            "items": {
+              "enum": [
+                10759,
+                16,
+                35,
+                80,
+                99,
+                18,
+                10751,
+                10762,
+                9648,
+                10763,
+                10764,
+                10765,
+                10766,
+                10767,
+                10768,
+                37
+              ],
+              "enumNames": [
+                "Action & Adventure",
+                "Animation",
+                "Comedy",
+                "Crime",
+                "Documentary",
+                "Drama",
+                "Family",
+                "Kids",
+                "Mystery",
+                "News",
+                "Reality",
+                "Sci-Fi & Fantasy",
+                "Soap",
+                "Talk",
+                "War & Politics",
+                "Western"
+              ],
+              "type": "integer"
+            },
+            "type": "array"
+          },
+          "withKeywords": {
+            "description": "Comma (AND) or pipe (OR) separated values for filtering",
+            "type": "string"
+          },
+          "withNetworks": {
+            "description": "Comma (AND) or pipe (OR) separated values for filtering",
+            "type": "string"
+          }
         },
         "TmdbListImport": {
-          "accountId": "string",
-          "accountListId": "integer",
-          "authToken": "secret",
-          "listId": "integer",
-          "signIn": "string"
+          "accountId": {
+            "type": "string"
+          },
+          "accountListId": {
+            "description": "Optionally select one of your account's lists",
+            "type": "integer"
+          },
+          "authToken": {
+            "type": "secret"
+          },
+          "listId": {
+            "description": "The ID of the list to import",
+            "type": "integer"
+          },
+          "signIn": {
+            "type": "string"
+          }
         },
         "TmdbPersonImport": {
-          "accountId": "string",
-          "authToken": "secret",
-          "includeDepartmentTypes": "array",
-          "includingCastCredits": "boolean",
-          "personId": "integer",
-          "signIn": "string"
+          "accountId": {
+            "type": "string"
+          },
+          "authToken": {
+            "type": "secret"
+          },
+          "includeDepartmentTypes": {
+            "description": "Filter series by the departments the person is part of",
+            "items": {
+              "enum": [
+                0,
+                1,
+                2,
+                3,
+                4,
+                5,
+                6,
+                7,
+                8,
+                9,
+                10
+              ],
+              "enumNames": [
+                "Art",
+                "Camera",
+                "Costume & Makeup",
+                "Crew",
+                "Directing",
+                "Editing",
+                "Lighting",
+                "Production",
+                "Sound",
+                "Visual Effects",
+                "Writing"
+              ],
+              "type": "integer"
+            },
+            "type": "array"
+          },
+          "includingCastCredits": {
+            "description": "Include series where the person has cast credits",
+            "type": "boolean"
+          },
+          "personId": {
+            "description": "The ID of the person who is part of a series' cast or crew",
+            "type": "integer"
+          },
+          "signIn": {
+            "type": "string"
+          }
         },
         "TraktListImport": {
-          "accessToken": "string",
-          "authUser": "string",
-          "expires": "string",
-          "genres": "string",
-          "limit": "integer",
-          "listname": "string",
-          "rating": "string",
-          "refreshToken": "string",
-          "signIn": "string",
-          "traktAdditionalParameters": "string",
-          "username": "string",
-          "years": "string"
+          "accessToken": {
+            "type": "string"
+          },
+          "authUser": {
+            "type": "string"
+          },
+          "expires": {
+            "type": "string"
+          },
+          "genres": {
+            "description": "Filter series by Trakt Genre slug, comma separated (action,comedy)",
+            "type": "string"
+          },
+          "limit": {
+            "description": "Limit the number of series to get",
+            "type": "integer"
+          },
+          "listname": {
+            "description": "List name for import, list must be public or you must have access to the list",
+            "type": "string"
+          },
+          "rating": {
+            "description": "Filter series by rating range (0-100)",
+            "type": "string"
+          },
+          "refreshToken": {
+            "type": "string"
+          },
+          "signIn": {
+            "type": "string"
+          },
+          "traktAdditionalParameters": {
+            "description": "Additional Trakt API parameters",
+            "type": "string"
+          },
+          "username": {
+            "description": "Username for the List to import from",
+            "type": "string"
+          },
+          "years": {
+            "description": "Filter series by minimum year or year range (1990-2000)",
+            "type": "string"
+          }
         },
         "TraktPopularImport": {
-          "accessToken": "string",
-          "authUser": "string",
-          "expires": "string",
-          "genres": "string",
-          "limit": "integer",
-          "rating": "string",
-          "refreshToken": "string",
-          "signIn": "string",
-          "traktAdditionalParameters": "string",
-          "traktListType": "integer",
-          "years": "string"
+          "accessToken": {
+            "type": "string"
+          },
+          "authUser": {
+            "type": "string"
+          },
+          "expires": {
+            "type": "string"
+          },
+          "genres": {
+            "description": "Filter series by Trakt Genre slug, comma separated (action,comedy)",
+            "type": "string"
+          },
+          "limit": {
+            "description": "Limit the number of series to get",
+            "type": "integer"
+          },
+          "rating": {
+            "description": "Filter series by rating range (0-100)",
+            "type": "string"
+          },
+          "refreshToken": {
+            "type": "string"
+          },
+          "signIn": {
+            "type": "string"
+          },
+          "traktAdditionalParameters": {
+            "description": "Additional Trakt API parameters",
+            "type": "string"
+          },
+          "traktListType": {
+            "description": "Type of list you're seeking to import from",
+            "enum": [
+              0,
+              1,
+              2,
+              3,
+              4,
+              6,
+              7,
+              8,
+              10
+            ],
+            "enumNames": [
+              "Trending Shows",
+              "Popular Shows",
+              "Anticipated Shows",
+              "Top Watched Shows By Week",
+              "Top Watched Shows By Month",
+              "Top Watched Shows Of All Time",
+              "Recommended Shows By Week",
+              "Recommended Shows By Month",
+              "Recommended Shows Of All Time"
+            ],
+            "type": "integer"
+          },
+          "years": {
+            "description": "Filter series by a specific year or year range (1990-2000)",
+            "type": "string"
+          }
         },
         "TraktSmartListImport": {
-          "accessToken": "string",
-          "authUser": "string",
-          "expires": "string",
-          "genres": "string",
-          "limit": "integer",
-          "rating": "string",
-          "refreshToken": "string",
-          "signIn": "string",
-          "smartListId": "string",
-          "traktAdditionalParameters": "string"
+          "accessToken": {
+            "type": "string"
+          },
+          "authUser": {
+            "type": "string"
+          },
+          "expires": {
+            "type": "string"
+          },
+          "genres": {
+            "description": "Filter series by Trakt Genre slug, comma separated (action,comedy)",
+            "type": "string"
+          },
+          "limit": {
+            "description": "Limit the number of series to get",
+            "type": "integer"
+          },
+          "rating": {
+            "description": "Filter series by rating range (0-100)",
+            "type": "string"
+          },
+          "refreshToken": {
+            "type": "string"
+          },
+          "signIn": {
+            "type": "string"
+          },
+          "smartListId": {
+            "description": "Smart list slug, e.g. my-list-1a2b3c4d5e6f7a8b from https://app.trakt.tv/lists/smart/view/my-list-1a2b3c4d5e6f7a8b. The list must be public or yours",
+            "type": "string"
+          },
+          "traktAdditionalParameters": {
+            "description": "Additional Trakt API parameters",
+            "type": "string"
+          }
         },
         "TraktUserImport": {
-          "accessToken": "string",
-          "authUser": "string",
-          "expires": "string",
-          "genres": "string",
-          "limit": "integer",
-          "rating": "string",
-          "refreshToken": "string",
-          "signIn": "string",
-          "traktAdditionalParameters": "string",
-          "traktListType": "integer",
-          "traktWatchSorting": "integer",
-          "traktWatchedListType": "integer",
-          "username": "string",
-          "years": "string"
+          "accessToken": {
+            "type": "string"
+          },
+          "authUser": {
+            "type": "string"
+          },
+          "expires": {
+            "type": "string"
+          },
+          "genres": {
+            "description": "Filter series by Trakt Genre slug, comma separated (action,comedy)",
+            "type": "string"
+          },
+          "limit": {
+            "description": "Limit the number of series to get",
+            "type": "integer"
+          },
+          "rating": {
+            "description": "Filter series by rating range (0-100)",
+            "type": "string"
+          },
+          "refreshToken": {
+            "type": "string"
+          },
+          "signIn": {
+            "type": "string"
+          },
+          "traktAdditionalParameters": {
+            "description": "Additional Trakt API parameters",
+            "type": "string"
+          },
+          "traktListType": {
+            "description": "Type of list you're seeking to import from",
+            "enum": [
+              0,
+              1,
+              2
+            ],
+            "enumNames": [
+              "User Watch List",
+              "User Watched List",
+              "User Collection List"
+            ],
+            "type": "integer"
+          },
+          "traktWatchSorting": {
+            "description": "If List Type is Watch, select the order to sort the list",
+            "enum": [
+              0,
+              1,
+              2,
+              3
+            ],
+            "enumNames": [
+              "Rank",
+              "Added",
+              "Title",
+              "Released"
+            ],
+            "type": "integer"
+          },
+          "traktWatchedListType": {
+            "description": "If List Type is Watched, select the series type you want to import",
+            "enum": [
+              0,
+              1,
+              2
+            ],
+            "enumNames": [
+              "All",
+              "In Progress",
+              "100% Watched"
+            ],
+            "type": "integer"
+          },
+          "username": {
+            "description": "Username for the List to import from (leave empty to use Auth User)",
+            "type": "string"
+          },
+          "years": {
+            "description": "Filter series by minimum year or year range (1990-2000)",
+            "type": "string"
+          }
         }
       },
       "kind": "provider",
@@ -816,146 +2434,1954 @@
       "identity": "name",
       "implementations": {
         "BroadcastheNet": {
-          "apiKey": "secret",
-          "baseUrl": "string",
-          "failDownloads": "array",
-          "minimumSeeders": "integer",
-          "multiLanguages": "array",
-          "rejectBlocklistedTorrentHashesWhileGrabbing": "boolean",
-          "rejectTorrentFilesWithBlockedExtensionsWhileGrabbing": "boolean",
-          "seedCriteria.seasonPackSeedGoal": "integer",
-          "seedCriteria.seasonPackSeedRatio": "number",
-          "seedCriteria.seasonPackSeedTime": "integer",
-          "seedCriteria.seedRatio": "number",
-          "seedCriteria.seedTime": "integer"
+          "apiKey": {
+            "type": "secret"
+          },
+          "baseUrl": {
+            "description": "Do not change this unless you know what you're doing. Since your API key will be sent to that host.",
+            "type": "string"
+          },
+          "failDownloads": {
+            "description": "While processing completed downloads Sonarr will treat these selected filetypes as failed downloads. Set 'Additional Rejected File Extensions' in Media Management settings",
+            "items": {
+              "enum": [
+                0,
+                1,
+                2
+              ],
+              "enumNames": [
+                "Executables",
+                "Potentially Dangerous",
+                "User Defined Extensions"
+              ],
+              "type": "integer"
+            },
+            "type": "array"
+          },
+          "minimumSeeders": {
+            "description": "Minimum number of seeders required.",
+            "type": "integer"
+          },
+          "multiLanguages": {
+            "description": "What languages are normally in a multi release on this indexer?",
+            "items": {
+              "enum": [
+                -2,
+                26,
+                47,
+                41,
+                28,
+                38,
+                10,
+                39,
+                25,
+                6,
+                7,
+                1,
+                42,
+                16,
+                19,
+                2,
+                52,
+                4,
+                20,
+                23,
+                27,
+                22,
+                9,
+                44,
+                53,
+                5,
+                8,
+                21,
+                36,
+                24,
+                45,
+                49,
+                29,
+                15,
+                37,
+                12,
+                18,
+                33,
+                35,
+                51,
+                11,
+                40,
+                31,
+                46,
+                3,
+                34,
+                14,
+                43,
+                32,
+                17,
+                30,
+                50,
+                48,
+                13
+              ],
+              "enumNames": [
+                "Original",
+                "Arabic",
+                "Azerbaijani",
+                "Bosnian",
+                "Bulgarian",
+                "Catalan",
+                "Chinese",
+                "Croatian",
+                "Czech",
+                "Danish",
+                "Dutch",
+                "English",
+                "Estonian",
+                "Finnish",
+                "Flemish",
+                "French",
+                "Georgian",
+                "German",
+                "Greek",
+                "Hebrew",
+                "Hindi",
+                "Hungarian",
+                "Icelandic",
+                "Indonesian",
+                "Irish",
+                "Italian",
+                "Japanese",
+                "Korean",
+                "Latvian",
+                "Lithuanian",
+                "Macedonian",
+                "Malay",
+                "Malayalam",
+                "Norwegian",
+                "Persian",
+                "Polish",
+                "Portuguese",
+                "Portuguese (Brazil)",
+                "Romanian",
+                "Romansh",
+                "Russian",
+                "Serbian",
+                "Slovak",
+                "Slovenian",
+                "Spanish",
+                "Spanish (Latino)",
+                "Swedish",
+                "Tamil",
+                "Thai",
+                "Turkish",
+                "Ukrainian",
+                "Urdu",
+                "Uzbek",
+                "Vietnamese"
+              ],
+              "type": "integer"
+            },
+            "type": "array"
+          },
+          "rejectBlocklistedTorrentHashesWhileGrabbing": {
+            "description": "If a torrent is blocked by hash it may not properly be rejected during RSS/Search for some indexers, enabling this will allow it to be rejected after the torrent is grabbed, but before it is sent to the client.",
+            "type": "boolean"
+          },
+          "rejectTorrentFilesWithBlockedExtensionsWhileGrabbing": {
+            "description": "Also apply 'Fail Downloads' setting when grabbing torrent files. This will reject torrents that contain any blocked extension regardless of a valid media file being present.",
+            "type": "boolean"
+          },
+          "seedCriteria.seasonPackSeedGoal": {
+            "description": "Choose whether to use different seeding goals for season packs",
+            "enum": [
+              0,
+              1
+            ],
+            "enumNames": [
+              "Use Standard Goals",
+              "Use Season Pack Goals"
+            ],
+            "type": "integer"
+          },
+          "seedCriteria.seasonPackSeedRatio": {
+            "description": "The ratio a season pack torrent should reach before stopping, empty uses the download client's default. Ratio should be at least 1.0 and follow the indexers rules",
+            "type": "number"
+          },
+          "seedCriteria.seasonPackSeedTime": {
+            "description": "The time a season pack torrent should be seeded before stopping, empty uses the download client's default",
+            "type": "integer"
+          },
+          "seedCriteria.seedRatio": {
+            "description": "The ratio a torrent should reach before stopping, empty uses the download client's default. Ratio should be at least 1.0 and follow the indexers rules",
+            "type": "number"
+          },
+          "seedCriteria.seedTime": {
+            "description": "The time a torrent should be seeded before stopping, empty uses the download client's default",
+            "type": "integer"
+          }
         },
         "Fanzub": {
-          "animeStandardFormatSearch": "boolean",
-          "baseUrl": "string",
-          "failDownloads": "array",
-          "multiLanguages": "array"
+          "animeStandardFormatSearch": {
+            "description": "Also search for anime using the standard numbering",
+            "type": "boolean"
+          },
+          "baseUrl": {
+            "description": "Enter to URL to an Fanzub compatible RSS feed",
+            "type": "string"
+          },
+          "failDownloads": {
+            "description": "While processing completed downloads Sonarr will treat these selected filetypes as failed downloads. Set 'Additional Rejected File Extensions' in Media Management settings",
+            "items": {
+              "enum": [
+                0,
+                1,
+                2
+              ],
+              "enumNames": [
+                "Executables",
+                "Potentially Dangerous",
+                "User Defined Extensions"
+              ],
+              "type": "integer"
+            },
+            "type": "array"
+          },
+          "multiLanguages": {
+            "description": "What languages are normally in a multi release on this indexer?",
+            "items": {
+              "enum": [
+                -2,
+                26,
+                47,
+                41,
+                28,
+                38,
+                10,
+                39,
+                25,
+                6,
+                7,
+                1,
+                42,
+                16,
+                19,
+                2,
+                52,
+                4,
+                20,
+                23,
+                27,
+                22,
+                9,
+                44,
+                53,
+                5,
+                8,
+                21,
+                36,
+                24,
+                45,
+                49,
+                29,
+                15,
+                37,
+                12,
+                18,
+                33,
+                35,
+                51,
+                11,
+                40,
+                31,
+                46,
+                3,
+                34,
+                14,
+                43,
+                32,
+                17,
+                30,
+                50,
+                48,
+                13
+              ],
+              "enumNames": [
+                "Original",
+                "Arabic",
+                "Azerbaijani",
+                "Bosnian",
+                "Bulgarian",
+                "Catalan",
+                "Chinese",
+                "Croatian",
+                "Czech",
+                "Danish",
+                "Dutch",
+                "English",
+                "Estonian",
+                "Finnish",
+                "Flemish",
+                "French",
+                "Georgian",
+                "German",
+                "Greek",
+                "Hebrew",
+                "Hindi",
+                "Hungarian",
+                "Icelandic",
+                "Indonesian",
+                "Irish",
+                "Italian",
+                "Japanese",
+                "Korean",
+                "Latvian",
+                "Lithuanian",
+                "Macedonian",
+                "Malay",
+                "Malayalam",
+                "Norwegian",
+                "Persian",
+                "Polish",
+                "Portuguese",
+                "Portuguese (Brazil)",
+                "Romanian",
+                "Romansh",
+                "Russian",
+                "Serbian",
+                "Slovak",
+                "Slovenian",
+                "Spanish",
+                "Spanish (Latino)",
+                "Swedish",
+                "Tamil",
+                "Thai",
+                "Turkish",
+                "Ukrainian",
+                "Urdu",
+                "Uzbek",
+                "Vietnamese"
+              ],
+              "type": "integer"
+            },
+            "type": "array"
+          }
         },
         "FileList": {
-          "animeCategories": "array",
-          "baseUrl": "string",
-          "categories": "array",
-          "failDownloads": "array",
-          "minimumSeeders": "integer",
-          "multiLanguages": "array",
-          "passkey": "secret",
-          "rejectBlocklistedTorrentHashesWhileGrabbing": "boolean",
-          "rejectTorrentFilesWithBlockedExtensionsWhileGrabbing": "boolean",
-          "seedCriteria.seasonPackSeedGoal": "integer",
-          "seedCriteria.seasonPackSeedRatio": "number",
-          "seedCriteria.seasonPackSeedTime": "integer",
-          "seedCriteria.seedRatio": "number",
-          "seedCriteria.seedTime": "integer",
-          "username": "secret"
+          "animeCategories": {
+            "description": "Drop down list, leave blank to disable anime",
+            "items": {
+              "enum": [
+                24,
+                15,
+                27,
+                21,
+                23,
+                13,
+                28
+              ],
+              "enumNames": [
+                "Anime",
+                "Animation",
+                "TV 4K",
+                "TV HD",
+                "TV SD",
+                "Sport",
+                "RO Dubbed"
+              ],
+              "type": "integer"
+            },
+            "type": "array"
+          },
+          "baseUrl": {
+            "description": "Do not change this unless you know what you're doing. Since your API key will be sent to that host.",
+            "type": "string"
+          },
+          "categories": {
+            "description": "Drop down list, leave blank to disable standard/daily shows",
+            "items": {
+              "enum": [
+                24,
+                15,
+                27,
+                21,
+                23,
+                13,
+                28
+              ],
+              "enumNames": [
+                "Anime",
+                "Animation",
+                "TV 4K",
+                "TV HD",
+                "TV SD",
+                "Sport",
+                "RO Dubbed"
+              ],
+              "type": "integer"
+            },
+            "type": "array"
+          },
+          "failDownloads": {
+            "description": "While processing completed downloads Sonarr will treat these selected filetypes as failed downloads. Set 'Additional Rejected File Extensions' in Media Management settings",
+            "items": {
+              "enum": [
+                0,
+                1,
+                2
+              ],
+              "enumNames": [
+                "Executables",
+                "Potentially Dangerous",
+                "User Defined Extensions"
+              ],
+              "type": "integer"
+            },
+            "type": "array"
+          },
+          "minimumSeeders": {
+            "description": "Minimum number of seeders required.",
+            "type": "integer"
+          },
+          "multiLanguages": {
+            "description": "What languages are normally in a multi release on this indexer?",
+            "items": {
+              "enum": [
+                -2,
+                26,
+                47,
+                41,
+                28,
+                38,
+                10,
+                39,
+                25,
+                6,
+                7,
+                1,
+                42,
+                16,
+                19,
+                2,
+                52,
+                4,
+                20,
+                23,
+                27,
+                22,
+                9,
+                44,
+                53,
+                5,
+                8,
+                21,
+                36,
+                24,
+                45,
+                49,
+                29,
+                15,
+                37,
+                12,
+                18,
+                33,
+                35,
+                51,
+                11,
+                40,
+                31,
+                46,
+                3,
+                34,
+                14,
+                43,
+                32,
+                17,
+                30,
+                50,
+                48,
+                13
+              ],
+              "enumNames": [
+                "Original",
+                "Arabic",
+                "Azerbaijani",
+                "Bosnian",
+                "Bulgarian",
+                "Catalan",
+                "Chinese",
+                "Croatian",
+                "Czech",
+                "Danish",
+                "Dutch",
+                "English",
+                "Estonian",
+                "Finnish",
+                "Flemish",
+                "French",
+                "Georgian",
+                "German",
+                "Greek",
+                "Hebrew",
+                "Hindi",
+                "Hungarian",
+                "Icelandic",
+                "Indonesian",
+                "Irish",
+                "Italian",
+                "Japanese",
+                "Korean",
+                "Latvian",
+                "Lithuanian",
+                "Macedonian",
+                "Malay",
+                "Malayalam",
+                "Norwegian",
+                "Persian",
+                "Polish",
+                "Portuguese",
+                "Portuguese (Brazil)",
+                "Romanian",
+                "Romansh",
+                "Russian",
+                "Serbian",
+                "Slovak",
+                "Slovenian",
+                "Spanish",
+                "Spanish (Latino)",
+                "Swedish",
+                "Tamil",
+                "Thai",
+                "Turkish",
+                "Ukrainian",
+                "Urdu",
+                "Uzbek",
+                "Vietnamese"
+              ],
+              "type": "integer"
+            },
+            "type": "array"
+          },
+          "passkey": {
+            "type": "secret"
+          },
+          "rejectBlocklistedTorrentHashesWhileGrabbing": {
+            "description": "If a torrent is blocked by hash it may not properly be rejected during RSS/Search for some indexers, enabling this will allow it to be rejected after the torrent is grabbed, but before it is sent to the client.",
+            "type": "boolean"
+          },
+          "rejectTorrentFilesWithBlockedExtensionsWhileGrabbing": {
+            "description": "Also apply 'Fail Downloads' setting when grabbing torrent files. This will reject torrents that contain any blocked extension regardless of a valid media file being present.",
+            "type": "boolean"
+          },
+          "seedCriteria.seasonPackSeedGoal": {
+            "description": "Choose whether to use different seeding goals for season packs",
+            "enum": [
+              0,
+              1
+            ],
+            "enumNames": [
+              "Use Standard Goals",
+              "Use Season Pack Goals"
+            ],
+            "type": "integer"
+          },
+          "seedCriteria.seasonPackSeedRatio": {
+            "description": "The ratio a season pack torrent should reach before stopping, empty uses the download client's default. Ratio should be at least 1.0 and follow the indexers rules",
+            "type": "number"
+          },
+          "seedCriteria.seasonPackSeedTime": {
+            "description": "The time a season pack torrent should be seeded before stopping, empty uses the download client's default",
+            "type": "integer"
+          },
+          "seedCriteria.seedRatio": {
+            "description": "The ratio a torrent should reach before stopping, empty uses the download client's default. Ratio should be at least 1.0 and follow the indexers rules",
+            "type": "number"
+          },
+          "seedCriteria.seedTime": {
+            "description": "The time a torrent should be seeded before stopping, empty uses the download client's default",
+            "type": "integer"
+          },
+          "username": {
+            "type": "secret"
+          }
         },
         "HDBits": {
-          "apiKey": "secret",
-          "baseUrl": "string",
-          "categories": "array",
-          "codecs": "array",
-          "failDownloads": "array",
-          "mediums": "array",
-          "minimumSeeders": "integer",
-          "multiLanguages": "array",
-          "rejectBlocklistedTorrentHashesWhileGrabbing": "boolean",
-          "rejectTorrentFilesWithBlockedExtensionsWhileGrabbing": "boolean",
-          "seedCriteria.seasonPackSeedGoal": "integer",
-          "seedCriteria.seasonPackSeedRatio": "number",
-          "seedCriteria.seasonPackSeedTime": "integer",
-          "seedCriteria.seedRatio": "number",
-          "seedCriteria.seedTime": "integer",
-          "username": "secret"
+          "apiKey": {
+            "type": "secret"
+          },
+          "baseUrl": {
+            "description": "Do not change this unless you know what you're doing. Since your API key will be sent to that host.",
+            "type": "string"
+          },
+          "categories": {
+            "description": "If unspecified, all options are used.",
+            "items": {
+              "enum": [
+                1,
+                2,
+                3,
+                4,
+                5,
+                6,
+                7,
+                8
+              ],
+              "enumNames": [
+                "Movie",
+                "TV",
+                "Documentary",
+                "Music",
+                "Sport",
+                "Audio Track",
+                "XXX",
+                "Misc/Demo"
+              ],
+              "type": "integer"
+            },
+            "type": "array"
+          },
+          "codecs": {
+            "description": "If unspecified, all options are used.",
+            "items": {
+              "enum": [
+                1,
+                2,
+                3,
+                4,
+                5
+              ],
+              "enumNames": [
+                "H.264",
+                "MPEG-2",
+                "VC-1",
+                "XviD",
+                "HEVC"
+              ],
+              "type": "integer"
+            },
+            "type": "array"
+          },
+          "failDownloads": {
+            "description": "While processing completed downloads Sonarr will treat these selected filetypes as failed downloads. Set 'Additional Rejected File Extensions' in Media Management settings",
+            "items": {
+              "enum": [
+                0,
+                1,
+                2
+              ],
+              "enumNames": [
+                "Executables",
+                "Potentially Dangerous",
+                "User Defined Extensions"
+              ],
+              "type": "integer"
+            },
+            "type": "array"
+          },
+          "mediums": {
+            "description": "If unspecified, all options are used.",
+            "items": {
+              "enum": [
+                1,
+                3,
+                4,
+                5,
+                6
+              ],
+              "enumNames": [
+                "Blu-ray/HD DVD",
+                "Encode",
+                "Capture",
+                "Remux",
+                "WEB-DL"
+              ],
+              "type": "integer"
+            },
+            "type": "array"
+          },
+          "minimumSeeders": {
+            "description": "Minimum number of seeders required.",
+            "type": "integer"
+          },
+          "multiLanguages": {
+            "description": "What languages are normally in a multi release on this indexer?",
+            "items": {
+              "enum": [
+                -2,
+                26,
+                47,
+                41,
+                28,
+                38,
+                10,
+                39,
+                25,
+                6,
+                7,
+                1,
+                42,
+                16,
+                19,
+                2,
+                52,
+                4,
+                20,
+                23,
+                27,
+                22,
+                9,
+                44,
+                53,
+                5,
+                8,
+                21,
+                36,
+                24,
+                45,
+                49,
+                29,
+                15,
+                37,
+                12,
+                18,
+                33,
+                35,
+                51,
+                11,
+                40,
+                31,
+                46,
+                3,
+                34,
+                14,
+                43,
+                32,
+                17,
+                30,
+                50,
+                48,
+                13
+              ],
+              "enumNames": [
+                "Original",
+                "Arabic",
+                "Azerbaijani",
+                "Bosnian",
+                "Bulgarian",
+                "Catalan",
+                "Chinese",
+                "Croatian",
+                "Czech",
+                "Danish",
+                "Dutch",
+                "English",
+                "Estonian",
+                "Finnish",
+                "Flemish",
+                "French",
+                "Georgian",
+                "German",
+                "Greek",
+                "Hebrew",
+                "Hindi",
+                "Hungarian",
+                "Icelandic",
+                "Indonesian",
+                "Irish",
+                "Italian",
+                "Japanese",
+                "Korean",
+                "Latvian",
+                "Lithuanian",
+                "Macedonian",
+                "Malay",
+                "Malayalam",
+                "Norwegian",
+                "Persian",
+                "Polish",
+                "Portuguese",
+                "Portuguese (Brazil)",
+                "Romanian",
+                "Romansh",
+                "Russian",
+                "Serbian",
+                "Slovak",
+                "Slovenian",
+                "Spanish",
+                "Spanish (Latino)",
+                "Swedish",
+                "Tamil",
+                "Thai",
+                "Turkish",
+                "Ukrainian",
+                "Urdu",
+                "Uzbek",
+                "Vietnamese"
+              ],
+              "type": "integer"
+            },
+            "type": "array"
+          },
+          "rejectBlocklistedTorrentHashesWhileGrabbing": {
+            "description": "If a torrent is blocked by hash it may not properly be rejected during RSS/Search for some indexers, enabling this will allow it to be rejected after the torrent is grabbed, but before it is sent to the client.",
+            "type": "boolean"
+          },
+          "rejectTorrentFilesWithBlockedExtensionsWhileGrabbing": {
+            "description": "Also apply 'Fail Downloads' setting when grabbing torrent files. This will reject torrents that contain any blocked extension regardless of a valid media file being present.",
+            "type": "boolean"
+          },
+          "seedCriteria.seasonPackSeedGoal": {
+            "description": "Choose whether to use different seeding goals for season packs",
+            "enum": [
+              0,
+              1
+            ],
+            "enumNames": [
+              "Use Standard Goals",
+              "Use Season Pack Goals"
+            ],
+            "type": "integer"
+          },
+          "seedCriteria.seasonPackSeedRatio": {
+            "description": "The ratio a season pack torrent should reach before stopping, empty uses the download client's default. Ratio should be at least 1.0 and follow the indexers rules",
+            "type": "number"
+          },
+          "seedCriteria.seasonPackSeedTime": {
+            "description": "The time a season pack torrent should be seeded before stopping, empty uses the download client's default",
+            "type": "integer"
+          },
+          "seedCriteria.seedRatio": {
+            "description": "The ratio a torrent should reach before stopping, empty uses the download client's default. Ratio should be at least 1.0 and follow the indexers rules",
+            "type": "number"
+          },
+          "seedCriteria.seedTime": {
+            "description": "The time a torrent should be seeded before stopping, empty uses the download client's default",
+            "type": "integer"
+          },
+          "username": {
+            "type": "secret"
+          }
         },
         "IPTorrents": {
-          "baseUrl": "string",
-          "failDownloads": "array",
-          "minimumSeeders": "integer",
-          "multiLanguages": "array",
-          "rejectBlocklistedTorrentHashesWhileGrabbing": "boolean",
-          "rejectTorrentFilesWithBlockedExtensionsWhileGrabbing": "boolean",
-          "seedCriteria.seasonPackSeedGoal": "integer",
-          "seedCriteria.seasonPackSeedRatio": "number",
-          "seedCriteria.seasonPackSeedTime": "integer",
-          "seedCriteria.seedRatio": "number",
-          "seedCriteria.seedTime": "integer"
+          "baseUrl": {
+            "description": "The full RSS feed url generated by IPTorrents, using only the categories you selected (HD, SD, x264, etc ...)",
+            "type": "string"
+          },
+          "failDownloads": {
+            "description": "While processing completed downloads Sonarr will treat these selected filetypes as failed downloads. Set 'Additional Rejected File Extensions' in Media Management settings",
+            "items": {
+              "enum": [
+                0,
+                1,
+                2
+              ],
+              "enumNames": [
+                "Executables",
+                "Potentially Dangerous",
+                "User Defined Extensions"
+              ],
+              "type": "integer"
+            },
+            "type": "array"
+          },
+          "minimumSeeders": {
+            "description": "Minimum number of seeders required.",
+            "type": "integer"
+          },
+          "multiLanguages": {
+            "description": "What languages are normally in a multi release on this indexer?",
+            "items": {
+              "enum": [
+                -2,
+                26,
+                47,
+                41,
+                28,
+                38,
+                10,
+                39,
+                25,
+                6,
+                7,
+                1,
+                42,
+                16,
+                19,
+                2,
+                52,
+                4,
+                20,
+                23,
+                27,
+                22,
+                9,
+                44,
+                53,
+                5,
+                8,
+                21,
+                36,
+                24,
+                45,
+                49,
+                29,
+                15,
+                37,
+                12,
+                18,
+                33,
+                35,
+                51,
+                11,
+                40,
+                31,
+                46,
+                3,
+                34,
+                14,
+                43,
+                32,
+                17,
+                30,
+                50,
+                48,
+                13
+              ],
+              "enumNames": [
+                "Original",
+                "Arabic",
+                "Azerbaijani",
+                "Bosnian",
+                "Bulgarian",
+                "Catalan",
+                "Chinese",
+                "Croatian",
+                "Czech",
+                "Danish",
+                "Dutch",
+                "English",
+                "Estonian",
+                "Finnish",
+                "Flemish",
+                "French",
+                "Georgian",
+                "German",
+                "Greek",
+                "Hebrew",
+                "Hindi",
+                "Hungarian",
+                "Icelandic",
+                "Indonesian",
+                "Irish",
+                "Italian",
+                "Japanese",
+                "Korean",
+                "Latvian",
+                "Lithuanian",
+                "Macedonian",
+                "Malay",
+                "Malayalam",
+                "Norwegian",
+                "Persian",
+                "Polish",
+                "Portuguese",
+                "Portuguese (Brazil)",
+                "Romanian",
+                "Romansh",
+                "Russian",
+                "Serbian",
+                "Slovak",
+                "Slovenian",
+                "Spanish",
+                "Spanish (Latino)",
+                "Swedish",
+                "Tamil",
+                "Thai",
+                "Turkish",
+                "Ukrainian",
+                "Urdu",
+                "Uzbek",
+                "Vietnamese"
+              ],
+              "type": "integer"
+            },
+            "type": "array"
+          },
+          "rejectBlocklistedTorrentHashesWhileGrabbing": {
+            "description": "If a torrent is blocked by hash it may not properly be rejected during RSS/Search for some indexers, enabling this will allow it to be rejected after the torrent is grabbed, but before it is sent to the client.",
+            "type": "boolean"
+          },
+          "rejectTorrentFilesWithBlockedExtensionsWhileGrabbing": {
+            "description": "Also apply 'Fail Downloads' setting when grabbing torrent files. This will reject torrents that contain any blocked extension regardless of a valid media file being present.",
+            "type": "boolean"
+          },
+          "seedCriteria.seasonPackSeedGoal": {
+            "description": "Choose whether to use different seeding goals for season packs",
+            "enum": [
+              0,
+              1
+            ],
+            "enumNames": [
+              "Use Standard Goals",
+              "Use Season Pack Goals"
+            ],
+            "type": "integer"
+          },
+          "seedCriteria.seasonPackSeedRatio": {
+            "description": "The ratio a season pack torrent should reach before stopping, empty uses the download client's default. Ratio should be at least 1.0 and follow the indexers rules",
+            "type": "number"
+          },
+          "seedCriteria.seasonPackSeedTime": {
+            "description": "The time a season pack torrent should be seeded before stopping, empty uses the download client's default",
+            "type": "integer"
+          },
+          "seedCriteria.seedRatio": {
+            "description": "The ratio a torrent should reach before stopping, empty uses the download client's default. Ratio should be at least 1.0 and follow the indexers rules",
+            "type": "number"
+          },
+          "seedCriteria.seedTime": {
+            "description": "The time a torrent should be seeded before stopping, empty uses the download client's default",
+            "type": "integer"
+          }
         },
         "Newznab": {
-          "additionalParameters": "string",
-          "animeCategories": "array",
-          "animeStandardFormatSearch": "boolean",
-          "apiKey": "secret",
-          "apiPath": "string",
-          "baseUrl": "string",
-          "categories": "array",
-          "failDownloads": "array",
-          "multiLanguages": "array"
+          "additionalParameters": {
+            "description": "Please note if you change the category you will have to add required/restricted rules about the subgroups to avoid foreign language releases.",
+            "type": "string"
+          },
+          "animeCategories": {
+            "description": "Drop down list, leave blank to disable anime",
+            "items": {
+              "type": "any"
+            },
+            "type": "array"
+          },
+          "animeStandardFormatSearch": {
+            "description": "Also search for anime using the standard numbering",
+            "type": "boolean"
+          },
+          "apiKey": {
+            "type": "secret"
+          },
+          "apiPath": {
+            "description": "Path to the api, usually /api",
+            "type": "string"
+          },
+          "baseUrl": {
+            "type": "string"
+          },
+          "categories": {
+            "description": "Drop down list, leave blank to disable standard/daily shows",
+            "items": {
+              "type": "integer"
+            },
+            "type": "array"
+          },
+          "failDownloads": {
+            "description": "While processing completed downloads Sonarr will treat these selected filetypes as failed downloads. Set 'Additional Rejected File Extensions' in Media Management settings",
+            "items": {
+              "enum": [
+                0,
+                1,
+                2
+              ],
+              "enumNames": [
+                "Executables",
+                "Potentially Dangerous",
+                "User Defined Extensions"
+              ],
+              "type": "integer"
+            },
+            "type": "array"
+          },
+          "multiLanguages": {
+            "description": "What languages are normally in a multi release on this indexer?",
+            "items": {
+              "enum": [
+                -2,
+                26,
+                47,
+                41,
+                28,
+                38,
+                10,
+                39,
+                25,
+                6,
+                7,
+                1,
+                42,
+                16,
+                19,
+                2,
+                52,
+                4,
+                20,
+                23,
+                27,
+                22,
+                9,
+                44,
+                53,
+                5,
+                8,
+                21,
+                36,
+                24,
+                45,
+                49,
+                29,
+                15,
+                37,
+                12,
+                18,
+                33,
+                35,
+                51,
+                11,
+                40,
+                31,
+                46,
+                3,
+                34,
+                14,
+                43,
+                32,
+                17,
+                30,
+                50,
+                48,
+                13
+              ],
+              "enumNames": [
+                "Original",
+                "Arabic",
+                "Azerbaijani",
+                "Bosnian",
+                "Bulgarian",
+                "Catalan",
+                "Chinese",
+                "Croatian",
+                "Czech",
+                "Danish",
+                "Dutch",
+                "English",
+                "Estonian",
+                "Finnish",
+                "Flemish",
+                "French",
+                "Georgian",
+                "German",
+                "Greek",
+                "Hebrew",
+                "Hindi",
+                "Hungarian",
+                "Icelandic",
+                "Indonesian",
+                "Irish",
+                "Italian",
+                "Japanese",
+                "Korean",
+                "Latvian",
+                "Lithuanian",
+                "Macedonian",
+                "Malay",
+                "Malayalam",
+                "Norwegian",
+                "Persian",
+                "Polish",
+                "Portuguese",
+                "Portuguese (Brazil)",
+                "Romanian",
+                "Romansh",
+                "Russian",
+                "Serbian",
+                "Slovak",
+                "Slovenian",
+                "Spanish",
+                "Spanish (Latino)",
+                "Swedish",
+                "Tamil",
+                "Thai",
+                "Turkish",
+                "Ukrainian",
+                "Urdu",
+                "Uzbek",
+                "Vietnamese"
+              ],
+              "type": "integer"
+            },
+            "type": "array"
+          }
         },
         "Nyaa": {
-          "additionalParameters": "string",
-          "animeStandardFormatSearch": "boolean",
-          "baseUrl": "string",
-          "failDownloads": "array",
-          "minimumSeeders": "integer",
-          "multiLanguages": "array",
-          "rejectBlocklistedTorrentHashesWhileGrabbing": "boolean",
-          "rejectTorrentFilesWithBlockedExtensionsWhileGrabbing": "boolean",
-          "seedCriteria.seasonPackSeedGoal": "integer",
-          "seedCriteria.seasonPackSeedRatio": "number",
-          "seedCriteria.seasonPackSeedTime": "integer",
-          "seedCriteria.seedRatio": "number",
-          "seedCriteria.seedTime": "integer"
+          "additionalParameters": {
+            "description": "Please note if you change the category you will have to add required/restricted rules about the subgroups to avoid foreign language releases.",
+            "type": "string"
+          },
+          "animeStandardFormatSearch": {
+            "description": "Also search for anime using the standard numbering",
+            "type": "boolean"
+          },
+          "baseUrl": {
+            "type": "string"
+          },
+          "failDownloads": {
+            "description": "While processing completed downloads Sonarr will treat these selected filetypes as failed downloads. Set 'Additional Rejected File Extensions' in Media Management settings",
+            "items": {
+              "enum": [
+                0,
+                1,
+                2
+              ],
+              "enumNames": [
+                "Executables",
+                "Potentially Dangerous",
+                "User Defined Extensions"
+              ],
+              "type": "integer"
+            },
+            "type": "array"
+          },
+          "minimumSeeders": {
+            "description": "Minimum number of seeders required.",
+            "type": "integer"
+          },
+          "multiLanguages": {
+            "description": "What languages are normally in a multi release on this indexer?",
+            "items": {
+              "enum": [
+                -2,
+                26,
+                47,
+                41,
+                28,
+                38,
+                10,
+                39,
+                25,
+                6,
+                7,
+                1,
+                42,
+                16,
+                19,
+                2,
+                52,
+                4,
+                20,
+                23,
+                27,
+                22,
+                9,
+                44,
+                53,
+                5,
+                8,
+                21,
+                36,
+                24,
+                45,
+                49,
+                29,
+                15,
+                37,
+                12,
+                18,
+                33,
+                35,
+                51,
+                11,
+                40,
+                31,
+                46,
+                3,
+                34,
+                14,
+                43,
+                32,
+                17,
+                30,
+                50,
+                48,
+                13
+              ],
+              "enumNames": [
+                "Original",
+                "Arabic",
+                "Azerbaijani",
+                "Bosnian",
+                "Bulgarian",
+                "Catalan",
+                "Chinese",
+                "Croatian",
+                "Czech",
+                "Danish",
+                "Dutch",
+                "English",
+                "Estonian",
+                "Finnish",
+                "Flemish",
+                "French",
+                "Georgian",
+                "German",
+                "Greek",
+                "Hebrew",
+                "Hindi",
+                "Hungarian",
+                "Icelandic",
+                "Indonesian",
+                "Irish",
+                "Italian",
+                "Japanese",
+                "Korean",
+                "Latvian",
+                "Lithuanian",
+                "Macedonian",
+                "Malay",
+                "Malayalam",
+                "Norwegian",
+                "Persian",
+                "Polish",
+                "Portuguese",
+                "Portuguese (Brazil)",
+                "Romanian",
+                "Romansh",
+                "Russian",
+                "Serbian",
+                "Slovak",
+                "Slovenian",
+                "Spanish",
+                "Spanish (Latino)",
+                "Swedish",
+                "Tamil",
+                "Thai",
+                "Turkish",
+                "Ukrainian",
+                "Urdu",
+                "Uzbek",
+                "Vietnamese"
+              ],
+              "type": "integer"
+            },
+            "type": "array"
+          },
+          "rejectBlocklistedTorrentHashesWhileGrabbing": {
+            "description": "If a torrent is blocked by hash it may not properly be rejected during RSS/Search for some indexers, enabling this will allow it to be rejected after the torrent is grabbed, but before it is sent to the client.",
+            "type": "boolean"
+          },
+          "rejectTorrentFilesWithBlockedExtensionsWhileGrabbing": {
+            "description": "Also apply 'Fail Downloads' setting when grabbing torrent files. This will reject torrents that contain any blocked extension regardless of a valid media file being present.",
+            "type": "boolean"
+          },
+          "seedCriteria.seasonPackSeedGoal": {
+            "description": "Choose whether to use different seeding goals for season packs",
+            "enum": [
+              0,
+              1
+            ],
+            "enumNames": [
+              "Use Standard Goals",
+              "Use Season Pack Goals"
+            ],
+            "type": "integer"
+          },
+          "seedCriteria.seasonPackSeedRatio": {
+            "description": "The ratio a season pack torrent should reach before stopping, empty uses the download client's default. Ratio should be at least 1.0 and follow the indexers rules",
+            "type": "number"
+          },
+          "seedCriteria.seasonPackSeedTime": {
+            "description": "The time a season pack torrent should be seeded before stopping, empty uses the download client's default",
+            "type": "integer"
+          },
+          "seedCriteria.seedRatio": {
+            "description": "The ratio a torrent should reach before stopping, empty uses the download client's default. Ratio should be at least 1.0 and follow the indexers rules",
+            "type": "number"
+          },
+          "seedCriteria.seedTime": {
+            "description": "The time a torrent should be seeded before stopping, empty uses the download client's default",
+            "type": "integer"
+          }
         },
         "TorrentRssIndexer": {
-          "allowZeroSize": "boolean",
-          "baseUrl": "string",
-          "cookie": "string",
-          "failDownloads": "array",
-          "minimumSeeders": "integer",
-          "multiLanguages": "array",
-          "rejectBlocklistedTorrentHashesWhileGrabbing": "boolean",
-          "rejectTorrentFilesWithBlockedExtensionsWhileGrabbing": "boolean",
-          "seedCriteria.seasonPackSeedGoal": "integer",
-          "seedCriteria.seasonPackSeedRatio": "number",
-          "seedCriteria.seasonPackSeedTime": "integer",
-          "seedCriteria.seedRatio": "number",
-          "seedCriteria.seedTime": "integer"
+          "allowZeroSize": {
+            "description": "Enabling this will allow you to use feeds that don't specify release size, but be careful, size related checks will not be performed.",
+            "type": "boolean"
+          },
+          "baseUrl": {
+            "type": "string"
+          },
+          "cookie": {
+            "description": "If your site requires a login cookie to access the rss, you'll have to retrieve it via a browser.",
+            "type": "string"
+          },
+          "failDownloads": {
+            "description": "While processing completed downloads Sonarr will treat these selected filetypes as failed downloads. Set 'Additional Rejected File Extensions' in Media Management settings",
+            "items": {
+              "enum": [
+                0,
+                1,
+                2
+              ],
+              "enumNames": [
+                "Executables",
+                "Potentially Dangerous",
+                "User Defined Extensions"
+              ],
+              "type": "integer"
+            },
+            "type": "array"
+          },
+          "minimumSeeders": {
+            "description": "Minimum number of seeders required.",
+            "type": "integer"
+          },
+          "multiLanguages": {
+            "description": "What languages are normally in a multi release on this indexer?",
+            "items": {
+              "enum": [
+                -2,
+                26,
+                47,
+                41,
+                28,
+                38,
+                10,
+                39,
+                25,
+                6,
+                7,
+                1,
+                42,
+                16,
+                19,
+                2,
+                52,
+                4,
+                20,
+                23,
+                27,
+                22,
+                9,
+                44,
+                53,
+                5,
+                8,
+                21,
+                36,
+                24,
+                45,
+                49,
+                29,
+                15,
+                37,
+                12,
+                18,
+                33,
+                35,
+                51,
+                11,
+                40,
+                31,
+                46,
+                3,
+                34,
+                14,
+                43,
+                32,
+                17,
+                30,
+                50,
+                48,
+                13
+              ],
+              "enumNames": [
+                "Original",
+                "Arabic",
+                "Azerbaijani",
+                "Bosnian",
+                "Bulgarian",
+                "Catalan",
+                "Chinese",
+                "Croatian",
+                "Czech",
+                "Danish",
+                "Dutch",
+                "English",
+                "Estonian",
+                "Finnish",
+                "Flemish",
+                "French",
+                "Georgian",
+                "German",
+                "Greek",
+                "Hebrew",
+                "Hindi",
+                "Hungarian",
+                "Icelandic",
+                "Indonesian",
+                "Irish",
+                "Italian",
+                "Japanese",
+                "Korean",
+                "Latvian",
+                "Lithuanian",
+                "Macedonian",
+                "Malay",
+                "Malayalam",
+                "Norwegian",
+                "Persian",
+                "Polish",
+                "Portuguese",
+                "Portuguese (Brazil)",
+                "Romanian",
+                "Romansh",
+                "Russian",
+                "Serbian",
+                "Slovak",
+                "Slovenian",
+                "Spanish",
+                "Spanish (Latino)",
+                "Swedish",
+                "Tamil",
+                "Thai",
+                "Turkish",
+                "Ukrainian",
+                "Urdu",
+                "Uzbek",
+                "Vietnamese"
+              ],
+              "type": "integer"
+            },
+            "type": "array"
+          },
+          "rejectBlocklistedTorrentHashesWhileGrabbing": {
+            "description": "If a torrent is blocked by hash it may not properly be rejected during RSS/Search for some indexers, enabling this will allow it to be rejected after the torrent is grabbed, but before it is sent to the client.",
+            "type": "boolean"
+          },
+          "rejectTorrentFilesWithBlockedExtensionsWhileGrabbing": {
+            "description": "Also apply 'Fail Downloads' setting when grabbing torrent files. This will reject torrents that contain any blocked extension regardless of a valid media file being present.",
+            "type": "boolean"
+          },
+          "seedCriteria.seasonPackSeedGoal": {
+            "description": "Choose whether to use different seeding goals for season packs",
+            "enum": [
+              0,
+              1
+            ],
+            "enumNames": [
+              "Use Standard Goals",
+              "Use Season Pack Goals"
+            ],
+            "type": "integer"
+          },
+          "seedCriteria.seasonPackSeedRatio": {
+            "description": "The ratio a season pack torrent should reach before stopping, empty uses the download client's default. Ratio should be at least 1.0 and follow the indexers rules",
+            "type": "number"
+          },
+          "seedCriteria.seasonPackSeedTime": {
+            "description": "The time a season pack torrent should be seeded before stopping, empty uses the download client's default",
+            "type": "integer"
+          },
+          "seedCriteria.seedRatio": {
+            "description": "The ratio a torrent should reach before stopping, empty uses the download client's default. Ratio should be at least 1.0 and follow the indexers rules",
+            "type": "number"
+          },
+          "seedCriteria.seedTime": {
+            "description": "The time a torrent should be seeded before stopping, empty uses the download client's default",
+            "type": "integer"
+          }
         },
         "Torrentleech": {
-          "apiKey": "secret",
-          "baseUrl": "string",
-          "failDownloads": "array",
-          "minimumSeeders": "integer",
-          "multiLanguages": "array",
-          "rejectBlocklistedTorrentHashesWhileGrabbing": "boolean",
-          "rejectTorrentFilesWithBlockedExtensionsWhileGrabbing": "boolean",
-          "seedCriteria.seasonPackSeedGoal": "integer",
-          "seedCriteria.seasonPackSeedRatio": "number",
-          "seedCriteria.seasonPackSeedTime": "integer",
-          "seedCriteria.seedRatio": "number",
-          "seedCriteria.seedTime": "integer"
+          "apiKey": {
+            "type": "secret"
+          },
+          "baseUrl": {
+            "type": "string"
+          },
+          "failDownloads": {
+            "description": "While processing completed downloads Sonarr will treat these selected filetypes as failed downloads. Set 'Additional Rejected File Extensions' in Media Management settings",
+            "items": {
+              "enum": [
+                0,
+                1,
+                2
+              ],
+              "enumNames": [
+                "Executables",
+                "Potentially Dangerous",
+                "User Defined Extensions"
+              ],
+              "type": "integer"
+            },
+            "type": "array"
+          },
+          "minimumSeeders": {
+            "description": "Minimum number of seeders required.",
+            "type": "integer"
+          },
+          "multiLanguages": {
+            "description": "What languages are normally in a multi release on this indexer?",
+            "items": {
+              "enum": [
+                -2,
+                26,
+                47,
+                41,
+                28,
+                38,
+                10,
+                39,
+                25,
+                6,
+                7,
+                1,
+                42,
+                16,
+                19,
+                2,
+                52,
+                4,
+                20,
+                23,
+                27,
+                22,
+                9,
+                44,
+                53,
+                5,
+                8,
+                21,
+                36,
+                24,
+                45,
+                49,
+                29,
+                15,
+                37,
+                12,
+                18,
+                33,
+                35,
+                51,
+                11,
+                40,
+                31,
+                46,
+                3,
+                34,
+                14,
+                43,
+                32,
+                17,
+                30,
+                50,
+                48,
+                13
+              ],
+              "enumNames": [
+                "Original",
+                "Arabic",
+                "Azerbaijani",
+                "Bosnian",
+                "Bulgarian",
+                "Catalan",
+                "Chinese",
+                "Croatian",
+                "Czech",
+                "Danish",
+                "Dutch",
+                "English",
+                "Estonian",
+                "Finnish",
+                "Flemish",
+                "French",
+                "Georgian",
+                "German",
+                "Greek",
+                "Hebrew",
+                "Hindi",
+                "Hungarian",
+                "Icelandic",
+                "Indonesian",
+                "Irish",
+                "Italian",
+                "Japanese",
+                "Korean",
+                "Latvian",
+                "Lithuanian",
+                "Macedonian",
+                "Malay",
+                "Malayalam",
+                "Norwegian",
+                "Persian",
+                "Polish",
+                "Portuguese",
+                "Portuguese (Brazil)",
+                "Romanian",
+                "Romansh",
+                "Russian",
+                "Serbian",
+                "Slovak",
+                "Slovenian",
+                "Spanish",
+                "Spanish (Latino)",
+                "Swedish",
+                "Tamil",
+                "Thai",
+                "Turkish",
+                "Ukrainian",
+                "Urdu",
+                "Uzbek",
+                "Vietnamese"
+              ],
+              "type": "integer"
+            },
+            "type": "array"
+          },
+          "rejectBlocklistedTorrentHashesWhileGrabbing": {
+            "description": "If a torrent is blocked by hash it may not properly be rejected during RSS/Search for some indexers, enabling this will allow it to be rejected after the torrent is grabbed, but before it is sent to the client.",
+            "type": "boolean"
+          },
+          "rejectTorrentFilesWithBlockedExtensionsWhileGrabbing": {
+            "description": "Also apply 'Fail Downloads' setting when grabbing torrent files. This will reject torrents that contain any blocked extension regardless of a valid media file being present.",
+            "type": "boolean"
+          },
+          "seedCriteria.seasonPackSeedGoal": {
+            "description": "Choose whether to use different seeding goals for season packs",
+            "enum": [
+              0,
+              1
+            ],
+            "enumNames": [
+              "Use Standard Goals",
+              "Use Season Pack Goals"
+            ],
+            "type": "integer"
+          },
+          "seedCriteria.seasonPackSeedRatio": {
+            "description": "The ratio a season pack torrent should reach before stopping, empty uses the download client's default. Ratio should be at least 1.0 and follow the indexers rules",
+            "type": "number"
+          },
+          "seedCriteria.seasonPackSeedTime": {
+            "description": "The time a season pack torrent should be seeded before stopping, empty uses the download client's default",
+            "type": "integer"
+          },
+          "seedCriteria.seedRatio": {
+            "description": "The ratio a torrent should reach before stopping, empty uses the download client's default. Ratio should be at least 1.0 and follow the indexers rules",
+            "type": "number"
+          },
+          "seedCriteria.seedTime": {
+            "description": "The time a torrent should be seeded before stopping, empty uses the download client's default",
+            "type": "integer"
+          }
         },
         "Torznab": {
-          "additionalParameters": "string",
-          "animeCategories": "array",
-          "animeStandardFormatSearch": "boolean",
-          "apiKey": "secret",
-          "apiPath": "string",
-          "baseUrl": "string",
-          "categories": "array",
-          "failDownloads": "array",
-          "minimumSeeders": "integer",
-          "multiLanguages": "array",
-          "rejectBlocklistedTorrentHashesWhileGrabbing": "boolean",
-          "rejectTorrentFilesWithBlockedExtensionsWhileGrabbing": "boolean",
-          "seedCriteria.seasonPackSeedGoal": "integer",
-          "seedCriteria.seasonPackSeedRatio": "number",
-          "seedCriteria.seasonPackSeedTime": "integer",
-          "seedCriteria.seedRatio": "number",
-          "seedCriteria.seedTime": "integer"
+          "additionalParameters": {
+            "description": "Please note if you change the category you will have to add required/restricted rules about the subgroups to avoid foreign language releases.",
+            "type": "string"
+          },
+          "animeCategories": {
+            "description": "Drop down list, leave blank to disable anime",
+            "items": {
+              "type": "any"
+            },
+            "type": "array"
+          },
+          "animeStandardFormatSearch": {
+            "description": "Also search for anime using the standard numbering",
+            "type": "boolean"
+          },
+          "apiKey": {
+            "type": "secret"
+          },
+          "apiPath": {
+            "description": "Path to the api, usually /api",
+            "type": "string"
+          },
+          "baseUrl": {
+            "type": "string"
+          },
+          "categories": {
+            "description": "Drop down list, leave blank to disable standard/daily shows",
+            "items": {
+              "type": "integer"
+            },
+            "type": "array"
+          },
+          "failDownloads": {
+            "description": "While processing completed downloads Sonarr will treat these selected filetypes as failed downloads. Set 'Additional Rejected File Extensions' in Media Management settings",
+            "items": {
+              "enum": [
+                0,
+                1,
+                2
+              ],
+              "enumNames": [
+                "Executables",
+                "Potentially Dangerous",
+                "User Defined Extensions"
+              ],
+              "type": "integer"
+            },
+            "type": "array"
+          },
+          "minimumSeeders": {
+            "description": "Minimum number of seeders required.",
+            "type": "integer"
+          },
+          "multiLanguages": {
+            "description": "What languages are normally in a multi release on this indexer?",
+            "items": {
+              "enum": [
+                -2,
+                26,
+                47,
+                41,
+                28,
+                38,
+                10,
+                39,
+                25,
+                6,
+                7,
+                1,
+                42,
+                16,
+                19,
+                2,
+                52,
+                4,
+                20,
+                23,
+                27,
+                22,
+                9,
+                44,
+                53,
+                5,
+                8,
+                21,
+                36,
+                24,
+                45,
+                49,
+                29,
+                15,
+                37,
+                12,
+                18,
+                33,
+                35,
+                51,
+                11,
+                40,
+                31,
+                46,
+                3,
+                34,
+                14,
+                43,
+                32,
+                17,
+                30,
+                50,
+                48,
+                13
+              ],
+              "enumNames": [
+                "Original",
+                "Arabic",
+                "Azerbaijani",
+                "Bosnian",
+                "Bulgarian",
+                "Catalan",
+                "Chinese",
+                "Croatian",
+                "Czech",
+                "Danish",
+                "Dutch",
+                "English",
+                "Estonian",
+                "Finnish",
+                "Flemish",
+                "French",
+                "Georgian",
+                "German",
+                "Greek",
+                "Hebrew",
+                "Hindi",
+                "Hungarian",
+                "Icelandic",
+                "Indonesian",
+                "Irish",
+                "Italian",
+                "Japanese",
+                "Korean",
+                "Latvian",
+                "Lithuanian",
+                "Macedonian",
+                "Malay",
+                "Malayalam",
+                "Norwegian",
+                "Persian",
+                "Polish",
+                "Portuguese",
+                "Portuguese (Brazil)",
+                "Romanian",
+                "Romansh",
+                "Russian",
+                "Serbian",
+                "Slovak",
+                "Slovenian",
+                "Spanish",
+                "Spanish (Latino)",
+                "Swedish",
+                "Tamil",
+                "Thai",
+                "Turkish",
+                "Ukrainian",
+                "Urdu",
+                "Uzbek",
+                "Vietnamese"
+              ],
+              "type": "integer"
+            },
+            "type": "array"
+          },
+          "rejectBlocklistedTorrentHashesWhileGrabbing": {
+            "description": "If a torrent is blocked by hash it may not properly be rejected during RSS/Search for some indexers, enabling this will allow it to be rejected after the torrent is grabbed, but before it is sent to the client.",
+            "type": "boolean"
+          },
+          "rejectTorrentFilesWithBlockedExtensionsWhileGrabbing": {
+            "description": "Also apply 'Fail Downloads' setting when grabbing torrent files. This will reject torrents that contain any blocked extension regardless of a valid media file being present.",
+            "type": "boolean"
+          },
+          "seedCriteria.seasonPackSeedGoal": {
+            "description": "Choose whether to use different seeding goals for season packs",
+            "enum": [
+              0,
+              1
+            ],
+            "enumNames": [
+              "Use Standard Goals",
+              "Use Season Pack Goals"
+            ],
+            "type": "integer"
+          },
+          "seedCriteria.seasonPackSeedRatio": {
+            "description": "The ratio a season pack torrent should reach before stopping, empty uses the download client's default. Ratio should be at least 1.0 and follow the indexers rules",
+            "type": "number"
+          },
+          "seedCriteria.seasonPackSeedTime": {
+            "description": "The time a season pack torrent should be seeded before stopping, empty uses the download client's default",
+            "type": "integer"
+          },
+          "seedCriteria.seedRatio": {
+            "description": "The ratio a torrent should reach before stopping, empty uses the download client's default. Ratio should be at least 1.0 and follow the indexers rules",
+            "type": "number"
+          },
+          "seedCriteria.seedTime": {
+            "description": "The time a torrent should be seeded before stopping, empty uses the download client's default",
+            "type": "integer"
+          }
         }
       },
       "kind": "provider",
@@ -1050,30 +4476,84 @@
       "identity": "name",
       "implementations": {
         "PlexMetadata": {
-          "episodeMappings": "boolean",
-          "seriesPlexMatchFile": "boolean"
+          "episodeMappings": {
+            "description": "Include episode mappings for all files in .plexmatch file",
+            "type": "boolean"
+          },
+          "seriesPlexMatchFile": {
+            "description": "Creates a .plexmatch file in the series folder",
+            "type": "boolean"
+          }
         },
         "RoksboxMetadata": {
-          "episodeImages": "boolean",
-          "episodeMetadata": "boolean",
-          "seasonImages": "boolean",
-          "seriesImages": "boolean"
+          "episodeImages": {
+            "description": "Season##\\filename.jpg",
+            "type": "boolean"
+          },
+          "episodeMetadata": {
+            "description": "Season##\\filename.xml",
+            "type": "boolean"
+          },
+          "seasonImages": {
+            "description": "Season ##.jpg",
+            "type": "boolean"
+          },
+          "seriesImages": {
+            "description": "Series Title.jpg",
+            "type": "boolean"
+          }
         },
         "WdtvMetadata": {
-          "episodeImages": "boolean",
-          "episodeMetadata": "boolean",
-          "seasonImages": "boolean",
-          "seriesImages": "boolean"
+          "episodeImages": {
+            "description": "Season##\\filename.metathumb",
+            "type": "boolean"
+          },
+          "episodeMetadata": {
+            "description": "Season##\\filename.xml",
+            "type": "boolean"
+          },
+          "seasonImages": {
+            "description": "Season##\\folder.jpg",
+            "type": "boolean"
+          },
+          "seriesImages": {
+            "description": "folder.jpg",
+            "type": "boolean"
+          }
         },
         "XbmcMetadata": {
-          "episodeImageThumb": "boolean",
-          "episodeImages": "boolean",
-          "episodeMetadata": "boolean",
-          "seasonImages": "boolean",
-          "seriesImages": "boolean",
-          "seriesMetadata": "boolean",
-          "seriesMetadataEpisodeGuide": "boolean",
-          "seriesMetadataUrl": "boolean"
+          "episodeImageThumb": {
+            "description": "Include image thumb tags in <filename>.nfo (Requires 'Episode Metadata')",
+            "type": "boolean"
+          },
+          "episodeImages": {
+            "description": "<filename>-thumb.jpg",
+            "type": "boolean"
+          },
+          "episodeMetadata": {
+            "description": "<filename>.nfo",
+            "type": "boolean"
+          },
+          "seasonImages": {
+            "description": "season##-poster.jpg, season##-banner.jpg, season-specials-poster.jpg, season-specials-banner.jpg",
+            "type": "boolean"
+          },
+          "seriesImages": {
+            "description": "fanart.jpg, poster.jpg, banner.jpg",
+            "type": "boolean"
+          },
+          "seriesMetadata": {
+            "description": "tvshow.nfo with full series metadata",
+            "type": "boolean"
+          },
+          "seriesMetadataEpisodeGuide": {
+            "description": "Include JSON formatted episode guide element in tvshow.nfo (Requires 'Series Metadata')",
+            "type": "boolean"
+          },
+          "seriesMetadataUrl": {
+            "description": "Include TheTVDB show URL in tvshow.nfo (can be combined with 'Series Metadata')",
+            "type": "boolean"
+          }
         }
       },
       "kind": "provider",
@@ -1135,197 +4615,905 @@
       "identity": "name",
       "implementations": {
         "Apprise": {
-          "authPassword": "secret",
-          "authUsername": "secret",
-          "configurationKey": "string",
-          "includePoster": "boolean",
-          "notificationType": "integer",
-          "serverUrl": "string",
-          "statelessUrls": "string",
-          "tags": "array"
+          "authPassword": {
+            "description": "HTTP Basic Auth Password",
+            "type": "secret"
+          },
+          "authUsername": {
+            "description": "HTTP Basic Auth Username",
+            "type": "secret"
+          },
+          "configurationKey": {
+            "description": "Configuration Key for the Persistent Storage Solution. Leave empty if Stateless URLs is used.",
+            "helpLink": "https://github.com/caronc/apprise-api#persistent-storage-solution",
+            "type": "string"
+          },
+          "includePoster": {
+            "description": "Include poster in message",
+            "type": "boolean"
+          },
+          "notificationType": {
+            "enum": [
+              0,
+              1,
+              2,
+              3
+            ],
+            "enumNames": [
+              "Info",
+              "Success",
+              "Warning",
+              "Failure"
+            ],
+            "type": "integer"
+          },
+          "serverUrl": {
+            "description": "Apprise server URL, including http(s):// and port if needed",
+            "helpLink": "https://github.com/caronc/apprise-api",
+            "type": "string"
+          },
+          "statelessUrls": {
+            "description": "One or more URLs separated by commas identifying where the notification should be sent to. Leave empty if Persistent Storage is used.",
+            "helpLink": "https://github.com/caronc/apprise#productivity-based-notifications",
+            "type": "string"
+          },
+          "tags": {
+            "description": "Optionally notify only those tagged accordingly.",
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          }
         },
         "CustomScript": {
-          "arguments": "string",
-          "path": "string"
+          "arguments": {
+            "description": "Arguments to pass to the script",
+            "type": "string"
+          },
+          "path": {
+            "type": "string"
+          }
         },
         "Discord": {
-          "author": "string",
-          "avatar": "string",
-          "grabFields": "array",
-          "importFields": "array",
-          "manualInteractionFields": "array",
-          "username": "secret",
-          "webHookUrl": "string"
+          "author": {
+            "description": "Override the embed author that shows for this notification. Blank is instance name",
+            "type": "string"
+          },
+          "avatar": {
+            "description": "Change the avatar that is used for messages from this integration",
+            "type": "string"
+          },
+          "grabFields": {
+            "description": "Change the fields that are passed in for this 'on grab' notification",
+            "items": {
+              "enum": [
+                0,
+                1,
+                2,
+                3,
+                4,
+                5,
+                6,
+                7,
+                8,
+                9,
+                10,
+                11,
+                12
+              ],
+              "enumNames": [
+                "Overview",
+                "Rating",
+                "Genres",
+                "Quality",
+                "Group",
+                "Size",
+                "Links",
+                "Release",
+                "Poster",
+                "Fanart",
+                "Indexer",
+                "CustomFormats",
+                "CustomFormatScore"
+              ],
+              "type": "integer"
+            },
+            "type": "array"
+          },
+          "importFields": {
+            "description": "Change the fields that are passed in for this 'on import' notification",
+            "items": {
+              "enum": [
+                0,
+                1,
+                2,
+                3,
+                4,
+                5,
+                6,
+                7,
+                8,
+                9,
+                10,
+                11,
+                12,
+                13,
+                14
+              ],
+              "enumNames": [
+                "Overview",
+                "Rating",
+                "Genres",
+                "Quality",
+                "Codecs",
+                "Group",
+                "Size",
+                "Languages",
+                "Subtitles",
+                "Links",
+                "Release",
+                "Poster",
+                "Fanart",
+                "CustomFormats",
+                "CustomFormatScore"
+              ],
+              "type": "integer"
+            },
+            "type": "array"
+          },
+          "manualInteractionFields": {
+            "description": "Change the fields that are passed in for this 'on manual interation' notification",
+            "items": {
+              "enum": [
+                0,
+                1,
+                2,
+                3,
+                4,
+                5,
+                6,
+                7,
+                8,
+                9
+              ],
+              "enumNames": [
+                "Overview",
+                "Rating",
+                "Genres",
+                "Quality",
+                "Group",
+                "Size",
+                "Links",
+                "DownloadTitle",
+                "Poster",
+                "Fanart"
+              ],
+              "type": "integer"
+            },
+            "type": "array"
+          },
+          "username": {
+            "description": "The username to post as, defaults to Discord webhook default",
+            "type": "secret"
+          },
+          "webHookUrl": {
+            "description": "Discord channel webhook url",
+            "type": "string"
+          }
         },
         "Email": {
-          "bcc": "array",
-          "cc": "array",
-          "from": "string",
-          "password": "secret",
-          "port": "integer",
-          "server": "string",
-          "to": "array",
-          "useEncryption": "integer",
-          "username": "secret"
+          "bcc": {
+            "description": "Comma separated list of email bcc recipients",
+            "items": {
+              "type": "any"
+            },
+            "type": "array"
+          },
+          "cc": {
+            "description": "Comma separated list of email cc recipients",
+            "items": {
+              "type": "any"
+            },
+            "type": "array"
+          },
+          "from": {
+            "type": "string"
+          },
+          "password": {
+            "type": "secret"
+          },
+          "port": {
+            "type": "integer"
+          },
+          "server": {
+            "description": "Hostname or IP of Email server",
+            "type": "string"
+          },
+          "to": {
+            "description": "Comma separated list of email recipients",
+            "items": {
+              "type": "any"
+            },
+            "type": "array"
+          },
+          "useEncryption": {
+            "description": "Whether to prefer using encryption if configured on the server, to always use encryption via SSL (Port 465 only) or StartTLS (any other port) or to never use encryption",
+            "enum": [
+              0,
+              1,
+              2
+            ],
+            "enumNames": [
+              "Preferred",
+              "Always",
+              "Never"
+            ],
+            "type": "integer"
+          },
+          "username": {
+            "type": "secret"
+          }
         },
         "Gotify": {
-          "appToken": "secret",
-          "includeSeriesPoster": "boolean",
-          "metadataLinks": "array",
-          "preferredMetadataLink": "integer",
-          "priority": "integer",
-          "server": "string"
+          "appToken": {
+            "description": "The Application Token generated by Gotify",
+            "type": "secret"
+          },
+          "includeSeriesPoster": {
+            "description": "Include series poster in message",
+            "type": "boolean"
+          },
+          "metadataLinks": {
+            "description": "Add a links to series metadata when sending notifications",
+            "items": {
+              "enum": [
+                0,
+                1,
+                2,
+                3
+              ],
+              "enumNames": [
+                "IMDb",
+                "TVDb",
+                "TVMaze",
+                "Trakt"
+              ],
+              "type": "integer"
+            },
+            "type": "array"
+          },
+          "preferredMetadataLink": {
+            "description": "Metadata link for clients that only support a single link",
+            "enum": [
+              0,
+              1,
+              2,
+              3
+            ],
+            "enumNames": [
+              "IMDb",
+              "TVDb",
+              "TVMaze",
+              "Trakt"
+            ],
+            "type": "integer"
+          },
+          "priority": {
+            "description": "Priority of the notification",
+            "enum": [
+              0,
+              2,
+              5,
+              8
+            ],
+            "enumNames": [
+              "Min",
+              "Low",
+              "Normal",
+              "High"
+            ],
+            "type": "integer"
+          },
+          "server": {
+            "description": "Gotify server URL, including http(s):// and port if needed",
+            "type": "string"
+          }
         },
         "Join": {
-          "apiKey": "string",
-          "deviceIds": "string",
-          "deviceNames": "string",
-          "priority": "integer"
+          "apiKey": {
+            "description": "The API Key from your Join account settings (click Join API button).",
+            "helpLink": "https://joinjoaomgcd.appspot.com/",
+            "type": "string"
+          },
+          "deviceIds": {
+            "description": "Deprecated, use Device Names instead. Comma separated list of Device IDs you'd like to send notifications to. If unset, all devices will receive notifications.",
+            "type": "string"
+          },
+          "deviceNames": {
+            "description": "Comma separated list of full or partial device names you'd like to send notifications to. If unset, all devices will receive notifications.",
+            "helpLink": "https://joaoapps.com/join/api/",
+            "type": "string"
+          },
+          "priority": {
+            "enum": [
+              -2,
+              -1,
+              0,
+              1,
+              2
+            ],
+            "enumNames": [
+              "Silent",
+              "Quiet",
+              "Normal",
+              "High",
+              "Emergency"
+            ],
+            "type": "integer"
+          }
         },
         "MailGun": {
-          "apiKey": "string",
-          "from": "string",
-          "recipients": "array",
-          "senderDomain": "string",
-          "useEuEndpoint": "boolean"
+          "apiKey": {
+            "description": "The API key generated from MailGun",
+            "type": "string"
+          },
+          "from": {
+            "type": "string"
+          },
+          "recipients": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          },
+          "senderDomain": {
+            "type": "string"
+          },
+          "useEuEndpoint": {
+            "description": "Enable to use the EU MailGun endpoint",
+            "type": "boolean"
+          }
         },
         "MediaBrowser": {
-          "apiKey": "secret",
-          "host": "string",
-          "mapFrom": "string",
-          "mapTo": "string",
-          "notify": "boolean",
-          "port": "integer",
-          "updateLibrary": "boolean",
-          "urlBase": "string",
-          "useSsl": "boolean"
+          "apiKey": {
+            "type": "secret"
+          },
+          "host": {
+            "type": "string"
+          },
+          "mapFrom": {
+            "description": "Sonarr path, used to modify series paths when Emby/Jellyfin sees library path location differently from Sonarr (Requires 'Update Library')",
+            "type": "string"
+          },
+          "mapTo": {
+            "description": "Emby/Jellyfin path, used to modify series paths when Emby/Jellyfin sees library path location differently from Sonarr (Requires 'Update Library')",
+            "type": "string"
+          },
+          "notify": {
+            "description": "Have Emby send notifications to configured providers. Not supported on Jellyfin.",
+            "type": "boolean"
+          },
+          "port": {
+            "type": "integer"
+          },
+          "updateLibrary": {
+            "description": "Update Library on Import, Rename, or Delete",
+            "type": "boolean"
+          },
+          "urlBase": {
+            "description": "Adds a prefix to the Emby/Jellyfin url, such as http://[host]:[port]/[urlBase]/mediabrowser",
+            "type": "string"
+          },
+          "useSsl": {
+            "description": "Connect to Emby/Jellyfin over HTTPS instead of HTTP",
+            "type": "boolean"
+          }
         },
         "Notifiarr": {
-          "apiKey": "secret"
+          "apiKey": {
+            "description": "Your API key from your profile",
+            "helpLink": "https://notifiarr.com",
+            "type": "secret"
+          }
         },
         "Ntfy": {
-          "accessToken": "secret",
-          "clickUrl": "string",
-          "headers": "array",
-          "password": "secret",
-          "priority": "integer",
-          "serverUrl": "string",
-          "tags": "array",
-          "topics": "array",
-          "userName": "secret"
+          "accessToken": {
+            "description": "Optional token-based authorization. Takes priority over username/password",
+            "helpLink": "https://docs.ntfy.sh/config/#access-tokens",
+            "type": "secret"
+          },
+          "clickUrl": {
+            "description": "Optional link when user clicks notification",
+            "type": "string"
+          },
+          "headers": {
+            "items": {
+              "type": "any"
+            },
+            "type": "array"
+          },
+          "password": {
+            "description": "Optional password",
+            "type": "secret"
+          },
+          "priority": {
+            "enum": [
+              1,
+              2,
+              3,
+              4,
+              5
+            ],
+            "enumNames": [
+              "Min",
+              "Low",
+              "Default",
+              "High",
+              "Max"
+            ],
+            "type": "integer"
+          },
+          "serverUrl": {
+            "description": "Leave blank to use public server (https://ntfy.sh)",
+            "helpLink": "https://ntfy.sh/docs/install/",
+            "type": "string"
+          },
+          "tags": {
+            "description": "Optional list of tags or emojis to use",
+            "helpLink": "https://ntfy.sh/docs/emojis/",
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          },
+          "topics": {
+            "description": "List of Topics to send notifications to",
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          },
+          "userName": {
+            "description": "Optional username",
+            "type": "secret"
+          }
         },
         "PlexServer": {
-          "authToken": "secret",
-          "host": "string",
-          "mapFrom": "string",
-          "mapTo": "string",
-          "port": "integer",
-          "server": "any",
-          "signIn": "string",
-          "updateLibrary": "boolean",
-          "urlBase": "string",
-          "useSsl": "boolean"
+          "authToken": {
+            "type": "secret"
+          },
+          "host": {
+            "type": "string"
+          },
+          "mapFrom": {
+            "description": "Sonarr path, used to modify series paths when Plex sees library path location differently from Sonarr (Requires 'Update Library')",
+            "type": "string"
+          },
+          "mapTo": {
+            "description": "Plex path, used to modify series paths when Plex sees library path location differently from Sonarr (Requires 'Update Library')",
+            "type": "string"
+          },
+          "port": {
+            "type": "integer"
+          },
+          "server": {
+            "description": "Select server from plex.tv account after authenticating",
+            "type": "any"
+          },
+          "signIn": {
+            "type": "string"
+          },
+          "updateLibrary": {
+            "type": "boolean"
+          },
+          "urlBase": {
+            "description": "Adds a prefix to the Plex url, such as http://[host]:[port]/[urlBase]/plex",
+            "type": "string"
+          },
+          "useSsl": {
+            "description": "Connect to Plex over HTTPS instead of HTTP",
+            "type": "boolean"
+          }
         },
         "Prowl": {
-          "apiKey": "secret",
-          "priority": "integer"
+          "apiKey": {
+            "helpLink": "https://www.prowlapp.com/api_settings.php",
+            "type": "secret"
+          },
+          "priority": {
+            "enum": [
+              -2,
+              -1,
+              0,
+              1,
+              2
+            ],
+            "enumNames": [
+              "VeryLow",
+              "Low",
+              "Normal",
+              "High",
+              "Emergency"
+            ],
+            "type": "integer"
+          }
         },
         "PushBullet": {
-          "apiKey": "secret",
-          "channelTags": "array",
-          "deviceIds": "array",
-          "senderId": "string"
+          "apiKey": {
+            "helpLink": "https://www.pushbullet.com/#settings/account",
+            "type": "secret"
+          },
+          "channelTags": {
+            "description": "List of Channel Tags to send notifications to",
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          },
+          "deviceIds": {
+            "description": "List of device IDs (leave blank to send to all devices)",
+            "items": {
+              "type": "any"
+            },
+            "type": "array"
+          },
+          "senderId": {
+            "description": "The device ID to send notifications from, use device_iden in the device's URL on pushbullet.com (leave blank to send from yourself)",
+            "type": "string"
+          }
         },
         "Pushcut": {
-          "apiKey": "secret",
-          "includePoster": "boolean",
-          "metadataLinks": "array",
-          "notificationName": "string",
-          "timeSensitive": "boolean"
+          "apiKey": {
+            "description": "API Keys can be managed in the Account view of the Pushcut app",
+            "type": "secret"
+          },
+          "includePoster": {
+            "description": "Include poster with notification",
+            "type": "boolean"
+          },
+          "metadataLinks": {
+            "description": "Add a links to series metadata when sending notifications",
+            "items": {
+              "enum": [
+                0,
+                1,
+                2,
+                3
+              ],
+              "enumNames": [
+                "IMDb",
+                "TVDb",
+                "TVMaze",
+                "Trakt"
+              ],
+              "type": "integer"
+            },
+            "type": "array"
+          },
+          "notificationName": {
+            "description": "Notification name from Notifications tab of the Pushcut app",
+            "type": "string"
+          },
+          "timeSensitive": {
+            "description": "Enable to mark the notification as \"Time Sensitive\"",
+            "type": "boolean"
+          }
         },
         "Pushover": {
-          "apiKey": "secret",
-          "devices": "array",
-          "encryptionKey": "secret",
-          "expire": "integer",
-          "priority": "integer",
-          "retry": "integer",
-          "sound": "string",
-          "ttl": "integer",
-          "userKey": "secret"
+          "apiKey": {
+            "helpLink": "https://pushover.net/apps/clone/sonarr",
+            "type": "secret"
+          },
+          "devices": {
+            "description": "List of device names (leave blank to send to all devices)",
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          },
+          "encryptionKey": {
+            "description": "Optional 64-character hex key (256-bit) to enable end-to-end encryption of the title and message",
+            "helpLink": "https://pushover.net/api#e2ee",
+            "type": "secret"
+          },
+          "expire": {
+            "description": "Maximum time to retry Emergency alerts, maximum 86400 seconds",
+            "type": "integer"
+          },
+          "priority": {
+            "enum": [
+              -2,
+              -1,
+              0,
+              1,
+              2
+            ],
+            "enumNames": [
+              "Silent",
+              "Quiet",
+              "Normal",
+              "High",
+              "Emergency"
+            ],
+            "type": "integer"
+          },
+          "retry": {
+            "description": "Interval to retry Emergency alerts, minimum 30 seconds",
+            "type": "integer"
+          },
+          "sound": {
+            "description": "Notification sound, leave blank to use the default",
+            "helpLink": "https://pushover.net/api#sounds",
+            "type": "string"
+          },
+          "ttl": {
+            "description": "Time in seconds before the message expires. Set to 0 for unlimited duration",
+            "type": "integer"
+          },
+          "userKey": {
+            "helpLink": "https://pushover.net/",
+            "type": "secret"
+          }
         },
         "SendGrid": {
-          "apiKey": "string",
-          "from": "string",
-          "recipients": "array"
+          "apiKey": {
+            "description": "The API Key generated by SendGrid",
+            "helpLink": "https://sendgrid.com/docs/ui/account-and-settings/api-keys/#creating-an-api-key",
+            "type": "string"
+          },
+          "from": {
+            "type": "string"
+          },
+          "recipients": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          }
         },
         "Signal": {
-          "authPassword": "secret",
-          "authUsername": "secret",
-          "host": "string",
-          "port": "integer",
-          "receiverId": "string",
-          "senderNumber": "secret",
-          "useSsl": "boolean"
+          "authPassword": {
+            "description": "Password used to authenticate requests toward signal-api",
+            "type": "secret"
+          },
+          "authUsername": {
+            "description": "Username used to authenticate requests toward signal-api",
+            "type": "secret"
+          },
+          "host": {
+            "type": "string"
+          },
+          "port": {
+            "type": "integer"
+          },
+          "receiverId": {
+            "description": "Group ID / Phone Number of the receiver",
+            "type": "string"
+          },
+          "senderNumber": {
+            "description": "Phone number of the sender register in signal-api",
+            "type": "secret"
+          },
+          "useSsl": {
+            "description": "Connect to Signal over HTTPS instead of HTTP",
+            "type": "boolean"
+          }
         },
         "Simplepush": {
-          "event": "string",
-          "key": "secret"
+          "event": {
+            "description": "Customize the behavior of push notifications",
+            "helpLink": "https://simplepush.io/features",
+            "type": "string"
+          },
+          "key": {
+            "helpLink": "https://simplepush.io/features",
+            "type": "secret"
+          }
         },
         "Slack": {
-          "channel": "string",
-          "icon": "string",
-          "username": "secret",
-          "webHookUrl": "string"
+          "channel": {
+            "description": "Overrides the default channel for the incoming webhook (#other-channel)",
+            "type": "string"
+          },
+          "icon": {
+            "description": "Change the icon that is used for messages posted to Slack (Emoji or URL)",
+            "helpLink": "http://www.emoji-cheat-sheet.com/",
+            "type": "string"
+          },
+          "username": {
+            "description": "Username to post to Slack as",
+            "type": "secret"
+          },
+          "webHookUrl": {
+            "description": "Slack channel webhook url",
+            "helpLink": "https://my.slack.com/services/new/incoming-webhook/",
+            "type": "string"
+          }
         },
         "SynologyIndexer": {
-          "updateLibrary": "boolean"
+          "updateLibrary": {
+            "description": "Call synoindex on localhost to update a library file",
+            "type": "boolean"
+          }
         },
         "Telegram": {
-          "botToken": "secret",
-          "chatId": "string",
-          "includeAppNameInTitle": "boolean",
-          "includeInstanceNameInTitle": "boolean",
-          "linkPreview": "integer",
-          "metadataLinks": "array",
-          "sendSilently": "boolean",
-          "topicId": "string"
+          "botToken": {
+            "helpLink": "https://core.telegram.org/bots",
+            "type": "secret"
+          },
+          "chatId": {
+            "description": "You must start a conversation with the bot or add it to your group to receive messages",
+            "helpLink": "http://stackoverflow.com/a/37396871/882971",
+            "type": "string"
+          },
+          "includeAppNameInTitle": {
+            "description": "Optionally prefix message title with Sonarr to differentiate notifications from different applications",
+            "type": "boolean"
+          },
+          "includeInstanceNameInTitle": {
+            "description": "Optionally include Instance name in notification",
+            "type": "boolean"
+          },
+          "linkPreview": {
+            "description": "Determines which link will be previewed in the Telegram notification. Choose 'None' to disable",
+            "enum": [
+              -1,
+              0,
+              2,
+              3
+            ],
+            "enumNames": [
+              "None",
+              "IMDb",
+              "TVMaze",
+              "Trakt"
+            ],
+            "type": "integer"
+          },
+          "metadataLinks": {
+            "description": "Add a links to series metadata when sending notifications",
+            "items": {
+              "enum": [
+                0,
+                1,
+                2,
+                3
+              ],
+              "enumNames": [
+                "IMDb",
+                "TVDb",
+                "TVMaze",
+                "Trakt"
+              ],
+              "type": "integer"
+            },
+            "type": "array"
+          },
+          "sendSilently": {
+            "description": "Sends the message silently. Users will receive a notification with no sound",
+            "type": "boolean"
+          },
+          "topicId": {
+            "description": "Specify a Topic ID to send notifications to that topic. Leave blank to use the general topic (Supergroups only)",
+            "helpLink": "https://stackoverflow.com/a/75178418",
+            "type": "string"
+          }
         },
         "Trakt": {
-          "accessToken": "string",
-          "authUser": "string",
-          "expires": "string",
-          "refreshToken": "string",
-          "signIn": "string"
+          "accessToken": {
+            "type": "string"
+          },
+          "authUser": {
+            "type": "string"
+          },
+          "expires": {
+            "type": "string"
+          },
+          "refreshToken": {
+            "type": "string"
+          },
+          "signIn": {
+            "type": "string"
+          }
         },
         "Twitter": {
-          "accessToken": "secret",
-          "accessTokenSecret": "secret",
-          "authorizeNotification": "string",
-          "consumerKey": "secret",
-          "consumerSecret": "secret",
-          "directMessage": "boolean",
-          "mention": "string"
+          "accessToken": {
+            "type": "secret"
+          },
+          "accessTokenSecret": {
+            "type": "secret"
+          },
+          "authorizeNotification": {
+            "type": "string"
+          },
+          "consumerKey": {
+            "description": "Consumer key from a Twitter application",
+            "helpLink": "https://wiki.servarr.com/useful-tools#twitter-connect",
+            "type": "secret"
+          },
+          "consumerSecret": {
+            "description": "Consumer secret from a Twitter application",
+            "helpLink": "https://wiki.servarr.com/useful-tools#twitter-connect",
+            "type": "secret"
+          },
+          "directMessage": {
+            "description": "Send a direct message instead of a public message",
+            "type": "boolean"
+          },
+          "mention": {
+            "description": "Mention this user in sent tweets",
+            "type": "string"
+          }
         },
         "Webhook": {
-          "headers": "array",
-          "method": "integer",
-          "password": "secret",
-          "url": "string",
-          "username": "secret"
+          "headers": {
+            "items": {
+              "type": "any"
+            },
+            "type": "array"
+          },
+          "method": {
+            "description": "Which HTTP method to use submit to the Webservice",
+            "enum": [
+              1,
+              2
+            ],
+            "enumNames": [
+              "POST",
+              "PUT"
+            ],
+            "type": "integer"
+          },
+          "password": {
+            "type": "secret"
+          },
+          "url": {
+            "type": "string"
+          },
+          "username": {
+            "type": "secret"
+          }
         },
         "Xbmc": {
-          "alwaysUpdate": "boolean",
-          "cleanLibrary": "boolean",
-          "displayTime": "integer",
-          "host": "string",
-          "notify": "boolean",
-          "password": "secret",
-          "port": "integer",
-          "updateLibrary": "boolean",
-          "urlBase": "string",
-          "useSsl": "boolean",
-          "username": "secret"
+          "alwaysUpdate": {
+            "description": "Update library even when a video is playing?",
+            "type": "boolean"
+          },
+          "cleanLibrary": {
+            "description": "Clean library after update",
+            "type": "boolean"
+          },
+          "displayTime": {
+            "description": "How long the notification will be displayed for (In seconds)",
+            "type": "integer"
+          },
+          "host": {
+            "type": "string"
+          },
+          "notify": {
+            "type": "boolean"
+          },
+          "password": {
+            "type": "secret"
+          },
+          "port": {
+            "type": "integer"
+          },
+          "updateLibrary": {
+            "description": "Update library on Import & Rename?",
+            "type": "boolean"
+          },
+          "urlBase": {
+            "description": "Adds a prefix to the Kodi url, such as http://[host]:[port]/[urlBase]/kodi",
+            "type": "string"
+          },
+          "useSsl": {
+            "description": "Connect to Kodi over HTTPS instead of HTTP",
+            "type": "boolean"
+          },
+          "username": {
+            "type": "secret"
+          }
         }
       },
       "kind": "provider",

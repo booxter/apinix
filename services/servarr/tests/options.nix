@@ -11,6 +11,8 @@ let
     field:
     if field == true || field == { } then
       "sample"
+    else if field.type == "any" then
+      "example"
     else if field.pattern or null == "^/" then
       "/run/secret"
     else if field.type == "array" then
@@ -34,24 +36,14 @@ let
     let
       option = import ../../../lib/collection-option.nix { inherit lib; } resource definition;
       entry =
-        implementation: types:
+        implementation: fields:
         let
-          public = lib.filterAttrs (_: type: type != "secret") types;
-          private = lib.filterAttrs (_: type: type == "secret") types;
-          value =
-            _: type:
-            if type == "array" then
-              [ "example" ]
-            else if type == "any" then
-              "example"
-            else
-              builtins.head (values {
-                inherit type;
-              });
+          public = lib.filterAttrs (_: field: field.type != "secret") fields;
+          private = lib.filterAttrs (_: field: field.type == "secret") fields;
         in
         {
           inherit implementation;
-          fields = lib.mapAttrs value public;
+          fields = lib.mapAttrs (_: sample) public;
           secretFiles = lib.mapAttrs (_: _: "/run/secret") private;
         };
       entries = lib.mapAttrs entry definition.implementations;

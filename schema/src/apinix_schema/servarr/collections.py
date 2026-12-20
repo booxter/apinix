@@ -5,6 +5,7 @@ from openapi_pydantic.v3.v3_0 import OpenAPI
 
 from ..openapi import request_model, writable_fields
 from .discovery import Section, collection_route, writable_collections
+from .implementations import Implementations
 from .profiles import profile_fields, scores
 from .providers import provider_fields
 from .specifications import specification_fields
@@ -23,7 +24,7 @@ class Collection(Section):
     update: bool
     template: NotRequired[str]
     kind: NotRequired[str]
-    implementations: NotRequired[dict[str, dict[str, str]]]
+    implementations: NotRequired[Implementations]
     references: NotRequired[dict[str, Reference]]
     requires: NotRequired[dict[str, str]]
     after: NotRequired[list[str]]

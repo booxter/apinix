@@ -220,199 +220,872 @@
       "identity": "name",
       "implementations": {
         "Aria2": {
-          "directory": "string",
-          "host": "string",
-          "port": "integer",
-          "rpcPath": "string",
-          "secretToken": "secret",
-          "useSsl": "boolean"
+          "directory": {
+            "description": "Optional location to put downloads in, leave blank to use the default Aria2 location",
+            "type": "string"
+          },
+          "host": {
+            "type": "string"
+          },
+          "port": {
+            "type": "integer"
+          },
+          "rpcPath": {
+            "type": "string"
+          },
+          "secretToken": {
+            "type": "secret"
+          },
+          "useSsl": {
+            "type": "boolean"
+          }
         },
         "Deluge": {
-          "addPaused": "boolean",
-          "completedDirectory": "string",
-          "downloadDirectory": "string",
-          "host": "string",
-          "musicCategory": "string",
-          "musicImportedCategory": "string",
-          "olderMusicPriority": "integer",
-          "password": "secret",
-          "port": "integer",
-          "recentMusicPriority": "integer",
-          "urlBase": "string",
-          "useSsl": "boolean"
+          "addPaused": {
+            "type": "boolean"
+          },
+          "completedDirectory": {
+            "description": "Optional location to move completed downloads to, leave blank to use the default Deluge location",
+            "type": "string"
+          },
+          "downloadDirectory": {
+            "description": "Optional location to put downloads in, leave blank to use the default Deluge location",
+            "type": "string"
+          },
+          "host": {
+            "type": "string"
+          },
+          "musicCategory": {
+            "description": "Adding a category specific to Lidarr avoids conflicts with unrelated downloads, but it's optional",
+            "type": "string"
+          },
+          "musicImportedCategory": {
+            "description": "Category for Lidarr to set after it has imported the download. Lidarr will not remove torrents in that category even if seeding finished. Leave blank to keep same category.",
+            "type": "string"
+          },
+          "olderMusicPriority": {
+            "description": "Priority to use when grabbing albums released over 14 days ago",
+            "enum": [
+              0,
+              1
+            ],
+            "enumNames": [
+              "Last",
+              "First"
+            ],
+            "type": "integer"
+          },
+          "password": {
+            "type": "secret"
+          },
+          "port": {
+            "type": "integer"
+          },
+          "recentMusicPriority": {
+            "description": "Priority to use when grabbing albums released within the last 14 days",
+            "enum": [
+              0,
+              1
+            ],
+            "enumNames": [
+              "Last",
+              "First"
+            ],
+            "type": "integer"
+          },
+          "urlBase": {
+            "description": "Adds a prefix to the deluge json url, see http://[host]:[port]/[urlBase]/json",
+            "type": "string"
+          },
+          "useSsl": {
+            "description": "Use secure connection when connecting to Deluge",
+            "type": "boolean"
+          }
         },
         "Flood": {
-          "addPaused": "boolean",
-          "additionalTags": "array",
-          "destination": "string",
-          "host": "string",
-          "password": "secret",
-          "port": "integer",
-          "postImportTags": "array",
-          "tags": "array",
-          "urlBase": "string",
-          "useSsl": "boolean",
-          "username": "secret"
+          "addPaused": {
+            "type": "boolean"
+          },
+          "additionalTags": {
+            "description": "Adds properties of media as tags. Hints are examples.",
+            "items": {
+              "enum": [
+                0,
+                1,
+                2,
+                3,
+                4
+              ],
+              "enumNames": [
+                "Artist",
+                "Quality",
+                "ReleaseGroup",
+                "Year",
+                "Indexer"
+              ],
+              "type": "integer"
+            },
+            "type": "array"
+          },
+          "destination": {
+            "description": "Manually specifies download destination",
+            "type": "string"
+          },
+          "host": {
+            "type": "string"
+          },
+          "password": {
+            "type": "secret"
+          },
+          "port": {
+            "type": "integer"
+          },
+          "postImportTags": {
+            "description": "Appends tags after a download is imported.",
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          },
+          "tags": {
+            "description": "Initial tags of a download. To be recognized, a download must have all initial tags. This avoids conflicts with unrelated downloads.",
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          },
+          "urlBase": {
+            "description": "Optionally adds a prefix to Flood API, such as [protocol]://[host]:[port]/[urlBase]api",
+            "type": "string"
+          },
+          "useSsl": {
+            "description": "Use secure connection when connecting to Flood",
+            "type": "boolean"
+          },
+          "username": {
+            "type": "secret"
+          }
         },
         "Hadouken": {
-          "category": "string",
-          "host": "string",
-          "password": "secret",
-          "port": "integer",
-          "urlBase": "string",
-          "useSsl": "boolean",
-          "username": "secret"
+          "category": {
+            "type": "string"
+          },
+          "host": {
+            "type": "string"
+          },
+          "password": {
+            "type": "secret"
+          },
+          "port": {
+            "type": "integer"
+          },
+          "urlBase": {
+            "description": "Adds a prefix to the Hadouken url, e.g. http://[host]:[port]/[urlBase]/api",
+            "type": "string"
+          },
+          "useSsl": {
+            "description": "Use secure connection when connecting to Hadouken",
+            "type": "boolean"
+          },
+          "username": {
+            "type": "secret"
+          }
         },
         "NzbVortex": {
-          "apiKey": "secret",
-          "host": "string",
-          "musicCategory": "string",
-          "olderMusicPriority": "integer",
-          "port": "integer",
-          "recentMusicPriority": "integer",
-          "urlBase": "string"
+          "apiKey": {
+            "type": "secret"
+          },
+          "host": {
+            "type": "string"
+          },
+          "musicCategory": {
+            "description": "Adding a category specific to Lidarr avoids conflicts with unrelated downloads, but it's optional",
+            "type": "string"
+          },
+          "olderMusicPriority": {
+            "description": "Priority to use when grabbing albums released over 14 days ago",
+            "enum": [
+              -1,
+              0,
+              1
+            ],
+            "enumNames": [
+              "Low",
+              "Normal",
+              "High"
+            ],
+            "type": "integer"
+          },
+          "port": {
+            "type": "integer"
+          },
+          "recentMusicPriority": {
+            "description": "Priority to use when grabbing albums released within the last 14 days",
+            "enum": [
+              -1,
+              0,
+              1
+            ],
+            "enumNames": [
+              "Low",
+              "Normal",
+              "High"
+            ],
+            "type": "integer"
+          },
+          "urlBase": {
+            "description": "Adds a prefix to the NZBVortex url, e.g. http://[host]:[port]/[urlBase]/api",
+            "type": "string"
+          }
         },
         "Nzbget": {
-          "addPaused": "boolean",
-          "host": "string",
-          "musicCategory": "string",
-          "olderMusicPriority": "integer",
-          "password": "secret",
-          "port": "integer",
-          "recentMusicPriority": "integer",
-          "urlBase": "string",
-          "useSsl": "boolean",
-          "username": "secret"
+          "addPaused": {
+            "description": "This option requires at least NzbGet version 16.0",
+            "type": "boolean"
+          },
+          "host": {
+            "type": "string"
+          },
+          "musicCategory": {
+            "description": "Adding a category specific to Lidarr avoids conflicts with unrelated downloads, but it's optional",
+            "type": "string"
+          },
+          "olderMusicPriority": {
+            "description": "Priority to use when grabbing albums released over 14 days ago",
+            "enum": [
+              -100,
+              -50,
+              0,
+              50,
+              100,
+              900
+            ],
+            "enumNames": [
+              "VeryLow",
+              "Low",
+              "Normal",
+              "High",
+              "VeryHigh",
+              "Force"
+            ],
+            "type": "integer"
+          },
+          "password": {
+            "type": "secret"
+          },
+          "port": {
+            "type": "integer"
+          },
+          "recentMusicPriority": {
+            "description": "Priority to use when grabbing albums released within the last 14 days",
+            "enum": [
+              -100,
+              -50,
+              0,
+              50,
+              100,
+              900
+            ],
+            "enumNames": [
+              "VeryLow",
+              "Low",
+              "Normal",
+              "High",
+              "VeryHigh",
+              "Force"
+            ],
+            "type": "integer"
+          },
+          "urlBase": {
+            "description": "Adds a prefix to the nzbget url, e.g. http://[host]:[port]/[urlBase]/jsonrpc",
+            "type": "string"
+          },
+          "useSsl": {
+            "description": "Use secure connection when connecting to NZBGet",
+            "type": "boolean"
+          },
+          "username": {
+            "type": "secret"
+          }
         },
         "Pneumatic": {
-          "nzbFolder": "string",
-          "strmFolder": "string"
+          "nzbFolder": {
+            "description": "This folder will need to be reachable from XBMC",
+            "type": "string"
+          },
+          "strmFolder": {
+            "description": ".strm files in this folder will be import by drone",
+            "type": "string"
+          }
         },
         "QBittorrent": {
-          "apiKey": "secret",
-          "contentLayout": "integer",
-          "firstAndLast": "boolean",
-          "host": "string",
-          "initialState": "integer",
-          "musicCategory": "string",
-          "musicImportedCategory": "string",
-          "olderMusicPriority": "integer",
-          "password": "secret",
-          "port": "integer",
-          "recentMusicPriority": "integer",
-          "sequentialOrder": "boolean",
-          "urlBase": "string",
-          "useSsl": "boolean",
-          "username": "secret"
+          "apiKey": {
+            "type": "secret"
+          },
+          "contentLayout": {
+            "description": "Whether to use qBittorrent's configured content layout, the original layout from the torrent or always create a subfolder (qBittorrent 4.3.2+)",
+            "enum": [
+              0,
+              1,
+              2
+            ],
+            "enumNames": [
+              "Default",
+              "Original",
+              "Subfolder"
+            ],
+            "type": "integer"
+          },
+          "firstAndLast": {
+            "description": "Download first and last pieces first (qBittorrent 4.1.0+)",
+            "type": "boolean"
+          },
+          "host": {
+            "type": "string"
+          },
+          "initialState": {
+            "description": "Initial state for torrents added to qBittorrent",
+            "enum": [
+              0,
+              1,
+              2
+            ],
+            "enumNames": [
+              "Started",
+              "Force Started",
+              "Stopped"
+            ],
+            "type": "integer"
+          },
+          "musicCategory": {
+            "description": "Adding a category specific to Lidarr avoids conflicts with unrelated downloads, but it's optional",
+            "type": "string"
+          },
+          "musicImportedCategory": {
+            "description": "Category for Lidarr to set after it has imported the download. Lidarr will not remove torrents in that category even if seeding finished. Leave blank to keep same category.",
+            "type": "string"
+          },
+          "olderMusicPriority": {
+            "description": "Priority to use when grabbing albums released over 14 days ago",
+            "enum": [
+              0,
+              1
+            ],
+            "enumNames": [
+              "Last",
+              "First"
+            ],
+            "type": "integer"
+          },
+          "password": {
+            "type": "secret"
+          },
+          "port": {
+            "type": "integer"
+          },
+          "recentMusicPriority": {
+            "description": "Priority to use when grabbing albums released within the last 14 days",
+            "enum": [
+              0,
+              1
+            ],
+            "enumNames": [
+              "Last",
+              "First"
+            ],
+            "type": "integer"
+          },
+          "sequentialOrder": {
+            "description": "Download in sequential order (qBittorrent 4.1.0+)",
+            "type": "boolean"
+          },
+          "urlBase": {
+            "description": "Adds a prefix to the qBittorrent url, e.g. http://[host]:[port]/[urlBase]/api",
+            "type": "string"
+          },
+          "useSsl": {
+            "description": "Use a secure connection. See Options -> Web UI -> 'Use HTTPS instead of HTTP' in qBittorrent.",
+            "type": "boolean"
+          },
+          "username": {
+            "type": "secret"
+          }
         },
         "RTorrent": {
-          "addStopped": "boolean",
-          "host": "string",
-          "musicCategory": "string",
-          "musicDirectory": "string",
-          "musicImportedCategory": "string",
-          "olderMusicPriority": "integer",
-          "password": "secret",
-          "port": "integer",
-          "recentMusicPriority": "integer",
-          "urlBase": "string",
-          "useSsl": "boolean",
-          "username": "secret"
+          "addStopped": {
+            "description": "Enabling will add torrents and magnets to rTorrent in a stopped state. This may break magnet files.",
+            "type": "boolean"
+          },
+          "host": {
+            "type": "string"
+          },
+          "musicCategory": {
+            "description": "Adding a category specific to Lidarr avoids conflicts with unrelated non-Lidarr downloads. Using a category is optional, but strongly recommended.",
+            "type": "string"
+          },
+          "musicDirectory": {
+            "description": "Optional location to put downloads in, leave blank to use the default rTorrent location",
+            "type": "string"
+          },
+          "musicImportedCategory": {
+            "description": "Category for Lidarr to set after it has imported the download. Lidarr will not remove torrents in that category even if seeding finished. Leave blank to keep same category.",
+            "type": "string"
+          },
+          "olderMusicPriority": {
+            "description": "Priority to use when grabbing albums released over 14 days ago",
+            "enum": [
+              0,
+              1,
+              2,
+              3
+            ],
+            "enumNames": [
+              "VeryLow",
+              "Low",
+              "Normal",
+              "High"
+            ],
+            "type": "integer"
+          },
+          "password": {
+            "type": "secret"
+          },
+          "port": {
+            "type": "integer"
+          },
+          "recentMusicPriority": {
+            "description": "Priority to use when grabbing albums released within the last 14 days",
+            "enum": [
+              0,
+              1,
+              2,
+              3
+            ],
+            "enumNames": [
+              "VeryLow",
+              "Low",
+              "Normal",
+              "High"
+            ],
+            "type": "integer"
+          },
+          "urlBase": {
+            "description": "Path to the XMLRPC endpoint, see http(s)://[host]:[port]/[urlPath]. This is usually RPC2 or [path to ruTorrent]/plugins/rpc/rpc.php when using ruTorrent.",
+            "type": "string"
+          },
+          "useSsl": {
+            "description": "Use secure connection when connecting to rTorrent",
+            "type": "boolean"
+          },
+          "username": {
+            "type": "secret"
+          }
         },
         "Sabnzbd": {
-          "apiKey": "secret",
-          "host": "string",
-          "musicCategory": "string",
-          "olderMusicPriority": "integer",
-          "password": "secret",
-          "port": "integer",
-          "recentMusicPriority": "integer",
-          "urlBase": "string",
-          "useSsl": "boolean",
-          "username": "secret"
+          "apiKey": {
+            "type": "secret"
+          },
+          "host": {
+            "type": "string"
+          },
+          "musicCategory": {
+            "description": "Adding a category specific to Lidarr avoids conflicts with unrelated downloads, but it's optional",
+            "type": "string"
+          },
+          "olderMusicPriority": {
+            "description": "Priority to use when grabbing albums released over 14 days ago",
+            "enum": [
+              -100,
+              -2,
+              -1,
+              0,
+              1,
+              2
+            ],
+            "enumNames": [
+              "Default",
+              "Paused",
+              "Low",
+              "Normal",
+              "High",
+              "Force"
+            ],
+            "type": "integer"
+          },
+          "password": {
+            "type": "secret"
+          },
+          "port": {
+            "type": "integer"
+          },
+          "recentMusicPriority": {
+            "description": "Priority to use when grabbing albums released within the last 14 days",
+            "enum": [
+              -100,
+              -2,
+              -1,
+              0,
+              1,
+              2
+            ],
+            "enumNames": [
+              "Default",
+              "Paused",
+              "Low",
+              "Normal",
+              "High",
+              "Force"
+            ],
+            "type": "integer"
+          },
+          "urlBase": {
+            "description": "Adds a prefix to the Sabnzbd url, e.g. http://[host]:[port]/[urlBase]/api",
+            "type": "string"
+          },
+          "useSsl": {
+            "description": "Use secure connection when connecting to Sabnzbd",
+            "type": "boolean"
+          },
+          "username": {
+            "type": "secret"
+          }
         },
         "TorrentBlackhole": {
-          "magnetFileExtension": "string",
-          "readOnly": "boolean",
-          "saveMagnetFiles": "boolean",
-          "torrentFolder": "string",
-          "watchFolder": "string"
+          "magnetFileExtension": {
+            "description": "Extension to use for magnet links, defaults to '.magnet'",
+            "type": "string"
+          },
+          "readOnly": {
+            "description": "Instead of moving files this will instruct Lidarr to Copy or Hardlink (depending on settings/system configuration)",
+            "type": "boolean"
+          },
+          "saveMagnetFiles": {
+            "description": "Save the magnet link if no .torrent file is available (only useful if the download client supports magnets saved to a file)",
+            "type": "boolean"
+          },
+          "torrentFolder": {
+            "description": "Folder in which Lidarr will store the .torrent file",
+            "type": "string"
+          },
+          "watchFolder": {
+            "description": "Folder from which Lidarr should import completed downloads",
+            "type": "string"
+          }
         },
         "TorrentDownloadStation": {
-          "host": "string",
-          "musicCategory": "string",
-          "musicDirectory": "string",
-          "password": "secret",
-          "port": "integer",
-          "useSsl": "boolean",
-          "username": "secret"
+          "host": {
+            "type": "string"
+          },
+          "musicCategory": {
+            "description": "Adding a category specific to Lidarr avoids conflicts with unrelated downloads, but it's optional. Creates a [category] subdirectory in the output directory.",
+            "type": "string"
+          },
+          "musicDirectory": {
+            "description": "Optional shared folder to put downloads into, leave blank to use the default Download Station location",
+            "type": "string"
+          },
+          "password": {
+            "type": "secret"
+          },
+          "port": {
+            "type": "integer"
+          },
+          "useSsl": {
+            "description": "Use secure connection when connecting to Download Station",
+            "type": "boolean"
+          },
+          "username": {
+            "type": "secret"
+          }
         },
         "TorrentFreeboxDownload": {
-          "addPaused": "boolean",
-          "apiUrl": "string",
-          "appId": "string",
-          "appToken": "secret",
-          "category": "string",
-          "destinationDirectory": "string",
-          "host": "string",
-          "olderPriority": "integer",
-          "port": "integer",
-          "recentPriority": "integer",
-          "useSsl": "boolean"
+          "addPaused": {
+            "type": "boolean"
+          },
+          "apiUrl": {
+            "description": "Define Freebox API base URL with API version, eg http://[host]:[port]/[api_base_url]/[api_version]/, defaults to '/api/v1/'",
+            "type": "string"
+          },
+          "appId": {
+            "description": "App ID given when creating access to Freebox API (ie 'app_id')",
+            "type": "string"
+          },
+          "appToken": {
+            "description": "App token retrieved when creating access to Freebox API (ie 'app_token')",
+            "type": "secret"
+          },
+          "category": {
+            "description": "Adding a category specific to Lidarr avoids conflicts with unrelated non-Lidarr downloads (will create a [category] subdirectory in the output directory)",
+            "type": "string"
+          },
+          "destinationDirectory": {
+            "description": "Optional location to put downloads in, leave blank to use the default Freebox download location",
+            "type": "string"
+          },
+          "host": {
+            "description": "Hostname or host IP address of the Freebox, defaults to 'mafreebox.freebox.fr' (will only work if on same network)",
+            "type": "string"
+          },
+          "olderPriority": {
+            "description": "Priority to use when grabbing albums released over 14 days ago",
+            "enum": [
+              0,
+              1
+            ],
+            "enumNames": [
+              "Last",
+              "First"
+            ],
+            "type": "integer"
+          },
+          "port": {
+            "description": "Port used to access Freebox interface, defaults to '443'",
+            "type": "integer"
+          },
+          "recentPriority": {
+            "description": "Priority to use when grabbing albums released within the last 14 days",
+            "enum": [
+              0,
+              1
+            ],
+            "enumNames": [
+              "Last",
+              "First"
+            ],
+            "type": "integer"
+          },
+          "useSsl": {
+            "description": "Use secured connection when connecting to Freebox API",
+            "type": "boolean"
+          }
         },
         "Transmission": {
-          "addPaused": "boolean",
-          "host": "string",
-          "musicCategory": "string",
-          "musicDirectory": "string",
-          "musicImportedCategory": "string",
-          "olderMusicPriority": "integer",
-          "password": "secret",
-          "port": "integer",
-          "recentMusicPriority": "integer",
-          "urlBase": "string",
-          "useSsl": "boolean",
-          "username": "secret"
+          "addPaused": {
+            "type": "boolean"
+          },
+          "host": {
+            "type": "string"
+          },
+          "musicCategory": {
+            "description": "Adding a category specific to Lidarr avoids conflicts with unrelated downloads, but it's optional. Creates a [category] subdirectory in the output directory.",
+            "type": "string"
+          },
+          "musicDirectory": {
+            "description": "Optional location to put downloads in, leave blank to use the default Transmission location",
+            "type": "string"
+          },
+          "musicImportedCategory": {
+            "description": "Category for Lidarr to set after it has imported the download. Lidarr will not remove torrents in that category even if seeding finished. Leave blank to keep same category.",
+            "type": "string"
+          },
+          "olderMusicPriority": {
+            "description": "Priority to use when grabbing albums released over 14 days ago",
+            "enum": [
+              0,
+              1
+            ],
+            "enumNames": [
+              "Last",
+              "First"
+            ],
+            "type": "integer"
+          },
+          "password": {
+            "type": "secret"
+          },
+          "port": {
+            "type": "integer"
+          },
+          "recentMusicPriority": {
+            "description": "Priority to use when grabbing albums released within the last 14 days",
+            "enum": [
+              0,
+              1
+            ],
+            "enumNames": [
+              "Last",
+              "First"
+            ],
+            "type": "integer"
+          },
+          "urlBase": {
+            "description": "Adds a prefix to the transmission rpc url, eg http://[host]:[port]/[urlBase]/rpc, defaults to '/transmission/'",
+            "type": "string"
+          },
+          "useSsl": {
+            "description": "Use secure connection when connecting to Transmission",
+            "type": "boolean"
+          },
+          "username": {
+            "type": "secret"
+          }
         },
         "UTorrent": {
-          "host": "string",
-          "intialState": "integer",
-          "musicCategory": "string",
-          "musicImportedCategory": "string",
-          "olderMusicPriority": "integer",
-          "password": "secret",
-          "port": "integer",
-          "recentMusicPriority": "integer",
-          "urlBase": "string",
-          "useSsl": "boolean",
-          "username": "secret"
+          "host": {
+            "type": "string"
+          },
+          "intialState": {
+            "description": "Initial state for torrents added to uTorrent",
+            "enum": [
+              0,
+              1,
+              2,
+              3
+            ],
+            "enumNames": [
+              "Start",
+              "ForceStart",
+              "Pause",
+              "Stop"
+            ],
+            "type": "integer"
+          },
+          "musicCategory": {
+            "description": "Adding a category specific to Lidarr avoids conflicts with unrelated downloads, but it's optional",
+            "type": "string"
+          },
+          "musicImportedCategory": {
+            "description": "Category for Lidarr to set after it has imported the download. Lidarr will not remove torrents in that category even if seeding finished. Leave blank to keep same category.",
+            "type": "string"
+          },
+          "olderMusicPriority": {
+            "description": "Priority to use when grabbing albums released over 14 days ago",
+            "enum": [
+              0,
+              1
+            ],
+            "enumNames": [
+              "Last",
+              "First"
+            ],
+            "type": "integer"
+          },
+          "password": {
+            "type": "secret"
+          },
+          "port": {
+            "type": "integer"
+          },
+          "recentMusicPriority": {
+            "description": "Priority to use when grabbing albums released within the last 14 days",
+            "enum": [
+              0,
+              1
+            ],
+            "enumNames": [
+              "Last",
+              "First"
+            ],
+            "type": "integer"
+          },
+          "urlBase": {
+            "description": "Adds a prefix to the uTorrent url, e.g. http://[host]:[port]/[urlBase]/api",
+            "type": "string"
+          },
+          "useSsl": {
+            "description": "Use secure connection when connecting to uTorrent",
+            "type": "boolean"
+          },
+          "username": {
+            "type": "secret"
+          }
         },
         "UsenetBlackhole": {
-          "nzbFolder": "string",
-          "watchFolder": "string"
+          "nzbFolder": {
+            "description": "Folder in which Lidarr will store the .nzb file",
+            "type": "string"
+          },
+          "watchFolder": {
+            "description": "Folder from which Lidarr should import completed downloads",
+            "type": "string"
+          }
         },
         "UsenetDownloadStation": {
-          "host": "string",
-          "musicCategory": "string",
-          "musicDirectory": "string",
-          "password": "secret",
-          "port": "integer",
-          "useSsl": "boolean",
-          "username": "secret"
+          "host": {
+            "type": "string"
+          },
+          "musicCategory": {
+            "description": "Adding a category specific to Lidarr avoids conflicts with unrelated downloads, but it's optional. Creates a [category] subdirectory in the output directory.",
+            "type": "string"
+          },
+          "musicDirectory": {
+            "description": "Optional shared folder to put downloads into, leave blank to use the default Download Station location",
+            "type": "string"
+          },
+          "password": {
+            "type": "secret"
+          },
+          "port": {
+            "type": "integer"
+          },
+          "useSsl": {
+            "description": "Use secure connection when connecting to Download Station",
+            "type": "boolean"
+          },
+          "username": {
+            "type": "secret"
+          }
         },
         "Vuze": {
-          "addPaused": "boolean",
-          "host": "string",
-          "musicCategory": "string",
-          "musicDirectory": "string",
-          "musicImportedCategory": "string",
-          "olderMusicPriority": "integer",
-          "password": "secret",
-          "port": "integer",
-          "recentMusicPriority": "integer",
-          "urlBase": "string",
-          "useSsl": "boolean",
-          "username": "secret"
+          "addPaused": {
+            "type": "boolean"
+          },
+          "host": {
+            "type": "string"
+          },
+          "musicCategory": {
+            "description": "Adding a category specific to Lidarr avoids conflicts with unrelated downloads, but it's optional. Creates a [category] subdirectory in the output directory.",
+            "type": "string"
+          },
+          "musicDirectory": {
+            "description": "Optional location to put downloads in, leave blank to use the default Transmission location",
+            "type": "string"
+          },
+          "musicImportedCategory": {
+            "description": "Category for Lidarr to set after it has imported the download. Lidarr will not remove torrents in that category even if seeding finished. Leave blank to keep same category.",
+            "type": "string"
+          },
+          "olderMusicPriority": {
+            "description": "Priority to use when grabbing albums released over 14 days ago",
+            "enum": [
+              0,
+              1
+            ],
+            "enumNames": [
+              "Last",
+              "First"
+            ],
+            "type": "integer"
+          },
+          "password": {
+            "type": "secret"
+          },
+          "port": {
+            "type": "integer"
+          },
+          "recentMusicPriority": {
+            "description": "Priority to use when grabbing albums released within the last 14 days",
+            "enum": [
+              0,
+              1
+            ],
+            "enumNames": [
+              "Last",
+              "First"
+            ],
+            "type": "integer"
+          },
+          "urlBase": {
+            "description": "Adds a prefix to the transmission rpc url, eg http://[host]:[port]/[urlBase]/rpc, defaults to '/transmission/'",
+            "type": "string"
+          },
+          "useSsl": {
+            "description": "Use secure connection when connecting to Transmission",
+            "type": "boolean"
+          },
+          "username": {
+            "type": "secret"
+          }
         }
       },
       "kind": "provider",
@@ -489,53 +1162,159 @@
       "identity": "name",
       "implementations": {
         "CustomImport": {
-          "baseUrl": "string"
+          "baseUrl": {
+            "description": "The URL for the artist list",
+            "type": "string"
+          }
         },
         "HeadphonesImport": {
-          "apiKey": "string",
-          "baseUrl": "string"
+          "apiKey": {
+            "type": "string"
+          },
+          "baseUrl": {
+            "type": "string"
+          }
         },
         "LastFmTag": {
-          "count": "integer",
-          "tagId": "string"
+          "count": {
+            "description": "Number of results to pull from list (Max 1000)",
+            "type": "integer"
+          },
+          "tagId": {
+            "description": "Tag to pull artists from",
+            "type": "string"
+          }
         },
         "LastFmUser": {
-          "count": "integer",
-          "method": "integer",
-          "period": "integer",
-          "userId": "string"
+          "count": {
+            "description": "Number of results to pull from list (Max 1000)",
+            "type": "integer"
+          },
+          "method": {
+            "enum": [
+              0,
+              1
+            ],
+            "enumNames": [
+              "Top Artists",
+              "Top Albums"
+            ],
+            "type": "integer"
+          },
+          "period": {
+            "description": "The time period over which to retrieve top artists for",
+            "enum": [
+              0,
+              1,
+              2,
+              3,
+              4,
+              5
+            ],
+            "enumNames": [
+              "Overall",
+              "Last Week",
+              "Last Month",
+              "Last 3 Months",
+              "Last 6 Months",
+              "Last 12 Months"
+            ],
+            "type": "integer"
+          },
+          "userId": {
+            "description": "Last.fm UserId to pull artists from",
+            "type": "string"
+          }
         },
         "LidarrImport": {
-          "apiKey": "secret",
-          "baseUrl": "string",
-          "profileIds": "array",
-          "rootFolderPaths": "array",
-          "tagIds": "array"
+          "apiKey": {
+            "description": "Apikey of the Lidarr instance to import from",
+            "type": "secret"
+          },
+          "baseUrl": {
+            "description": "URL, including port, of the Lidarr instance to import from",
+            "type": "string"
+          },
+          "profileIds": {
+            "description": "Profiles from the source instance to import from",
+            "items": {
+              "type": "any"
+            },
+            "type": "array"
+          },
+          "rootFolderPaths": {
+            "description": "Root Folders from the source instance to import from",
+            "items": {
+              "type": "any"
+            },
+            "type": "array"
+          },
+          "tagIds": {
+            "description": "Tags from the source instance to import from",
+            "items": {
+              "type": "any"
+            },
+            "type": "array"
+          }
         },
         "LidarrLists": {
-          "listId": "string"
+          "listId": {
+            "type": "string"
+          }
         },
         "MusicBrainzSeries": {
-          "seriesId": "string"
+          "seriesId": {
+            "description": "The GUID at the end of the MusicBrainz URL (e.g. 4b5f2897-9b05-4799-b895-6620e27143e7)",
+            "type": "string"
+          }
         },
         "SpotifyFollowedArtists": {
-          "accessToken": "string",
-          "expires": "string",
-          "refreshToken": "string",
-          "signIn": "string"
+          "accessToken": {
+            "type": "string"
+          },
+          "expires": {
+            "type": "string"
+          },
+          "refreshToken": {
+            "type": "string"
+          },
+          "signIn": {
+            "type": "string"
+          }
         },
         "SpotifyPlaylist": {
-          "accessToken": "string",
-          "expires": "string",
-          "playlistIds": "array",
-          "refreshToken": "string",
-          "signIn": "string"
+          "accessToken": {
+            "type": "string"
+          },
+          "expires": {
+            "type": "string"
+          },
+          "playlistIds": {
+            "items": {
+              "type": "any"
+            },
+            "type": "array"
+          },
+          "refreshToken": {
+            "type": "string"
+          },
+          "signIn": {
+            "type": "string"
+          }
         },
         "SpotifySavedAlbums": {
-          "accessToken": "string",
-          "expires": "string",
-          "refreshToken": "string",
-          "signIn": "string"
+          "accessToken": {
+            "type": "string"
+          },
+          "expires": {
+            "type": "string"
+          },
+          "refreshToken": {
+            "type": "string"
+          },
+          "signIn": {
+            "type": "string"
+          }
         }
       },
       "kind": "provider",
@@ -673,107 +1452,383 @@
       "identity": "name",
       "implementations": {
         "FileList": {
-          "baseUrl": "string",
-          "categories": "array",
-          "earlyReleaseLimit": "integer",
-          "minimumSeeders": "integer",
-          "passkey": "secret",
-          "rejectBlocklistedTorrentHashesWhileGrabbing": "boolean",
-          "seedCriteria.discographySeedTime": "string",
-          "seedCriteria.seedRatio": "number",
-          "seedCriteria.seedTime": "integer",
-          "username": "secret"
+          "baseUrl": {
+            "type": "string"
+          },
+          "categories": {
+            "description": "Categories for use in search and feeds",
+            "items": {
+              "enum": [
+                5,
+                11
+              ],
+              "enumNames": [
+                "FLAC",
+                "Audio"
+              ],
+              "type": "integer"
+            },
+            "type": "array"
+          },
+          "earlyReleaseLimit": {
+            "description": "Time before release date Lidarr will download from this indexer, empty is no limit",
+            "type": "integer"
+          },
+          "minimumSeeders": {
+            "description": "Minimum number of seeders required.",
+            "type": "integer"
+          },
+          "passkey": {
+            "type": "secret"
+          },
+          "rejectBlocklistedTorrentHashesWhileGrabbing": {
+            "description": "If a torrent is blocked by hash it may not properly be rejected during RSS/Search for some indexers, enabling this will allow it to be rejected after the torrent is grabbed, but before it is sent to the client.",
+            "type": "boolean"
+          },
+          "seedCriteria.discographySeedTime": {
+            "description": "The time a torrent should be seeded before stopping, empty is download client's default",
+            "type": "string"
+          },
+          "seedCriteria.seedRatio": {
+            "description": "The ratio a torrent should reach before stopping, empty uses the download client's default. Ratio should be at least 1.0 and follow the indexers rules",
+            "type": "number"
+          },
+          "seedCriteria.seedTime": {
+            "description": "The time a torrent should be seeded before stopping, empty uses the download client's default",
+            "type": "integer"
+          },
+          "username": {
+            "type": "secret"
+          }
         },
         "Gazelle": {
-          "baseUrl": "string",
-          "earlyReleaseLimit": "integer",
-          "minimumSeeders": "integer",
-          "password": "secret",
-          "rejectBlocklistedTorrentHashesWhileGrabbing": "boolean",
-          "seedCriteria.discographySeedTime": "string",
-          "seedCriteria.seedRatio": "number",
-          "seedCriteria.seedTime": "integer",
-          "useFreeleechToken": "boolean",
-          "username": "secret"
+          "baseUrl": {
+            "description": "Do not change this unless you know what you're doing. Since your cookie will be sent to that host.",
+            "type": "string"
+          },
+          "earlyReleaseLimit": {
+            "description": "Time before release date Lidarr will download from this indexer, empty is no limit",
+            "type": "integer"
+          },
+          "minimumSeeders": {
+            "description": "Minimum number of seeders required.",
+            "type": "integer"
+          },
+          "password": {
+            "description": "Password",
+            "type": "secret"
+          },
+          "rejectBlocklistedTorrentHashesWhileGrabbing": {
+            "description": "If a torrent is blocked by hash it may not properly be rejected during RSS/Search for some indexers, enabling this will allow it to be rejected after the torrent is grabbed, but before it is sent to the client.",
+            "type": "boolean"
+          },
+          "seedCriteria.discographySeedTime": {
+            "description": "The time a torrent should be seeded before stopping, empty is download client's default",
+            "type": "string"
+          },
+          "seedCriteria.seedRatio": {
+            "description": "The ratio a torrent should reach before stopping, empty uses the download client's default. Ratio should be at least 1.0 and follow the indexers rules",
+            "type": "number"
+          },
+          "seedCriteria.seedTime": {
+            "description": "The time a torrent should be seeded before stopping, empty uses the download client's default",
+            "type": "integer"
+          },
+          "useFreeleechToken": {
+            "description": "Will cause grabbing to fail if you do not have any tokens available",
+            "type": "boolean"
+          },
+          "username": {
+            "description": "Username",
+            "type": "secret"
+          }
         },
         "Headphones": {
-          "categories": "array",
-          "earlyReleaseLimit": "integer",
-          "password": "secret",
-          "username": "string"
+          "categories": {
+            "description": "Comma Separated list, leave blank to disable standard/daily shows",
+            "items": {
+              "type": "integer"
+            },
+            "type": "array"
+          },
+          "earlyReleaseLimit": {
+            "description": "Time before release date Lidarr will download from this indexer, empty is no limit",
+            "type": "integer"
+          },
+          "password": {
+            "type": "secret"
+          },
+          "username": {
+            "type": "string"
+          }
         },
         "IPTorrents": {
-          "baseUrl": "string",
-          "earlyReleaseLimit": "integer",
-          "minimumSeeders": "integer",
-          "rejectBlocklistedTorrentHashesWhileGrabbing": "boolean",
-          "seedCriteria.discographySeedTime": "string",
-          "seedCriteria.seedRatio": "number",
-          "seedCriteria.seedTime": "integer"
+          "baseUrl": {
+            "description": "The full RSS feed url generated by IPTorrents, using only the categories you selected (HD, SD, x264, etc ...)",
+            "type": "string"
+          },
+          "earlyReleaseLimit": {
+            "description": "Time before release date Lidarr will download from this indexer, empty is no limit",
+            "type": "integer"
+          },
+          "minimumSeeders": {
+            "description": "Minimum number of seeders required.",
+            "type": "integer"
+          },
+          "rejectBlocklistedTorrentHashesWhileGrabbing": {
+            "description": "If a torrent is blocked by hash it may not properly be rejected during RSS/Search for some indexers, enabling this will allow it to be rejected after the torrent is grabbed, but before it is sent to the client.",
+            "type": "boolean"
+          },
+          "seedCriteria.discographySeedTime": {
+            "description": "The time a torrent should be seeded before stopping, empty is download client's default",
+            "type": "string"
+          },
+          "seedCriteria.seedRatio": {
+            "description": "The ratio a torrent should reach before stopping, empty uses the download client's default. Ratio should be at least 1.0 and follow the indexers rules",
+            "type": "number"
+          },
+          "seedCriteria.seedTime": {
+            "description": "The time a torrent should be seeded before stopping, empty uses the download client's default",
+            "type": "integer"
+          }
         },
         "Newznab": {
-          "additionalParameters": "string",
-          "apiKey": "secret",
-          "apiPath": "string",
-          "baseUrl": "string",
-          "categories": "array",
-          "earlyReleaseLimit": "integer"
+          "additionalParameters": {
+            "description": "Additional Newznab parameters",
+            "type": "string"
+          },
+          "apiKey": {
+            "type": "secret"
+          },
+          "apiPath": {
+            "description": "Path to the api, usually /api",
+            "type": "string"
+          },
+          "baseUrl": {
+            "type": "string"
+          },
+          "categories": {
+            "description": "Drop down list; at least one category must be selected.",
+            "items": {
+              "type": "integer"
+            },
+            "type": "array"
+          },
+          "earlyReleaseLimit": {
+            "description": "Time before release date Lidarr will download from this indexer, empty is no limit",
+            "type": "integer"
+          }
         },
         "Nyaa": {
-          "additionalParameters": "string",
-          "baseUrl": "string",
-          "earlyReleaseLimit": "integer",
-          "minimumSeeders": "integer",
-          "rejectBlocklistedTorrentHashesWhileGrabbing": "boolean",
-          "seedCriteria.discographySeedTime": "string",
-          "seedCriteria.seedRatio": "number",
-          "seedCriteria.seedTime": "integer"
+          "additionalParameters": {
+            "description": "Please note if you change the category you will have to add required/restricted rules about the subgroups to avoid foreign language releases.",
+            "type": "string"
+          },
+          "baseUrl": {
+            "type": "string"
+          },
+          "earlyReleaseLimit": {
+            "description": "Time before release date Lidarr will download from this indexer, empty is no limit",
+            "type": "integer"
+          },
+          "minimumSeeders": {
+            "description": "Minimum number of seeders required.",
+            "type": "integer"
+          },
+          "rejectBlocklistedTorrentHashesWhileGrabbing": {
+            "description": "If a torrent is blocked by hash it may not properly be rejected during RSS/Search for some indexers, enabling this will allow it to be rejected after the torrent is grabbed, but before it is sent to the client.",
+            "type": "boolean"
+          },
+          "seedCriteria.discographySeedTime": {
+            "description": "The time a torrent should be seeded before stopping, empty is download client's default",
+            "type": "string"
+          },
+          "seedCriteria.seedRatio": {
+            "description": "The ratio a torrent should reach before stopping, empty uses the download client's default. Ratio should be at least 1.0 and follow the indexers rules",
+            "type": "number"
+          },
+          "seedCriteria.seedTime": {
+            "description": "The time a torrent should be seeded before stopping, empty uses the download client's default",
+            "type": "integer"
+          }
         },
         "Redacted": {
-          "apiKey": "secret",
-          "baseUrl": "string",
-          "categories": "array",
-          "earlyReleaseLimit": "integer",
-          "minimumSeeders": "integer",
-          "rejectBlocklistedTorrentHashesWhileGrabbing": "boolean",
-          "seedCriteria.discographySeedTime": "string",
-          "seedCriteria.seedRatio": "number",
-          "seedCriteria.seedTime": "integer",
-          "useFreeleechToken": "boolean"
+          "apiKey": {
+            "description": "Generate this in 'Access Settings' in your Redacted profile",
+            "type": "secret"
+          },
+          "baseUrl": {
+            "type": "string"
+          },
+          "categories": {
+            "description": "If unspecified, all options are used.",
+            "items": {
+              "enum": [
+                1,
+                2,
+                3,
+                4,
+                5,
+                6,
+                7
+              ],
+              "enumNames": [
+                "Music",
+                "Applications",
+                "E-Books",
+                "Audiobooks",
+                "E-Learning Videos",
+                "Comedy",
+                "Comics"
+              ],
+              "type": "integer"
+            },
+            "type": "array"
+          },
+          "earlyReleaseLimit": {
+            "description": "Time before release date Lidarr will download from this indexer, empty is no limit",
+            "type": "integer"
+          },
+          "minimumSeeders": {
+            "description": "Minimum number of seeders required.",
+            "type": "integer"
+          },
+          "rejectBlocklistedTorrentHashesWhileGrabbing": {
+            "description": "If a torrent is blocked by hash it may not properly be rejected during RSS/Search for some indexers, enabling this will allow it to be rejected after the torrent is grabbed, but before it is sent to the client.",
+            "type": "boolean"
+          },
+          "seedCriteria.discographySeedTime": {
+            "description": "The time a torrent should be seeded before stopping, empty is download client's default",
+            "type": "string"
+          },
+          "seedCriteria.seedRatio": {
+            "description": "The ratio a torrent should reach before stopping, empty uses the download client's default. Ratio should be at least 1.0 and follow the indexers rules",
+            "type": "number"
+          },
+          "seedCriteria.seedTime": {
+            "description": "The time a torrent should be seeded before stopping, empty uses the download client's default",
+            "type": "integer"
+          },
+          "useFreeleechToken": {
+            "description": "Will cause grabbing to fail if you do not have any tokens available",
+            "type": "boolean"
+          }
         },
         "TorrentRssIndexer": {
-          "allowZeroSize": "boolean",
-          "baseUrl": "string",
-          "cookie": "string",
-          "earlyReleaseLimit": "integer",
-          "minimumSeeders": "integer",
-          "rejectBlocklistedTorrentHashesWhileGrabbing": "boolean",
-          "seedCriteria.discographySeedTime": "string",
-          "seedCriteria.seedRatio": "number",
-          "seedCriteria.seedTime": "integer"
+          "allowZeroSize": {
+            "description": "Enabling this will allow you to use feeds that don't specify release size, but be careful, size related checks will not be performed.",
+            "type": "boolean"
+          },
+          "baseUrl": {
+            "type": "string"
+          },
+          "cookie": {
+            "description": "If you site requires a login cookie to access the rss, you'll have to retrieve it via a browser.",
+            "type": "string"
+          },
+          "earlyReleaseLimit": {
+            "description": "Time before release date Lidarr will download from this indexer, empty is no limit",
+            "type": "integer"
+          },
+          "minimumSeeders": {
+            "description": "Minimum number of seeders required.",
+            "type": "integer"
+          },
+          "rejectBlocklistedTorrentHashesWhileGrabbing": {
+            "description": "If a torrent is blocked by hash it may not properly be rejected during RSS/Search for some indexers, enabling this will allow it to be rejected after the torrent is grabbed, but before it is sent to the client.",
+            "type": "boolean"
+          },
+          "seedCriteria.discographySeedTime": {
+            "description": "The time a torrent should be seeded before stopping, empty is download client's default",
+            "type": "string"
+          },
+          "seedCriteria.seedRatio": {
+            "description": "The ratio a torrent should reach before stopping, empty uses the download client's default. Ratio should be at least 1.0 and follow the indexers rules",
+            "type": "number"
+          },
+          "seedCriteria.seedTime": {
+            "description": "The time a torrent should be seeded before stopping, empty uses the download client's default",
+            "type": "integer"
+          }
         },
         "Torrentleech": {
-          "apiKey": "secret",
-          "baseUrl": "string",
-          "earlyReleaseLimit": "integer",
-          "minimumSeeders": "integer",
-          "rejectBlocklistedTorrentHashesWhileGrabbing": "boolean",
-          "seedCriteria.discographySeedTime": "string",
-          "seedCriteria.seedRatio": "number",
-          "seedCriteria.seedTime": "integer"
+          "apiKey": {
+            "type": "secret"
+          },
+          "baseUrl": {
+            "type": "string"
+          },
+          "earlyReleaseLimit": {
+            "description": "Time before release date Lidarr will download from this indexer, empty is no limit",
+            "type": "integer"
+          },
+          "minimumSeeders": {
+            "description": "Minimum number of seeders required.",
+            "type": "integer"
+          },
+          "rejectBlocklistedTorrentHashesWhileGrabbing": {
+            "description": "If a torrent is blocked by hash it may not properly be rejected during RSS/Search for some indexers, enabling this will allow it to be rejected after the torrent is grabbed, but before it is sent to the client.",
+            "type": "boolean"
+          },
+          "seedCriteria.discographySeedTime": {
+            "description": "The time a torrent should be seeded before stopping, empty is download client's default",
+            "type": "string"
+          },
+          "seedCriteria.seedRatio": {
+            "description": "The ratio a torrent should reach before stopping, empty uses the download client's default. Ratio should be at least 1.0 and follow the indexers rules",
+            "type": "number"
+          },
+          "seedCriteria.seedTime": {
+            "description": "The time a torrent should be seeded before stopping, empty uses the download client's default",
+            "type": "integer"
+          }
         },
         "Torznab": {
-          "additionalParameters": "string",
-          "apiKey": "secret",
-          "apiPath": "string",
-          "baseUrl": "string",
-          "categories": "array",
-          "earlyReleaseLimit": "integer",
-          "minimumSeeders": "integer",
-          "rejectBlocklistedTorrentHashesWhileGrabbing": "boolean",
-          "seedCriteria.discographySeedTime": "string",
-          "seedCriteria.seedRatio": "number",
-          "seedCriteria.seedTime": "integer"
+          "additionalParameters": {
+            "description": "Additional Newznab parameters",
+            "type": "string"
+          },
+          "apiKey": {
+            "type": "secret"
+          },
+          "apiPath": {
+            "description": "Path to the api, usually /api",
+            "type": "string"
+          },
+          "baseUrl": {
+            "type": "string"
+          },
+          "categories": {
+            "description": "Drop down list; at least one category must be selected.",
+            "items": {
+              "type": "integer"
+            },
+            "type": "array"
+          },
+          "earlyReleaseLimit": {
+            "description": "Time before release date Lidarr will download from this indexer, empty is no limit",
+            "type": "integer"
+          },
+          "minimumSeeders": {
+            "description": "Minimum number of seeders required.",
+            "type": "integer"
+          },
+          "rejectBlocklistedTorrentHashesWhileGrabbing": {
+            "description": "If a torrent is blocked by hash it may not properly be rejected during RSS/Search for some indexers, enabling this will allow it to be rejected after the torrent is grabbed, but before it is sent to the client.",
+            "type": "boolean"
+          },
+          "seedCriteria.discographySeedTime": {
+            "description": "The time a torrent should be seeded before stopping, empty is download client's default",
+            "type": "string"
+          },
+          "seedCriteria.seedRatio": {
+            "description": "The ratio a torrent should reach before stopping, empty uses the download client's default. Ratio should be at least 1.0 and follow the indexers rules",
+            "type": "number"
+          },
+          "seedCriteria.seedTime": {
+            "description": "The time a torrent should be seeded before stopping, empty uses the download client's default",
+            "type": "integer"
+          }
         }
       },
       "kind": "provider",
@@ -862,18 +1917,39 @@
       "identity": "name",
       "implementations": {
         "RoksboxMetadata": {
-          "albumImages": "boolean",
-          "artistImages": "boolean",
-          "trackMetadata": "boolean"
+          "albumImages": {
+            "description": "Album Title.jpg",
+            "type": "boolean"
+          },
+          "artistImages": {
+            "description": "Artist Title.jpg",
+            "type": "boolean"
+          },
+          "trackMetadata": {
+            "description": "Album\\filename.xml",
+            "type": "boolean"
+          }
         },
         "WdtvMetadata": {
-          "trackMetadata": "boolean"
+          "trackMetadata": {
+            "type": "boolean"
+          }
         },
         "XbmcMetadata": {
-          "albumImages": "boolean",
-          "albumMetadata": "boolean",
-          "artistImages": "boolean",
-          "artistMetadata": "boolean"
+          "albumImages": {
+            "type": "boolean"
+          },
+          "albumMetadata": {
+            "description": "album.nfo",
+            "type": "boolean"
+          },
+          "artistImages": {
+            "type": "boolean"
+          },
+          "artistMetadata": {
+            "description": "artist.nfo",
+            "type": "boolean"
+          }
         }
       },
       "kind": "provider",
@@ -1010,185 +2086,740 @@
       "identity": "name",
       "implementations": {
         "Apprise": {
-          "authPassword": "secret",
-          "authUsername": "secret",
-          "configurationKey": "string",
-          "notificationType": "integer",
-          "serverUrl": "string",
-          "statelessUrls": "string",
-          "tags": "array"
+          "authPassword": {
+            "description": "HTTP Basic Auth Password",
+            "type": "secret"
+          },
+          "authUsername": {
+            "description": "HTTP Basic Auth Username",
+            "type": "secret"
+          },
+          "configurationKey": {
+            "description": "Configuration Key for the Persistent Storage Solution. Leave empty if Stateless URLs is used.",
+            "helpLink": "https://github.com/caronc/apprise-api#persistent-storage-solution",
+            "type": "string"
+          },
+          "notificationType": {
+            "enum": [
+              0,
+              1,
+              2,
+              3
+            ],
+            "enumNames": [
+              "Info",
+              "Success",
+              "Warning",
+              "Failure"
+            ],
+            "type": "integer"
+          },
+          "serverUrl": {
+            "description": "Apprise server URL, including http(s):// and port if needed",
+            "helpLink": "https://github.com/caronc/apprise-api",
+            "type": "string"
+          },
+          "statelessUrls": {
+            "description": "One or more URLs separated by commas identifying where the notification should be sent to. Leave empty if Persistent Storage is used.",
+            "helpLink": "https://github.com/caronc/apprise#productivity-based-notifications",
+            "type": "string"
+          },
+          "tags": {
+            "description": "Optionally notify only those tagged accordingly.",
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          }
         },
         "CustomScript": {
-          "arguments": "string",
-          "path": "string"
+          "arguments": {
+            "description": "Arguments to pass to the script",
+            "type": "string"
+          },
+          "path": {
+            "type": "string"
+          }
         },
         "Discord": {
-          "author": "string",
-          "avatar": "string",
-          "grabFields": "array",
-          "importFields": "array",
-          "username": "secret",
-          "webHookUrl": "string"
+          "author": {
+            "description": "Override the Host that shows for this notification, Blank is machine name",
+            "type": "string"
+          },
+          "avatar": {
+            "description": "Change the avatar that is used for messages from this integration",
+            "type": "string"
+          },
+          "grabFields": {
+            "description": "Change the fields that are passed in for this 'on grab' notification",
+            "items": {
+              "enum": [
+                0,
+                1,
+                2,
+                3,
+                4,
+                5,
+                6,
+                7,
+                8,
+                9,
+                10,
+                11,
+                12
+              ],
+              "enumNames": [
+                "Overview",
+                "Rating",
+                "Genres",
+                "Quality",
+                "Group",
+                "Size",
+                "Links",
+                "Release",
+                "Poster",
+                "Fanart",
+                "Indexer",
+                "CustomFormats",
+                "CustomFormatScore"
+              ],
+              "type": "integer"
+            },
+            "type": "array"
+          },
+          "importFields": {
+            "description": "Change the fields that are passed for this 'on import' notification",
+            "items": {
+              "enum": [
+                0,
+                1,
+                2,
+                3,
+                4,
+                5,
+                6,
+                7,
+                8,
+                9
+              ],
+              "enumNames": [
+                "Overview",
+                "Rating",
+                "Genres",
+                "Quality",
+                "Group",
+                "Size",
+                "Links",
+                "Release",
+                "Poster",
+                "Fanart"
+              ],
+              "type": "integer"
+            },
+            "type": "array"
+          },
+          "username": {
+            "description": "The username to post as, defaults to Discord webhook default",
+            "type": "secret"
+          },
+          "webHookUrl": {
+            "description": "Discord channel webhook url",
+            "type": "string"
+          }
         },
         "Email": {
-          "bcc": "array",
-          "cc": "array",
-          "from": "string",
-          "password": "secret",
-          "port": "integer",
-          "requireEncryption": "boolean",
-          "server": "string",
-          "to": "array",
-          "username": "secret"
+          "bcc": {
+            "description": "Comma separated list of email bcc recipients",
+            "items": {
+              "type": "any"
+            },
+            "type": "array"
+          },
+          "cc": {
+            "description": "Comma separated list of email cc recipients",
+            "items": {
+              "type": "any"
+            },
+            "type": "array"
+          },
+          "from": {
+            "type": "string"
+          },
+          "password": {
+            "type": "secret"
+          },
+          "port": {
+            "type": "integer"
+          },
+          "requireEncryption": {
+            "description": "Require SSL (Port 465 only) or StartTLS (any other port)",
+            "type": "boolean"
+          },
+          "server": {
+            "description": "Hostname or IP of Email server",
+            "type": "string"
+          },
+          "to": {
+            "description": "Comma separated list of email recipients",
+            "items": {
+              "type": "any"
+            },
+            "type": "array"
+          },
+          "username": {
+            "type": "secret"
+          }
         },
         "Gotify": {
-          "appToken": "secret",
-          "includeArtistPoster": "boolean",
-          "priority": "integer",
-          "server": "string"
+          "appToken": {
+            "description": "The Application Token generated by Gotify",
+            "type": "secret"
+          },
+          "includeArtistPoster": {
+            "description": "Include artist poster in message",
+            "type": "boolean"
+          },
+          "priority": {
+            "description": "Priority of the notification",
+            "enum": [
+              0,
+              2,
+              5,
+              8
+            ],
+            "enumNames": [
+              "Min",
+              "Low",
+              "Normal",
+              "High"
+            ],
+            "type": "integer"
+          },
+          "server": {
+            "description": "Gotify server URL, including http(s):// and port if needed",
+            "type": "string"
+          }
         },
         "Join": {
-          "apiKey": "string",
-          "deviceIds": "string",
-          "deviceNames": "string",
-          "priority": "integer"
+          "apiKey": {
+            "description": "The API Key from your Join account settings (click Join API button).",
+            "helpLink": "https://joinjoaomgcd.appspot.com/",
+            "type": "string"
+          },
+          "deviceIds": {
+            "description": "Deprecated, use Device Names instead. Comma separated list of Device IDs you'd like to send notifications to. If unset, all devices will receive notifications.",
+            "type": "string"
+          },
+          "deviceNames": {
+            "description": "Comma separated list of full or partial device names you'd like to send notifications to. If unset, all devices will receive notifications.",
+            "helpLink": "https://joaoapps.com/join/api/",
+            "type": "string"
+          },
+          "priority": {
+            "enum": [
+              -2,
+              -1,
+              0,
+              1,
+              2
+            ],
+            "enumNames": [
+              "Silent",
+              "Quiet",
+              "Normal",
+              "High",
+              "Emergency"
+            ],
+            "type": "integer"
+          }
         },
         "MailGun": {
-          "apiKey": "string",
-          "from": "string",
-          "recipients": "array",
-          "senderDomain": "string",
-          "useEuEndpoint": "boolean"
+          "apiKey": {
+            "description": "The API key generated from MailGun",
+            "type": "string"
+          },
+          "from": {
+            "type": "string"
+          },
+          "recipients": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          },
+          "senderDomain": {
+            "type": "string"
+          },
+          "useEuEndpoint": {
+            "description": "You can choose to use the EU MailGun endpoint with this",
+            "type": "boolean"
+          }
         },
         "MediaBrowser": {
-          "apiKey": "secret",
-          "host": "string",
-          "notify": "boolean",
-          "port": "integer",
-          "updateLibrary": "boolean",
-          "urlBase": "string",
-          "useSsl": "boolean"
+          "apiKey": {
+            "type": "secret"
+          },
+          "host": {
+            "type": "string"
+          },
+          "notify": {
+            "description": "Have MediaBrowser send notifications to configured providers",
+            "type": "boolean"
+          },
+          "port": {
+            "type": "integer"
+          },
+          "updateLibrary": {
+            "description": "Update Library on Import, Rename, or Delete?",
+            "type": "boolean"
+          },
+          "urlBase": {
+            "description": "Adds a prefix to the Emby/Jellyfin url, such as http://[host]:[port]/[urlBase]/mediabrowser",
+            "type": "string"
+          },
+          "useSsl": {
+            "description": "Connect to Emby/Jellyfin over HTTPS instead of HTTP",
+            "type": "boolean"
+          }
         },
         "Notifiarr": {
-          "aPIKey": "secret"
+          "aPIKey": {
+            "description": "Your API key from your profile",
+            "helpLink": "https://notifiarr.com",
+            "type": "secret"
+          }
         },
         "Ntfy": {
-          "accessToken": "secret",
-          "clickUrl": "string",
-          "password": "secret",
-          "priority": "integer",
-          "serverUrl": "string",
-          "tags": "array",
-          "topics": "array",
-          "userName": "secret"
+          "accessToken": {
+            "description": "Optional token-based authorization. Takes priority over username/password",
+            "helpLink": "https://docs.ntfy.sh/config/#access-tokens",
+            "type": "secret"
+          },
+          "clickUrl": {
+            "description": "Optional link when user clicks notification",
+            "type": "string"
+          },
+          "password": {
+            "description": "Optional Password",
+            "type": "secret"
+          },
+          "priority": {
+            "enum": [
+              1,
+              2,
+              3,
+              4,
+              5
+            ],
+            "enumNames": [
+              "Min",
+              "Low",
+              "Default",
+              "High",
+              "Max"
+            ],
+            "type": "integer"
+          },
+          "serverUrl": {
+            "description": "Leave blank to use public server (https://ntfy.sh)",
+            "helpLink": "https://ntfy.sh/docs/install/",
+            "type": "string"
+          },
+          "tags": {
+            "description": "Optional list of tags or emojis to use",
+            "helpLink": "https://ntfy.sh/docs/emojis/",
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          },
+          "topics": {
+            "description": "List of Topics to send notifications to",
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          },
+          "userName": {
+            "description": "Optional Authorization",
+            "type": "secret"
+          }
         },
         "PlexServer": {
-          "authToken": "secret",
-          "host": "string",
-          "mapFrom": "string",
-          "mapTo": "string",
-          "port": "integer",
-          "signIn": "string",
-          "updateLibrary": "boolean",
-          "urlBase": "string",
-          "useSsl": "boolean"
+          "authToken": {
+            "type": "secret"
+          },
+          "host": {
+            "type": "string"
+          },
+          "mapFrom": {
+            "description": "Lidarr path, used to modify series paths when Plex sees library path location differently from Lidarr (Requires 'Update Library')",
+            "type": "string"
+          },
+          "mapTo": {
+            "description": "Plex path, used to modify series paths when Plex sees library path location differently from Lidarr (Requires 'Update Library')",
+            "type": "string"
+          },
+          "port": {
+            "type": "integer"
+          },
+          "signIn": {
+            "type": "string"
+          },
+          "updateLibrary": {
+            "type": "boolean"
+          },
+          "urlBase": {
+            "description": "Adds a prefix to the Plex url, such as http://[host]:[port]/[urlBase]/plex",
+            "type": "string"
+          },
+          "useSsl": {
+            "description": "Connect to Plex over HTTPS instead of HTTP",
+            "type": "boolean"
+          }
         },
         "Prowl": {
-          "apiKey": "secret",
-          "priority": "integer"
+          "apiKey": {
+            "helpLink": "https://www.prowlapp.com/api_settings.php",
+            "type": "secret"
+          },
+          "priority": {
+            "enum": [
+              -2,
+              -1,
+              0,
+              1,
+              2
+            ],
+            "enumNames": [
+              "VeryLow",
+              "Low",
+              "Normal",
+              "High",
+              "Emergency"
+            ],
+            "type": "integer"
+          }
         },
         "PushBullet": {
-          "apiKey": "secret",
-          "channelTags": "array",
-          "deviceIds": "array",
-          "senderId": "string"
+          "apiKey": {
+            "helpLink": "https://www.pushbullet.com/#settings/account",
+            "type": "secret"
+          },
+          "channelTags": {
+            "description": "List of Channel Tags to send notifications to",
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          },
+          "deviceIds": {
+            "description": "List of device IDs (leave blank to send to all devices)",
+            "items": {
+              "type": "any"
+            },
+            "type": "array"
+          },
+          "senderId": {
+            "description": "The device ID to send notifications from, use device_iden in the device's URL on pushbullet.com (leave blank to send from yourself)",
+            "type": "string"
+          }
         },
         "Pushcut": {
-          "apiKey": "secret",
-          "notificationName": "string",
-          "timeSensitive": "boolean"
+          "apiKey": {
+            "description": "API Keys can be managed in the Account view of the Pushcut app.",
+            "type": "secret"
+          },
+          "notificationName": {
+            "description": "Notification name from Notifications tab of the Pushcut app.",
+            "type": "string"
+          },
+          "timeSensitive": {
+            "description": "Check to mark the notification as \"Time-Sensitive\"",
+            "type": "boolean"
+          }
         },
         "Pushover": {
-          "apiKey": "secret",
-          "devices": "array",
-          "expire": "integer",
-          "priority": "integer",
-          "retry": "integer",
-          "sound": "string",
-          "userKey": "secret"
+          "apiKey": {
+            "helpLink": "https://pushover.net/apps/clone/lidarr",
+            "type": "secret"
+          },
+          "devices": {
+            "description": "List of device names (leave blank to send to all devices)",
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          },
+          "expire": {
+            "description": "Maximum time to retry Emergency alerts, maximum 86400 seconds",
+            "type": "integer"
+          },
+          "priority": {
+            "enum": [
+              -2,
+              -1,
+              0,
+              1,
+              2
+            ],
+            "enumNames": [
+              "Silent",
+              "Quiet",
+              "Normal",
+              "High",
+              "Emergency"
+            ],
+            "type": "integer"
+          },
+          "retry": {
+            "description": "Interval to retry Emergency alerts, minimum 30 seconds",
+            "type": "integer"
+          },
+          "sound": {
+            "description": "Notification sound, leave blank to use the default",
+            "helpLink": "https://pushover.net/api#sounds",
+            "type": "string"
+          },
+          "userKey": {
+            "helpLink": "https://pushover.net/",
+            "type": "secret"
+          }
         },
         "SendGrid": {
-          "apiKey": "string",
-          "from": "string",
-          "recipients": "array"
+          "apiKey": {
+            "description": "The API Key generated by SendGrid",
+            "helpLink": "https://sendgrid.com/docs/ui/account-and-settings/api-keys/#creating-an-api-key",
+            "type": "string"
+          },
+          "from": {
+            "type": "string"
+          },
+          "recipients": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          }
         },
         "Signal": {
-          "authPassword": "secret",
-          "authUsername": "secret",
-          "host": "string",
-          "port": "integer",
-          "receiverId": "string",
-          "senderNumber": "secret",
-          "useSsl": "boolean"
+          "authPassword": {
+            "description": "Password used to authenticate requests toward signal-api",
+            "type": "secret"
+          },
+          "authUsername": {
+            "description": "Username used to authenticate requests toward signal-api",
+            "type": "secret"
+          },
+          "host": {
+            "description": "localhost",
+            "type": "string"
+          },
+          "port": {
+            "description": "8080",
+            "type": "integer"
+          },
+          "receiverId": {
+            "description": "GroupID / PhoneNumber of the receiver",
+            "type": "string"
+          },
+          "senderNumber": {
+            "description": "Phone number of the sender register in signal-api",
+            "type": "secret"
+          },
+          "useSsl": {
+            "description": "Use a secure connection.",
+            "type": "boolean"
+          }
         },
         "Simplepush": {
-          "event": "string",
-          "key": "secret"
+          "event": {
+            "description": "Customize the behavior of push notifications",
+            "helpLink": "https://simplepush.io/features",
+            "type": "string"
+          },
+          "key": {
+            "helpLink": "https://simplepush.io/features",
+            "type": "secret"
+          }
         },
         "Slack": {
-          "channel": "string",
-          "icon": "string",
-          "username": "secret",
-          "webHookUrl": "string"
+          "channel": {
+            "description": "Overrides the default channel for the incoming webhook (#other-channel)",
+            "type": "string"
+          },
+          "icon": {
+            "description": "Change the icon that is used for messages from this integration (Emoji or URL)",
+            "helpLink": "http://www.emoji-cheat-sheet.com/",
+            "type": "string"
+          },
+          "username": {
+            "description": "Choose the username that this integration will post as",
+            "type": "secret"
+          },
+          "webHookUrl": {
+            "description": "Slack channel webhook url",
+            "helpLink": "https://my.slack.com/services/new/incoming-webhook/",
+            "type": "string"
+          }
         },
         "Subsonic": {
-          "host": "string",
-          "notify": "boolean",
-          "password": "secret",
-          "port": "integer",
-          "updateLibrary": "boolean",
-          "urlBase": "string",
-          "useSsl": "boolean",
-          "username": "string"
+          "host": {
+            "type": "string"
+          },
+          "notify": {
+            "type": "boolean"
+          },
+          "password": {
+            "type": "secret"
+          },
+          "port": {
+            "type": "integer"
+          },
+          "updateLibrary": {
+            "description": "Update Library on Download & Rename?",
+            "type": "boolean"
+          },
+          "urlBase": {
+            "description": "Adds a prefix to the Subsonic url, e.g. http://[host]:[port]/[urlBase]/rest",
+            "type": "string"
+          },
+          "useSsl": {
+            "description": "Connect to Subsonic over HTTPS instead of HTTP",
+            "type": "boolean"
+          },
+          "username": {
+            "type": "string"
+          }
         },
         "SynologyIndexer": {
-          "updateLibrary": "boolean"
+          "updateLibrary": {
+            "description": "Call synoindex on localhost to update a library file",
+            "type": "boolean"
+          }
         },
         "Telegram": {
-          "botToken": "secret",
-          "chatId": "string",
-          "includeAppNameInTitle": "boolean",
-          "sendSilently": "boolean",
-          "topicId": "string"
+          "botToken": {
+            "helpLink": "https://core.telegram.org/bots",
+            "type": "secret"
+          },
+          "chatId": {
+            "description": "You must start a conversation with the bot or add it to your group to receive messages",
+            "helpLink": "http://stackoverflow.com/a/37396871/882971",
+            "type": "string"
+          },
+          "includeAppNameInTitle": {
+            "description": "Optionally prefix message title with Lidarr to differentiate notifications from different applications",
+            "type": "boolean"
+          },
+          "sendSilently": {
+            "description": "Sends the message silently. Users will receive a notification with no sound",
+            "type": "boolean"
+          },
+          "topicId": {
+            "description": "Specify a Topic ID to send notifications to that topic. Leave blank to use the general topic (Supergroups only)",
+            "helpLink": "https://stackoverflow.com/a/75178418",
+            "type": "string"
+          }
         },
         "Twitter": {
-          "accessToken": "secret",
-          "accessTokenSecret": "secret",
-          "authorizeNotification": "string",
-          "consumerKey": "secret",
-          "consumerSecret": "secret",
-          "directMessage": "boolean",
-          "mention": "string"
+          "accessToken": {
+            "type": "secret"
+          },
+          "accessTokenSecret": {
+            "type": "secret"
+          },
+          "authorizeNotification": {
+            "type": "string"
+          },
+          "consumerKey": {
+            "description": "Consumer key from a Twitter application",
+            "helpLink": "https://wiki.servarr.com/useful-tools#twitter-connect",
+            "type": "secret"
+          },
+          "consumerSecret": {
+            "description": "Consumer secret from a Twitter application",
+            "helpLink": "https://wiki.servarr.com/useful-tools#twitter-connect",
+            "type": "secret"
+          },
+          "directMessage": {
+            "description": "Send a direct message instead of a public message",
+            "type": "boolean"
+          },
+          "mention": {
+            "description": "Mention this user in sent tweets",
+            "type": "string"
+          }
         },
         "Webhook": {
-          "headers": "array",
-          "method": "integer",
-          "password": "secret",
-          "url": "string",
-          "username": "secret"
+          "headers": {
+            "items": {
+              "type": "any"
+            },
+            "type": "array"
+          },
+          "method": {
+            "description": "Which HTTP method to use submit to the Webservice",
+            "enum": [
+              1,
+              2
+            ],
+            "enumNames": [
+              "POST",
+              "PUT"
+            ],
+            "type": "integer"
+          },
+          "password": {
+            "type": "secret"
+          },
+          "url": {
+            "type": "string"
+          },
+          "username": {
+            "type": "secret"
+          }
         },
         "Xbmc": {
-          "alwaysUpdate": "boolean",
-          "cleanLibrary": "boolean",
-          "displayTime": "integer",
-          "host": "string",
-          "notify": "boolean",
-          "password": "secret",
-          "port": "integer",
-          "updateLibrary": "boolean",
-          "urlBase": "string",
-          "useSsl": "boolean",
-          "username": "secret"
+          "alwaysUpdate": {
+            "description": "Update library even when a video is playing?",
+            "type": "boolean"
+          },
+          "cleanLibrary": {
+            "description": "Clean library after update",
+            "type": "boolean"
+          },
+          "displayTime": {
+            "description": "How long the notification will be displayed for (In seconds)",
+            "type": "integer"
+          },
+          "host": {
+            "type": "string"
+          },
+          "notify": {
+            "type": "boolean"
+          },
+          "password": {
+            "type": "secret"
+          },
+          "port": {
+            "type": "integer"
+          },
+          "updateLibrary": {
+            "description": "Update library on Import & Rename?",
+            "type": "boolean"
+          },
+          "urlBase": {
+            "description": "Adds a prefix to the Kodi url, such as http://[host]:[port]/[urlBase]/kodi",
+            "type": "string"
+          },
+          "useSsl": {
+            "description": "Connect to Kodi over HTTPS instead of HTTP",
+            "type": "boolean"
+          },
+          "username": {
+            "type": "secret"
+          }
         }
       },
       "kind": "provider",
