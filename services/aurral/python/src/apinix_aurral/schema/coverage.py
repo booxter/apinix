@@ -27,7 +27,13 @@ UNMANAGED = (
 )
 
 PERSONAL = (
-    routes("PATCH", "inbox/{id} users/me/discover-layout users/me/listening-history")
+    routes(
+        "PATCH",
+        """
+        inbox/{id} users/me/discover-layout users/me/listening-history
+        users/me/lidarr-preferences
+        """,
+    )
     | routes(
         "PUT",
         """
@@ -54,6 +60,11 @@ PERSONAL = (
 MEDIA = routes(
     "PUT",
     """
+    library/albums/aurral/{canonicalId} library/albums/{id}
+    library/canonical/artists/{id}/mbid library/tracks/aurral/{canonicalId}
+    playlists/playlists/{playlistId}/retry-cycle playlists/shared-playlists/{playlistId}
+    playlists/shared-playlists/{playlistId}/record-history
+    playlists/shared-playlists/{playlistId}/track-availability
     artists/{mbid}/overrides library/albums/{albumId}
     library/albums/{albumId}/edition library/albums/{id}/release-group
     library/artists/{id}/mbid library/artists/{mbid} library/artwork/{kind}/{id}
@@ -69,6 +80,19 @@ MEDIA = routes(
 ) | routes(
     "POST",
     """
+    artists/release-groups/covers artists/release-groups/ratings
+    discover/editorial/{playlistId}/library library/albums/aurral/{canonicalId}/cancel
+    library/artists/{mbid}/refresh library/downloads/album
+    library/downloads/album/search
+    playlists/import/lastfm playlists/import/lastfm/preview
+    playlists/import/listenbrainz playlists/import/listenbrainz/preview
+    playlists/import/spotify playlists/import/spotify/preview
+    playlists/import/youtube-music playlists/import/youtube-music/preview
+    playlists/shared-playlists playlists/shared-playlists/{playlistId}/sync
+    playlists/shared-playlists/{playlistId}/track-moves
+    playlists/shared-playlists/{playlistId}/track-removals
+    playlists/shared-playlists/{playlistId}/tracks
+    playlists/shared-playlists/{playlistId}/tracks/{jobId}/research
     artists/{mbid}/appears-on discover/playlists/{provider}/{playlistId}/library
     library/albums library/albums/lookup/batch library/albums/request
     library/albums/{albumId}/cancel library/artists
@@ -102,6 +126,12 @@ MEDIA = routes(
 ACTIONS = routes(
     "POST",
     """
+    auth/plex/login/complete auth/plex/login/pin
+    settings/gotify/test settings/lidarr/apply-community-guide
+    settings/navidrome/test settings/playback/{key}/test settings/plex/auth/check
+    settings/plex/auth/pin settings/plex/resources settings/plex/sync settings/plex/test
+    users/me/plex-link/oauth/complete users/me/plex-link/oauth/pin
+    users/{id}/plex-link/managed webhooks/lidarr
     auth/api-key/rotate auth/connect-exchange auth/google/exchange
     auth/google/link/start auth/oidc/exchange auth/oidc/link/start auth/pair
     auth/pairing-codes auth/reauth backup/restore connect/disable connect/enable

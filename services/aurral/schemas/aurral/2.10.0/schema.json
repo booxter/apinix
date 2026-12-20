@@ -1,0 +1,195 @@
+{
+  "resources": {},
+  "sections": {
+    "server": {
+      "partial": true,
+      "path": "/settings",
+      "settings": {
+        "additionalProperties": false,
+        "properties": {
+          "dateTimeFormat": {
+            "enum": [
+              "browser",
+              "day-first",
+              "year-first"
+            ],
+            "type": "string"
+          },
+          "integrations": {
+            "additionalProperties": false,
+            "properties": {
+              "deemix": {
+                "additionalProperties": false,
+                "properties": {
+                  "bitrate": {
+                    "description": "Bitrate",
+                    "enum": [
+                      "9",
+                      "3",
+                      "1"
+                    ],
+                    "type": "string"
+                  },
+                  "enabled": {
+                    "description": "Enable deemix",
+                    "type": "boolean"
+                  },
+                  "priority": {
+                    "description": "Source priority",
+                    "maximum": 1000.0,
+                    "minimum": 1.0,
+                    "type": "number"
+                  },
+                  "url": {
+                    "description": "Server URL",
+                    "type": "string"
+                  }
+                },
+                "type": "object"
+              },
+              "nzbget": {
+                "additionalProperties": false,
+                "properties": {
+                  "addPaused": {
+                    "description": "Add NZBs paused",
+                    "type": "boolean"
+                  },
+                  "category": {
+                    "description": "Category",
+                    "type": "string"
+                  },
+                  "completedPath": {
+                    "description": "Completed download path",
+                    "type": "string"
+                  },
+                  "enabled": {
+                    "description": "Enable NZBGet",
+                    "type": "boolean"
+                  },
+                  "nzbPriority": {
+                    "description": "NZB priority",
+                    "maximum": 900.0,
+                    "minimum": -100.0,
+                    "type": "number"
+                  },
+                  "passwordFile": {
+                    "description": "Absolute path to a file containing password.",
+                    "pattern": "^/",
+                    "secretFor": "password",
+                    "type": "string"
+                  },
+                  "priority": {
+                    "description": "Source priority",
+                    "maximum": 1000.0,
+                    "minimum": 1.0,
+                    "type": "number"
+                  },
+                  "url": {
+                    "description": "Server URL",
+                    "type": "string"
+                  },
+                  "username": {
+                    "description": "Username",
+                    "type": "string"
+                  }
+                },
+                "type": "object"
+              },
+              "sabnzbd": {
+                "additionalProperties": false,
+                "properties": {
+                  "addPaused": {
+                    "description": "Add NZBs paused",
+                    "type": "boolean"
+                  },
+                  "apiKeyFile": {
+                    "description": "Absolute path to a file containing apiKey.",
+                    "pattern": "^/",
+                    "secretFor": "apiKey",
+                    "type": "string"
+                  },
+                  "category": {
+                    "description": "Category",
+                    "type": "string"
+                  },
+                  "enabled": {
+                    "description": "Enable SABnzbd",
+                    "type": "boolean"
+                  },
+                  "priority": {
+                    "description": "Source priority",
+                    "maximum": 1000.0,
+                    "minimum": 1.0,
+                    "type": "number"
+                  },
+                  "url": {
+                    "description": "Server URL",
+                    "type": "string"
+                  }
+                },
+                "type": "object"
+              },
+              "slskd": {
+                "additionalProperties": false,
+                "properties": {
+                  "apiKeyFile": {
+                    "description": "Absolute path to a file containing apiKey.",
+                    "pattern": "^/",
+                    "secretFor": "apiKey",
+                    "type": "string"
+                  },
+                  "cleanupAfterRuns": {
+                    "description": "Clean up after runs",
+                    "type": "boolean"
+                  },
+                  "enabled": {
+                    "description": "Enable slskd",
+                    "type": "boolean"
+                  },
+                  "priority": {
+                    "description": "Source priority",
+                    "maximum": 1000.0,
+                    "minimum": 1.0,
+                    "type": "number"
+                  },
+                  "url": {
+                    "description": "Server URL",
+                    "type": "string"
+                  }
+                },
+                "type": "object"
+              },
+              "ytdlp": {
+                "additionalProperties": false,
+                "properties": {
+                  "enabled": {
+                    "description": "Enable yt-dlp",
+                    "type": "boolean"
+                  },
+                  "priority": {
+                    "description": "Source priority",
+                    "maximum": 1000.0,
+                    "minimum": 1.0,
+                    "type": "number"
+                  },
+                  "stagingPath": {
+                    "description": "Staging path",
+                    "type": "string"
+                  }
+                },
+                "type": "object"
+              }
+            },
+            "type": "object"
+          }
+        },
+        "type": "object"
+      },
+      "write": {
+        "method": "POST",
+        "path": "/settings"
+      }
+    }
+  },
+  "version": "2.10.0"
+}
