@@ -136,6 +136,12 @@ def add_template(
             "secrets": "secretFiles",
         }
         provider_fields(fields)
+        if kind == "indexer":
+            resource["variant"]["templateSelector"] = "templateName"
+            fields["templateName"] = {
+                "type": "string",
+                "description": "Template name for a new indexer.",
+            }
     elif kind == "profile":
         profile_fields(api, model, fields)
         if "formatItems" in fields:

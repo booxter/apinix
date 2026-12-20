@@ -27,7 +27,6 @@ class ImplementationField(BaseModel):
     choices: list[Choice] | None = Field(None, alias="selectOptions")
     help_text: str | None = Field(None, alias="helpText")
     help_link: str | None = Field(None, alias="helpLink")
-    value: object = None
 
     def describe(self) -> FieldSchema:
         result = self.value_schema()
@@ -47,40 +46,21 @@ class ImplementationField(BaseModel):
         if self.type == "number":
             return {"type": "number" if self.is_float else "integer"}
         if self.choices:
-            return self.choice_schema(self.choices)
-        return self.infer_schema()
+            # Servarr gives the same widget to single and multiple selections.
+            return {
+                "type": "any",
+                "selectOptions": [item.model_dump() for item in self.choices],
+            }
+        return self.widget_schema()
 
-    def choice_schema(self, choices: list[Choice]) -> FieldSchema:
-        choice: FieldSchema = {
-            "type": "integer",
-            "enum": [item.value for item in choices],
-            "enumNames": [item.name for item in choices],
-        }
-        if isinstance(self.value, list):
-            return {"type": "array", "items": choice}
-        return choice
-
-    def infer_schema(self) -> FieldSchema:
-        # A textbox may hold a port or a list. Inspect the shape of the
-        # default without copying any configured values into the schema.
-        if isinstance(self.value, list) or self.type in {"tag", "keyValueList"}:
-            return {"type": "array", "items": {"type": self.item_type()}}
-        if type(self.value) is int:
-            return {"type": "integer"}
-        if self.type in {"textbox", "url", "path", "filePath", "rootFolder", "oAuth"}:
-            return {"type": "string"}
-        # Dynamic selectors may only supply choices after authentication.
-        return {"type": "any"}
-
-    def item_type(self) -> str:
+    def widget_schema(self) -> FieldSchema:
         if self.type == "tag":
-            return "string"
-        if isinstance(self.value, list) and self.value:
-            if all(type(item) is int for item in self.value):
-                return "integer"
-            if all(isinstance(item, str) for item in self.value):
-                return "string"
-        return "any"
+            return {"type": "array", "items": {"type": "string"}}
+        if self.type == "keyValueList":
+            return {"type": "array", "items": {"type": "any"}}
+        if self.type in {"url", "path", "filePath", "rootFolder", "oAuth"}:
+            return {"type": "string"}
+        return {"type": "any"}
 
 
 class Template(BaseModel):

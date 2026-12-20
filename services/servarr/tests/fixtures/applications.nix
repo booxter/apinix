@@ -7,7 +7,10 @@
 
   # NixOS pins updateAutomatically and updateMechanism in the environment.
   sonarr.preferred.update = "branch";
-  prowlarr.watchFolder = false;
+  prowlarr = {
+    watchFolder = false;
+    indexerTemplate = "Generic Newznab";
+  };
   radarr.importList = url: {
     implementation = "StevenLuImport";
     enabled = false;

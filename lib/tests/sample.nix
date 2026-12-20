@@ -4,6 +4,8 @@ let
     field:
     if field == true || !(field ? type) then
       "sample"
+    else if field ? selectOptions then
+      (builtins.head field.selectOptions).value
     else if field.type == "any" then
       "example"
     else if field.pattern or null == "^/" then

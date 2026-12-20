@@ -8,26 +8,22 @@ def named_fields(resource: Settings) -> dict[str, Settings]:
 
 
 def tracker_templates(candidates: list[Settings], desired: Settings) -> list[Settings]:
-    # Prowlarr publishes multiple tracker definitions per implementation.
+    if "templateName" in desired:
+        candidates = [
+            item for item in candidates if item.get("name") == desired["templateName"]
+        ]
     definition = mapping(desired.get("fields", {}), "fields").get("definitionFile")
-    if definition:
-        return [
+    if definition is not None:
+        candidates = [
             entry
             for entry in candidates
             if named_fields(entry).get("definitionFile", {}).get("value") == definition
         ]
-
-    generic = f"Generic {desired.get('implementation')}"
-    matches = [entry for entry in candidates if entry.get("name") == generic]
-    if matches:
-        return matches
-
-    # Some indexers name their base template after the definition itself.
-    return [
-        entry
-        for entry in candidates
-        if entry.get("definitionName") and entry.get("name") == entry["definitionName"]
-    ]
+    if len(candidates) > 1:
+        raise ValueError(
+            "Ambiguous indexer template. Set templateName or fields.definitionFile."
+        )
+    return candidates
 
 
 def check_field(key: str, field: Settings, value: object) -> None:

@@ -9,6 +9,11 @@ let
     field:
     if field ? reference then
       lib.types.either lib.types.int lib.types.nonEmptyStr
+    else if field ? selectOptions then
+      let
+        choice = lib.types.enum (map (option: option.value) field.selectOptions);
+      in
+      lib.types.either choice (lib.types.listOf choice)
     else if field ? enum then
       lib.types.enum field.enum
     else if !(field ? type) then

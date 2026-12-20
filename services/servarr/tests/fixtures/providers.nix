@@ -43,6 +43,7 @@ let
       fields.baseUrl = url;
       secretFiles.apiKey = credential;
     }
+    // lib.optionalAttrs (application ? indexerTemplate) { templateName = application.indexerTemplate; }
     // supported "indexer" {
       tagNames = [ "retained" ];
       downloadClient = "Apinix";

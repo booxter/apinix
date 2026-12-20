@@ -19,13 +19,13 @@ def test_implementation_fields() -> None:
     assert implementations([{"implementation": "Test", "fields": fields}]) == {
         "Test": {
             "url": {"type": "string"},
-            "port": {"type": "integer"},
+            "port": {"type": "any"},
             "ratio": {"type": "number"},
             "count": {"type": "integer"},
             "enabled": {"type": "boolean"},
-            "tags": {"type": "array", "items": {"type": "any"}},
+            "tags": {"type": "any"},
             "server": {"type": "any"},
-            "apiKey": {"type": "string"},
+            "apiKey": {"type": "any"},
             "password": {"type": "secret"},
             "key": {"type": "secret"},
         }
@@ -43,7 +43,7 @@ def test_presets_share_one_contract() -> None:
         implementations([first | {"fields": [field, field]}])
 
 
-def test_static_choices_and_array_shapes() -> None:
+def test_choices_do_not_infer_cardinality_from_defaults() -> None:
     choices = [{"name": "Enabled", "value": 1}, {"name": "Off", "value": 3}]
     select = {"type": "select", "selectOptions": choices}
     fields = [
@@ -54,11 +54,11 @@ def test_static_choices_and_array_shapes() -> None:
         {"name": "server", "type": "select", "selectOptionsProviderAction": "lookup"},
     ]
     result = implementations([{"implementation": "Test", "fields": fields}])["Test"]
-    item = {"type": "integer", "enum": [1, 3], "enumNames": ["Enabled", "Off"]}
+    item = {"type": "any", "selectOptions": choices}
     assert result["mode"] == item | {"description": "Choose one."}
-    assert result["modes"] == {"type": "array", "items": item}
+    assert result["modes"] == item
     assert result["genres"]["items"] == {"type": "string"}
-    assert result["ids"]["items"] == {"type": "integer"}
+    assert result["ids"] == {"type": "any"}
     assert result["server"] == {"type": "any"}
 
 

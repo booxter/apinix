@@ -12,7 +12,10 @@ implementation, Apinix checks its fields against the running service.
 
 Keep [passwords and API keys in files](secrets.md). For an indexer,
 set `downloadClient` to the name of a download client.
-In Prowlarr, `appProfile` selects a sync profile by name.
+In Prowlarr, `appProfile` selects a sync profile by name. If several
+templates share an implementation, choose one when creating the indexer.
+For example, set `templateName = "Generic Newznab";` or use
+`fields.definitionFile` for a Cardigann definition.
 
 ## Score a custom format
 

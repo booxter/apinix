@@ -68,30 +68,22 @@ def test_provider_template() -> None:
         provider_settings("test", base, {"fields": {"enabled": 1}}, credentials)
 
 
-def test_generic_indexer_excludes_tracker_presets() -> None:
+def test_indexer_requires_an_explicit_template_when_ambiguous() -> None:
     tracker = {"implementation": "Newznab", "name": "Example"}
     generic = tracker | {"name": "Generic Newznab"}
     desired: Settings = {"implementation": "Newznab"}
-    assert (
+    with pytest.raises(ValueError, match="templateName"):
         select_template(variant, [tracker, generic], desired, narrow=tracker_templates)
-        == generic
-    )
-    with pytest.raises(ValueError, match="ambiguous"):
-        select_template(variant, [tracker, generic], desired)
 
-
-def test_indexer_base_template_uses_definition_name() -> None:
-    base = {
-        "implementation": "TorrentRssIndexer",
-        "name": "RSS",
-        "definitionName": "RSS",
-    }
-    preset = base | {"name": "Tracker"}
-    desired: Settings = {"implementation": "TorrentRssIndexer"}
-    assert (
-        select_template(variant, [preset, base], desired, narrow=tracker_templates)
-        == base
+    desired["templateName"] = "Example"
+    indexer: Variant = {**variant, "templateSelector": "templateName"}
+    base = select_template(
+        indexer, [tracker, generic], desired, narrow=tracker_templates
     )
+    assert base == tracker
+    assert merge_fields(indexer, base, desired) == {"implementation": "Newznab"}
+    with pytest.raises(ValueError, match="Missing"):
+        select_template(indexer, [generic], desired, narrow=tracker_templates)
 
 
 def test_tracker_definition_selects_one_indexer() -> None:

@@ -34,17 +34,21 @@
         },
         "StatusSpecification": {
           "status": {
-            "enum": [
-              -1,
-              0,
-              1
+            "selectOptions": [
+              {
+                "name": "Deleted",
+                "value": -1
+              },
+              {
+                "name": "Continuing",
+                "value": 0
+              },
+              {
+                "name": "Ended",
+                "value": 1
+              }
             ],
-            "enumNames": [
-              "Deleted",
-              "Continuing",
-              "Ended"
-            ],
-            "type": "integer"
+            "type": "any"
           }
         },
         "TagSpecification": {
@@ -180,37 +184,49 @@
       "implementations": {
         "IndexerFlagSpecification": {
           "value": {
-            "enum": [
-              1,
-              2,
-              4,
-              8,
-              16,
-              32,
-              64
+            "selectOptions": [
+              {
+                "name": "Freeleech",
+                "value": 1
+              },
+              {
+                "name": "Halfleech",
+                "value": 2
+              },
+              {
+                "name": "DoubleUpload",
+                "value": 4
+              },
+              {
+                "name": "Internal",
+                "value": 8
+              },
+              {
+                "name": "Scene",
+                "value": 16
+              },
+              {
+                "name": "Freeleech75",
+                "value": 32
+              },
+              {
+                "name": "Freeleech25",
+                "value": 64
+              }
             ],
-            "enumNames": [
-              "Freeleech",
-              "Halfleech",
-              "DoubleUpload",
-              "Internal",
-              "Scene",
-              "Freeleech75",
-              "Freeleech25"
-            ],
-            "type": "integer"
+            "type": "any"
           }
         },
         "ReleaseGroupSpecification": {
           "value": {
             "description": "Custom Format RegEx is Case Insensitive",
-            "type": "string"
+            "type": "any"
           }
         },
         "ReleaseTitleSpecification": {
           "value": {
             "description": "Custom Format RegEx is Case Insensitive",
-            "type": "string"
+            "type": "any"
           }
         },
         "SizeSpecification": {
@@ -398,16 +414,16 @@
         "Aria2": {
           "directory": {
             "description": "Optional location to put downloads in, leave blank to use the default Aria2 location",
-            "type": "string"
+            "type": "any"
           },
           "host": {
-            "type": "string"
+            "type": "any"
           },
           "port": {
             "type": "integer"
           },
           "rpcPath": {
-            "type": "string"
+            "type": "any"
           },
           "secretToken": {
             "type": "secret"
@@ -422,56 +438,60 @@
           },
           "completedDirectory": {
             "description": "Optional location to move completed downloads to, leave blank to use the default Deluge location",
-            "type": "string"
+            "type": "any"
           },
           "downloadDirectory": {
             "description": "Optional location to put downloads in, leave blank to use the default Deluge location",
-            "type": "string"
+            "type": "any"
           },
           "host": {
-            "type": "string"
+            "type": "any"
           },
           "musicCategory": {
             "description": "Adding a category specific to Lidarr avoids conflicts with unrelated downloads, but it's optional",
-            "type": "string"
+            "type": "any"
           },
           "musicImportedCategory": {
             "description": "Category for Lidarr to set after it has imported the download. Lidarr will not remove torrents in that category even if seeding finished. Leave blank to keep same category.",
-            "type": "string"
+            "type": "any"
           },
           "olderMusicPriority": {
             "description": "Priority to use when grabbing albums released over 14 days ago",
-            "enum": [
-              0,
-              1
+            "selectOptions": [
+              {
+                "name": "Last",
+                "value": 0
+              },
+              {
+                "name": "First",
+                "value": 1
+              }
             ],
-            "enumNames": [
-              "Last",
-              "First"
-            ],
-            "type": "integer"
+            "type": "any"
           },
           "password": {
             "type": "secret"
           },
           "port": {
-            "type": "integer"
+            "type": "any"
           },
           "recentMusicPriority": {
             "description": "Priority to use when grabbing albums released within the last 14 days",
-            "enum": [
-              0,
-              1
+            "selectOptions": [
+              {
+                "name": "Last",
+                "value": 0
+              },
+              {
+                "name": "First",
+                "value": 1
+              }
             ],
-            "enumNames": [
-              "Last",
-              "First"
-            ],
-            "type": "integer"
+            "type": "any"
           },
           "urlBase": {
             "description": "Adds a prefix to the deluge json url, see http://[host]:[port]/[urlBase]/json",
-            "type": "string"
+            "type": "any"
           },
           "useSsl": {
             "description": "Use secure connection when connecting to Deluge",
@@ -484,37 +504,42 @@
           },
           "additionalTags": {
             "description": "Adds properties of media as tags. Hints are examples.",
-            "items": {
-              "enum": [
-                0,
-                1,
-                2,
-                3,
-                4
-              ],
-              "enumNames": [
-                "Artist",
-                "Quality",
-                "ReleaseGroup",
-                "Year",
-                "Indexer"
-              ],
-              "type": "integer"
-            },
-            "type": "array"
+            "selectOptions": [
+              {
+                "name": "Artist",
+                "value": 0
+              },
+              {
+                "name": "Quality",
+                "value": 1
+              },
+              {
+                "name": "ReleaseGroup",
+                "value": 2
+              },
+              {
+                "name": "Year",
+                "value": 3
+              },
+              {
+                "name": "Indexer",
+                "value": 4
+              }
+            ],
+            "type": "any"
           },
           "destination": {
             "description": "Manually specifies download destination",
-            "type": "string"
+            "type": "any"
           },
           "host": {
-            "type": "string"
+            "type": "any"
           },
           "password": {
             "type": "secret"
           },
           "port": {
-            "type": "integer"
+            "type": "any"
           },
           "postImportTags": {
             "description": "Appends tags after a download is imported.",
@@ -532,7 +557,7 @@
           },
           "urlBase": {
             "description": "Optionally adds a prefix to Flood API, such as [protocol]://[host]:[port]/[urlBase]api",
-            "type": "string"
+            "type": "any"
           },
           "useSsl": {
             "description": "Use secure connection when connecting to Flood",
@@ -544,20 +569,20 @@
         },
         "Hadouken": {
           "category": {
-            "type": "string"
+            "type": "any"
           },
           "host": {
-            "type": "string"
+            "type": "any"
           },
           "password": {
             "type": "secret"
           },
           "port": {
-            "type": "integer"
+            "type": "any"
           },
           "urlBase": {
             "description": "Adds a prefix to the Hadouken url, e.g. http://[host]:[port]/[urlBase]/api",
-            "type": "string"
+            "type": "any"
           },
           "useSsl": {
             "description": "Use secure connection when connecting to Hadouken",
@@ -572,46 +597,54 @@
             "type": "secret"
           },
           "host": {
-            "type": "string"
+            "type": "any"
           },
           "musicCategory": {
             "description": "Adding a category specific to Lidarr avoids conflicts with unrelated downloads, but it's optional",
-            "type": "string"
+            "type": "any"
           },
           "olderMusicPriority": {
             "description": "Priority to use when grabbing albums released over 14 days ago",
-            "enum": [
-              -1,
-              0,
-              1
+            "selectOptions": [
+              {
+                "name": "Low",
+                "value": -1
+              },
+              {
+                "name": "Normal",
+                "value": 0
+              },
+              {
+                "name": "High",
+                "value": 1
+              }
             ],
-            "enumNames": [
-              "Low",
-              "Normal",
-              "High"
-            ],
-            "type": "integer"
+            "type": "any"
           },
           "port": {
-            "type": "integer"
+            "type": "any"
           },
           "recentMusicPriority": {
             "description": "Priority to use when grabbing albums released within the last 14 days",
-            "enum": [
-              -1,
-              0,
-              1
+            "selectOptions": [
+              {
+                "name": "Low",
+                "value": -1
+              },
+              {
+                "name": "Normal",
+                "value": 0
+              },
+              {
+                "name": "High",
+                "value": 1
+              }
             ],
-            "enumNames": [
-              "Low",
-              "Normal",
-              "High"
-            ],
-            "type": "integer"
+            "type": "any"
           },
           "urlBase": {
             "description": "Adds a prefix to the NZBVortex url, e.g. http://[host]:[port]/[urlBase]/api",
-            "type": "string"
+            "type": "any"
           }
         },
         "Nzbget": {
@@ -620,61 +653,81 @@
             "type": "boolean"
           },
           "host": {
-            "type": "string"
+            "type": "any"
           },
           "musicCategory": {
             "description": "Adding a category specific to Lidarr avoids conflicts with unrelated downloads, but it's optional",
-            "type": "string"
+            "type": "any"
           },
           "olderMusicPriority": {
             "description": "Priority to use when grabbing albums released over 14 days ago",
-            "enum": [
-              -100,
-              -50,
-              0,
-              50,
-              100,
-              900
+            "selectOptions": [
+              {
+                "name": "VeryLow",
+                "value": -100
+              },
+              {
+                "name": "Low",
+                "value": -50
+              },
+              {
+                "name": "Normal",
+                "value": 0
+              },
+              {
+                "name": "High",
+                "value": 50
+              },
+              {
+                "name": "VeryHigh",
+                "value": 100
+              },
+              {
+                "name": "Force",
+                "value": 900
+              }
             ],
-            "enumNames": [
-              "VeryLow",
-              "Low",
-              "Normal",
-              "High",
-              "VeryHigh",
-              "Force"
-            ],
-            "type": "integer"
+            "type": "any"
           },
           "password": {
             "type": "secret"
           },
           "port": {
-            "type": "integer"
+            "type": "any"
           },
           "recentMusicPriority": {
             "description": "Priority to use when grabbing albums released within the last 14 days",
-            "enum": [
-              -100,
-              -50,
-              0,
-              50,
-              100,
-              900
+            "selectOptions": [
+              {
+                "name": "VeryLow",
+                "value": -100
+              },
+              {
+                "name": "Low",
+                "value": -50
+              },
+              {
+                "name": "Normal",
+                "value": 0
+              },
+              {
+                "name": "High",
+                "value": 50
+              },
+              {
+                "name": "VeryHigh",
+                "value": 100
+              },
+              {
+                "name": "Force",
+                "value": 900
+              }
             ],
-            "enumNames": [
-              "VeryLow",
-              "Low",
-              "Normal",
-              "High",
-              "VeryHigh",
-              "Force"
-            ],
-            "type": "integer"
+            "type": "any"
           },
           "urlBase": {
             "description": "Adds a prefix to the nzbget url, e.g. http://[host]:[port]/[urlBase]/jsonrpc",
-            "type": "string"
+            "type": "any"
           },
           "useSsl": {
             "description": "Use secure connection when connecting to NZBGet",
@@ -700,76 +753,88 @@
           },
           "contentLayout": {
             "description": "Whether to use qBittorrent's configured content layout, the original layout from the torrent or always create a subfolder (qBittorrent 4.3.2+)",
-            "enum": [
-              0,
-              1,
-              2
+            "selectOptions": [
+              {
+                "name": "Default",
+                "value": 0
+              },
+              {
+                "name": "Original",
+                "value": 1
+              },
+              {
+                "name": "Subfolder",
+                "value": 2
+              }
             ],
-            "enumNames": [
-              "Default",
-              "Original",
-              "Subfolder"
-            ],
-            "type": "integer"
+            "type": "any"
           },
           "firstAndLast": {
             "description": "Download first and last pieces first (qBittorrent 4.1.0+)",
             "type": "boolean"
           },
           "host": {
-            "type": "string"
+            "type": "any"
           },
           "initialState": {
             "description": "Initial state for torrents added to qBittorrent",
-            "enum": [
-              0,
-              1,
-              2
+            "selectOptions": [
+              {
+                "name": "Started",
+                "value": 0
+              },
+              {
+                "name": "Force Started",
+                "value": 1
+              },
+              {
+                "name": "Stopped",
+                "value": 2
+              }
             ],
-            "enumNames": [
-              "Started",
-              "Force Started",
-              "Stopped"
-            ],
-            "type": "integer"
+            "type": "any"
           },
           "musicCategory": {
             "description": "Adding a category specific to Lidarr avoids conflicts with unrelated downloads, but it's optional",
-            "type": "string"
+            "type": "any"
           },
           "musicImportedCategory": {
             "description": "Category for Lidarr to set after it has imported the download. Lidarr will not remove torrents in that category even if seeding finished. Leave blank to keep same category.",
-            "type": "string"
+            "type": "any"
           },
           "olderMusicPriority": {
             "description": "Priority to use when grabbing albums released over 14 days ago",
-            "enum": [
-              0,
-              1
+            "selectOptions": [
+              {
+                "name": "Last",
+                "value": 0
+              },
+              {
+                "name": "First",
+                "value": 1
+              }
             ],
-            "enumNames": [
-              "Last",
-              "First"
-            ],
-            "type": "integer"
+            "type": "any"
           },
           "password": {
             "type": "secret"
           },
           "port": {
-            "type": "integer"
+            "type": "any"
           },
           "recentMusicPriority": {
             "description": "Priority to use when grabbing albums released within the last 14 days",
-            "enum": [
-              0,
-              1
+            "selectOptions": [
+              {
+                "name": "Last",
+                "value": 0
+              },
+              {
+                "name": "First",
+                "value": 1
+              }
             ],
-            "enumNames": [
-              "Last",
-              "First"
-            ],
-            "type": "integer"
+            "type": "any"
           },
           "sequentialOrder": {
             "description": "Download in sequential order (qBittorrent 4.1.0+)",
@@ -777,7 +842,7 @@
           },
           "urlBase": {
             "description": "Adds a prefix to the qBittorrent url, e.g. http://[host]:[port]/[urlBase]/api",
-            "type": "string"
+            "type": "any"
           },
           "useSsl": {
             "description": "Use a secure connection. See Options -> Web UI -> 'Use HTTPS instead of HTTP' in qBittorrent.",
@@ -793,61 +858,73 @@
             "type": "boolean"
           },
           "host": {
-            "type": "string"
+            "type": "any"
           },
           "musicCategory": {
             "description": "Adding a category specific to Lidarr avoids conflicts with unrelated non-Lidarr downloads. Using a category is optional, but strongly recommended.",
-            "type": "string"
+            "type": "any"
           },
           "musicDirectory": {
             "description": "Optional location to put downloads in, leave blank to use the default rTorrent location",
-            "type": "string"
+            "type": "any"
           },
           "musicImportedCategory": {
             "description": "Category for Lidarr to set after it has imported the download. Lidarr will not remove torrents in that category even if seeding finished. Leave blank to keep same category.",
-            "type": "string"
+            "type": "any"
           },
           "olderMusicPriority": {
             "description": "Priority to use when grabbing albums released over 14 days ago",
-            "enum": [
-              0,
-              1,
-              2,
-              3
+            "selectOptions": [
+              {
+                "name": "VeryLow",
+                "value": 0
+              },
+              {
+                "name": "Low",
+                "value": 1
+              },
+              {
+                "name": "Normal",
+                "value": 2
+              },
+              {
+                "name": "High",
+                "value": 3
+              }
             ],
-            "enumNames": [
-              "VeryLow",
-              "Low",
-              "Normal",
-              "High"
-            ],
-            "type": "integer"
+            "type": "any"
           },
           "password": {
             "type": "secret"
           },
           "port": {
-            "type": "integer"
+            "type": "any"
           },
           "recentMusicPriority": {
             "description": "Priority to use when grabbing albums released within the last 14 days",
-            "enum": [
-              0,
-              1,
-              2,
-              3
+            "selectOptions": [
+              {
+                "name": "VeryLow",
+                "value": 0
+              },
+              {
+                "name": "Low",
+                "value": 1
+              },
+              {
+                "name": "Normal",
+                "value": 2
+              },
+              {
+                "name": "High",
+                "value": 3
+              }
             ],
-            "enumNames": [
-              "VeryLow",
-              "Low",
-              "Normal",
-              "High"
-            ],
-            "type": "integer"
+            "type": "any"
           },
           "urlBase": {
             "description": "Path to the XMLRPC endpoint, see http(s)://[host]:[port]/[urlPath]. This is usually RPC2 or [path to ruTorrent]/plugins/rpc/rpc.php when using ruTorrent.",
-            "type": "string"
+            "type": "any"
           },
           "useSsl": {
             "description": "Use secure connection when connecting to rTorrent",
@@ -862,61 +939,81 @@
             "type": "secret"
           },
           "host": {
-            "type": "string"
+            "type": "any"
           },
           "musicCategory": {
             "description": "Adding a category specific to Lidarr avoids conflicts with unrelated downloads, but it's optional",
-            "type": "string"
+            "type": "any"
           },
           "olderMusicPriority": {
             "description": "Priority to use when grabbing albums released over 14 days ago",
-            "enum": [
-              -100,
-              -2,
-              -1,
-              0,
-              1,
-              2
+            "selectOptions": [
+              {
+                "name": "Default",
+                "value": -100
+              },
+              {
+                "name": "Paused",
+                "value": -2
+              },
+              {
+                "name": "Low",
+                "value": -1
+              },
+              {
+                "name": "Normal",
+                "value": 0
+              },
+              {
+                "name": "High",
+                "value": 1
+              },
+              {
+                "name": "Force",
+                "value": 2
+              }
             ],
-            "enumNames": [
-              "Default",
-              "Paused",
-              "Low",
-              "Normal",
-              "High",
-              "Force"
-            ],
-            "type": "integer"
+            "type": "any"
           },
           "password": {
             "type": "secret"
           },
           "port": {
-            "type": "integer"
+            "type": "any"
           },
           "recentMusicPriority": {
             "description": "Priority to use when grabbing albums released within the last 14 days",
-            "enum": [
-              -100,
-              -2,
-              -1,
-              0,
-              1,
-              2
+            "selectOptions": [
+              {
+                "name": "Default",
+                "value": -100
+              },
+              {
+                "name": "Paused",
+                "value": -2
+              },
+              {
+                "name": "Low",
+                "value": -1
+              },
+              {
+                "name": "Normal",
+                "value": 0
+              },
+              {
+                "name": "High",
+                "value": 1
+              },
+              {
+                "name": "Force",
+                "value": 2
+              }
             ],
-            "enumNames": [
-              "Default",
-              "Paused",
-              "Low",
-              "Normal",
-              "High",
-              "Force"
-            ],
-            "type": "integer"
+            "type": "any"
           },
           "urlBase": {
             "description": "Adds a prefix to the Sabnzbd url, e.g. http://[host]:[port]/[urlBase]/api",
-            "type": "string"
+            "type": "any"
           },
           "useSsl": {
             "description": "Use secure connection when connecting to Sabnzbd",
@@ -929,7 +1026,7 @@
         "TorrentBlackhole": {
           "magnetFileExtension": {
             "description": "Extension to use for magnet links, defaults to '.magnet'",
-            "type": "string"
+            "type": "any"
           },
           "readOnly": {
             "description": "Instead of moving files this will instruct Lidarr to Copy or Hardlink (depending on settings/system configuration)",
@@ -950,21 +1047,21 @@
         },
         "TorrentDownloadStation": {
           "host": {
-            "type": "string"
+            "type": "any"
           },
           "musicCategory": {
             "description": "Adding a category specific to Lidarr avoids conflicts with unrelated downloads, but it's optional. Creates a [category] subdirectory in the output directory.",
-            "type": "string"
+            "type": "any"
           },
           "musicDirectory": {
             "description": "Optional shared folder to put downloads into, leave blank to use the default Download Station location",
-            "type": "string"
+            "type": "any"
           },
           "password": {
             "type": "secret"
           },
           "port": {
-            "type": "integer"
+            "type": "any"
           },
           "useSsl": {
             "description": "Use secure connection when connecting to Download Station",
@@ -980,11 +1077,11 @@
           },
           "apiUrl": {
             "description": "Define Freebox API base URL with API version, eg http://[host]:[port]/[api_base_url]/[api_version]/, defaults to '/api/v1/'",
-            "type": "string"
+            "type": "any"
           },
           "appId": {
             "description": "App ID given when creating access to Freebox API (ie 'app_id')",
-            "type": "string"
+            "type": "any"
           },
           "appToken": {
             "description": "App token retrieved when creating access to Freebox API (ie 'app_token')",
@@ -992,43 +1089,47 @@
           },
           "category": {
             "description": "Adding a category specific to Lidarr avoids conflicts with unrelated non-Lidarr downloads (will create a [category] subdirectory in the output directory)",
-            "type": "string"
+            "type": "any"
           },
           "destinationDirectory": {
             "description": "Optional location to put downloads in, leave blank to use the default Freebox download location",
-            "type": "string"
+            "type": "any"
           },
           "host": {
             "description": "Hostname or host IP address of the Freebox, defaults to 'mafreebox.freebox.fr' (will only work if on same network)",
-            "type": "string"
+            "type": "any"
           },
           "olderPriority": {
             "description": "Priority to use when grabbing albums released over 14 days ago",
-            "enum": [
-              0,
-              1
+            "selectOptions": [
+              {
+                "name": "Last",
+                "value": 0
+              },
+              {
+                "name": "First",
+                "value": 1
+              }
             ],
-            "enumNames": [
-              "Last",
-              "First"
-            ],
-            "type": "integer"
+            "type": "any"
           },
           "port": {
             "description": "Port used to access Freebox interface, defaults to '443'",
-            "type": "integer"
+            "type": "any"
           },
           "recentPriority": {
             "description": "Priority to use when grabbing albums released within the last 14 days",
-            "enum": [
-              0,
-              1
+            "selectOptions": [
+              {
+                "name": "Last",
+                "value": 0
+              },
+              {
+                "name": "First",
+                "value": 1
+              }
             ],
-            "enumNames": [
-              "Last",
-              "First"
-            ],
-            "type": "integer"
+            "type": "any"
           },
           "useSsl": {
             "description": "Use secured connection when connecting to Freebox API",
@@ -1040,53 +1141,57 @@
             "type": "boolean"
           },
           "host": {
-            "type": "string"
+            "type": "any"
           },
           "musicCategory": {
             "description": "Adding a category specific to Lidarr avoids conflicts with unrelated downloads, but it's optional. Creates a [category] subdirectory in the output directory.",
-            "type": "string"
+            "type": "any"
           },
           "musicDirectory": {
             "description": "Optional location to put downloads in, leave blank to use the default Transmission location",
-            "type": "string"
+            "type": "any"
           },
           "musicImportedCategory": {
             "description": "Category for Lidarr to set after it has imported the download. Lidarr will not remove torrents in that category even if seeding finished. Leave blank to keep same category.",
-            "type": "string"
+            "type": "any"
           },
           "olderMusicPriority": {
             "description": "Priority to use when grabbing albums released over 14 days ago",
-            "enum": [
-              0,
-              1
+            "selectOptions": [
+              {
+                "name": "Last",
+                "value": 0
+              },
+              {
+                "name": "First",
+                "value": 1
+              }
             ],
-            "enumNames": [
-              "Last",
-              "First"
-            ],
-            "type": "integer"
+            "type": "any"
           },
           "password": {
             "type": "secret"
           },
           "port": {
-            "type": "integer"
+            "type": "any"
           },
           "recentMusicPriority": {
             "description": "Priority to use when grabbing albums released within the last 14 days",
-            "enum": [
-              0,
-              1
+            "selectOptions": [
+              {
+                "name": "Last",
+                "value": 0
+              },
+              {
+                "name": "First",
+                "value": 1
+              }
             ],
-            "enumNames": [
-              "Last",
-              "First"
-            ],
-            "type": "integer"
+            "type": "any"
           },
           "urlBase": {
             "description": "Adds a prefix to the transmission rpc url, eg http://[host]:[port]/[urlBase]/rpc, defaults to '/transmission/'",
-            "type": "string"
+            "type": "any"
           },
           "useSsl": {
             "description": "Use secure connection when connecting to Transmission",
@@ -1098,65 +1203,75 @@
         },
         "UTorrent": {
           "host": {
-            "type": "string"
+            "type": "any"
           },
           "intialState": {
             "description": "Initial state for torrents added to uTorrent",
-            "enum": [
-              0,
-              1,
-              2,
-              3
+            "selectOptions": [
+              {
+                "name": "Start",
+                "value": 0
+              },
+              {
+                "name": "ForceStart",
+                "value": 1
+              },
+              {
+                "name": "Pause",
+                "value": 2
+              },
+              {
+                "name": "Stop",
+                "value": 3
+              }
             ],
-            "enumNames": [
-              "Start",
-              "ForceStart",
-              "Pause",
-              "Stop"
-            ],
-            "type": "integer"
+            "type": "any"
           },
           "musicCategory": {
             "description": "Adding a category specific to Lidarr avoids conflicts with unrelated downloads, but it's optional",
-            "type": "string"
+            "type": "any"
           },
           "musicImportedCategory": {
             "description": "Category for Lidarr to set after it has imported the download. Lidarr will not remove torrents in that category even if seeding finished. Leave blank to keep same category.",
-            "type": "string"
+            "type": "any"
           },
           "olderMusicPriority": {
             "description": "Priority to use when grabbing albums released over 14 days ago",
-            "enum": [
-              0,
-              1
+            "selectOptions": [
+              {
+                "name": "Last",
+                "value": 0
+              },
+              {
+                "name": "First",
+                "value": 1
+              }
             ],
-            "enumNames": [
-              "Last",
-              "First"
-            ],
-            "type": "integer"
+            "type": "any"
           },
           "password": {
             "type": "secret"
           },
           "port": {
-            "type": "integer"
+            "type": "any"
           },
           "recentMusicPriority": {
             "description": "Priority to use when grabbing albums released within the last 14 days",
-            "enum": [
-              0,
-              1
+            "selectOptions": [
+              {
+                "name": "Last",
+                "value": 0
+              },
+              {
+                "name": "First",
+                "value": 1
+              }
             ],
-            "enumNames": [
-              "Last",
-              "First"
-            ],
-            "type": "integer"
+            "type": "any"
           },
           "urlBase": {
             "description": "Adds a prefix to the uTorrent url, e.g. http://[host]:[port]/[urlBase]/api",
-            "type": "string"
+            "type": "any"
           },
           "useSsl": {
             "description": "Use secure connection when connecting to uTorrent",
@@ -1178,21 +1293,21 @@
         },
         "UsenetDownloadStation": {
           "host": {
-            "type": "string"
+            "type": "any"
           },
           "musicCategory": {
             "description": "Adding a category specific to Lidarr avoids conflicts with unrelated downloads, but it's optional. Creates a [category] subdirectory in the output directory.",
-            "type": "string"
+            "type": "any"
           },
           "musicDirectory": {
             "description": "Optional shared folder to put downloads into, leave blank to use the default Download Station location",
-            "type": "string"
+            "type": "any"
           },
           "password": {
             "type": "secret"
           },
           "port": {
-            "type": "integer"
+            "type": "any"
           },
           "useSsl": {
             "description": "Use secure connection when connecting to Download Station",
@@ -1207,53 +1322,57 @@
             "type": "boolean"
           },
           "host": {
-            "type": "string"
+            "type": "any"
           },
           "musicCategory": {
             "description": "Adding a category specific to Lidarr avoids conflicts with unrelated downloads, but it's optional. Creates a [category] subdirectory in the output directory.",
-            "type": "string"
+            "type": "any"
           },
           "musicDirectory": {
             "description": "Optional location to put downloads in, leave blank to use the default Transmission location",
-            "type": "string"
+            "type": "any"
           },
           "musicImportedCategory": {
             "description": "Category for Lidarr to set after it has imported the download. Lidarr will not remove torrents in that category even if seeding finished. Leave blank to keep same category.",
-            "type": "string"
+            "type": "any"
           },
           "olderMusicPriority": {
             "description": "Priority to use when grabbing albums released over 14 days ago",
-            "enum": [
-              0,
-              1
+            "selectOptions": [
+              {
+                "name": "Last",
+                "value": 0
+              },
+              {
+                "name": "First",
+                "value": 1
+              }
             ],
-            "enumNames": [
-              "Last",
-              "First"
-            ],
-            "type": "integer"
+            "type": "any"
           },
           "password": {
             "type": "secret"
           },
           "port": {
-            "type": "integer"
+            "type": "any"
           },
           "recentMusicPriority": {
             "description": "Priority to use when grabbing albums released within the last 14 days",
-            "enum": [
-              0,
-              1
+            "selectOptions": [
+              {
+                "name": "Last",
+                "value": 0
+              },
+              {
+                "name": "First",
+                "value": 1
+              }
             ],
-            "enumNames": [
-              "Last",
-              "First"
-            ],
-            "type": "integer"
+            "type": "any"
           },
           "urlBase": {
             "description": "Adds a prefix to the transmission rpc url, eg http://[host]:[port]/[urlBase]/rpc, defaults to '/transmission/'",
-            "type": "string"
+            "type": "any"
           },
           "useSsl": {
             "description": "Use secure connection when connecting to Transmission",
@@ -1571,15 +1690,15 @@
         "CustomImport": {
           "baseUrl": {
             "description": "The URL for the artist list",
-            "type": "string"
+            "type": "any"
           }
         },
         "HeadphonesImport": {
           "apiKey": {
-            "type": "string"
+            "type": "any"
           },
           "baseUrl": {
-            "type": "string"
+            "type": "any"
           }
         },
         "LastFmTag": {
@@ -1589,7 +1708,7 @@
           },
           "tagId": {
             "description": "Tag to pull artists from",
-            "type": "string"
+            "type": "any"
           }
         },
         "LastFmUser": {
@@ -1598,39 +1717,51 @@
             "type": "integer"
           },
           "method": {
-            "enum": [
-              0,
-              1
+            "selectOptions": [
+              {
+                "name": "Top Artists",
+                "value": 0
+              },
+              {
+                "name": "Top Albums",
+                "value": 1
+              }
             ],
-            "enumNames": [
-              "Top Artists",
-              "Top Albums"
-            ],
-            "type": "integer"
+            "type": "any"
           },
           "period": {
             "description": "The time period over which to retrieve top artists for",
-            "enum": [
-              0,
-              1,
-              2,
-              3,
-              4,
-              5
+            "selectOptions": [
+              {
+                "name": "Overall",
+                "value": 0
+              },
+              {
+                "name": "Last Week",
+                "value": 1
+              },
+              {
+                "name": "Last Month",
+                "value": 2
+              },
+              {
+                "name": "Last 3 Months",
+                "value": 3
+              },
+              {
+                "name": "Last 6 Months",
+                "value": 4
+              },
+              {
+                "name": "Last 12 Months",
+                "value": 5
+              }
             ],
-            "enumNames": [
-              "Overall",
-              "Last Week",
-              "Last Month",
-              "Last 3 Months",
-              "Last 6 Months",
-              "Last 12 Months"
-            ],
-            "type": "integer"
+            "type": "any"
           },
           "userId": {
             "description": "Last.fm UserId to pull artists from",
-            "type": "string"
+            "type": "any"
           }
         },
         "LidarrImport": {
@@ -1640,50 +1771,41 @@
           },
           "baseUrl": {
             "description": "URL, including port, of the Lidarr instance to import from",
-            "type": "string"
+            "type": "any"
           },
           "profileIds": {
             "description": "Profiles from the source instance to import from",
-            "items": {
-              "type": "any"
-            },
-            "type": "array"
+            "type": "any"
           },
           "rootFolderPaths": {
             "description": "Root Folders from the source instance to import from",
-            "items": {
-              "type": "any"
-            },
-            "type": "array"
+            "type": "any"
           },
           "tagIds": {
             "description": "Tags from the source instance to import from",
-            "items": {
-              "type": "any"
-            },
-            "type": "array"
+            "type": "any"
           }
         },
         "LidarrLists": {
           "listId": {
-            "type": "string"
+            "type": "any"
           }
         },
         "MusicBrainzSeries": {
           "seriesId": {
             "description": "The GUID at the end of the MusicBrainz URL (e.g. 4b5f2897-9b05-4799-b895-6620e27143e7)",
-            "type": "string"
+            "type": "any"
           }
         },
         "SpotifyFollowedArtists": {
           "accessToken": {
-            "type": "string"
+            "type": "any"
           },
           "expires": {
-            "type": "string"
+            "type": "any"
           },
           "refreshToken": {
-            "type": "string"
+            "type": "any"
           },
           "signIn": {
             "type": "string"
@@ -1691,19 +1813,16 @@
         },
         "SpotifyPlaylist": {
           "accessToken": {
-            "type": "string"
+            "type": "any"
           },
           "expires": {
-            "type": "string"
+            "type": "any"
           },
           "playlistIds": {
-            "items": {
-              "type": "any"
-            },
-            "type": "array"
+            "type": "any"
           },
           "refreshToken": {
-            "type": "string"
+            "type": "any"
           },
           "signIn": {
             "type": "string"
@@ -1711,13 +1830,13 @@
         },
         "SpotifySavedAlbums": {
           "accessToken": {
-            "type": "string"
+            "type": "any"
           },
           "expires": {
-            "type": "string"
+            "type": "any"
           },
           "refreshToken": {
-            "type": "string"
+            "type": "any"
           },
           "signIn": {
             "type": "string"
@@ -2156,22 +2275,21 @@
       "implementations": {
         "FileList": {
           "baseUrl": {
-            "type": "string"
+            "type": "any"
           },
           "categories": {
             "description": "Categories for use in search and feeds",
-            "items": {
-              "enum": [
-                5,
-                11
-              ],
-              "enumNames": [
-                "FLAC",
-                "Audio"
-              ],
-              "type": "integer"
-            },
-            "type": "array"
+            "selectOptions": [
+              {
+                "name": "FLAC",
+                "value": 5
+              },
+              {
+                "name": "Audio",
+                "value": 11
+              }
+            ],
+            "type": "any"
           },
           "earlyReleaseLimit": {
             "description": "Time before release date Lidarr will download from this indexer, empty is no limit",
@@ -2190,7 +2308,7 @@
           },
           "seedCriteria.discographySeedTime": {
             "description": "The time a torrent should be seeded before stopping, empty is download client's default",
-            "type": "string"
+            "type": "any"
           },
           "seedCriteria.seedRatio": {
             "description": "The ratio a torrent should reach before stopping, empty uses the download client's default. Ratio should be at least 1.0 and follow the indexers rules",
@@ -2207,7 +2325,7 @@
         "Gazelle": {
           "baseUrl": {
             "description": "Do not change this unless you know what you're doing. Since your cookie will be sent to that host.",
-            "type": "string"
+            "type": "any"
           },
           "earlyReleaseLimit": {
             "description": "Time before release date Lidarr will download from this indexer, empty is no limit",
@@ -2215,7 +2333,7 @@
           },
           "minimumSeeders": {
             "description": "Minimum number of seeders required.",
-            "type": "integer"
+            "type": "any"
           },
           "password": {
             "description": "Password",
@@ -2227,7 +2345,7 @@
           },
           "seedCriteria.discographySeedTime": {
             "description": "The time a torrent should be seeded before stopping, empty is download client's default",
-            "type": "string"
+            "type": "any"
           },
           "seedCriteria.seedRatio": {
             "description": "The ratio a torrent should reach before stopping, empty uses the download client's default. Ratio should be at least 1.0 and follow the indexers rules",
@@ -2249,10 +2367,7 @@
         "Headphones": {
           "categories": {
             "description": "Comma Separated list, leave blank to disable standard/daily shows",
-            "items": {
-              "type": "integer"
-            },
-            "type": "array"
+            "type": "any"
           },
           "earlyReleaseLimit": {
             "description": "Time before release date Lidarr will download from this indexer, empty is no limit",
@@ -2262,13 +2377,13 @@
             "type": "secret"
           },
           "username": {
-            "type": "string"
+            "type": "any"
           }
         },
         "IPTorrents": {
           "baseUrl": {
             "description": "The full RSS feed url generated by IPTorrents, using only the categories you selected (HD, SD, x264, etc ...)",
-            "type": "string"
+            "type": "any"
           },
           "earlyReleaseLimit": {
             "description": "Time before release date Lidarr will download from this indexer, empty is no limit",
@@ -2276,7 +2391,7 @@
           },
           "minimumSeeders": {
             "description": "Minimum number of seeders required.",
-            "type": "integer"
+            "type": "any"
           },
           "rejectBlocklistedTorrentHashesWhileGrabbing": {
             "description": "If a torrent is blocked by hash it may not properly be rejected during RSS/Search for some indexers, enabling this will allow it to be rejected after the torrent is grabbed, but before it is sent to the client.",
@@ -2284,7 +2399,7 @@
           },
           "seedCriteria.discographySeedTime": {
             "description": "The time a torrent should be seeded before stopping, empty is download client's default",
-            "type": "string"
+            "type": "any"
           },
           "seedCriteria.seedRatio": {
             "description": "The ratio a torrent should reach before stopping, empty uses the download client's default. Ratio should be at least 1.0 and follow the indexers rules",
@@ -2298,24 +2413,21 @@
         "Newznab": {
           "additionalParameters": {
             "description": "Additional Newznab parameters",
-            "type": "string"
+            "type": "any"
           },
           "apiKey": {
             "type": "secret"
           },
           "apiPath": {
             "description": "Path to the api, usually /api",
-            "type": "string"
+            "type": "any"
           },
           "baseUrl": {
-            "type": "string"
+            "type": "any"
           },
           "categories": {
             "description": "Drop down list; at least one category must be selected.",
-            "items": {
-              "type": "integer"
-            },
-            "type": "array"
+            "type": "any"
           },
           "earlyReleaseLimit": {
             "description": "Time before release date Lidarr will download from this indexer, empty is no limit",
@@ -2325,10 +2437,10 @@
         "Nyaa": {
           "additionalParameters": {
             "description": "Please note if you change the category you will have to add required/restricted rules about the subgroups to avoid foreign language releases.",
-            "type": "string"
+            "type": "any"
           },
           "baseUrl": {
-            "type": "string"
+            "type": "any"
           },
           "earlyReleaseLimit": {
             "description": "Time before release date Lidarr will download from this indexer, empty is no limit",
@@ -2336,7 +2448,7 @@
           },
           "minimumSeeders": {
             "description": "Minimum number of seeders required.",
-            "type": "integer"
+            "type": "any"
           },
           "rejectBlocklistedTorrentHashesWhileGrabbing": {
             "description": "If a torrent is blocked by hash it may not properly be rejected during RSS/Search for some indexers, enabling this will allow it to be rejected after the torrent is grabbed, but before it is sent to the client.",
@@ -2344,7 +2456,7 @@
           },
           "seedCriteria.discographySeedTime": {
             "description": "The time a torrent should be seeded before stopping, empty is download client's default",
-            "type": "string"
+            "type": "any"
           },
           "seedCriteria.seedRatio": {
             "description": "The ratio a torrent should reach before stopping, empty uses the download client's default. Ratio should be at least 1.0 and follow the indexers rules",
@@ -2361,32 +2473,41 @@
             "type": "secret"
           },
           "baseUrl": {
-            "type": "string"
+            "type": "any"
           },
           "categories": {
             "description": "If unspecified, all options are used.",
-            "items": {
-              "enum": [
-                1,
-                2,
-                3,
-                4,
-                5,
-                6,
-                7
-              ],
-              "enumNames": [
-                "Music",
-                "Applications",
-                "E-Books",
-                "Audiobooks",
-                "E-Learning Videos",
-                "Comedy",
-                "Comics"
-              ],
-              "type": "integer"
-            },
-            "type": "array"
+            "selectOptions": [
+              {
+                "name": "Music",
+                "value": 1
+              },
+              {
+                "name": "Applications",
+                "value": 2
+              },
+              {
+                "name": "E-Books",
+                "value": 3
+              },
+              {
+                "name": "Audiobooks",
+                "value": 4
+              },
+              {
+                "name": "E-Learning Videos",
+                "value": 5
+              },
+              {
+                "name": "Comedy",
+                "value": 6
+              },
+              {
+                "name": "Comics",
+                "value": 7
+              }
+            ],
+            "type": "any"
           },
           "earlyReleaseLimit": {
             "description": "Time before release date Lidarr will download from this indexer, empty is no limit",
@@ -2394,7 +2515,7 @@
           },
           "minimumSeeders": {
             "description": "Minimum number of seeders required.",
-            "type": "integer"
+            "type": "any"
           },
           "rejectBlocklistedTorrentHashesWhileGrabbing": {
             "description": "If a torrent is blocked by hash it may not properly be rejected during RSS/Search for some indexers, enabling this will allow it to be rejected after the torrent is grabbed, but before it is sent to the client.",
@@ -2402,7 +2523,7 @@
           },
           "seedCriteria.discographySeedTime": {
             "description": "The time a torrent should be seeded before stopping, empty is download client's default",
-            "type": "string"
+            "type": "any"
           },
           "seedCriteria.seedRatio": {
             "description": "The ratio a torrent should reach before stopping, empty uses the download client's default. Ratio should be at least 1.0 and follow the indexers rules",
@@ -2423,11 +2544,11 @@
             "type": "boolean"
           },
           "baseUrl": {
-            "type": "string"
+            "type": "any"
           },
           "cookie": {
             "description": "If you site requires a login cookie to access the rss, you'll have to retrieve it via a browser.",
-            "type": "string"
+            "type": "any"
           },
           "earlyReleaseLimit": {
             "description": "Time before release date Lidarr will download from this indexer, empty is no limit",
@@ -2435,7 +2556,7 @@
           },
           "minimumSeeders": {
             "description": "Minimum number of seeders required.",
-            "type": "integer"
+            "type": "any"
           },
           "rejectBlocklistedTorrentHashesWhileGrabbing": {
             "description": "If a torrent is blocked by hash it may not properly be rejected during RSS/Search for some indexers, enabling this will allow it to be rejected after the torrent is grabbed, but before it is sent to the client.",
@@ -2443,7 +2564,7 @@
           },
           "seedCriteria.discographySeedTime": {
             "description": "The time a torrent should be seeded before stopping, empty is download client's default",
-            "type": "string"
+            "type": "any"
           },
           "seedCriteria.seedRatio": {
             "description": "The ratio a torrent should reach before stopping, empty uses the download client's default. Ratio should be at least 1.0 and follow the indexers rules",
@@ -2459,7 +2580,7 @@
             "type": "secret"
           },
           "baseUrl": {
-            "type": "string"
+            "type": "any"
           },
           "earlyReleaseLimit": {
             "description": "Time before release date Lidarr will download from this indexer, empty is no limit",
@@ -2467,7 +2588,7 @@
           },
           "minimumSeeders": {
             "description": "Minimum number of seeders required.",
-            "type": "integer"
+            "type": "any"
           },
           "rejectBlocklistedTorrentHashesWhileGrabbing": {
             "description": "If a torrent is blocked by hash it may not properly be rejected during RSS/Search for some indexers, enabling this will allow it to be rejected after the torrent is grabbed, but before it is sent to the client.",
@@ -2475,7 +2596,7 @@
           },
           "seedCriteria.discographySeedTime": {
             "description": "The time a torrent should be seeded before stopping, empty is download client's default",
-            "type": "string"
+            "type": "any"
           },
           "seedCriteria.seedRatio": {
             "description": "The ratio a torrent should reach before stopping, empty uses the download client's default. Ratio should be at least 1.0 and follow the indexers rules",
@@ -2489,24 +2610,21 @@
         "Torznab": {
           "additionalParameters": {
             "description": "Additional Newznab parameters",
-            "type": "string"
+            "type": "any"
           },
           "apiKey": {
             "type": "secret"
           },
           "apiPath": {
             "description": "Path to the api, usually /api",
-            "type": "string"
+            "type": "any"
           },
           "baseUrl": {
-            "type": "string"
+            "type": "any"
           },
           "categories": {
             "description": "Drop down list; at least one category must be selected.",
-            "items": {
-              "type": "integer"
-            },
-            "type": "array"
+            "type": "any"
           },
           "earlyReleaseLimit": {
             "description": "Time before release date Lidarr will download from this indexer, empty is no limit",
@@ -2514,7 +2632,7 @@
           },
           "minimumSeeders": {
             "description": "Minimum number of seeders required.",
-            "type": "integer"
+            "type": "any"
           },
           "rejectBlocklistedTorrentHashesWhileGrabbing": {
             "description": "If a torrent is blocked by hash it may not properly be rejected during RSS/Search for some indexers, enabling this will allow it to be rejected after the torrent is grabbed, but before it is sent to the client.",
@@ -2522,7 +2640,7 @@
           },
           "seedCriteria.discographySeedTime": {
             "description": "The time a torrent should be seeded before stopping, empty is download client's default",
-            "type": "string"
+            "type": "any"
           },
           "seedCriteria.seedRatio": {
             "description": "The ratio a torrent should reach before stopping, empty uses the download client's default. Ratio should be at least 1.0 and follow the indexers rules",
@@ -2842,6 +2960,10 @@
             },
             "type": "array",
             "uniqueItems": true
+          },
+          "templateName": {
+            "description": "Template name for a new indexer.",
+            "type": "string"
           }
         },
         "type": "object"
@@ -2853,6 +2975,7 @@
         "fields": "fields",
         "name": "name",
         "secrets": "secretFiles",
+        "templateSelector": "templateName",
         "value": "value"
       },
       "write": {
@@ -3299,22 +3422,28 @@
           "configurationKey": {
             "description": "Configuration Key for the Persistent Storage Solution. Leave empty if Stateless URLs is used.",
             "helpLink": "https://github.com/caronc/apprise-api#persistent-storage-solution",
-            "type": "string"
+            "type": "any"
           },
           "notificationType": {
-            "enum": [
-              0,
-              1,
-              2,
-              3
+            "selectOptions": [
+              {
+                "name": "Info",
+                "value": 0
+              },
+              {
+                "name": "Success",
+                "value": 1
+              },
+              {
+                "name": "Warning",
+                "value": 2
+              },
+              {
+                "name": "Failure",
+                "value": 3
+              }
             ],
-            "enumNames": [
-              "Info",
-              "Success",
-              "Warning",
-              "Failure"
-            ],
-            "type": "integer"
+            "type": "any"
           },
           "serverUrl": {
             "description": "Apprise server URL, including http(s):// and port if needed",
@@ -3324,7 +3453,7 @@
           "statelessUrls": {
             "description": "One or more URLs separated by commas identifying where the notification should be sent to. Leave empty if Persistent Storage is used.",
             "helpLink": "https://github.com/caronc/apprise#productivity-based-notifications",
-            "type": "string"
+            "type": "any"
           },
           "tags": {
             "description": "Optionally notify only those tagged accordingly.",
@@ -3337,7 +3466,7 @@
         "CustomScript": {
           "arguments": {
             "description": "Arguments to pass to the script",
-            "type": "string"
+            "type": "any"
           },
           "path": {
             "type": "string"
@@ -3346,79 +3475,115 @@
         "Discord": {
           "author": {
             "description": "Override the Host that shows for this notification, Blank is machine name",
-            "type": "string"
+            "type": "any"
           },
           "avatar": {
             "description": "Change the avatar that is used for messages from this integration",
-            "type": "string"
+            "type": "any"
           },
           "grabFields": {
             "description": "Change the fields that are passed in for this 'on grab' notification",
-            "items": {
-              "enum": [
-                0,
-                1,
-                2,
-                3,
-                4,
-                5,
-                6,
-                7,
-                8,
-                9,
-                10,
-                11,
-                12
-              ],
-              "enumNames": [
-                "Overview",
-                "Rating",
-                "Genres",
-                "Quality",
-                "Group",
-                "Size",
-                "Links",
-                "Release",
-                "Poster",
-                "Fanart",
-                "Indexer",
-                "CustomFormats",
-                "CustomFormatScore"
-              ],
-              "type": "integer"
-            },
-            "type": "array"
+            "selectOptions": [
+              {
+                "name": "Overview",
+                "value": 0
+              },
+              {
+                "name": "Rating",
+                "value": 1
+              },
+              {
+                "name": "Genres",
+                "value": 2
+              },
+              {
+                "name": "Quality",
+                "value": 3
+              },
+              {
+                "name": "Group",
+                "value": 4
+              },
+              {
+                "name": "Size",
+                "value": 5
+              },
+              {
+                "name": "Links",
+                "value": 6
+              },
+              {
+                "name": "Release",
+                "value": 7
+              },
+              {
+                "name": "Poster",
+                "value": 8
+              },
+              {
+                "name": "Fanart",
+                "value": 9
+              },
+              {
+                "name": "Indexer",
+                "value": 10
+              },
+              {
+                "name": "CustomFormats",
+                "value": 11
+              },
+              {
+                "name": "CustomFormatScore",
+                "value": 12
+              }
+            ],
+            "type": "any"
           },
           "importFields": {
             "description": "Change the fields that are passed for this 'on import' notification",
-            "items": {
-              "enum": [
-                0,
-                1,
-                2,
-                3,
-                4,
-                5,
-                6,
-                7,
-                8,
-                9
-              ],
-              "enumNames": [
-                "Overview",
-                "Rating",
-                "Genres",
-                "Quality",
-                "Group",
-                "Size",
-                "Links",
-                "Release",
-                "Poster",
-                "Fanart"
-              ],
-              "type": "integer"
-            },
-            "type": "array"
+            "selectOptions": [
+              {
+                "name": "Overview",
+                "value": 0
+              },
+              {
+                "name": "Rating",
+                "value": 1
+              },
+              {
+                "name": "Genres",
+                "value": 2
+              },
+              {
+                "name": "Quality",
+                "value": 3
+              },
+              {
+                "name": "Group",
+                "value": 4
+              },
+              {
+                "name": "Size",
+                "value": 5
+              },
+              {
+                "name": "Links",
+                "value": 6
+              },
+              {
+                "name": "Release",
+                "value": 7
+              },
+              {
+                "name": "Poster",
+                "value": 8
+              },
+              {
+                "name": "Fanart",
+                "value": 9
+              }
+            ],
+            "type": "any"
           },
           "username": {
             "description": "The username to post as, defaults to Discord webhook default",
@@ -3426,32 +3591,26 @@
           },
           "webHookUrl": {
             "description": "Discord channel webhook url",
-            "type": "string"
+            "type": "any"
           }
         },
         "Email": {
           "bcc": {
             "description": "Comma separated list of email bcc recipients",
-            "items": {
-              "type": "any"
-            },
-            "type": "array"
+            "type": "any"
           },
           "cc": {
             "description": "Comma separated list of email cc recipients",
-            "items": {
-              "type": "any"
-            },
-            "type": "array"
+            "type": "any"
           },
           "from": {
-            "type": "string"
+            "type": "any"
           },
           "password": {
             "type": "secret"
           },
           "port": {
-            "type": "integer"
+            "type": "any"
           },
           "requireEncryption": {
             "description": "Require SSL (Port 465 only) or StartTLS (any other port)",
@@ -3459,14 +3618,11 @@
           },
           "server": {
             "description": "Hostname or IP of Email server",
-            "type": "string"
+            "type": "any"
           },
           "to": {
             "description": "Comma separated list of email recipients",
-            "items": {
-              "type": "any"
-            },
-            "type": "array"
+            "type": "any"
           },
           "username": {
             "type": "secret"
@@ -3483,65 +3639,79 @@
           },
           "priority": {
             "description": "Priority of the notification",
-            "enum": [
-              0,
-              2,
-              5,
-              8
+            "selectOptions": [
+              {
+                "name": "Min",
+                "value": 0
+              },
+              {
+                "name": "Low",
+                "value": 2
+              },
+              {
+                "name": "Normal",
+                "value": 5
+              },
+              {
+                "name": "High",
+                "value": 8
+              }
             ],
-            "enumNames": [
-              "Min",
-              "Low",
-              "Normal",
-              "High"
-            ],
-            "type": "integer"
+            "type": "any"
           },
           "server": {
             "description": "Gotify server URL, including http(s):// and port if needed",
-            "type": "string"
+            "type": "any"
           }
         },
         "Join": {
           "apiKey": {
             "description": "The API Key from your Join account settings (click Join API button).",
             "helpLink": "https://joinjoaomgcd.appspot.com/",
-            "type": "string"
+            "type": "any"
           },
           "deviceIds": {
             "description": "Deprecated, use Device Names instead. Comma separated list of Device IDs you'd like to send notifications to. If unset, all devices will receive notifications.",
-            "type": "string"
+            "type": "any"
           },
           "deviceNames": {
             "description": "Comma separated list of full or partial device names you'd like to send notifications to. If unset, all devices will receive notifications.",
             "helpLink": "https://joaoapps.com/join/api/",
-            "type": "string"
+            "type": "any"
           },
           "priority": {
-            "enum": [
-              -2,
-              -1,
-              0,
-              1,
-              2
+            "selectOptions": [
+              {
+                "name": "Silent",
+                "value": -2
+              },
+              {
+                "name": "Quiet",
+                "value": -1
+              },
+              {
+                "name": "Normal",
+                "value": 0
+              },
+              {
+                "name": "High",
+                "value": 1
+              },
+              {
+                "name": "Emergency",
+                "value": 2
+              }
             ],
-            "enumNames": [
-              "Silent",
-              "Quiet",
-              "Normal",
-              "High",
-              "Emergency"
-            ],
-            "type": "integer"
+            "type": "any"
           }
         },
         "MailGun": {
           "apiKey": {
             "description": "The API key generated from MailGun",
-            "type": "string"
+            "type": "any"
           },
           "from": {
-            "type": "string"
+            "type": "any"
           },
           "recipients": {
             "items": {
@@ -3550,7 +3720,7 @@
             "type": "array"
           },
           "senderDomain": {
-            "type": "string"
+            "type": "any"
           },
           "useEuEndpoint": {
             "description": "You can choose to use the EU MailGun endpoint with this",
@@ -3562,14 +3732,14 @@
             "type": "secret"
           },
           "host": {
-            "type": "string"
+            "type": "any"
           },
           "notify": {
             "description": "Have MediaBrowser send notifications to configured providers",
             "type": "boolean"
           },
           "port": {
-            "type": "integer"
+            "type": "any"
           },
           "updateLibrary": {
             "description": "Update Library on Import, Rename, or Delete?",
@@ -3577,7 +3747,7 @@
           },
           "urlBase": {
             "description": "Adds a prefix to the Emby/Jellyfin url, such as http://[host]:[port]/[urlBase]/mediabrowser",
-            "type": "string"
+            "type": "any"
           },
           "useSsl": {
             "description": "Connect to Emby/Jellyfin over HTTPS instead of HTTP",
@@ -3606,21 +3776,29 @@
             "type": "secret"
           },
           "priority": {
-            "enum": [
-              1,
-              2,
-              3,
-              4,
-              5
+            "selectOptions": [
+              {
+                "name": "Min",
+                "value": 1
+              },
+              {
+                "name": "Low",
+                "value": 2
+              },
+              {
+                "name": "Default",
+                "value": 3
+              },
+              {
+                "name": "High",
+                "value": 4
+              },
+              {
+                "name": "Max",
+                "value": 5
+              }
             ],
-            "enumNames": [
-              "Min",
-              "Low",
-              "Default",
-              "High",
-              "Max"
-            ],
-            "type": "integer"
+            "type": "any"
           },
           "serverUrl": {
             "description": "Leave blank to use public server (https://ntfy.sh)",
@@ -3652,18 +3830,18 @@
             "type": "secret"
           },
           "host": {
-            "type": "string"
+            "type": "any"
           },
           "mapFrom": {
             "description": "Lidarr path, used to modify series paths when Plex sees library path location differently from Lidarr (Requires 'Update Library')",
-            "type": "string"
+            "type": "any"
           },
           "mapTo": {
             "description": "Plex path, used to modify series paths when Plex sees library path location differently from Lidarr (Requires 'Update Library')",
-            "type": "string"
+            "type": "any"
           },
           "port": {
-            "type": "integer"
+            "type": "any"
           },
           "signIn": {
             "type": "string"
@@ -3673,7 +3851,7 @@
           },
           "urlBase": {
             "description": "Adds a prefix to the Plex url, such as http://[host]:[port]/[urlBase]/plex",
-            "type": "string"
+            "type": "any"
           },
           "useSsl": {
             "description": "Connect to Plex over HTTPS instead of HTTP",
@@ -3686,21 +3864,29 @@
             "type": "secret"
           },
           "priority": {
-            "enum": [
-              -2,
-              -1,
-              0,
-              1,
-              2
+            "selectOptions": [
+              {
+                "name": "VeryLow",
+                "value": -2
+              },
+              {
+                "name": "Low",
+                "value": -1
+              },
+              {
+                "name": "Normal",
+                "value": 0
+              },
+              {
+                "name": "High",
+                "value": 1
+              },
+              {
+                "name": "Emergency",
+                "value": 2
+              }
             ],
-            "enumNames": [
-              "VeryLow",
-              "Low",
-              "Normal",
-              "High",
-              "Emergency"
-            ],
-            "type": "integer"
+            "type": "any"
           }
         },
         "PushBullet": {
@@ -3717,14 +3903,11 @@
           },
           "deviceIds": {
             "description": "List of device IDs (leave blank to send to all devices)",
-            "items": {
-              "type": "any"
-            },
-            "type": "array"
+            "type": "any"
           },
           "senderId": {
             "description": "The device ID to send notifications from, use device_iden in the device's URL on pushbullet.com (leave blank to send from yourself)",
-            "type": "string"
+            "type": "any"
           }
         },
         "Pushcut": {
@@ -3734,7 +3917,7 @@
           },
           "notificationName": {
             "description": "Notification name from Notifications tab of the Pushcut app.",
-            "type": "string"
+            "type": "any"
           },
           "timeSensitive": {
             "description": "Check to mark the notification as \"Time-Sensitive\"",
@@ -3755,33 +3938,41 @@
           },
           "expire": {
             "description": "Maximum time to retry Emergency alerts, maximum 86400 seconds",
-            "type": "integer"
+            "type": "any"
           },
           "priority": {
-            "enum": [
-              -2,
-              -1,
-              0,
-              1,
-              2
+            "selectOptions": [
+              {
+                "name": "Silent",
+                "value": -2
+              },
+              {
+                "name": "Quiet",
+                "value": -1
+              },
+              {
+                "name": "Normal",
+                "value": 0
+              },
+              {
+                "name": "High",
+                "value": 1
+              },
+              {
+                "name": "Emergency",
+                "value": 2
+              }
             ],
-            "enumNames": [
-              "Silent",
-              "Quiet",
-              "Normal",
-              "High",
-              "Emergency"
-            ],
-            "type": "integer"
+            "type": "any"
           },
           "retry": {
             "description": "Interval to retry Emergency alerts, minimum 30 seconds",
-            "type": "integer"
+            "type": "any"
           },
           "sound": {
             "description": "Notification sound, leave blank to use the default",
             "helpLink": "https://pushover.net/api#sounds",
-            "type": "string"
+            "type": "any"
           },
           "userKey": {
             "helpLink": "https://pushover.net/",
@@ -3792,10 +3983,10 @@
           "apiKey": {
             "description": "The API Key generated by SendGrid",
             "helpLink": "https://sendgrid.com/docs/ui/account-and-settings/api-keys/#creating-an-api-key",
-            "type": "string"
+            "type": "any"
           },
           "from": {
-            "type": "string"
+            "type": "any"
           },
           "recipients": {
             "items": {
@@ -3815,15 +4006,15 @@
           },
           "host": {
             "description": "localhost",
-            "type": "string"
+            "type": "any"
           },
           "port": {
             "description": "8080",
-            "type": "integer"
+            "type": "any"
           },
           "receiverId": {
             "description": "GroupID / PhoneNumber of the receiver",
-            "type": "string"
+            "type": "any"
           },
           "senderNumber": {
             "description": "Phone number of the sender register in signal-api",
@@ -3838,7 +4029,7 @@
           "event": {
             "description": "Customize the behavior of push notifications",
             "helpLink": "https://simplepush.io/features",
-            "type": "string"
+            "type": "any"
           },
           "key": {
             "helpLink": "https://simplepush.io/features",
@@ -3848,12 +4039,12 @@
         "Slack": {
           "channel": {
             "description": "Overrides the default channel for the incoming webhook (#other-channel)",
-            "type": "string"
+            "type": "any"
           },
           "icon": {
             "description": "Change the icon that is used for messages from this integration (Emoji or URL)",
             "helpLink": "http://www.emoji-cheat-sheet.com/",
-            "type": "string"
+            "type": "any"
           },
           "username": {
             "description": "Choose the username that this integration will post as",
@@ -3867,7 +4058,7 @@
         },
         "Subsonic": {
           "host": {
-            "type": "string"
+            "type": "any"
           },
           "notify": {
             "type": "boolean"
@@ -3876,7 +4067,7 @@
             "type": "secret"
           },
           "port": {
-            "type": "integer"
+            "type": "any"
           },
           "updateLibrary": {
             "description": "Update Library on Download & Rename?",
@@ -3884,14 +4075,14 @@
           },
           "urlBase": {
             "description": "Adds a prefix to the Subsonic url, e.g. http://[host]:[port]/[urlBase]/rest",
-            "type": "string"
+            "type": "any"
           },
           "useSsl": {
             "description": "Connect to Subsonic over HTTPS instead of HTTP",
             "type": "boolean"
           },
           "username": {
-            "type": "string"
+            "type": "any"
           }
         },
         "SynologyIndexer": {
@@ -3908,7 +4099,7 @@
           "chatId": {
             "description": "You must start a conversation with the bot or add it to your group to receive messages",
             "helpLink": "http://stackoverflow.com/a/37396871/882971",
-            "type": "string"
+            "type": "any"
           },
           "includeAppNameInTitle": {
             "description": "Optionally prefix message title with Lidarr to differentiate notifications from different applications",
@@ -3921,7 +4112,7 @@
           "topicId": {
             "description": "Specify a Topic ID to send notifications to that topic. Leave blank to use the general topic (Supergroups only)",
             "helpLink": "https://stackoverflow.com/a/75178418",
-            "type": "string"
+            "type": "any"
           }
         },
         "Twitter": {
@@ -3950,7 +4141,7 @@
           },
           "mention": {
             "description": "Mention this user in sent tweets",
-            "type": "string"
+            "type": "any"
           }
         },
         "Webhook": {
@@ -3962,15 +4153,17 @@
           },
           "method": {
             "description": "Which HTTP method to use submit to the Webservice",
-            "enum": [
-              1,
-              2
+            "selectOptions": [
+              {
+                "name": "POST",
+                "value": 1
+              },
+              {
+                "name": "PUT",
+                "value": 2
+              }
             ],
-            "enumNames": [
-              "POST",
-              "PUT"
-            ],
-            "type": "integer"
+            "type": "any"
           },
           "password": {
             "type": "secret"
@@ -3993,10 +4186,10 @@
           },
           "displayTime": {
             "description": "How long the notification will be displayed for (In seconds)",
-            "type": "integer"
+            "type": "any"
           },
           "host": {
-            "type": "string"
+            "type": "any"
           },
           "notify": {
             "type": "boolean"
@@ -4005,7 +4198,7 @@
             "type": "secret"
           },
           "port": {
-            "type": "integer"
+            "type": "any"
           },
           "updateLibrary": {
             "description": "Update library on Import & Rename?",
@@ -4013,7 +4206,7 @@
           },
           "urlBase": {
             "description": "Adds a prefix to the Kodi url, such as http://[host]:[port]/[urlBase]/kodi",
-            "type": "string"
+            "type": "any"
           },
           "useSsl": {
             "description": "Connect to Kodi over HTTPS instead of HTTP",

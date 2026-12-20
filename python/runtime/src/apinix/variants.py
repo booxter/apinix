@@ -20,7 +20,7 @@ def select_template(
         for item in rows(templates, "templates")
         if choice is not None and item.get(selector) == choice
     ]
-    if len(candidates) > 1 and narrow:
+    if narrow:
         candidates = narrow(candidates, desired)
     if len(candidates) != 1:
         raise ValueError(f"Missing or ambiguous template for {choice}")
@@ -42,6 +42,8 @@ def merge_fields(
     masked: MaskedFields | None = None,
 ) -> Settings:
     result = desired.copy()
+    if "templateSelector" in variant:
+        result.pop(variant["templateSelector"], None)
     selector = variant["discriminator"]
     if selector in desired and desired[selector] != current.get(selector):
         raise ValueError(f"{selector} differs")

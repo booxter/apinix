@@ -25,17 +25,14 @@ let
       (lib.escapeXML value);
 
   choices =
-    item:
-    lib.concatStringsSep ", " (
-      lib.zipListsWith (value: label: "`${toString value}` ${text label}") item.enum item.enumNames
-    );
+    options: lib.concatMapStringsSep ", " (item: "`${toString item.value}` ${text item.name}") options;
 
   label =
     field:
     if field ? reference then
       "[`${field.reference}`](#resources-${field.reference}) name or ID"
-    else if field ? enum then
-      choices field
+    else if field ? selectOptions then
+      choices field.selectOptions
     else if field.type == "array" then
       if field.items.type == "any" then "list" else "list of ${label field.items}"
     else if field.type == "secret" then

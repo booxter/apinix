@@ -26,6 +26,7 @@ class Variant(TypedDict):
     omit: NotRequired[list[str]]
     secrets: NotRequired[FieldName]
     group: NotRequired[FieldName]
+    templateSelector: NotRequired[FieldName]
 
 
 class Pagination(TypedDict):
