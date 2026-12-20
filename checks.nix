@@ -15,6 +15,7 @@ in
   inherit lint;
   runtime = packages.apinix;
   options = pkgs.callPackage ./lib/test-options.nix { };
+  versions = pkgs.callPackage ./lib/test-versions.nix { };
 
   actions = pkgs.runCommand "check-actions-lock" { nativeBuildInputs = [ pkgs.gh-actions-lock ]; } ''
     cp -R ${./.github} .github

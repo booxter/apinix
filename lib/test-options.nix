@@ -4,9 +4,11 @@
   radarr,
 }:
 let
-  schema = builtins.fromJSON (
-    builtins.readFile (../services/servarr/schemas/radarr + "/${radarr.version}/v3.json")
-  );
+  versions = import ./versions.nix { inherit lib; } {
+    directory = ../services/servarr/schemas/radarr;
+    packageVersion = radarr.version;
+  };
+  schema = builtins.fromJSON (builtins.readFile (versions.schemaFile versions.default));
   evaluate =
     settings:
     (lib.evalModules {
