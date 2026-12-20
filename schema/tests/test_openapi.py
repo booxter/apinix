@@ -5,7 +5,7 @@ import pytest
 from openapi_pydantic.v3.v3_0 import OpenAPI
 
 from apinix_schema.cli import main
-from apinix_schema.servarr import discover, specifications
+from apinix_schema.servarr import collections, discover, specifications
 
 
 def routes(path: str, model: str = "Settings") -> dict[str, object]:
@@ -57,6 +57,34 @@ def test_discover_writable_sections() -> None:
     paths["/api/v1/config/readonly"] = {"get": {"responses": {}}}
     api = OpenAPI.model_validate(document(paths))
     assert set(discover(api, 1)) == {"ui", "new", "metadata"}
+
+
+def test_discover_identity_only_collections() -> None:
+    tag = {
+        "type": "object",
+        "properties": {"id": {"type": "integer"}, "label": {"type": "string"}},
+    }
+    response = {"schema": {"type": "array", "items": tag}}
+    route = {
+        "get": {
+            "responses": {
+                "200": {"description": "OK", "content": {"application/json": response}}
+            }
+        },
+        "post": {
+            "requestBody": {"content": {"application/json": {"schema": tag}}},
+            "responses": {},
+        },
+    }
+    paths: dict[str, object] = {"/api/v1/tag": route, "/api/v1/command": route}
+    resources = collections(OpenAPI.model_validate(document(paths)), 1)
+    assert set(resources) == {"tag"}
+    assert resources["tag"]["identity"] == "label"
+    assert resources["tag"]["settings"]["properties"] == {}
+
+    response["schema"] = tag
+    with pytest.raises(ValueError, match="array"):
+        collections(OpenAPI.model_validate(document(paths)), 1)
 
 
 def test_conflicting_routes() -> None:

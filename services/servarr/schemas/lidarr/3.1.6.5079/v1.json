@@ -1,4 +1,16 @@
 {
+  "resources": {
+    "tag": {
+      "identity": "label",
+      "path": "/api/v1/tag",
+      "pattern": "[a-z0-9-]+",
+      "settings": {
+        "additionalProperties": false,
+        "properties": {},
+        "type": "object"
+      }
+    }
+  },
   "sections": {
     "downloadclient": {
       "path": "/api/v1/config/downloadclient",

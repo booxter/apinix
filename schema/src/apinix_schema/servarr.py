@@ -3,12 +3,58 @@ from typing import TypedDict
 
 from openapi_pydantic.v3.v3_0 import OpenAPI
 
-from .openapi import writable_fields
+from .openapi import collection_model, writable_fields
 
 
 class Section(TypedDict):
     path: str
     settings: dict[str, object]
+
+
+class Collection(Section):
+    identity: str
+    pattern: str
+
+
+# Servarr stores labels in lowercase. Use the common portable alphabet.
+COLLECTIONS = {"tag": ("label", "[a-z0-9-]+")}
+
+
+def collections(api: OpenAPI, version: int) -> dict[str, Collection]:
+    resources = {}
+    for name, (identity, pattern) in COLLECTIONS.items():
+        path = f"/api/v{version}/{name}"
+        route = api.paths.get(path)
+        if not route:
+            continue
+        if not route.get or not route.post:
+            raise ValueError(f"{path}: expected GET and POST")
+
+        model = collection_model(api, route.get)
+        fields = writable_fields(api, route.post)
+        fields.pop("id", None)
+        if (
+            identity not in (model.properties or {})
+            or fields.get(identity, {}).get("type") != "string"
+        ):
+            raise ValueError(f"{path}: missing string identity {identity}")
+        del fields[identity]
+        if fields:
+            raise ValueError(
+                f"{path}: unexpected mutable fields in identity-only resource"
+            )
+
+        resources[name] = Collection(
+            path=path,
+            identity=identity,
+            pattern=pattern,
+            settings={
+                "type": "object",
+                "properties": fields,
+                "additionalProperties": False,
+            },
+        )
+    return resources
 
 
 def specifications(source: Path, application: str) -> dict[int, Path]:

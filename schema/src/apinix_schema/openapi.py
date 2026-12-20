@@ -4,6 +4,7 @@ from openapi_pydantic.v3.v3_0 import (
     Operation,
     Reference,
     RequestBody,
+    Response,
     Schema,
 )
 
@@ -22,6 +23,21 @@ def resolve(api: OpenAPI, model: Schema | Reference) -> Schema:
     if not isinstance(target, Schema):
         raise TypeError(f"Cannot resolve schema {model.ref}")
     return target
+
+
+def collection_model(api: OpenAPI, operation: Operation) -> Schema:
+    response = operation.responses.get("200")
+    if not isinstance(response, Response):
+        raise TypeError("Expected an inline collection response")
+
+    media = (response.content or {}).get("application/json")
+    if not media or not media.media_type_schema:
+        raise ValueError("Missing JSON collection schema")
+
+    model = resolve(api, media.media_type_schema)
+    if model.type != DataType.ARRAY or not isinstance(model.items, (Schema, Reference)):
+        raise ValueError("Expected an array of resources")
+    return resolve(api, model.items)
 
 
 def request_model(api: OpenAPI, operation: Operation) -> Schema:
