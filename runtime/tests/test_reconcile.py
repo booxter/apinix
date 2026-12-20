@@ -41,3 +41,12 @@ def test_ignored_update() -> None:
     server = Server({}, ignore_changes=True)
     with pytest.raises(ValueError, match="enabled"):
         reconcile(server, {"enabled": True}, preview=False)
+
+
+def test_nested_settings_preserve_siblings_and_replace_lists() -> None:
+    server = Server({"video": {"threads": 2, "codecs": ["a", "b"]}})
+    desired: Settings = {"video": {"codecs": ["a"]}}
+    assert reconcile(server, desired, preview=False) == ["video"]
+    assert server.state == {"video": {"threads": 2, "codecs": ["a"]}}
+    assert reconcile(server, desired, preview=False) == []
+    assert server.writes == 1

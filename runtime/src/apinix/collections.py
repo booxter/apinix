@@ -6,7 +6,7 @@ from typing import Protocol
 
 from .client import MissingResource, retry_read
 from .manifest import Collection
-from .reconcile import Settings, differences
+from .reconcile import Settings, differences, overlay
 from .records import indexed, mapping, rows
 
 type Identifier = int | str
@@ -163,7 +163,7 @@ class Plan:
         for change in self.changes:
             row = self.current.get(change.key)
             fields = self.prepare(change.key, row, self.catalog.lookup)
-            self.resource.write(change.identifier, (row or {}) | fields)
+            self.resource.write(change.identifier, overlay(row or {}, fields))
 
         actual = retry_read(lambda: snapshot(self.resource, self.catalog.lookup))
         self.catalog.rows[model.name] = actual
