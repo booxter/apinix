@@ -30,6 +30,10 @@ def test_invalid_operations() -> None:
         write["query"] = {"typo": "name"}
         validate(api, {}, {"rows": rows})
     del write["query"]
+    write["project"] = {"name": "typo"}
+    with pytest.raises(ValueError, match="unknown source fields"):
+        validate(api, {}, {"rows": rows})
+    del write["project"]
     rows["keyQuery"] = "unbound"
     with pytest.raises(ValueError, match="unknown parameters"):
         validate(api, {}, {"rows": rows})

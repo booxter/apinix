@@ -3,7 +3,8 @@ import re
 from openapi_pydantic.v3.v3_0 import OpenAPI, Operation, Parameter, PathItem
 
 from .contract import Write
-from .model import Collection, Section
+from .model import Collection, FieldSchema, Section
+from .openapi import request_schema, resolve
 
 
 def route_for(api: OpenAPI, path: str) -> PathItem:
@@ -43,17 +44,53 @@ def check_parameters(
         raise ValueError(f"{path}: missing parameters {sorted(missing)}")
 
 
-def check_write(api: OpenAPI, write: Write, *, identifier: bool = True) -> None:
+def properties(model: object) -> dict[str, FieldSchema]:
+    if not isinstance(model, dict):
+        raise TypeError("Expected an object schema")
+    fields = model.get("properties", {})
+    if not isinstance(fields, dict):
+        raise TypeError("Expected object properties")
+    return fields
+
+
+def wire_fields(section: Section) -> set[str]:
+    return {
+        str(field.get("secretFor", field.get("wire", name)))
+        for name, field in properties(section["settings"]).items()
+    }
+
+
+def check_write(
+    api: OpenAPI, write: Write, fields: set[str], *, identifier: bool = True
+) -> None:
     path = write["path"]
     route = route_for(api, path)
     operation = route.put if write["method"] == "PUT" else route.post
     if not operation:
         raise ValueError(f"Missing {write['method']} {path}")
     bound = set(write.get("query", {})) | set(write.get("constants", {}))
+    if set(write.get("query", {})) & set(write.get("constants", {})):
+        raise ValueError(f"{path}: duplicate query binding")
     if path in api.paths:
         check_parameters(path, route, operation, bound, identifier=identifier)
     if "body" in write and "project" in write:
         raise ValueError(f"{path}: ambiguous request body")
+
+    project = write.get("project", {})
+    sources = set(project.values()) | set(write.get("query", {}).values())
+    if "body" in write:
+        sources.add(write["body"])
+    if missing := sources - fields:
+        raise ValueError(f"{path}: unknown source fields {sorted(missing)}")
+    if project:
+        body = request_schema(api, operation)
+        if body.allOf:
+            (wrapped,) = body.allOf
+            body = resolve(api, wrapped)
+        if unknown := project.keys() - (body.properties or {}).keys():
+            raise ValueError(f"{path}: unknown request fields {sorted(unknown)}")
+        if absent := set(body.required or []) - project.keys():
+            raise ValueError(f"{path}: missing request fields {sorted(absent)}")
 
 
 def validate(
@@ -64,7 +101,7 @@ def validate(
             raise ValueError(f"{name}: missing settings update")
         if not route_for(api, section["path"]).get:
             raise ValueError(f"{name}: missing settings read")
-        check_write(api, section["write"])
+        check_write(api, section["write"], wire_fields(section))
 
     for name, resource in resources.items():
         route = api.paths.get(resource["path"])
@@ -72,12 +109,17 @@ def validate(
             raise ValueError(f"{name}: missing collection read")
         query = {resource["keyQuery"]} if "keyQuery" in resource else set()
         check_parameters(resource["path"], route, route.get, query)
+        fields = wire_fields(resource)
+        if isinstance(resource["identity"], str):
+            fields.add(resource["identity"])
         if "insert" in resource:
-            check_write(api, resource["insert"], identifier=False)
+            check_write(api, resource["insert"], fields, identifier=False)
+        if "identifier" in resource:
+            fields.add(resource["identifier"])
         if "write" in resource:
-            check_write(api, resource["write"])
+            check_write(api, resource["write"], fields)
         for operation in resource.get("parts", {}).values():
-            check_write(api, operation)
+            check_write(api, operation, fields)
         targets = {ref["resource"] for ref in resource.get("references", {}).values()}
         targets.update(resource.get("requires", {}).values())
         if missing := targets - resources.keys():
