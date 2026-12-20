@@ -23,9 +23,10 @@ matches `REMASTERED`. Other scores stay as they are.
 --8<-- "examples/servarr/format.nix"
 ```
 
-A specification is one condition. Use `customformat/schema` for custom
-formats and `autotagging/schema` for automatic tags. Give each condition
-a unique name, such as `Title` above.
+Each specification is one condition. Expand a condition under
+`customformat` or `autotagging` in the options. Give it a unique name,
+such as `Title` above. For a list of choices, use the numbers shown beside
+the labels.
 
 ## Adjust a quality profile
 

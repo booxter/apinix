@@ -69,33 +69,7 @@ let
       ++ lib.mapAttrsToList dependency (resource.requires or { })
     );
 
-  implementation =
-    implementationName: fields:
-    let
-      row =
-        key: schema:
-        let
-          inherit (schema) type;
-          field = lib.strings.escapeNixIdentifier key;
-          option = if type == "secret" then "secretFiles.${field}" else "fields.${field}";
-          label =
-            {
-              secret = "absolute file path";
-              any = "checked by the service";
-              array = "list";
-            }
-            .${type} or type;
-        in
-        "    | `${option}` | ${label} |";
-    in
-    ''
-      ??? example "${implementationName}"
-          `implementation = ${lib.strings.escapeNixString implementationName};`
-
-          | Option | Type |
-          | --- | --- |
-      ${lib.concatStringsSep "\n" (lib.mapAttrsToList row fields)}
-    '';
+  implementation = import ./implementation-doc.nix lib;
 
   # Fail the build if NixOS drops a section or one of its schema fields.
   expected =
@@ -138,7 +112,16 @@ let
         ) fields
       )}
       ${lib.optionalString (kind == "resources" && api.schema.resources.${key} ? implementations) ''
-        **Implementation fields**
+        **${
+          if api.schema.resources.${key}.kind == "specifications" then
+            "Conditions"
+          else
+            "Implementation fields"
+        }**
+
+        ${lib.optionalString (
+          api.schema.resources.${key}.kind == "specifications"
+        ) "Set these options under `specifications.<name>`."}
 
         ${lib.concatStringsSep "\n" (
           lib.mapAttrsToList implementation api.schema.resources.${key}.implementations
