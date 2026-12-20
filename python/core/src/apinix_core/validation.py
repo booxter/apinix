@@ -56,6 +56,9 @@ def check_identity(name: str, result: Collection) -> None:
     identity = result["identity"]
     if not identity:
         raise ValueError(f"{name}: empty identity")
+    optional = result.get("optionalIdentity", [])
+    if optional and (isinstance(identity, str) or set(optional) - set(identity)):
+        raise ValueError(f"{name}: invalid optional identity fields")
     unordered = result.get("unorderedIdentity", [])
     if unordered and (isinstance(identity, str) or set(unordered) - set(identity)):
         raise ValueError(f"{name}: invalid unordered identity fields")

@@ -94,7 +94,9 @@ def identifier_type(
     if target == DataType.INTEGER and field.type == DataType.STRING:
         raise ValueError(f"String identifier {key} cannot bind an integer parameter")
     if field.type == DataType.INTEGER or (
-        field.type == DataType.NUMBER and target == DataType.INTEGER
+        # Numeric routes can bind the runtime's checked integer IDs. A
+        # fractional value still fails checked_identifier before a write.
+        field.type == DataType.NUMBER and target in (DataType.INTEGER, DataType.NUMBER)
     ):
         return "integer"
     if field.type == DataType.STRING:
@@ -127,6 +129,13 @@ def identify(
             model = resolve(api, (model.properties or {})[resource["envelope"]])
         if "keyQuery" not in resource:
             model = array_item(api, model)
+        if (
+            not resource["update"]
+            and isinstance(resource["identity"], list)
+            and "identifier" not in resource
+        ):
+            # Presence-only resources are matched by value and never bind an ID.
+            continue
         key = resource.get("identifier", resource["identity"])
         if not isinstance(key, str):
             raise TypeError(f"{resource['path']}: missing identifier")

@@ -54,6 +54,7 @@ def directory(
     *,
     identity: str | list[str] = "slug",
     unordered: tuple[str, ...] = (),
+    optional: tuple[str, ...] = (),
     **references: Settings,
 ) -> Directory:
     model = load_collection(
@@ -61,6 +62,7 @@ def directory(
         {
             "identity": identity,
             "unorderedIdentity": list(unordered),
+            "optionalIdentity": list(optional),
             "pattern": ".+",
             "path": f"/{name}",
             "create": True,
@@ -131,6 +133,21 @@ def test_match_multiple_fields_without_sending_the_local_key() -> None:
     link.records["duplicate"] = link.records["uid-1"] | {"uid": "duplicate"}
     with pytest.raises(ValueError, match="ambiguous"):
         plan_collections([link])
+
+
+def test_absent_condition_is_not_a_wildcard() -> None:
+    rules = directory(
+        "rules",
+        {"all": {"site": "a", "active": True}},
+        identity=["site", "port"],
+        optional=("port",),
+    )
+    rules.records["one"] = {"site": "a", "port": 80, "uid": "one"}
+    rules.records["all"] = {"site": "a", "port": None, "uid": "all"}
+    plan_collections([rules])[0].apply()
+    assert rules.records["all"]["active"] is True
+    assert "active" not in rules.records["one"]
+    assert not plan_collections([rules])[0].changes
 
 
 def test_identity_preserves_order_unless_declared_unordered() -> None:

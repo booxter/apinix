@@ -68,6 +68,7 @@ class Collection:
     envelope: str | None
     key_query: str | None
     unordered_identity: frozenset[str]
+    optional_identity: frozenset[str]
     identity_only: bool
     pagination: Pagination | None
     identifier_type: IdentifierType | None = None
@@ -180,6 +181,7 @@ def load_collection(name: str, raw: object, value: object) -> Collection:
         envelope=definition.get("envelope"),
         key_query=definition.get("keyQuery"),
         unordered_identity=frozenset(definition.get("unorderedIdentity", [])),
+        optional_identity=frozenset(definition.get("optionalIdentity", [])),
         identity_only=definition.get("identityOnly", False),
         pagination=definition.get("pagination"),
         identifier_type=definition.get("identifierType"),

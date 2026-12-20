@@ -38,6 +38,7 @@ class CollectionOptions(TypedDict, total=False):
     keyQuery: str
     envelope: str
     unorderedIdentity: list[str]
+    optionalIdentity: list[str]
     identityOnly: bool
     pagination: Pagination
     template: ApiPath

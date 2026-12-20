@@ -115,7 +115,8 @@ def snapshot(resource: CollectionResource, lookup: Lookup) -> dict[str, Settings
     seen: list[Settings] = []
     for key, entry in model.entries.items():
         desired = resolve_references(model, entry, lookup)
-        if not all(field in desired for field in fields):
+        # An omitted optional condition matches absence, never a wildcard.
+        if set(fields) - model.optional_identity - desired.keys():
             raise ValueError(
                 f"{model.name}.{key}: required identity fields: {', '.join(fields)}"
             )
@@ -159,7 +160,7 @@ class Plan:
             fields[ref.field] = lookup(ref.resource, ref.name)
         if row is not None and isinstance(model.identity, list):
             for field in model.identity:
-                desired.pop(field)
+                desired.pop(field, None)
         return self.resource.prepare(key, row, desired, lookup, verify=verify)
 
     def apply(self) -> None:
