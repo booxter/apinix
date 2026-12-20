@@ -88,9 +88,9 @@ let
   implementation = import ./implementation-doc.nix lib;
 
   # Fail the build if NixOS drops a section or one of its schema fields.
-  itemPath = "kind:definition:lib.optionalString" (kind == "resources") (
-    if definition.ordered or false then ".*" else ".<name>"
-  );
+  itemPath =
+    kind: definition:
+    lib.optionalString (kind == "resources") (if definition.ordered or false then ".*" else ".<name>");
   expected =
     kind: definitions:
     lib.concatLists (
