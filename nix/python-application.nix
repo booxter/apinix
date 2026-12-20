@@ -47,6 +47,7 @@ python3.pkgs.buildPythonApplication {
   };
   postUnpack = ''
     cp ${../shared/contract.py} "$sourceRoot/src/${package}/contract.py"
+    cp ${../ruff.toml} "$sourceRoot/ruff.toml"
     cp ${metadata} "$sourceRoot/pyproject.toml"
   ''
   + lib.concatMapStrings (

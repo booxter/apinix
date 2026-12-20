@@ -11,10 +11,6 @@ dependencies = ["httpx", "jsonschema"]
 [project.scripts]
 apinix = "apinix.cli:main"
 
-[tool.ruff]
-src = ["src"]
-lint.isort.known-first-party = ["apinix"]
-
 [tool.mypy]
 strict = true
 

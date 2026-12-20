@@ -1,0 +1,28 @@
+target-version = "py313"
+
+[lint]
+select = ["ALL"]
+ignore = [
+  # Ruff's formatter owns commas, quoting and line wrapping.
+  "COM812", "COM819", "ISC001", "Q000", "Q001", "Q002", "Q003",
+  # Document non-obvious behavior without requiring boilerplate in every module.
+  "D1", "CPY001",
+  # Use the formatter’s quoting and indentation and one docstring convention.
+  "D203", "D206", "D213", "D300",
+  # Simple exception messages belong at the raise site.
+  "EM101", "EM102", "TRY003",
+  # Nix assembles service modules under the two packages.
+  "TID252",
+]
+
+[lint.isort]
+known-first-party = ["apinix", "apinix_schema"]
+
+[lint.per-file-ignores]
+"shared/contract.py" = ["INP001"]  # Copied into both packages at build time.
+# Pytest and NixOS scripts use assertions and literal fixture values.
+"**/tests/**" = ["S101", "PLR2004", "INP001"]
+# These commands report status directly to stdout and stderr.
+"**/cli.py" = ["T201"]
+"**/jellyfin/provision.py" = ["T201"]
+"services/jellyfin/runtime/provision.py" = ["T201"]
