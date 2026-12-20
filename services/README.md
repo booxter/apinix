@@ -3,8 +3,10 @@
 Register the family in [default.nix](default.nix). Use
 [lib/releases.nix](../lib/releases.nix) for package versions and schema builds.
 Families in `configured` supply a NixOS module, checks, guide and examples.
-To publish an API before adding a module, register the family in `all` only.
-See [Seerr](seerr/default.nix) for an example.
+The registry includes a family in `configured` when it defines `module`.
+For API publication alone, supply just `schemas`. Register only the Python
+entry points the family uses. [Seerr](seerr/default.nix) captures its inputs
+in Nix and uses Python for translation and reconciliation.
 
 ## Python package
 

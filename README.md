@@ -27,7 +27,7 @@ After rebuilding, run `sudo apinix-radarr-preview` to see what would change.
 
 You can also use the OpenAPI files without enabling a NixOS module.
 For example, `nix build .#seerr-openapi` writes Seerr's discovered API to
-`result/v1/openapi.json`. Seerr support currently covers API discovery only.
+`result/v1/openapi.json`.
 
 To read the documentation locally, run `nix run .#docs-serve` from this
 checkout and open [the local site](http://127.0.0.1:8000/).
