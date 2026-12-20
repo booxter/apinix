@@ -57,6 +57,26 @@ class HttpCollection:
     narrow: Narrow | None = None
     check_field: CheckField | None = None
 
+    def validate(self) -> None:
+        model = self.model
+        if model.create != (model.insert is not None) or model.update != bool(
+            model.write or model.parts or model.children
+        ):
+            raise ValueError(f"{model.name}: incompatible write capabilities")
+        if model.variant:
+            if not model.template:
+                raise ValueError(f"{model.name}: missing template route")
+            if "secrets" in model.variant and (
+                "group" in model.variant or not self.credentials
+            ):
+                raise ValueError(f"{model.name}: unsupported variant credentials")
+        if model.children and (
+            not isinstance(model.identity, str)
+            or model.key_query
+            or model.identity_only
+        ):
+            raise ValueError(f"{model.name}: incompatible child read mode")
+
     @cached_property
     def template(self) -> object:
         if not self.model.template:
@@ -77,11 +97,9 @@ class HttpCollection:
             self.client, model.path, model.envelope, model.pagination
         )
         if model.children:
+            assert isinstance(model.identity, str)
             for row in entries:
-                declared = model.entries.get(
-                    str(row[model.identity]) if isinstance(model.identity, str) else "",
-                    {},
-                )
+                declared = model.entries.get(str(row[model.identity]), {})
                 for field, child in model.children.items():
                     if field in declared:
                         row[field] = read_children(

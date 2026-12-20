@@ -13,6 +13,10 @@ from .providers import check_field, tracker_templates
 
 class Servarr(Service):
     def collection(self, client: httpx.Client, model: Collection) -> ServarrCollection:
+        if model.kind not in (None, "profile", "provider", "specifications"):
+            raise ValueError(f"{model.name}: unsupported adapter {model.kind}")
+        if model.kind in ("provider", "specifications") and not model.variant:
+            raise ValueError(f"{model.name}: missing variant definition")
         if model.kind == "profile":
             return Profiles(client, model)
         if model.name == "delayprofile":

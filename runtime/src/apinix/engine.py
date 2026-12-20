@@ -71,17 +71,20 @@ class Service:
     credentials: Credentials | None = None
 
     def collection(self, client: httpx.Client, model: Collection) -> HttpCollection:
+        if model.kind:
+            raise ValueError(f"{model.name}: unsupported adapter {model.kind}")
         return HttpCollection(client, model, credentials=self.credentials)
 
     def finalizers(self, plans: list[Plan]) -> Finalizers:
         return {}
 
     def plan(self, client: httpx.Client, declaration: Manifest) -> Reconciliation:
-        collections = retry_read(
-            lambda: plan_collections(
-                self.collection(client, model) for model in declaration.collections
-            )
-        )
+        resources = [
+            self.collection(client, model) for model in declaration.collections
+        ]
+        for resource in resources:
+            resource.validate()
+        collections = retry_read(lambda: plan_collections(resources))
         settings = {}
         for section in declaration.sections:
             try:

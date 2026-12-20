@@ -7,6 +7,18 @@ from ..resources import HttpCollection
 
 
 class Plugins(HttpCollection):
+    def validate(self) -> None:
+        # Installation and activation are commands, with no ordinary row write.
+        if (
+            self.model.insert
+            or self.model.write
+            or self.model.parts
+            or self.model.children
+            or self.model.variant
+            or self.model.identity != "Id"
+        ):
+            raise ValueError("Incompatible plugin lifecycle")
+
     def read(self) -> list[Settings]:
         result = []
         for plugin in super().read():
