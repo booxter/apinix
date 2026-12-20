@@ -2,31 +2,38 @@
 name:
 { apiVersion }:
 let
-  section = if name == "prowlarr" then "ui" else "mediamanagement";
   key = "apinix-${name}-test-key";
   port = 8787;
-  cases = {
-    mediamanagement = {
-      managed = {
-        copyUsingHardlinks = false;
-        recycleBinCleanupDays = 17;
-      }
-      // pkgs.lib.optionalAttrs (name == "sonarr") {
-        seasonPackUpgradeThreshold = 87.5;
-      };
-      drift.copyUsingHardlinks = true;
-      unmanaged.minimumFreeSpaceWhenImporting = 321;
+
+  ui = {
+    managed = {
+      showRelativeDates = false;
+      firstDayOfWeek = 1;
     };
-    ui = {
-      managed = {
-        showRelativeDates = false;
-        firstDayOfWeek = 1;
-      };
-      drift.showRelativeDates = true;
-      unmanaged.enableColorImpairedMode = true;
-    };
+    drift.showRelativeDates = true;
+    unmanaged.enableColorImpairedMode = true;
   };
-  test = cases.${section};
+
+  mediamanagement = {
+    managed = {
+      copyUsingHardlinks = false;
+      recycleBinCleanupDays = 17;
+    }
+    // pkgs.lib.optionalAttrs (name == "sonarr") {
+      seasonPackUpgradeThreshold = 87.5;
+    };
+    drift.copyUsingHardlinks = true;
+    unmanaged.minimumFreeSpaceWhenImporting = 321;
+  };
+
+  development = {
+    managed.logRotate = 12;
+    drift.logRotate = 24;
+    unmanaged.logSql = true;
+  };
+
+  sections =
+    if name == "prowlarr" then { inherit ui development; } else { inherit ui mediamanagement; };
 in
 pkgs.testers.runNixOSTest {
   name = "apinix-${name}";
@@ -40,11 +47,11 @@ pkgs.testers.runNixOSTest {
     apinix.${name} = {
       enable = true;
       apiKeyFile = toString (pkgs.writeText "test-api-key" key);
-      settings.${section} = test.managed;
+      settings = builtins.mapAttrs (_: test: test.managed) sections;
     };
     environment.etc."test.json".text = builtins.toJSON {
-      inherit name key test;
-      url = "http://127.0.0.1:${toString port}/api/v${toString apiVersion}/config/${section}";
+      inherit name key sections;
+      url = "http://127.0.0.1:${toString port}/api/v${toString apiVersion}/config";
     };
   };
   testScript = builtins.readFile ./test.py;
