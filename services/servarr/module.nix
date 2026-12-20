@@ -23,7 +23,7 @@ let
   sectionOption = import ../../lib/options.nix { inherit lib; };
   runtime = pkgs.callPackage ../../runtime { };
   declared = lib.filterAttrs (_: values: values != { }) cfg.settings;
-  manifest = (pkgs.formats.json { }).generate "${name}-settings.json" declared;
+  manifest = (pkgs.formats.json { }).generate "${name}-settings.json" { settings = declared; };
   command = [
     (lib.getExe runtime)
     "--url"

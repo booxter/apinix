@@ -1,4 +1,5 @@
 import json
+import re
 from dataclasses import dataclass
 from pathlib import Path
 
@@ -14,38 +15,73 @@ class Section:
     desired: Settings
 
 
-def load_sections(schema: Path, manifest: Path) -> list[Section]:
-    """Validate the entire declaration before allowing any writes."""
-    model = json.loads(schema.read_bytes())
-    if not isinstance(model, dict) or not isinstance(model.get("sections"), dict):
-        raise TypeError("Missing settings sections in schema")
+@dataclass(frozen=True)
+class Collection:
+    name: str
+    path: str
+    identity: str
+    keys: list[str]
 
-    declared = json.loads(manifest.read_bytes())
-    if not isinstance(declared, dict):
-        raise TypeError("Expected an object of settings sections")
+
+@dataclass(frozen=True)
+class Manifest:
+    sections: list[Section]
+    collections: list[Collection]
+
+
+def mapping(value: object, name: str) -> dict[str, object]:
+    if not isinstance(value, dict):
+        raise TypeError(f"{name}: expected an object")
+    return value
+
+
+def api_path(definition: Settings, name: str) -> str:
+    path = definition.get("path")
+    if not isinstance(path, str) or not path.startswith("/") or path.startswith("//"):
+        raise ValueError(f"{name}: expected an API path relative to the endpoint")
+    return path
+
+
+def validate(settings: object, desired: object, name: str) -> Settings:
+    validator = Draft7Validator(mapping(settings, name))
+    if not isinstance(desired, dict) or not validator.is_valid(desired):
+        raise ValueError(f"{name}: manifest does not match the settings schema")
+    return desired
+
+
+def load_manifest(schema: Path, manifest: Path) -> Manifest:
+    """Validate the entire declaration before allowing any writes."""
+    model = mapping(json.loads(schema.read_bytes()), "schema")
+    declared = mapping(json.loads(manifest.read_bytes()), "manifest")
+    if declared.keys() - {"settings", "resources"}:
+        raise ValueError("Expected settings and resources in manifest")
 
     sections = []
-    for name, desired in declared.items():
-        definition = model["sections"].get(name)
-        if not isinstance(definition, dict):
-            raise TypeError(f"Unknown settings section: {name}")
-
-        path = definition.get("path")
-        if (
-            not isinstance(path, str)
-            or not path.startswith("/")
-            or path.startswith("//")
-        ):
-            raise ValueError(f"{name}: expected an API path relative to the endpoint")
-
-        settings = definition.get("settings")
-        if not isinstance(settings, dict):
-            raise TypeError(f"{name}: missing settings schema")
-        validator = Draft7Validator(settings)
-        if not isinstance(desired, dict) or not validator.is_valid(desired):
-            raise ValueError(f"{name}: manifest does not match the settings schema")
-
+    definitions = mapping(model.get("sections"), "sections")
+    for name, value in mapping(declared.get("settings", {}), "settings").items():
+        definition = mapping(definitions.get(name), name)
+        desired = validate(definition.get("settings"), value, name)
         if desired:
-            sections.append(Section(name, path, desired))
+            sections.append(Section(name, api_path(definition, name), desired))
 
-    return sections
+    collections = []
+    resources = mapping(model.get("resources", {}), "resources")
+    for name, value in mapping(declared.get("resources", {}), "resources").items():
+        definition = mapping(resources.get(name), name)
+        identity = definition.get("identity")
+        pattern = definition.get("pattern")
+        if not isinstance(identity, str) or not isinstance(pattern, str):
+            raise TypeError(f"{name}: missing collection identity or pattern")
+
+        entries = mapping(value, name)
+        for key, fields in entries.items():
+            if not re.fullmatch(pattern, key):
+                raise ValueError(f"{name}: invalid {identity} {key!r}")
+            validate(definition.get("settings"), fields, f"{name}.{key}")
+
+        if entries:
+            collections.append(
+                Collection(name, api_path(definition, name), identity, list(entries))
+            )
+
+    return Manifest(sections, collections)

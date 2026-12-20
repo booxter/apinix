@@ -5,7 +5,8 @@ from pathlib import Path
 import httpx
 
 from .client import SettingsResource
-from .manifest import load_sections
+from .collections import plan_creations
+from .manifest import load_manifest
 from .reconcile import reconcile
 
 
@@ -20,8 +21,8 @@ def run(
     }:
         raise ValueError("Plain HTTP requires a loopback endpoint")
 
-    sections = load_sections(schema, manifest)
-    if not sections:
+    declaration = load_manifest(schema, manifest)
+    if not declaration.sections and not declaration.collections:
         return []
 
     key = key_file.read_text().strip()
@@ -37,14 +38,32 @@ def run(
         transport=httpx.HTTPTransport(retries=7),
         timeout=30,
     ) as client:
-        for section in sections:
+        plans = [
+            plan_creations(client, collection) for collection in declaration.collections
+        ]
+        for section in declaration.sections:
             resource = SettingsResource(client, section.path)
             try:
                 fields = reconcile(resource, section.desired, preview=preview)
             except (ValueError, httpx.HTTPError) as error:
                 raise ValueError(f"{section.name}: {error}") from error
             changes.extend(f"{section.name}.{field}" for field in fields)
-    return changes
+
+        if not preview:
+            for plan in plans:
+                plan.apply(client)
+
+    created = [
+        f"{plan.collection.name}.{key}" for plan in plans for key in plan.missing
+    ]
+    report = []
+    if changes:
+        action = "Would update" if preview else "Updated"
+        report.append(f"{action} {', '.join(changes)}")
+    if created:
+        action = "Would create" if preview else "Created"
+        report.append(f"{action} {', '.join(created)}")
+    return report
 
 
 def main(argv: list[str] | None = None) -> int:
@@ -57,16 +76,12 @@ def main(argv: list[str] | None = None) -> int:
     args = parser.parse_args(argv)
 
     try:
-        changed = run(
+        report = run(
             args.url, args.schema, args.manifest, args.api_key_file, args.preview
         )
     except (OSError, TypeError, ValueError, httpx.HTTPError) as error:
         print(f"apinix: {error}", file=sys.stderr)
         return 1
 
-    if changed:
-        action = "Would update" if args.preview else "Updated"
-        print(f"{action} {', '.join(changed)}")
-    else:
-        print("No changes")
+    print("\n".join(report) or "No changes")
     return 0

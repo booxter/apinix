@@ -24,7 +24,15 @@ def run(httpserver: HTTPServer, tmp_path: Path) -> Run:
         name: {"path": f"/{name}", "settings": model}
         for name in ("ui", "indexer", "naming")
     }
-    schema.write_text(json.dumps({"sections": sections}))
+    resources = {
+        "tag": {
+            "path": "/tag",
+            "identity": "label",
+            "pattern": "[a-z0-9-]+",
+            "settings": {"type": "object", "additionalProperties": False},
+        }
+    }
+    schema.write_text(json.dumps({"sections": sections, "resources": resources}))
     manifest = tmp_path / "manifest.json"
     args = [
         "--url",
@@ -37,8 +45,8 @@ def run(httpserver: HTTPServer, tmp_path: Path) -> Run:
         str(key),
     ]
 
-    def invoke(settings: object, preview: bool) -> int:
-        manifest.write_text(json.dumps(settings))
+    def invoke(declaration: object, preview: bool) -> int:
+        manifest.write_text(json.dumps(declaration))
         return main([*args, "--preview"] if preview else args)
 
     return invoke
@@ -51,7 +59,7 @@ def test_validate_before_writing(
     capsys: pytest.CaptureFixture[str],
     invalid: object,
 ) -> None:
-    assert run({"ui": {"enabled": True}, "indexer": invalid}, False) == 1
+    assert run({"settings": {"ui": {"enabled": True}, "indexer": invalid}}, False) == 1
     assert "indexer" in capsys.readouterr().err
     assert not httpserver.log
 
@@ -64,10 +72,13 @@ def test_preview(
             path, method="GET", headers={"X-Api-Key": "test-secret"}
         ).respond_with_json({"id": 1, "enabled": False})
 
-    assert run({"ui": {"enabled": True}, "indexer": {"enabled": True}}, True) == 0
+    assert (
+        run({"settings": {"ui": {"enabled": True}, "indexer": {"enabled": True}}}, True)
+        == 0
+    )
     assert capsys.readouterr().out == "Would update ui.enabled, indexer.enabled\n"
 
-    assert run({"ui": {"enabled": False}, "naming": {}}, False) == 0
+    assert run({"settings": {"ui": {"enabled": False}, "naming": {}}}, False) == 0
     assert capsys.readouterr().out == "No changes\n"
 
 
@@ -82,12 +93,12 @@ def test_apply_leaves_undeclared_sections_untouched(
     )
     httpserver.expect_request("/ui", method="GET").respond_with_json(after)
 
-    assert run({"ui": {"enabled": True}, "naming": {}}, False) == 0
+    assert run({"settings": {"ui": {"enabled": True}, "naming": {}}}, False) == 0
     assert {request.path for request, _ in httpserver.log} == {"/ui", "/ui/1"}
 
 
 def test_unknown_section(run: Run, capsys: pytest.CaptureFixture[str]) -> None:
-    assert run({"host": {}}, False) == 1
+    assert run({"settings": {"host": {}}}, False) == 1
     assert "host" in capsys.readouterr().err
 
 
@@ -96,7 +107,75 @@ def test_rejected_write(
 ) -> None:
     httpserver.expect_request("/ui").respond_with_json({"id": 1, "enabled": False})
     httpserver.expect_request("/ui/1", method="PUT").respond_with_data(status=403)
-    assert run({"ui": {"enabled": True}}, False) == 1
+    assert run({"settings": {"ui": {"enabled": True}}}, False) == 1
     error = capsys.readouterr().err
     assert "ui:" in error
     assert "test-secret" not in error
+
+
+@pytest.mark.parametrize(
+    "entries", [{"Mixed": {}}, {"anime": {"label": "other"}}, {"anime": None}]
+)
+def test_invalid_collection_prevents_all_writes(
+    run: Run, httpserver: HTTPServer, entries: object
+) -> None:
+    declaration = {"settings": {"ui": {"enabled": True}}, "resources": {"tag": entries}}
+    assert run(declaration, False) == 1
+    assert not httpserver.log
+
+
+def test_preview_missing_tags(
+    run: Run, httpserver: HTTPServer, capsys: pytest.CaptureFixture[str]
+) -> None:
+    httpserver.expect_request("/tag", method="GET").respond_with_json(
+        [{"label": "old"}]
+    )
+    declaration: dict[str, object] = {"resources": {"tag": {"old": {}, "new": {}}}}
+    assert run(declaration, True) == 0
+    assert capsys.readouterr().out == "Would create tag.new\n"
+
+
+def test_ambiguous_tag_prevents_writes(
+    run: Run, httpserver: HTTPServer, capsys: pytest.CaptureFixture[str]
+) -> None:
+    rows = [{"label": "same"}, {"label": "same"}]
+    httpserver.expect_request("/tag", method="GET").respond_with_json(rows)
+    declaration = {
+        "settings": {"ui": {"enabled": True}},
+        "resources": {"tag": {"new": {}}},
+    }
+    assert run(declaration, False) == 1
+    assert "ambiguous label" in capsys.readouterr().err
+
+
+def test_missing_after_creation(
+    run: Run, httpserver: HTTPServer, capsys: pytest.CaptureFixture[str]
+) -> None:
+    httpserver.expect_request("/tag", method="GET").respond_with_json([])
+    httpserver.expect_request(
+        "/tag", method="POST", json={"label": "new"}
+    ).respond_with_data(status=201)
+    assert run({"resources": {"tag": {"new": {}}}}, False) == 1
+    assert "missing after creation" in capsys.readouterr().err
+
+
+def test_create_then_stop_managing_a_tag(
+    run: Run, httpserver: HTTPServer, capsys: pytest.CaptureFixture[str]
+) -> None:
+    httpserver.expect_oneshot_request("/tag", method="GET").respond_with_json([])
+    httpserver.expect_oneshot_request(
+        "/tag", method="POST", json={"label": "new"}
+    ).respond_with_data(status=201)
+    httpserver.expect_request("/tag", method="GET").respond_with_json(
+        [{"label": "new"}]
+    )
+
+    assert run({"resources": {"tag": {"new": {}}}}, False) == 0
+    assert capsys.readouterr().out == "Created tag.new\n"
+    assert run({"resources": {"tag": {}}}, False) == 0
+    assert capsys.readouterr().out == "No changes\n"
+
+
+def test_empty_collection_needs_no_requests(run: Run, httpserver: HTTPServer) -> None:
+    assert run({"resources": {"tag": {}}}, False) == 0
+    assert not httpserver.log
