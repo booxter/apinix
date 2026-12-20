@@ -58,10 +58,19 @@ def check_reference(page: Page, spec: Path) -> None:
             assert BASE + sibling.parent.relative_to(ROOT).as_posix() + "/" in targets
 
 
+def check_options(page: Page) -> None:
+    page.goto(BASE + "options/aurral/")
+    plugin_key = "lidarr.settings.apiKeyFile"
+    row = page.get_by_role("row").filter(has_text=plugin_key)
+    expect(row).to_have_count(1)
+    expect(row).to_contain_text("Absolute path")
+    expect(page.get_by_text(plugin_key, exact=True)).to_have_count(1)
+
+
 def check_palette(page: Page, spec: Path) -> None:
     docs = page.context.new_page()
     docs.route("**/*", serve)
-    docs.goto(BASE)
+    check_options(docs)
     for mode in ("dark", "light"):
         docs.get_by_title(f"Use {mode} mode").click()
         check_reference(page, spec)

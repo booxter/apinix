@@ -5,6 +5,30 @@ let
   title = lib.strings.toSentenceCase name;
   cell = text: lib.replaceStrings [ "|" "\n" ] [ "\\|" " " ] text;
 
+  # Upstream descriptions are plain text, including literal brackets and pipes.
+  text =
+    value:
+    lib.replaceStrings
+      [
+        "|"
+        "\n"
+        "["
+        "]"
+        "`"
+        "{"
+        "}"
+      ]
+      [
+        "&#124;"
+        " "
+        "&#91;"
+        "&#93;"
+        "&#96;"
+        "&#123;"
+        "&#125;"
+      ]
+      (lib.escapeXML value);
+
   # Group by the evaluated option path. Keep list items (*) and dynamic
   # attribute names (<name>) visible in nested fields.
   table =
@@ -14,6 +38,10 @@ let
         path: option:
         let
           field = lib.removePrefix "${parent}." path;
+          description = option.description or null;
+          help = lib.optionalString (
+            description != null && description != "" && !(lib.hasPrefix "Manage the ``" description)
+          ) "<br>${text description}";
           default =
             if path == "${prefix}.apiVersion" then
               if api.defaultVersion == null then "Required" else "`${toString api.defaultVersion}`"
@@ -22,7 +50,7 @@ let
             else
               "Required";
         in
-        "| `${field}` | ${cell option.type} | ${default} |";
+        "| `${field}`${help} | ${cell option.type} | ${default} |";
     in
     ''
       | Option | Type | Default |
@@ -33,7 +61,7 @@ let
   basics = lib.filterAttrs (
     _: option:
     builtins.length option.loc >= 3
-    && !(builtins.elem (lib.last option.loc) [
+    && !(builtins.elem (builtins.elemAt option.loc 2) [
       "settings"
       "resources"
     ])
@@ -85,7 +113,7 @@ let
       ++ lib.mapAttrsToList examplesFor (resource.examples or { })
     );
 
-  implementation = import ./implementation-doc.nix lib;
+  implementation = import ./implementation-doc.nix { inherit lib text; };
 
   # Fail the build if NixOS drops a section or one of its schema fields.
   itemPath =
@@ -124,14 +152,6 @@ let
       ${lib.optionalString (kind == "resources") (resourceInfo api.schema.resources.${key})}
 
       ${if fields == { } then "Use `{ }` to declare an entry." else table path fields}
-      ${lib.concatStringsSep "\n" (
-        lib.mapAttrsToList (
-          field: option:
-          lib.optionalString (
-            option.description != null && !(lib.hasPrefix "Manage the ``" option.description)
-          ) "- `${lib.removePrefix "${path}." field}` — ${option.description}"
-        ) fields
-      )}
       ${lib.optionalString (kind == "resources" && api.schema.resources.${key} ? implementations) ''
         **Implementation fields**
 

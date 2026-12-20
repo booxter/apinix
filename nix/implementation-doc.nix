@@ -1,29 +1,6 @@
-lib: variant:
+{ lib, text }:
+variant:
 let
-  # Upstream descriptions are plain text, including literal brackets and pipes.
-  text =
-    value:
-    lib.replaceStrings
-      [
-        "|"
-        "\n"
-        "["
-        "]"
-        "`"
-        "{"
-        "}"
-      ]
-      [
-        "&#124;"
-        " "
-        "&#91;"
-        "&#93;"
-        "&#96;"
-        "&#123;"
-        "&#125;"
-      ]
-      (lib.escapeXML value);
-
   choices =
     options: lib.concatMapStringsSep ", " (item: "`${toString item.value}` ${text item.name}") options;
 
