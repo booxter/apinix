@@ -60,16 +60,12 @@ UNMANAGED = {
     "GET /blocklist",
     "POST /blocklist",
     "DELETE /blocklist/{tmdbId}",
-    "GET /user",
-    "POST /user",
     "PUT /user",
     "PUT /user/{userId}",
     "DELETE /user/{userId}",
-    *(
-        f"{method} /user/{{userId}}/settings/{part}"
-        for method in ("GET", "POST")
-        for part in ("main", "permissions", "notifications", "password")
-    ),
+    "GET /user/{userId}/settings/password",
+    "POST /user/{userId}/settings/password",
+    "GET /user/{userId}/settings/permissions",
     *(
         f"{method} /user/{{userId}}/settings/linked-accounts/{server}"
         for method in ("POST", "DELETE")
@@ -145,6 +141,8 @@ def managed_routes(
         if "insert" in resource:
             writes.append(resource["insert"])
         writes.extend(resource.get("parts", {}).values())
+        for key in resource.get("readParts", []):
+            managed.add(f"GET {resource['parts'][key]['path']}")
     managed.update(f"{write['method']} {write['path']}" for write in writes)
     return managed
 

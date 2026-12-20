@@ -15,6 +15,7 @@ from apinix_schema.validation import validate
 
 from .coverage import check_routes
 from .openapi import discover
+from .users import users
 
 # Seerr's settings types do not mark credentials as passwords.
 AGENTS = {
@@ -109,6 +110,7 @@ def resources(fields: RequestFields) -> dict[str, Collection]:
     result: dict[str, Collection] = {
         name.lower(): connection(fields, name) for name in ("Radarr", "Sonarr")
     }
+    result["users"] = users(fields)
     schedule = Write(
         method="POST",
         path="/settings/jobs/{jobId}/schedule",
