@@ -1,18 +1,6 @@
 {
-  lidarr = {
-    apiVersion = 1;
-    section = "mediamanagement";
-  };
-  prowlarr = {
-    apiVersion = 1;
-    section = "ui";
-  };
-  radarr = {
-    apiVersion = 3;
-    section = "mediamanagement";
-  };
-  sonarr = {
-    apiVersion = 3;
-    section = "mediamanagement";
-  };
+  lidarr.apiVersion = 1;
+  prowlarr.apiVersion = 1;
+  radarr.apiVersion = 3;
+  sonarr.apiVersion = 3;
 }

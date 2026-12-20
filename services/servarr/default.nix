@@ -1,4 +1,3 @@
-{ lib, ... }:
 {
-  imports = lib.mapAttrsToList (import ./module.nix) (import ./applications.nix);
+  imports = map (import ./module.nix) (builtins.attrNames (import ./applications.nix));
 }

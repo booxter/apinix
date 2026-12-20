@@ -5,7 +5,7 @@
   runCommand,
 }:
 name:
-{ apiVersion, ... }:
+{ apiVersion }:
 let
   package = pkgs.${name};
   version = toString apiVersion;

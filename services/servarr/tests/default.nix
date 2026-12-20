@@ -1,7 +1,8 @@
 { pkgs, module }:
 name:
-{ apiVersion, section }:
+{ apiVersion }:
 let
+  section = if name == "prowlarr" then "ui" else "mediamanagement";
   key = "apinix-${name}-test-key";
   port = 8787;
   cases = {

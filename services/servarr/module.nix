@@ -1,5 +1,4 @@
 name:
-{ section, ... }:
 {
   config,
   lib,
@@ -13,9 +12,10 @@ let
   server = config.services.${name};
   schemaFile = ./schemas + "/${name}.json";
   schema = builtins.fromJSON (builtins.readFile schemaFile);
-  resource = schema.sections.${section};
+  sectionOption = import ../../lib/options.nix { inherit lib; };
   runtime = pkgs.callPackage ../../runtime { };
-  manifest = (pkgs.formats.json { }).generate "${name}-settings.json" cfg.settings;
+  declared = lib.filterAttrs (_: values: values != { }) cfg.settings;
+  manifest = (pkgs.formats.json { }).generate "${name}-settings.json" declared;
   command = [
     (lib.getExe runtime)
     "--url"
@@ -38,7 +38,7 @@ in
       type = lib.types.strMatching "/.*";
       description = "Absolute path to a runtime file containing ${title}'s API key.";
     };
-    settings.${section} = import ../../lib/options.nix { inherit lib; } resource.settings;
+    settings = lib.mapAttrs (_: section: sectionOption section.settings) schema.sections;
   };
 
   config = lib.mkIf cfg.enable {
