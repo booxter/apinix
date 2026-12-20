@@ -72,6 +72,19 @@ in
   '';
 }
 // pkgs.lib.optionalAttrs pkgs.stdenv.hostPlatform.isLinux {
+  docs-browser =
+    pkgs.runCommand "check-api-browser"
+      {
+        SITE = packages.docs;
+        FONTCONFIG_FILE = pkgs.makeFontsConf { fontDirectories = [ pkgs.dejavu_fonts ]; };
+        CHROMIUM = pkgs.lib.getExe pkgs.chromium;
+        nativeBuildInputs = [ (pkgs.python3.withPackages (p: [ p.playwright ])) ];
+      }
+      ''
+        export HOME="$TMPDIR"
+        python ${./tests/api.py}
+        touch "$out"
+      '';
   upstream = pkgs.runCommand "check-upstream" { } ''
     ${pkgs.lib.concatMapStringsSep "\n" checkUpstream (builtins.attrValues schemas)}
     touch "$out"
