@@ -42,6 +42,18 @@ def settings_section(
     return section(path, model, operation)
 
 
+def supplement(fields: RequestFields, target: Section, *names: str) -> None:
+    """Fill explicitly selected open request fields from the read model."""
+    path = target["path"]
+    readable = properties(fields.field(read_model(fields.api, path)))
+    writable = properties(target["settings"])
+    for key in names:
+        if writable[key] not in ({}, {"type": "object", "additionalProperties": {}}):
+            raise ValueError(f"{path}: {key} already has a request model")
+        writable[key] = readable[key]
+        writable[key].pop("required", None)
+
+
 def collection(
     path: str,
     identity: str | list[str],
