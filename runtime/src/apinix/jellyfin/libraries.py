@@ -1,36 +1,12 @@
-from dataclasses import dataclass
-
-import httpx
-
-from ..collections import Lookup
-from ..manifest import Collection
 from ..reconcile import Settings, overlay
 from ..records import mapping, merge_entries
+from .resources import Resource
 
 
-@dataclass
-class Libraries:
-    client: httpx.Client
-    model: Collection
+class Libraries(Resource):
+    id_field = "ItemId"
 
-    def read(self) -> object:
-        return self.client.get(self.model.path).raise_for_status().json()
-
-    def identifier(self, row: Settings) -> str:
-        value = row.get("ItemId")
-        if not isinstance(value, str) or not value:
-            raise ValueError("Missing library ID")
-        return value
-
-    def prepare(
-        self,
-        key: str,
-        current: Settings | None,
-        desired: Settings,
-        lookup: Lookup,
-        *,
-        verify: bool,
-    ) -> Settings:
+    def fields(self, key: str, current: Settings | None, desired: Settings) -> Settings:
         kind = desired.get("collectionType")
         options = mapping(desired.get("libraryOptions", {}), key).copy()
         if current is None:

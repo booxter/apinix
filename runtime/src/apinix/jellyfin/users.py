@@ -1,14 +1,10 @@
 from collections.abc import Iterator
-from dataclasses import dataclass
 from urllib.parse import quote
 
-import httpx
-
-from ..collections import Lookup
 from ..credentials import read_secret
-from ..manifest import Collection
 from ..reconcile import Settings, overlay
 from ..records import mapping, rows
+from .resources import Resource
 
 
 def views(settings: Settings) -> Iterator[tuple[str, str, Settings]]:
@@ -25,14 +21,9 @@ def view_path(view: str) -> str:
     return "/DisplayPreferences/" + quote(view, safe="")
 
 
-@dataclass
-class Users:
-    client: httpx.Client
-    model: Collection
-
+class Users(Resource):
     def read(self) -> object:
-        response = self.client.get(self.model.path).raise_for_status()
-        accounts = rows(response.json(), "users")
+        accounts = rows(super().read(), "users")
         for user in accounts:
             entry = self.model.entries.get(str(user["Name"]), {})
             preferences: dict[str, Settings] = {}
@@ -45,21 +36,7 @@ class Users:
             user["displayPreferences"] = preferences
         return accounts
 
-    def identifier(self, row: Settings) -> str:
-        value = row.get("Id")
-        if not isinstance(value, str) or not value:
-            raise ValueError("Missing user ID")
-        return value
-
-    def prepare(
-        self,
-        key: str,
-        current: Settings | None,
-        desired: Settings,
-        lookup: Lookup,
-        *,
-        verify: bool,
-    ) -> Settings:
+    def fields(self, key: str, current: Settings | None, desired: Settings) -> Settings:
         fields: Settings = {}
         if current is None:
             source = desired.get("passwordFile")

@@ -1,7 +1,6 @@
 import json
 from urllib.parse import quote
 
-from ..collections import Lookup
 from ..credentials import read_secret
 from ..reconcile import Settings, overlay
 from ..records import mapping, rows
@@ -10,9 +9,8 @@ from .resources import Resource
 
 class Plugins(Resource):
     def read(self) -> object:
-        response = self.client.get(self.model.path).raise_for_status()
         result = []
-        for plugin in rows(response.json(), "plugins"):
+        for plugin in rows(super().read(), "plugins"):
             key = self.identifier(plugin)
             desired = self.model.entries.get(key)
             if desired is None or plugin["Status"] in {"Superseded", "Superceded"}:
@@ -33,15 +31,7 @@ class Plugins(Resource):
             result.append(plugin)
         return result
 
-    def prepare(
-        self,
-        key: str,
-        current: Settings | None,
-        desired: Settings,
-        lookup: Lookup,
-        *,
-        verify: bool,
-    ) -> Settings:
+    def fields(self, key: str, current: Settings | None, desired: Settings) -> Settings:
         fields: Settings = {}
         name = desired.get("name")
         if current is None:

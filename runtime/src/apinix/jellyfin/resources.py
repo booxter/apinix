@@ -13,14 +13,8 @@ class Resource:
     client: httpx.Client
     model: Collection
 
-    def identifier(self, row: Settings) -> str:
-        identifier = row.get("Id")
-        if not isinstance(identifier, str) or not identifier:
-            raise ValueError(f"{self.model.name}: missing ID")
-        return identifier
+    id_field = "Id"
 
-
-class ScheduledTasks(Resource):
     def read(self) -> object:
         return self.client.get(self.model.path).raise_for_status().json()
 
@@ -33,6 +27,21 @@ class ScheduledTasks(Resource):
         *,
         verify: bool,
     ) -> Settings:
+        # The planner has already resolved all named references.
+        return self.fields(key, current, desired)
+
+    def fields(self, key: str, current: Settings | None, desired: Settings) -> Settings:
+        return {self.id_field: key, **desired}
+
+    def identifier(self, row: Settings) -> str:
+        identifier = row.get(self.id_field)
+        if not isinstance(identifier, str) or not identifier:
+            raise ValueError(f"{self.model.name}: missing ID")
+        return identifier
+
+
+class ScheduledTasks(Resource):
+    def fields(self, key: str, current: Settings | None, desired: Settings) -> Settings:
         if "triggers" not in desired:
             return {}
         triggers = rows(desired["triggers"], key)
@@ -58,8 +67,7 @@ class ScheduledTasks(Resource):
 
 
 class Devices(Resource):
-    def identifier(self, row: Settings) -> str:
-        return str(row["DeviceId"])
+    id_field = "DeviceId"
 
     def read(self) -> object:
         result = []
@@ -70,18 +78,10 @@ class Devices(Resource):
                 result.append(mapping(response.raise_for_status().json(), key))
         return result
 
-    def prepare(
-        self,
-        key: str,
-        current: Settings | None,
-        desired: Settings,
-        lookup: Lookup,
-        *,
-        verify: bool,
-    ) -> Settings:
+    def fields(self, key: str, current: Settings | None, desired: Settings) -> Settings:
         if not desired.get("CustomName"):
             raise ValueError(f"{key}: provide a device name")
-        return {"DeviceId": key, **desired}
+        return super().fields(key, current, desired)
 
     def write(self, current: Settings | None, fields: Settings) -> None:
         params = {"id": self.identifier(fields)}
@@ -90,23 +90,11 @@ class Devices(Resource):
 
 class ApiKeys(Resource):
     def read(self) -> object:
-        payload = self.client.get(self.model.path).raise_for_status().json()
+        payload = mapping(super().read(), "keys")
         # The listing includes every token. Keep only the application names.
         return [{"AppName": item["AppName"]} for item in rows(payload["Items"], "keys")]
 
-    def identifier(self, row: Settings) -> str:
-        return str(row["AppName"])
-
-    def prepare(
-        self,
-        key: str,
-        current: Settings | None,
-        desired: Settings,
-        lookup: Lookup,
-        *,
-        verify: bool,
-    ) -> Settings:
-        return {"AppName": key}
+    id_field = "AppName"
 
     def write(self, current: Settings | None, fields: Settings) -> None:
         self.client.post(
