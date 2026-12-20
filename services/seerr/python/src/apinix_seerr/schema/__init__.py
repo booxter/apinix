@@ -15,7 +15,7 @@ from apinix_schema.validation import validate
 
 from .coverage import check_routes
 from .openapi import discover
-from .policies import blocklist, rules
+from .policies import blocklist, rules, sliders
 from .users import users
 
 # Seerr's settings types do not mark credentials as passwords.
@@ -112,6 +112,7 @@ def resources(fields: RequestFields) -> dict[str, Collection]:
         name.lower(): connection(fields, name) for name in ("Radarr", "Sonarr")
     }
     result["users"] = users(fields)
+    result["discoverSliders"] = sliders(fields)
     result["overrideRules"] = rules(fields)
     result["blocklist"] = blocklist(fields)
     schedule = Write(

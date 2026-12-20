@@ -48,8 +48,6 @@ ACTIONS = {
 UNMANAGED = {
     "DELETE /settings/radarr/{radarrId}",
     "DELETE /settings/sonarr/{sonarrId}",
-    "GET /settings/discover",
-    "POST /settings/discover",
     "POST /settings/discover/add",
     "PUT /settings/discover/{sliderId}",
     "DELETE /settings/discover/{sliderId}",

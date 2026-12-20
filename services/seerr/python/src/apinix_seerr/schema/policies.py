@@ -1,7 +1,7 @@
 from apinix_core.contract import Write
 from apinix_core.model import Collection, Reference
 from apinix_schema.fields import add_references, object_schema, properties
-from apinix_schema.openapi import RequestFields
+from apinix_schema.openapi import RequestFields, array_item
 from apinix_schema.resources import collection
 
 from .users import PAGES
@@ -39,6 +39,28 @@ def rules(fields: RequestFields) -> Collection:
         identifier="id",
         references=links,
         insert=insert,
+        write=write,
+    )
+
+
+def sliders(fields: RequestFields) -> Collection:
+    # PUT cannot change visibility or order. The array POST does both and
+    # creates entries missing an ID. Built-ins have no title.
+    path = "/settings/discover"
+    write = Write(method="POST", path=path)
+    item = array_item(fields.api, fields.request_model(write))
+    options = properties(fields.field(item))
+    options.pop("id")
+    options.pop("isBuiltIn")
+    return collection(
+        path,
+        ["type", "title"],
+        object_schema(
+            options, required=["type"], on_create={"required": item.required}
+        ),
+        optionalIdentity=["title"],
+        ordered=True,
+        insert=write,
         write=write,
     )
 
