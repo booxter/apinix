@@ -1,22 +1,15 @@
 from pathlib import Path
-from typing import override
+from typing import ClassVar
 
-import httpx
-
-from apinix.engine import Service
-from apinix.manifest import Collection, Manifest
-from apinix.resources import HttpCollection
+from apinix.engine import Adapter, Service
+from apinix.manifest import Manifest
 
 from .auth import authorization
 from .plugins import Plugins
 
 
 class Jellyfin(Service):
-    @override
-    def collection(self, client: httpx.Client, model: Collection) -> HttpCollection:
-        if model.kind == "plugins":
-            return Plugins(client, model)
-        return super().collection(client, model)
+    adapters: ClassVar[dict[str, Adapter]] = {"plugins": Plugins}
 
 
 def run(

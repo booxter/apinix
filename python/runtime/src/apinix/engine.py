@@ -1,6 +1,7 @@
 from collections.abc import Callable
 from dataclasses import dataclass
 from functools import partial
+from typing import ClassVar
 
 import httpx
 
@@ -70,14 +71,21 @@ class Reconciliation:
             finish(client)
 
 
+type Adapter = Callable[[httpx.Client, Collection, Credentials | None], HttpCollection]
+
+
 @dataclass
 class Service:
+    adapters: ClassVar[dict[str, Adapter]] = {}
     credentials: Credentials | None = None
 
     def collection(self, client: httpx.Client, model: Collection) -> HttpCollection:
-        if model.kind:
+        if model.kind is None:
+            return HttpCollection(client, model, self.credentials)
+        adapter = self.adapters.get(model.kind)
+        if adapter is None:
             raise ValueError(f"{model.name}: unsupported adapter {model.kind}")
-        return HttpCollection(client, model, credentials=self.credentials)
+        return adapter(client, model, self.credentials)
 
     def finalizers(self, _plans: list[Plan], /) -> Finalizers:
         return {}

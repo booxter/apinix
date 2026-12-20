@@ -65,6 +65,8 @@ class HttpCollection(CollectionResource):
             model.write or model.parts or model.children
         ):
             raise ValueError(f"{model.name}: incompatible write capabilities")
+        if self.check_field and not model.variant:
+            raise ValueError(f"{model.name}: missing variant definition")
         if model.variant:
             if not model.template:
                 raise ValueError(f"{model.name}: missing template route")
