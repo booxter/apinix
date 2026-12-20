@@ -1,4 +1,5 @@
 name:
+{ apiVersion }:
 {
   config,
   lib,
@@ -10,7 +11,7 @@ let
   title = lib.strings.toSentenceCase name;
   cfg = config.apinix.${name};
   server = config.services.${name};
-  schemaFile = ./schemas + "/${name}.json";
+  schemaFile = ./schemas + "/${name}/${pkgs.${name}.version}/v${toString apiVersion}.json";
   schema = builtins.fromJSON (builtins.readFile schemaFile);
   sectionOption = import ../../lib/options.nix { inherit lib; };
   runtime = pkgs.callPackage ../../runtime { };

@@ -8,7 +8,7 @@ let
   applications = import ./services/servarr/applications.nix;
   test = import ./services/servarr/tests { inherit pkgs module; };
   checkSchema = name: ''
-    diff -u ${./services/servarr/schemas + "/${name}.json"} ${packages."${name}-schema"}
+    diff -ru ${./services/servarr/schemas + "/${name}"} ${packages."${name}-schema"}
   '';
 in
 {

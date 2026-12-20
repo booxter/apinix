@@ -9,9 +9,9 @@ the application. Apinix owns only the settings you declare.
 ## Supported settings
 
 Use `apinix.<application>.settings.<section>.<field>`. The generated
-schemas list the available sections and fields for [Lidarr](services/servarr/schemas/lidarr.json),
-[Prowlarr](services/servarr/schemas/prowlarr.json), [Radarr](services/servarr/schemas/radarr.json)
-and [Sonarr](services/servarr/schemas/sonarr.json). Each installed application
+schemas list the available sections and fields for [Lidarr](services/servarr/schemas/lidarr),
+[Prowlarr](services/servarr/schemas/prowlarr), [Radarr](services/servarr/schemas/radarr)
+and [Sonarr](services/servarr/schemas/sonarr). Each installed application
 must match the version in its schema.
 
 Schema regeneration discovers Servarr configuration sections with both

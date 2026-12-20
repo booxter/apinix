@@ -14,17 +14,16 @@ def main(argv: list[str] | None = None) -> None:
     parser.add_argument("source", type=Path)
     parser.add_argument("--application", required=True)
     parser.add_argument("--version", required=True)
-    parser.add_argument("--api-version", required=True, type=int)
+    parser.add_argument("--output", required=True, type=Path)
     args = parser.parse_args(argv)
 
     try:
         sources = specifications(args.source, args.application)
-        if args.api_version not in sources:
-            raise ValueError(f"Missing API v{args.api_version} in {args.source}")
-        api = OpenAPI.model_validate_json(sources[args.api_version].read_bytes())
-        sections = discover(api, args.api_version)
+        args.output.mkdir(parents=True, exist_ok=True)
+        for version, source in sources.items():
+            api = OpenAPI.model_validate_json(source.read_bytes())
+            result = {"version": args.version, "sections": discover(api, version)}
+            target = args.output / f"v{version}.json"
+            target.write_text(json.dumps(result, indent=2, sort_keys=True) + "\n")
     except (OSError, TypeError, ValueError) as error:
         parser.error(str(error))
-
-    result = {"version": args.version, "sections": sections}
-    print(json.dumps(result, indent=2, sort_keys=True))

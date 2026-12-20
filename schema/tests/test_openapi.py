@@ -74,22 +74,30 @@ def test_bundled_versions(tmp_path: Path) -> None:
         specifications(tmp_path, "MissingApp")
 
 
-def test_partial_settings(tmp_path: Path, capsys: pytest.CaptureFixture[str]) -> None:
-    source = tmp_path / "Example.Api.V1" / "openapi.json"
-    source.parent.mkdir()
-    source.write_text(json.dumps(document(routes("/api/v1/config/ui"))))
+def test_versioned_settings(tmp_path: Path) -> None:
+    output = tmp_path / "schemas"
+    for version, group in [(1, "config"), (2, "settings")]:
+        source = tmp_path / f"Example.Api.V{version}" / "openapi.json"
+        source.parent.mkdir()
+        path = f"/api/v{version}/{group}/ui"
+        source.write_text(json.dumps(document(routes(path))))
+
     main(
         [
             str(tmp_path),
             "--application",
             "Example",
             "--version",
-            "1",
-            "--api-version",
-            "1",
+            "7",
+            "--output",
+            str(output),
         ]
     )
-    result = json.loads(capsys.readouterr().out)
+    result = json.loads((output / "v1.json").read_text())
+    newer = json.loads((output / "v2.json").read_text())
+    assert result["version"] == newer["version"] == "7"
+    assert result["sections"]["ui"]["path"] == "/api/v1/config/ui"
+    assert newer["sections"]["ui"]["path"] == "/api/v2/settings/ui"
     assert result["sections"]["ui"]["settings"]["properties"] == {
         "label": {"type": "string"},
         "mode": {"type": "string", "enum": ["a", "b"]},
