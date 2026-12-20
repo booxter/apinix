@@ -28,6 +28,15 @@ def check_quality():
         if entry["quality"]["name"] == quality
     ]
     assert row["title"] == expected["title"], row
+    (profile,) = [
+        entry for entry in rows("qualityprofile") if entry["name"] == "Apinix"
+    ]
+    (selected,) = [
+        item
+        for item in profile["items"]
+        if (item.get("quality") or item)["id"] == profile["cutoff"]
+    ]
+    assert selected["allowed"], selected
 
 
 def check_root():
@@ -35,7 +44,12 @@ def check_root():
     (root,) = [row for row in rows("rootfolder") if row["path"] == path]
     assert root["accessible"], root
     for field, value in expected.items():
-        assert root[field] == value, (field, root)
+        if field.endswith("Profile"):
+            profile = field.removeprefix("default").lower()
+            (selected,) = [entry for entry in rows(profile) if entry["name"] == value]
+            assert root[field + "Id"] == selected["id"], root
+        else:
+            assert root[field] == value, (field, root)
     return root
 
 

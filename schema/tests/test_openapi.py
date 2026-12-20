@@ -159,3 +159,47 @@ def test_no_compatible_sections() -> None:
     api = OpenAPI.model_validate(document(routes("/api/v2/config/ui")))
     with pytest.raises(ValueError, match="/api/v1/"):
         discover(api, 1)
+
+
+def collection_routes(name: str, properties: dict[str, object]) -> dict[str, object]:
+    path = f"/api/v1/{name}"
+    model = {"type": "object", "properties": {"name": {"type": "string"}, **properties}}
+    response = {"schema": {"type": "array", "items": model}}
+    return {
+        path: {
+            "get": {
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "content": {"application/json": response},
+                    }
+                }
+            },
+            "post": {
+                "requestBody": {"content": {"application/json": {"schema": model}}},
+                "responses": {},
+            },
+        },
+        path + "/schema": {"get": {"responses": {}}},
+    }
+
+
+def test_profiles_use_named_choices() -> None:
+    item = {
+        "type": "object",
+        "properties": {
+            "id": {"type": "integer"},
+            "allowed": {"type": "boolean"},
+            "minSize": {"type": "number"},
+        },
+    }
+    paths = collection_routes(
+        "qualityprofile",
+        {"items": {"type": "array", "items": item}, "cutoff": {"type": "integer"}},
+    )
+    model = collections(OpenAPI.model_validate(document(paths)), 1)["qualityprofile"]
+    assert model["template"] == "/api/v1/qualityprofile/schema"
+    fields = model["settings"]["properties"]
+    assert isinstance(fields, dict)
+    assert fields["cutoff"]["type"] == "string"
+    assert set(fields["items"]["items"]["properties"]) == {"name", "allowed", "minSize"}

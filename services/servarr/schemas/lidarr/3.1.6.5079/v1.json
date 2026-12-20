@@ -1,5 +1,79 @@
 {
   "resources": {
+    "metadataprofile": {
+      "create": true,
+      "identity": "name",
+      "path": "/api/v1/metadataprofile",
+      "pattern": ".+",
+      "settings": {
+        "additionalProperties": false,
+        "properties": {
+          "primaryAlbumTypes": {
+            "items": {
+              "additionalProperties": false,
+              "properties": {
+                "allowed": {
+                  "type": "boolean"
+                },
+                "name": {
+                  "minLength": 1,
+                  "type": "string"
+                }
+              },
+              "required": [
+                "name",
+                "allowed"
+              ],
+              "type": "object"
+            },
+            "type": "array"
+          },
+          "releaseStatuses": {
+            "items": {
+              "additionalProperties": false,
+              "properties": {
+                "allowed": {
+                  "type": "boolean"
+                },
+                "name": {
+                  "minLength": 1,
+                  "type": "string"
+                }
+              },
+              "required": [
+                "name",
+                "allowed"
+              ],
+              "type": "object"
+            },
+            "type": "array"
+          },
+          "secondaryAlbumTypes": {
+            "items": {
+              "additionalProperties": false,
+              "properties": {
+                "allowed": {
+                  "type": "boolean"
+                },
+                "name": {
+                  "minLength": 1,
+                  "type": "string"
+                }
+              },
+              "required": [
+                "name",
+                "allowed"
+              ],
+              "type": "object"
+            },
+            "type": "array"
+          }
+        },
+        "type": "object"
+      },
+      "template": "/api/v1/metadataprofile/schema",
+      "update": true
+    },
     "qualitydefinition": {
       "create": false,
       "identity": "quality.name",
@@ -28,14 +102,75 @@
       },
       "update": true
     },
+    "qualityprofile": {
+      "create": true,
+      "identity": "name",
+      "path": "/api/v1/qualityprofile",
+      "pattern": ".+",
+      "settings": {
+        "additionalProperties": false,
+        "properties": {
+          "cutoff": {
+            "minLength": 1,
+            "type": "string"
+          },
+          "cutoffFormatScore": {
+            "format": "int32",
+            "maximum": 2147483647,
+            "minimum": -2147483648,
+            "type": "integer"
+          },
+          "items": {
+            "items": {
+              "additionalProperties": false,
+              "properties": {
+                "allowed": {
+                  "type": "boolean"
+                },
+                "name": {
+                  "minLength": 1,
+                  "type": "string"
+                }
+              },
+              "required": [
+                "name",
+                "allowed"
+              ],
+              "type": "object"
+            },
+            "type": "array"
+          },
+          "minFormatScore": {
+            "format": "int32",
+            "maximum": 2147483647,
+            "minimum": -2147483648,
+            "type": "integer"
+          },
+          "upgradeAllowed": {
+            "type": "boolean"
+          }
+        },
+        "type": "object"
+      },
+      "template": "/api/v1/qualityprofile/schema",
+      "update": true
+    },
     "rootfolder": {
       "create": true,
       "identity": "path",
       "path": "/api/v1/rootfolder",
       "pattern": "/[^/]+(/[^/]+)*",
+      "references": {
+        "defaultMetadataProfile": "metadataprofile",
+        "defaultQualityProfile": "qualityprofile"
+      },
       "settings": {
         "additionalProperties": false,
         "properties": {
+          "defaultMetadataProfile": {
+            "minLength": 1,
+            "type": "string"
+          },
           "defaultMetadataProfileId": {
             "format": "int32",
             "maximum": 2147483647,
@@ -61,6 +196,10 @@
               "none",
               "new"
             ],
+            "type": "string"
+          },
+          "defaultQualityProfile": {
+            "minLength": 1,
             "type": "string"
           },
           "defaultQualityProfileId": {

@@ -1,10 +1,11 @@
 from dataclasses import dataclass
 from pathlib import Path
-from typing import TypedDict
+from typing import NotRequired, TypedDict
 
 from openapi_pydantic.v3.v3_0 import OpenAPI
 
-from .openapi import collection_model, writable_fields
+from .openapi import collection_model, request_model, writable_fields
+from .profiles import profile_fields
 
 
 class Section(TypedDict):
@@ -17,6 +18,8 @@ class Collection(Section):
     pattern: str
     create: bool
     update: bool
+    template: NotRequired[str]
+    references: NotRequired[dict[str, str]]
 
 
 @dataclass(frozen=True)
@@ -31,6 +34,8 @@ COLLECTIONS = {
     "tag": Policy("label", "[a-z0-9-]+"),
     # Title is editable and weight is derived from the built-in quality.
     "qualitydefinition": Policy("quality.name", exclude=("quality", "weight")),
+    "qualityprofile": Policy("name", exclude=("formatItems",)),
+    "metadataprofile": Policy("name"),
     "rootfolder": Policy(
         "path",
         "/[^/]+(/[^/]+)*",
@@ -75,6 +80,21 @@ def collections(api: OpenAPI, version: int) -> dict[str, Collection]:
                 "additionalProperties": False,
             },
         )
+        if name in {"qualityprofile", "metadataprofile"}:
+            template = path + "/schema"
+            if template not in api.paths or not api.paths[template].get:
+                raise ValueError(f"Missing profile template: {template}")
+            resources[name]["template"] = template
+            profile_fields(api, request_model(api, write), fields)
+
+        for key in list(fields):
+            if key.endswith("ProfileId"):
+                target = key.removesuffix("Id").removeprefix("default").lower()
+                if target in COLLECTIONS:
+                    alias = key.removesuffix("Id")
+                    fields[alias] = {"type": "string", "minLength": 1}
+                    resources[name].setdefault("references", {})[alias] = target
+
     return resources
 
 

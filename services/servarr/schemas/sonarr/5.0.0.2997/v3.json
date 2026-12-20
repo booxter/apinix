@@ -28,6 +28,77 @@
       },
       "update": true
     },
+    "qualityprofile": {
+      "create": true,
+      "identity": "name",
+      "path": "/api/v3/qualityprofile",
+      "pattern": ".+",
+      "settings": {
+        "additionalProperties": false,
+        "properties": {
+          "cutoff": {
+            "minLength": 1,
+            "type": "string"
+          },
+          "cutoffFormatScore": {
+            "format": "int32",
+            "maximum": 2147483647,
+            "minimum": -2147483648,
+            "type": "integer"
+          },
+          "items": {
+            "items": {
+              "additionalProperties": false,
+              "properties": {
+                "allowed": {
+                  "type": "boolean"
+                },
+                "maxSize": {
+                  "format": "double",
+                  "type": "number"
+                },
+                "minSize": {
+                  "format": "double",
+                  "type": "number"
+                },
+                "name": {
+                  "minLength": 1,
+                  "type": "string"
+                },
+                "preferredSize": {
+                  "format": "double",
+                  "type": "number"
+                }
+              },
+              "required": [
+                "name",
+                "allowed"
+              ],
+              "type": "object"
+            },
+            "type": "array"
+          },
+          "minFormatScore": {
+            "format": "int32",
+            "maximum": 2147483647,
+            "minimum": -2147483648,
+            "type": "integer"
+          },
+          "minUpgradeFormatScore": {
+            "format": "int32",
+            "maximum": 2147483647,
+            "minimum": -2147483648,
+            "type": "integer"
+          },
+          "upgradeAllowed": {
+            "type": "boolean"
+          }
+        },
+        "type": "object"
+      },
+      "template": "/api/v3/qualityprofile/schema",
+      "update": true
+    },
     "rootfolder": {
       "create": true,
       "identity": "path",

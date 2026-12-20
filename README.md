@@ -53,6 +53,29 @@ Use the built-in quality name as the key. For example,
 `apinix.radarr.resources.qualitydefinition."Bluray-720p".title = "HD";`
 changes its display title. Only existing qualities can be managed.
 
+## Profiles
+
+Select qualities and groups by their names in the server's profile template.
+Partial lists preserve existing choices and order. A complete quality list
+sets the order. Use a profile name or its numeric ID for a reference.
+
+```nix
+apinix.lidarr.resources = {
+  qualityprofile.Music = {
+    cutoff = "Lossless";
+    items = [ { name = "Lossless"; allowed = true; } ];
+  };
+  rootfolder."/media/music" = {
+    name = "Music";
+    defaultMetadataProfile = "Standard";
+    defaultQualityProfile = "Music";
+  };
+};
+```
+
+Lidarr metadata profiles accept the same named choices under
+`primaryAlbumTypes`, `secondaryAlbumTypes` and `releaseStatuses`.
+
 ## API versions
 
 Apinix uses the schemas for the exact version of `services.<application>.package`.

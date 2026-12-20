@@ -9,6 +9,13 @@ let
   sections = import ./fixtures.nix { inherit (pkgs) lib; } name schema;
   root = "/srv/apinix";
   quality = if name == "lidarr" then "MP3-320" else "Bluray-720p";
+  choice = name: [
+    {
+      inherit name;
+      allowed = true;
+    }
+  ];
+  cutoff = if name == "lidarr" then "Lossless" else quality;
   resources = {
     tag = {
       apinix-test = { };
@@ -17,10 +24,21 @@ let
   }
   // pkgs.lib.optionalAttrs (schema.resources ? rootfolder) {
     qualitydefinition.${quality}.title = "Apinix";
+    qualityprofile.Apinix = {
+      inherit cutoff;
+      items = choice cutoff;
+    };
     rootfolder.${root} = pkgs.lib.optionalAttrs schema.resources.rootfolder.update {
       name = "Music";
-      defaultMetadataProfileId = 1;
-      defaultQualityProfileId = 1;
+      defaultMetadataProfile = "Apinix";
+      defaultQualityProfile = "Apinix";
+    };
+  }
+  // pkgs.lib.optionalAttrs (schema.resources ? metadataprofile) {
+    metadataprofile.Apinix = {
+      primaryAlbumTypes = choice "Album";
+      secondaryAlbumTypes = choice "Studio";
+      releaseStatuses = choice "Official";
     };
   };
 in
