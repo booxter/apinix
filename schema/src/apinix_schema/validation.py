@@ -1,6 +1,7 @@
 from openapi_pydantic.v3.v3_0 import OpenAPI, Operation, Parameter, PathItem
 
-from .model import Collection, Section, Write
+from .contract import Write
+from .model import Collection, Section
 
 
 def route_for(api: OpenAPI, path: str) -> PathItem:

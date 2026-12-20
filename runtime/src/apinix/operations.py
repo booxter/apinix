@@ -4,6 +4,7 @@ from urllib.parse import quote
 
 import httpx
 
+from .contract import Write as WriteSpec
 from .reconcile import Settings
 from .records import mapping
 
@@ -26,12 +27,7 @@ def bindings(value: object) -> dict[str, str]:
 
 @dataclass(frozen=True)
 class Write:
-    method: str
-    path: str
-    query: dict[str, str]
-    constants: dict[str, str]
-    project: dict[str, str] | None
-    body: str | None
+    spec: WriteSpec
 
     @classmethod
     def load(cls, value: object) -> "Write":
@@ -42,18 +38,23 @@ class Write:
         body = spec.get("body")
         if body is not None and not isinstance(body, str):
             raise TypeError("Expected a body field")
-        return cls(
-            method,
-            api_path(spec, "write"),
-            bindings(spec.get("query", {})),
-            bindings(spec.get("constants", {})),
-            bindings(spec["project"]) if "project" in spec else None,
-            body,
-        )
+        operation: WriteSpec = {
+            "method": "PUT" if method == "PUT" else "POST",
+            "path": api_path(spec, "write"),
+        }
+        if body is not None:
+            operation["body"] = body
+        if "project" in spec:
+            if body is not None:
+                raise ValueError("Ambiguous request body")
+            operation["project"] = bindings(spec["project"])
+        operation["query"] = bindings(spec.get("query", {}))
+        operation["constants"] = bindings(spec.get("constants", {}))
+        return cls(operation)
 
     def settings_id(self, row: Settings) -> int | None:
         """Singleton updates can bind a numeric route parameter from the GET."""
-        parameter = re.search(r"\{(\w+)\}", self.path)
+        parameter = re.search(r"\{(\w+)\}", self.spec["path"])
         if not parameter:
             return None
         identifier = row.get(parameter[1])
@@ -64,23 +65,24 @@ class Write:
     def send(
         self, client: httpx.Client, row: Settings, identifier: int | str | None = None
     ) -> httpx.Response:
-        path = self.path
+        path = self.spec["path"]
         if "{" in path:
             if identifier is None or identifier in ("", ".", ".."):
                 raise ValueError(f"{path}: missing or invalid identifier")
             path = re.sub(r"\{\w+\}", quote(str(identifier), safe=""), path)
-        params = self.constants | {
-            name: str(row[field]) for name, field in self.query.items()
+        params = self.spec.get("constants", {}) | {
+            name: str(row[field]) for name, field in self.spec.get("query", {}).items()
         }
         payload: object = row
-        if self.body:
-            payload = row[self.body]
-        elif self.project is not None:
+        if "body" in self.spec:
+            payload = row[self.spec["body"]]
+        elif "project" in self.spec:
+            project = self.spec["project"]
             payload = (
-                {name: row[field] for name, field in self.project.items()}
-                if self.project
+                {name: row[field] for name, field in project.items()}
+                if project
                 else None
             )
         return client.request(
-            self.method, path, params=params, json=payload
+            self.spec["method"], path, params=params, json=payload
         ).raise_for_status()

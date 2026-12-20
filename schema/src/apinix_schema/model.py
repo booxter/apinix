@@ -1,24 +1,9 @@
-from typing import Literal, NotRequired, TypedDict
+from typing import NotRequired, TypedDict
+
+from .contract import Variant, Write
 
 type FieldSchema = dict[str, object]
 type Implementations = dict[str, dict[str, FieldSchema]]
-
-
-class Write(TypedDict):
-    method: Literal["POST", "PUT"]
-    path: str
-    query: NotRequired[dict[str, str]]
-    constants: NotRequired[dict[str, str]]
-    # Either project a JSON object or send one field as the entire body.
-    project: NotRequired[dict[str, str]]
-    body: NotRequired[str]
-
-
-class Variant(TypedDict):
-    discriminator: str
-    fields: str
-    secrets: NotRequired[str]
-    group: NotRequired[str]
 
 
 class Section(TypedDict):
