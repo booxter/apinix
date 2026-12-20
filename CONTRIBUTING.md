@@ -1,7 +1,11 @@
 # Contributing
 
 Use `nix develop` for local tooling. Run `nix fmt` and `nix flake check`
-before submitting a change.
+before submitting a change. The shell includes the installed commands,
+entry points and test dependencies. Python reads your edits from each
+project's `src/` directory. Run `pytest` from a project directory, or run
+`pytest --import-mode=importlib python/*/tests services/*/python/tests`
+from the repository root.
 
 ## Update the website
 
@@ -26,12 +30,9 @@ The workflow publishes the site after checks pass on `main`.
 
 ## Add a service
 
-Register each service family in `services/default.nix`.
-Keep its NixOS module, schema builds and integration tests together under
-`services/<family>/`. Put discovery in `schema/`, authentication and any
-custom reconciliation in `runtime/`, and their tests in `tests/schema/`
-and `tests/runtime/` within that family. Nix packages the registered
-families as Python entry points for both commands.
+Follow the [service guide](services/README.md) to register a family.
+The projects in `python/` provide shared types, reconciliation and schema
+generation. Each family owns its Python package and NixOS tests.
 
 ### Integration contract
 
@@ -51,7 +52,7 @@ in `apinix_core.contract`.
   `children` for individually addressed objects. The last key selects the
   path, and the parent ID and optional outer key become query parameters.
 
-The runtime adapter exposes `run(url, declaration, key, preview, state)`.
+The runtime adapter exposes `run(url, declaration, key, state, *, preview)`.
 Supply authentication and delegate to `Service.run`. Check custom
 capabilities before reading. Planning and preview must be safe to retry.
 Read children of new parents once their IDs exist. Reserve finalizers for
@@ -68,7 +69,8 @@ needs an x86_64 Linux builder. Review the diff, including removed versions.
 For Servarr, the build reads OpenAPI from each packaged assembly and starts
 a temporary server to discover provider fields. It never contacts your
 running services. If SwaggerGen changes, add the matching upstream tag in
-`nix/swagger-cli.nix` and its NuGet dependencies in `nix/swagger/`.
+`services/servarr/discovery/swagger-cli.nix` and its NuGet dependencies
+in the adjacent `swagger/` directory.
 `nix flake check` compares two independent builds with the committed schemas.
 
 Each API gets a NixOS check named `<application>-v<version>`. On Darwin,
