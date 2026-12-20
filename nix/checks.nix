@@ -18,6 +18,21 @@ let
     ''
       diff -ru ${directory} ${schema.package}
     '';
+  # Walk the original captures independently of the generated options inventory.
+  checkPublished =
+    name: schema:
+    let
+      source = ../. + "/${schema.upstream.directory}/${pkgs.${name}.version}";
+    in
+    ''
+      (
+        cd ${source}
+        for spec in **/openapi.json; do
+          cmp "$spec" "${packages.docs}/api/${name}/$spec"
+          test -s "${packages.docs}/api/${name}/$(dirname "$spec")/index.html"
+        done
+      )
+    '';
   checkUpstream =
     schema:
     let
@@ -36,6 +51,11 @@ in
   inherit lint;
   runtime = packages.apinix;
   inherit (packages) docs;
+  docs-openapi = pkgs.runCommand "check-published-openapi" { } ''
+    shopt -s globstar failglob
+    ${pkgs.lib.concatStringsSep "\n" (pkgs.lib.mapAttrsToList checkPublished schemas)}
+    touch "$out"
+  '';
   docs-examples = import ./docs-examples.nix { inherit pkgs module services; };
   options = pkgs.callPackage ../lib/tests/options.nix { };
   versions = pkgs.callPackage ../lib/tests/versions.nix { };
