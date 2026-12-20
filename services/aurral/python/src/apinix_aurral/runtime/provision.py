@@ -15,7 +15,9 @@ from apinix.provision import (
 )
 
 
-def setup(client: httpx.Client, state: Path, name: str, database: Path) -> None:
+def setup(
+    client: httpx.Client, state: Path, name: str, database: Path, password: str
+) -> None:
     def onboarding() -> bool:
         response = client.get("/health/bootstrap").raise_for_status()
         required = response.json()["onboardingRequired"]
@@ -28,7 +30,6 @@ def setup(client: httpx.Client, state: Path, name: str, database: Path) -> None:
     # opened by this private instance, then authenticate before saving a key.
     identity = database.stat()
     begin_setup(state, f"{identity.st_dev}:{identity.st_ino}", initialized=not fresh)
-    password = administrator_password()
     if fresh:
         response = client.post(
             "/onboarding/complete", json={"authUser": name, "authPassword": password}
@@ -62,7 +63,7 @@ def main() -> int:
     url = f"http://127.0.0.1:{os.environ['PORT']}/api"
     try:
         with temporary_server([args.server]), connect(url, {}) as client:
-            setup(client, state, args.administrator, database)
+            setup(client, state, args.administrator, database, administrator_password())
     except (OSError, KeyError, TypeError, ValueError, httpx.HTTPError) as error:
         parser.exit(1, f"Aurral setup failed: {error}\n")
     return 0

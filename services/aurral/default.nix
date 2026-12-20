@@ -69,5 +69,6 @@ in
     { pkgs, module }:
     pkgs.lib.optionalAttrs pkgs.stdenv.hostPlatform.isLinux {
       aurral = import ./tests { inherit pkgs module; };
+      aurral-provision = import ./tests/provision.nix { inherit pkgs module; };
     };
 }
