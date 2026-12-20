@@ -11,6 +11,7 @@ module.exports = function types(ts, checker, input = false) {
     const defined = types.filter(t => !(t.flags & flags.Undefined));
     if (defined.length === 1) return schema(defined[0]);
     if (defined.length === 0) return {};
+    if (defined.every(t => t.flags & flags.BooleanLiteral)) return {type: 'boolean'};
     if (defined.every(t => t.isStringLiteral() || t.isNumberLiteral())) {
       return {enum: defined.map(t => t.value)};
     }
@@ -19,6 +20,8 @@ module.exports = function types(ts, checker, input = false) {
 
   const visiting = new Set();
   function schema(type) {
+    // Hono represents arbitrary JSON with a recursive union.
+    if (type.aliasSymbol?.name === 'JSONValue') return {};
     if (type.flags & flags.Boolean) return {type: 'boolean'};
     if (type.flags & flags.BooleanLiteral) return {const: type.intrinsicName === 'true'};
     if (type.isStringLiteral() || type.isNumberLiteral()) return {const: type.value};
@@ -41,7 +44,8 @@ module.exports = function types(ts, checker, input = false) {
         if (input) constraints(checker, field, symbol, properties[symbol.name]);
         if (!(symbol.flags & ts.SymbolFlags.Optional)) required.push(symbol.name);
       }
-      const result = {type: 'object', properties};
+      const result = {type: 'object'};
+      if (Object.keys(properties).length) result.properties = properties;
       if (required.length) result.required = required;
       const index = type.getStringIndexType();
       if (index) result.additionalProperties = schema(index);
