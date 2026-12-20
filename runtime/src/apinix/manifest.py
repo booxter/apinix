@@ -5,7 +5,7 @@ from pathlib import Path
 
 from jsonschema import Draft7Validator
 
-from .contract import Pagination
+from .contract import Pagination, Variant
 from .credentials import resolve_secrets
 from .operations import Write, api_path, bindings
 from .reconcile import Settings
@@ -52,6 +52,7 @@ class Collection:
     create: bool
     update: bool
     template: str | None
+    variant: Variant | None
     references: dict[str, Reference]
     nested: dict[str, list[FieldReference]]
     requires: dict[str, str]
@@ -117,28 +118,63 @@ def load_reference(value: object) -> Reference:
     return Reference(resource, field, many)
 
 
+def load_variant(value: object) -> Variant:
+    spec = mapping(value, "variant")
+
+    def field(name: str) -> str:
+        result = spec.get(name)
+        if not isinstance(result, str) or not result:
+            raise ValueError(f"Invalid variant field {name}")
+        return result
+
+    variant: Variant = {
+        "discriminator": field("discriminator"),
+        "fields": field("fields"),
+        "name": field("name"),
+        "value": field("value"),
+    }
+    if "group" in spec:
+        variant["group"] = field("group")
+        variant["member"] = field("member")
+    if "secrets" in spec:
+        variant["secrets"] = field("secrets")
+    omit = spec.get("omit", [])
+    if not isinstance(omit, list) or not all(isinstance(key, str) for key in omit):
+        raise TypeError("Expected a list of template fields to omit")
+    variant["omit"] = omit
+    return variant
+
+
+def variant_items(
+    entry: Settings, variant: Variant
+) -> list[tuple[tuple[str, ...], Settings]]:
+    if "group" not in variant:
+        return [((), entry)]
+    group = variant["group"]
+    return [
+        ((group, member), mapping(item, member))
+        for member, item in mapping(entry.get(group, {}), group).items()
+    ]
+
+
 def nested_references(
-    definition: Settings, entries: dict[str, Settings]
+    definition: Settings, entries: dict[str, Settings], variant: Variant | None
 ) -> dict[str, list[FieldReference]]:
     """Only declared names create dependencies. Numeric IDs pass through."""
     result: dict[str, list[FieldReference]] = {}
-    variant = mapping(definition.get("variant", {}), "variant")
-    group = variant.get("group")
-    if not isinstance(group, str):
+    if variant is None:
         return result
-
-    selector = str(variant["discriminator"])
-    fields = str(variant["fields"])
+    selector = variant["discriminator"]
+    fields = variant["fields"]
     templates = mapping(definition["implementations"], "implementations")
     for key, entry in entries.items():
-        for member, raw in mapping(entry.get(group, {}), group).items():
-            item = mapping(raw, member)
-            template = mapping(templates.get(str(item.get(selector)), {}), member)
-            for field, value in mapping(item.get(fields, {}), member).items():
+        for parents, item in variant_items(entry, variant):
+            template = mapping(templates.get(str(item.get(selector)), {}), key)
+            for field, value in mapping(item.get(fields, {}), key).items():
                 target = mapping(template.get(field, {}), field).get("reference")
                 if isinstance(target, str) and isinstance(value, str):
                     result.setdefault(key, []).append(
-                        FieldReference((group, member, fields), field, target, value)
+                        FieldReference((*parents, fields), field, target, value)
                     )
     return result
 
@@ -186,6 +222,7 @@ def load_collection(name: str, definition: Settings, value: object) -> Collectio
     if kind is not None and not isinstance(kind, str):
         raise TypeError(f"{name}: invalid collection kind")
 
+    variant = load_variant(definition["variant"]) if "variant" in definition else None
     return Collection(
         name=name,
         path=api_path(definition, name),
@@ -197,7 +234,8 @@ def load_collection(name: str, definition: Settings, value: object) -> Collectio
         if "template" in definition
         else None,
         references=references,
-        nested=nested_references(definition, entries),
+        variant=variant,
+        nested=nested_references(definition, entries, variant),
         requires=requires,
         after=set(after),
         kind=kind,
@@ -209,9 +247,7 @@ def load_collection(name: str, definition: Settings, value: object) -> Collectio
             field: Write.load(spec)
             for field, spec in mapping(definition.get("parts", {}), name).items()
         },
-        envelope=str(definition["envelope"])
-        if "envelope" in definition
-        else None,
+        envelope=str(definition["envelope"]) if "envelope" in definition else None,
         key_query=str(definition["keyQuery"]) if "keyQuery" in definition else None,
         identity_only=definition.get("identityOnly") is True,
         pagination=pagination(definition),

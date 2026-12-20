@@ -153,6 +153,9 @@ def test_nested_references_follow_new_and_existing_entries() -> None:
             "create": True,
             "variant": {
                 "group": "rules",
+                "name": "key",
+                "value": "data",
+                "member": "title",
                 "discriminator": "kind",
                 "fields": "parameters",
             },
@@ -184,3 +187,30 @@ def test_nested_reference_to_new_resource() -> None:
         plan.apply()
     assert accounts.records["uid-0"]["policy"] == {"ids": ["uid-0"]}
     assert not any(plan.changes for plan in plan_collections([accounts, libraries]))
+
+
+def test_top_level_variant_references() -> None:
+    people = directory("people", {"sam": {}})
+    model = load_collection(
+        "teams",
+        {
+            "identity": "slug",
+            "pattern": ".+",
+            "path": "/teams",
+            "settings": {"type": "object"},
+            "create": True,
+            "variant": {
+                "discriminator": "kind",
+                "fields": "parameters",
+                "name": "key",
+                "value": "data",
+            },
+            "implementations": {"Owner": {"lead": {"reference": "people"}}},
+        },
+        {"ops": {"kind": "Owner", "parameters": {"lead": "sam"}}},
+    )
+    teams = Directory(model, {})
+    for plan in plan_collections([teams, people]):
+        plan.apply()
+    assert teams.records["uid-0"]["parameters"] == {"lead": "uid-0"}
+    assert not any(plan.changes for plan in plan_collections([teams, people]))
