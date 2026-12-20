@@ -6,5 +6,8 @@ buildApplication {
   name = "apinix-schema";
   root = ./.;
   localNetworking = true;
-  dependencies = [ python3.pkgs.openapi-pydantic ];
+  dependencies = [
+    python3.pkgs.openapi-pydantic
+    python3.pkgs.pydantic
+  ];
 }
