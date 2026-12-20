@@ -39,3 +39,18 @@
   width: 2rem;
   height: 2rem;
 }
+
+.package-versions select {
+  font: inherit;
+  border: 1px solid currentColor;
+  border-radius: .3em;
+  padding: .2em .5em;
+  color: inherit;
+  background-color: transparent;
+  cursor: pointer;
+}
+
+.package-versions option {
+  color: var(--md-default-fg-color);
+  background-color: var(--md-default-bg-color);
+}

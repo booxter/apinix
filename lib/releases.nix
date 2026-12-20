@@ -13,18 +13,19 @@ in
     builtins.mapAttrs (
       name: policy:
       let
-        packageVersion = pkgs.${name}.version;
-        release = pkgs.callPackage ./versions.nix { } (
-          policy
-          // {
-            directory = ../. + "/${directory name}";
-            inherit packageVersion;
-          }
-        );
+        select =
+          packageVersion:
+          pkgs.callPackage ./versions.nix { } (
+            policy
+            // {
+              directory = ../. + "/${directory name}";
+              inherit packageVersion;
+            }
+          );
       in
-      release
+      select pkgs.${name}.version
       // {
-        inherit family;
+        inherit family select;
       }
     ) applications;
 

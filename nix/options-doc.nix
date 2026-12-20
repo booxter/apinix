@@ -10,12 +10,18 @@ let
   # Select the API before asking NixOS for the submodule options. This
   # evaluates the Linux module even when the site is built on Darwin.
   evaluate =
-    name: version:
+    name: packageVersion: version:
     let
       system = import (pkgs.path + "/nixos/lib/eval-config.nix") {
         system = "x86_64-linux";
         modules = [
           module
+          # Only version metadata is needed to evaluate the option types.
+          {
+            services.${name}.package = pkgs.emptyDirectory // {
+              version = packageVersion;
+            };
+          }
           (lib.optionalAttrs (version != null) { apinix.${name}.apiVersion = version; })
         ];
       };
@@ -25,14 +31,18 @@ let
     }).optionsNix;
 
   describe =
-    name: release:
+    name: meta: packageVersion:
+    let
+      release = meta.select packageVersion;
+    in
     map (version: {
       inherit name version;
-      inherit (release) family;
+      inherit packageVersion;
+      inherit (meta) family;
       tested = builtins.elem version release.tested;
       defaultVersion = if release.tested == [ ] then null else release.default;
       schema = builtins.fromJSON (builtins.readFile (release.schemaFile version));
-      options = evaluate name version;
+      options = evaluate name packageVersion version;
     }) release.available;
 in
 builtins.mapAttrs describe releases

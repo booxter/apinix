@@ -20,12 +20,12 @@ in
           openapi = false;
         };
         openapi =
-          source:
-          pkgs.runCommand "aurral-openapi"
+          { source, packageVersion }:
+          pkgs.runCommand "aurral-openapi-${packageVersion}"
             { nativeBuildInputs = [ (pkgs.callPackage ../../python { }).schema ]; }
             ''
               mkdir "$out"
-              apinix-aurral-openapi ${source} "$out/openapi.json" --version ${pkgs.aurral.version}
+              apinix-aurral-openapi ${source} "$out/openapi.json" --version ${packageVersion}
             '';
       };
   };

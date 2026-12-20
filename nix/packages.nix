@@ -6,27 +6,8 @@ let
   discoveryPkgs =
     if pkgs.stdenv.hostPlatform.isDarwin then import pkgs.path { system = "x86_64-linux"; } else pkgs;
   schemas = lib.concatMapAttrs (_: family: family.schemas pkgs discoveryPkgs) catalog.all;
-  apis = lib.mapAttrs (
-    name: schema:
-    let
-      source = ../. + "/${schema.upstream.directory}/${pkgs.${name}.version}";
-    in
-    {
-      inherit source;
-      discovered = schema ? openapi;
-      original = schema.upstream.openapi or true;
-      package =
-        if schema ? openapi then
-          schema.openapi source
-        else
-          pkgs.runCommand "${name}-openapi" { } ''
-            cd ${source}
-            shopt -s globstar failglob
-            mkdir -p "$out"
-            cp --parents **/openapi.json "$out"
-          '';
-    }
-  ) schemas;
+  openapi = import ./openapi.nix { inherit pkgs; };
+  apis = lib.mapAttrs (_: openapi) schemas;
   docs = import ./docs.nix {
     inherit pkgs module apis;
     services = catalog.configured;
@@ -35,7 +16,7 @@ let
     name: schema:
     {
       "${name}-upstream" = schema.upstream.package;
-      "${name}-openapi" = apis.${name}.package;
+      "${name}-openapi" = apis.${name}.current.package;
     }
     // lib.optionalAttrs (schema ? translate) {
       "${name}-schema" = schema.package;

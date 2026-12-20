@@ -53,7 +53,12 @@ def check_reference(page: Page, spec: Path) -> None:
         other = base if discovered else base / "discovered"
         assert BASE + other.relative_to(ROOT).as_posix() + "/" in targets
     pattern = "v*/discovered/openapi.json" if discovered else "v*/openapi.json"
-    for sibling in (ROOT / "api" / service).glob(pattern):
+    package = navigation.get_by_role("combobox", name="Package version")
+    folder = ROOT / "api" / service
+    if version and not version[0].startswith("v"):
+        folder /= version[0]
+        expect(package.locator("option:checked")).to_have_text(version[0])
+    for sibling in folder.glob(pattern):
         if sibling != spec:
             assert BASE + sibling.parent.relative_to(ROOT).as_posix() + "/" in targets
 
@@ -65,6 +70,13 @@ def check_options(page: Page) -> None:
     expect(row).to_have_count(1)
     expect(row).to_contain_text("Absolute path")
     expect(page.get_by_text(plugin_key, exact=True)).to_have_count(1)
+    page.goto(BASE + "options/radarr/v3/")
+    selector = page.get_by_role("combobox", name="Package version")
+    versions = selector.locator("option").all_text_contents()
+    for version in versions:
+        selector.select_option(label=version)
+        expect(page).to_have_url(BASE + f"options/radarr/{version}/v3/")
+        expect(selector.locator("option:checked")).to_have_text(version)
 
 
 def check_palette(page: Page, spec: Path) -> None:

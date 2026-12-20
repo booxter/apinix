@@ -9,6 +9,11 @@ copyright: >-
   <a href="https://github.com/NixOS/branding#logo-attribution">NixOS logo</a>
   by Simon Frankau, Tim Cuthbertson and Daniel Baker
   (<a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>).
+not_in_nav: |
+  /options/*/[0-9]*/**
+  /api/*/[0-9]*/**
+extra_javascript:
+  - assets/versions.js
 extra_css:
   - assets/theme.css
 theme:

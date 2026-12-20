@@ -84,6 +84,12 @@ channel. A superseded stable-only version may be missing. Existing pins
 are retained. For a specific revision, use
 `nix run .#add-release -- radarr --rev <full-nixpkgs-commit>`.
 
+Run the NixOS tests and repeat discovery for one pinned release with
+`nix build --no-link --impure -f nix/test-release.nix --argstr service radarr --argstr version <version>`.
+Commit its pin and capture together, then the generated schema separately.
+Keep discovery fixes with the affected service. Select a fix by the
+dependency or feature that requires it and use the stock package at runtime.
+
 ### Updating and testing
 
 | Change | Command |

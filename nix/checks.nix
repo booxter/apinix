@@ -26,28 +26,32 @@ let
     ) "Upstream and schema releases differ for ${schema.name}";
     assert checkOptions directory;
     pkgs.lib.concatMapStringsSep "\n" compare versions;
-  # Walk the original captures independently of the generated options inventory.
+  # Compare both the current URLs and each release's permanent URLs.
   checkPublished =
     name: schema:
     let
-      source = ../. + "/${schema.upstream.directory}/${pkgs.${name}.version}";
-      package = packages."${name}-openapi";
-      suffix = pkgs.lib.optionalString (schema ? openapi) "/discovered";
+      apis = import ./openapi.nix { inherit pkgs; } schema;
+      compare = path: api: ''
+        (
+          cd ${api.package}
+          for spec in **/openapi.json; do
+            page="${packages.docs}/api/${path}/$(dirname "$spec")"
+            ${pkgs.lib.optionalString api.original ''
+              cmp "${api.source}/$spec" "$page/openapi.json"
+              test -s "$page/index.html"
+            ''}
+            ${pkgs.lib.optionalString api.discovered ''
+              cmp "$spec" "$page/discovered/openapi.json"
+              test -s "$page/discovered/index.html"
+            ''}
+          done
+        )
+      '';
     in
-    ''
-      (
-        cd ${package}
-        for spec in **/openapi.json; do
-          page="${packages.docs}/api/${name}/$(dirname "$spec")"
-          ${pkgs.lib.optionalString (schema.upstream.openapi or true) ''
-            cmp "${source}/$spec" "$page/openapi.json"
-            test -s "$page/index.html"
-          ''}
-          cmp "${package}/$spec" "$page${suffix}/openapi.json"
-          test -s "$page${suffix}/index.html"
-        done
-      )
-    '';
+    compare name apis.current
+    + pkgs.lib.concatStringsSep "\n" (
+      pkgs.lib.mapAttrsToList (version: compare "${name}/${version}") apis.releases
+    );
   checkUpstream =
     schema:
     import ./check-capture.nix {

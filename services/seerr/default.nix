@@ -12,8 +12,8 @@ in
   schemas = pkgs: discoveryPkgs: {
     seerr = (registry.schemas pkgs discoveryPkgs).seerr // {
       openapi =
-        source:
-        pkgs.runCommand "seerr-openapi"
+        { source, packageVersion }:
+        pkgs.runCommand "seerr-openapi-${packageVersion}"
           { nativeBuildInputs = [ (pkgs.callPackage ../../python { }).schema ]; }
           ''
             mkdir -p "$out"

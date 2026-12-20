@@ -1,4 +1,21 @@
-# Choose an API version
+# Choose a package and API
+
+Apinix reads the version of the package selected by your NixOS service.
+By default this comes from your nixpkgs. To use a different build, set
+the service's package in the same module that enables it.
+
+```nix
+{ pkgs, ... }:
+{
+  services.radarr.package = pkgs.radarr;
+}
+```
+
+Replace `pkgs.radarr` with your package. The **Package** menu on the
+options and API pages lists supported versions. Choose the version you
+run to see its settings.
+
+## Numbered APIs
 
 Only services with numbered APIs have an `apiVersion` option.
 Usually you can leave `apiVersion` out. Apinix selects the highest
@@ -17,6 +34,6 @@ It doesn't change the installed version of Sonarr. A version marked
 
 ## If your package doesn't match
 
-If Nix reports a missing schema, Apinix doesn't have an option list for
-your installed package. Update Apinix and your nixpkgs input together.
-Changing `apiVersion` alone won't fix a package mismatch.
+Apinix needs an exact match. If your package is missing, update Apinix
+or select one of the versions listed in the error. Changing `apiVersion`
+alone won't fix a package mismatch.
