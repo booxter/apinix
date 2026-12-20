@@ -18,6 +18,9 @@ servarr = "apinix_servarr.runtime"
 [project.entry-points."apinix.schema"]
 servarr = "apinix_servarr.schema"
 
+[dependency-groups]
+test = ["pytest", "pytest-httpserver"]
+
 [tool.pytest.ini_options]
 addopts = "--import-mode=importlib"
 testpaths = ["tests"]

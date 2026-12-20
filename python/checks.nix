@@ -15,15 +15,9 @@ let
 
   # Measure the engine together with its adapters, including shared policy.
   coverage =
-    component: package: other:
+    component: other:
     let
-      sources = lib.concatStringsSep "," (
-        [
-          package
-          "apinix_core"
-        ]
-        ++ map (name: "apinix_${name}") families
-      );
+      sources = lib.concatStringsSep "," python.coverageModules.${component};
       suite = tests component;
     in
     pkgs.runCommand "apinix-${component}-coverage"
@@ -59,6 +53,6 @@ in
     }
     touch "$out"
   '';
-  runtime-coverage = coverage "runtime" "apinix" "schema";
-  schema-coverage = coverage "schema" "apinix_schema" "runtime";
+  runtime-coverage = coverage "runtime" "schema";
+  schema-coverage = coverage "schema" "runtime";
 }

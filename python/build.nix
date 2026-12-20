@@ -6,12 +6,18 @@
 }:
 {
   root,
-  dependencies,
-  checkInputs ? [ ],
+  local,
   checkEnv ? { },
 }:
 let
-  inherit (builtins.fromTOML (builtins.readFile (root + "/pyproject.toml"))) project;
+  metadata = builtins.fromTOML (builtins.readFile (root + "/pyproject.toml"));
+  inherit (metadata) project;
+  # Projects use unversioned distribution names available in the pinned package set.
+  packages = python3.pkgs // local;
+  inputs = map (name: packages.${name});
+  extras = lib.mapAttrs (_: inputs) (project.optional-dependencies or { });
+  testInputs =
+    inputs (metadata.dependency-groups.test or [ ]) ++ lib.concatLists (builtins.attrValues extras);
   package = lib.replaceStrings [ "-" ] [ "_" ] project.name;
   tests = builtins.pathExists (root + "/tests");
   paths = "src" + lib.optionalString tests " tests";
@@ -19,7 +25,7 @@ in
 python3.pkgs.buildPythonPackage {
   pname = project.name;
   inherit (project) version;
-  inherit dependencies;
+  dependencies = inputs project.dependencies;
   pyproject = true;
   src = lib.fileset.toSource {
     inherit root;
@@ -31,8 +37,13 @@ python3.pkgs.buildPythonPackage {
       ++ lib.optional tests (root + "/tests")
     );
   };
-  build-system = [ python3.pkgs.setuptools ];
-  passthru.scripts = builtins.attrNames (project.scripts or { });
+  build-system = inputs metadata.build-system.requires;
+  passthru = {
+    inherit extras testInputs;
+    moduleName = package;
+    scripts = project.scripts or { };
+    entryPoints = project.entry-points or { };
+  };
   pythonImportsCheck = [ package ];
   env = checkEnv;
   __darwinAllowLocalNetworking = tests;
@@ -40,8 +51,7 @@ python3.pkgs.buildPythonPackage {
     ruff
     ty
   ]
-  ++ checkInputs
-  ++ lib.optional tests python3.pkgs.pytest;
+  ++ lib.unique testInputs;
   checkPhase = ''
     ruff check --config ${../ruff.toml} ${paths}
     # Empty values often mean the same as None. JSON containers retain

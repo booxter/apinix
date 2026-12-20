@@ -5,90 +5,79 @@
   python3,
 }:
 let
-  build = callPackage ./build.nix { };
   py = python3.pkgs;
-  core = build {
-    root = ./core;
-    dependencies = [ py.msgspec ];
+  build = args: callPackage ./build.nix { } (args // { inherit local; });
+  local = {
+    apinix-core = core;
+    apinix = engines.runtime;
+    apinix-schema = engines.schema;
   };
-  runtime = build {
-    root = ./runtime;
-    dependencies = [
-      core
-      py.httpx
-      py.jsonschema
-    ];
-    checkInputs = [
-      py.pytest-httpserver
-      py.types-jsonschema
-    ];
+  core = build { root = ./core; };
+  engines = {
+    runtime = build { root = ./runtime; };
+    schema = build { root = ./schema; };
   };
-  schema = build {
-    root = ./schema;
-    dependencies = [
-      core
-      py.openapi-pydantic
-      py.pydantic
-    ];
-  };
-
   families = import ../services;
-  adapters = lib.mapAttrs (
-    _: family:
-    build (
-      family.python
-      // {
-        dependencies = [ core ];
-        # Each adapter tests both optional dependency groups.
-        checkInputs = [
-          runtime
-          schema
-          py.pytest-httpserver
-        ];
-      }
-    )
-  ) families;
-
+  adapters = lib.mapAttrs (_: family: build family.python) families;
   plugins = builtins.attrValues adapters;
-  scripts = lib.concatMap (package: package.scripts) plugins;
-  environments = {
-    runtime = python3.withPackages (_: [ runtime ] ++ plugins);
-    schema = python3.withPackages (_: [ schema ] ++ plugins);
-  };
+  packages = [ core ] ++ builtins.attrValues engines ++ plugins;
+  environments = lib.mapAttrs (
+    component: engine:
+    python3.withPackages (
+      _: lib.unique ([ engine ] ++ plugins ++ lib.concatMap (plugin: plugin.extras.${component}) plugins)
+    )
+  ) engines;
 
-  # Adapter commands depend on the runtime extra. Keep them out of discovery.
+  # Expose each adapter command alongside the entry point that owns it.
+  scripts =
+    component:
+    lib.concatLists (
+      lib.mapAttrsToList (
+        family: plugin:
+        let
+          module = plugin.entryPoints."apinix.${component}".${family};
+        in
+        builtins.attrNames (
+          lib.filterAttrs (
+            _: target: lib.hasPrefix "${module}." target || lib.hasPrefix "${module}:" target
+          ) plugin.scripts
+        )
+      ) adapters
+    );
   commands =
-    component: mainProgram: extra: excluded:
+    component: excluded:
     let
+      mainProgram = engines.${component}.pname;
       link = name: {
         name = "bin/${name}";
         path = "${environments.${component}}/bin/${name}";
       };
     in
-    (linkFarm mainProgram (map link ([ mainProgram ] ++ extra))).overrideAttrs {
+    (linkFarm mainProgram (map link ([ mainProgram ] ++ scripts component))).overrideAttrs {
       meta = { inherit mainProgram; };
       disallowedRequisites = excluded;
     };
 in
 {
   inherit environments;
-  runtime = commands "runtime" "apinix" scripts [
-    schema
+  runtime = commands "runtime" [
+    engines.schema
     py.pydantic
     py.openapi-pydantic
   ];
-  schema = commands "schema" "apinix-schema" [ ] [ runtime ];
+  schema = commands "schema" [ engines.runtime ];
   development = python3.withPackages (
-    _:
-    [
-      runtime
-      schema
-      py.pytest
-      py.pytest-httpserver
-      py.coverage
-      py.types-jsonschema
-    ]
-    ++ plugins
+    _: lib.unique (packages ++ [ py.coverage ] ++ lib.concatMap (pkg: pkg.testInputs) packages)
   );
+  coverageModules = lib.mapAttrs (
+    _: engine:
+    map (pkg: pkg.moduleName) (
+      [
+        engine
+        core
+      ]
+      ++ plugins
+    )
+  ) engines;
   checkEnv = lib.concatMapAttrs (_: family: family.python.checkEnv or { }) families;
 }

@@ -21,6 +21,9 @@ jellyfin = "apinix_jellyfin.schema"
 [project.scripts]
 apinix-jellyfin-provision = "apinix_jellyfin.runtime.provision:main"
 
+[dependency-groups]
+test = ["pytest", "pytest-httpserver"]
+
 [tool.pytest.ini_options]
 addopts = "--import-mode=importlib"
 testpaths = ["tests"]

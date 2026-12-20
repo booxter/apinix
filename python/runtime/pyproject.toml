@@ -11,5 +11,8 @@ dependencies = ["apinix-core", "httpx", "jsonschema"]
 [project.scripts]
 apinix = "apinix.cli:main"
 
+[dependency-groups]
+test = ["pytest", "pytest-httpserver", "types-jsonschema"]
+
 [tool.pytest.ini_options]
 testpaths = ["tests"]
