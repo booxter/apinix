@@ -2,7 +2,17 @@
   "resources": {
     "apiKeys": {
       "create": true,
+      "envelope": "Items",
       "identity": "AppName",
+      "identityOnly": true,
+      "insert": {
+        "method": "POST",
+        "path": "/Auth/Keys",
+        "project": {},
+        "query": {
+          "app": "AppName"
+        }
+      },
       "path": "/Auth/Keys",
       "pattern": ".+",
       "settings": {
@@ -15,6 +25,14 @@
     "devices": {
       "create": true,
       "identity": "DeviceId",
+      "insert": {
+        "method": "POST",
+        "path": "/Devices/Options",
+        "query": {
+          "id": "DeviceId"
+        }
+      },
+      "keyQuery": "id",
       "path": "/Devices/Options",
       "pattern": ".+",
       "settings": {
@@ -22,20 +40,64 @@
         "properties": {
           "CustomName": {
             "description": "Gets or sets the custom name.",
+            "minLength": 1,
             "type": "string"
           }
         },
+        "required": [
+          "CustomName"
+        ],
         "type": "object"
       },
-      "update": true
+      "update": true,
+      "write": {
+        "method": "POST",
+        "path": "/Devices/Options",
+        "query": {
+          "id": "DeviceId"
+        }
+      }
     },
     "libraries": {
       "create": true,
+      "identifier": "ItemId",
       "identity": "Name",
+      "insert": {
+        "constants": {
+          "refreshLibrary": "true"
+        },
+        "method": "POST",
+        "path": "/Library/VirtualFolders",
+        "project": {
+          "LibraryOptions": "LibraryOptions"
+        },
+        "query": {
+          "collectionType": "CollectionType",
+          "name": "Name"
+        }
+      },
       "path": "/Library/VirtualFolders",
       "pattern": ".+",
       "settings": {
         "additionalProperties": false,
+        "onCreate": {
+          "properties": {
+            "libraryOptions": {
+              "properties": {
+                "PathInfos": {
+                  "minItems": 1
+                }
+              },
+              "required": [
+                "PathInfos"
+              ]
+            }
+          },
+          "required": [
+            "collectionType",
+            "libraryOptions"
+          ]
+        },
         "properties": {
           "collectionType": {
             "description": "The collection type options.",
@@ -49,11 +111,16 @@
               "books",
               "mixed"
             ],
-            "type": "string"
+            "immutable": true,
+            "type": "string",
+            "wire": "CollectionType"
           },
           "libraryOptions": {
             "additionalProperties": false,
             "description": "Gets or sets library options.",
+            "lists": {
+              "TypeOptions": "Type"
+            },
             "properties": {
               "AllowEmbeddedSubtitles": {
                 "description": "An enum representing the options to disable embedded subs.",
@@ -331,16 +398,26 @@
                 "type": "boolean"
               }
             },
-            "type": "object"
+            "type": "object",
+            "wire": "LibraryOptions"
           }
         },
         "type": "object"
       },
-      "update": true
+      "update": true,
+      "write": {
+        "method": "POST",
+        "path": "/Library/VirtualFolders/LibraryOptions",
+        "project": {
+          "Id": "ItemId",
+          "LibraryOptions": "LibraryOptions"
+        }
+      }
     },
     "plugins": {
       "create": true,
       "identity": "Id",
+      "kind": "plugins",
       "path": "/Plugins",
       "pattern": "[0-9a-f]{32}",
       "settings": {
@@ -365,6 +442,7 @@
     },
     "scheduledTasks": {
       "create": false,
+      "identifier": "Id",
       "identity": "Key",
       "path": "/ScheduledTasks",
       "pattern": ".+",
@@ -374,6 +452,51 @@
           "triggers": {
             "items": {
               "additionalProperties": false,
+              "allOf": [
+                {
+                  "if": {
+                    "properties": {
+                      "Type": {
+                        "const": "DailyTrigger"
+                      }
+                    }
+                  },
+                  "then": {
+                    "required": [
+                      "TimeOfDayTicks"
+                    ]
+                  }
+                },
+                {
+                  "if": {
+                    "properties": {
+                      "Type": {
+                        "const": "WeeklyTrigger"
+                      }
+                    }
+                  },
+                  "then": {
+                    "required": [
+                      "TimeOfDayTicks",
+                      "DayOfWeek"
+                    ]
+                  }
+                },
+                {
+                  "if": {
+                    "properties": {
+                      "Type": {
+                        "const": "IntervalTrigger"
+                      }
+                    }
+                  },
+                  "then": {
+                    "required": [
+                      "IntervalTicks"
+                    ]
+                  }
+                }
+              ],
               "description": "Class TaskTriggerInfo.",
               "properties": {
                 "DayOfWeek": {
@@ -415,18 +538,52 @@
                   "type": "string"
                 }
               },
+              "required": [
+                "Type"
+              ],
               "type": "object"
             },
-            "type": "array"
+            "type": "array",
+            "wire": "Triggers"
           }
         },
         "type": "object"
       },
-      "update": true
+      "update": true,
+      "write": {
+        "body": "Triggers",
+        "method": "POST",
+        "path": "/ScheduledTasks/{taskId}/Triggers"
+      }
     },
     "users": {
       "create": true,
+      "identifier": "Id",
       "identity": "Name",
+      "insert": {
+        "method": "POST",
+        "path": "/Users/New",
+        "project": {
+          "Name": "Name",
+          "Password": "Password"
+        }
+      },
+      "kind": "views",
+      "parts": {
+        "Configuration": {
+          "body": "Configuration",
+          "method": "POST",
+          "path": "/Users/Configuration",
+          "query": {
+            "userId": "Id"
+          }
+        },
+        "Policy": {
+          "body": "Policy",
+          "method": "POST",
+          "path": "/Users/{userId}/Policy"
+        }
+      },
       "path": "/Users",
       "pattern": ".+",
       "references": {
@@ -443,6 +600,11 @@
       },
       "settings": {
         "additionalProperties": false,
+        "onCreate": {
+          "required": [
+            "passwordFile"
+          ]
+        },
         "properties": {
           "configuration": {
             "additionalProperties": false,
@@ -532,7 +694,8 @@
                 "type": "array"
               }
             },
-            "type": "object"
+            "type": "object",
+            "wire": "Configuration"
           },
           "displayPreferences": {
             "additionalProperties": {
@@ -615,8 +778,10 @@
             "type": "object"
           },
           "passwordFile": {
+            "createOnly": true,
             "description": "Absolute path to the initial password. Only used when creating an account.",
             "pattern": "^/",
+            "secretFor": "Password",
             "type": "string"
           },
           "policy": {
@@ -880,7 +1045,8 @@
                 "type": "array"
               }
             },
-            "type": "object"
+            "type": "object",
+            "wire": "Policy"
           }
         },
         "type": "object"
@@ -910,7 +1076,10 @@
         },
         "type": "object"
       },
-      "writePath": "/System/Configuration/Branding"
+      "write": {
+        "method": "POST",
+        "path": "/System/Configuration/Branding"
+      }
     },
     "database": {
       "path": "/System/Configuration/database",
@@ -982,6 +1151,10 @@
           }
         },
         "type": "object"
+      },
+      "write": {
+        "method": "POST",
+        "path": "/System/Configuration/database"
       }
     },
     "encoding": {
@@ -1281,9 +1454,17 @@
           }
         },
         "type": "object"
+      },
+      "write": {
+        "method": "POST",
+        "path": "/System/Configuration/encoding"
       }
     },
     "livetv": {
+      "lists": {
+        "ListingProviders": "Id",
+        "TunerHosts": "Id"
+      },
       "path": "/System/Configuration/livetv",
       "settings": {
         "additionalProperties": false,
@@ -1499,6 +1680,10 @@
           }
         },
         "type": "object"
+      },
+      "write": {
+        "method": "POST",
+        "path": "/System/Configuration/livetv"
       }
     },
     "metadata": {
@@ -1511,6 +1696,10 @@
           }
         },
         "type": "object"
+      },
+      "write": {
+        "method": "POST",
+        "path": "/System/Configuration/metadata"
       }
     },
     "network": {
@@ -1646,6 +1835,10 @@
           }
         },
         "type": "object"
+      },
+      "write": {
+        "method": "POST",
+        "path": "/System/Configuration/network"
       }
     },
     "system": {
@@ -2144,6 +2337,10 @@
           }
         },
         "type": "object"
+      },
+      "write": {
+        "method": "POST",
+        "path": "/System/Configuration"
       }
     },
     "xbmcmetadata": {
@@ -2168,6 +2365,10 @@
           }
         },
         "type": "object"
+      },
+      "write": {
+        "method": "POST",
+        "path": "/System/Configuration/xbmcmetadata"
       }
     }
   },

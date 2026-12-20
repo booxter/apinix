@@ -2,6 +2,7 @@
   "resources": {
     "applications": {
       "create": true,
+      "identifier": "id",
       "identity": "name",
       "implementations": {
         "LazyLibrarian": {
@@ -1487,6 +1488,10 @@
           }
         }
       },
+      "insert": {
+        "method": "POST",
+        "path": "/api/v1/applications"
+      },
       "kind": "provider",
       "path": "/api/v1/applications",
       "pattern": ".+",
@@ -1544,11 +1549,25 @@
         "type": "object"
       },
       "template": "/api/v1/applications/schema",
-      "update": true
+      "update": true,
+      "variant": {
+        "discriminator": "implementation",
+        "fields": "fields",
+        "secrets": "secretFiles"
+      },
+      "write": {
+        "method": "PUT",
+        "path": "/api/v1/applications/{id}"
+      }
     },
     "appprofile": {
       "create": true,
+      "identifier": "id",
       "identity": "name",
+      "insert": {
+        "method": "POST",
+        "path": "/api/v1/appprofile"
+      },
       "path": "/api/v1/appprofile",
       "pattern": ".+",
       "settings": {
@@ -1572,14 +1591,23 @@
         },
         "type": "object"
       },
-      "update": true
+      "update": true,
+      "write": {
+        "method": "PUT",
+        "path": "/api/v1/appprofile/{id}"
+      }
     },
     "customfilter": {
       "create": true,
+      "identifier": "id",
       "identity": [
         "type",
         "label"
       ],
+      "insert": {
+        "method": "POST",
+        "path": "/api/v1/customfilter"
+      },
       "path": "/api/v1/customfilter",
       "pattern": ".+",
       "settings": {
@@ -1601,10 +1629,15 @@
         },
         "type": "object"
       },
-      "update": true
+      "update": true,
+      "write": {
+        "method": "PUT",
+        "path": "/api/v1/customfilter/{id}"
+      }
     },
     "downloadclient": {
       "create": true,
+      "identifier": "id",
       "identity": "name",
       "implementations": {
         "Aria2": {
@@ -2288,6 +2321,10 @@
           }
         }
       },
+      "insert": {
+        "method": "POST",
+        "path": "/api/v1/downloadclient"
+      },
       "kind": "provider",
       "path": "/api/v1/downloadclient",
       "pattern": ".+",
@@ -2367,10 +2404,20 @@
         "type": "object"
       },
       "template": "/api/v1/downloadclient/schema",
-      "update": true
+      "update": true,
+      "variant": {
+        "discriminator": "implementation",
+        "fields": "fields",
+        "secrets": "secretFiles"
+      },
+      "write": {
+        "method": "PUT",
+        "path": "/api/v1/downloadclient/{id}"
+      }
     },
     "indexer": {
       "create": true,
+      "identifier": "id",
       "identity": "name",
       "implementations": {
         "AlphaRatio": {
@@ -6258,6 +6305,10 @@
           }
         }
       },
+      "insert": {
+        "method": "POST",
+        "path": "/api/v1/indexer"
+      },
       "kind": "provider",
       "path": "/api/v1/indexer",
       "pattern": ".+",
@@ -6352,10 +6403,20 @@
         "type": "object"
       },
       "template": "/api/v1/indexer/schema",
-      "update": true
+      "update": true,
+      "variant": {
+        "discriminator": "implementation",
+        "fields": "fields",
+        "secrets": "secretFiles"
+      },
+      "write": {
+        "method": "PUT",
+        "path": "/api/v1/indexer/{id}"
+      }
     },
     "indexerproxy": {
       "create": true,
+      "identifier": "id",
       "identity": "name",
       "implementations": {
         "FlareSolverr": {
@@ -6410,6 +6471,10 @@
           }
         }
       },
+      "insert": {
+        "method": "POST",
+        "path": "/api/v1/indexerproxy"
+      },
       "kind": "provider",
       "path": "/api/v1/indexerproxy",
       "pattern": ".+",
@@ -6459,10 +6524,20 @@
         "type": "object"
       },
       "template": "/api/v1/indexerproxy/schema",
-      "update": true
+      "update": true,
+      "variant": {
+        "discriminator": "implementation",
+        "fields": "fields",
+        "secrets": "secretFiles"
+      },
+      "write": {
+        "method": "PUT",
+        "path": "/api/v1/indexerproxy/{id}"
+      }
     },
     "notification": {
       "create": true,
+      "identifier": "id",
       "identity": "name",
       "implementations": {
         "Apprise": {
@@ -7024,6 +7099,10 @@
           }
         }
       },
+      "insert": {
+        "method": "POST",
+        "path": "/api/v1/notification"
+      },
       "kind": "provider",
       "path": "/api/v1/notification",
       "pattern": ".+",
@@ -7094,11 +7173,25 @@
         "type": "object"
       },
       "template": "/api/v1/notification/schema",
-      "update": true
+      "update": true,
+      "variant": {
+        "discriminator": "implementation",
+        "fields": "fields",
+        "secrets": "secretFiles"
+      },
+      "write": {
+        "method": "PUT",
+        "path": "/api/v1/notification/{id}"
+      }
     },
     "tag": {
       "create": true,
+      "identifier": "id",
       "identity": "label",
+      "insert": {
+        "method": "POST",
+        "path": "/api/v1/tag"
+      },
       "path": "/api/v1/tag",
       "pattern": "[a-z0-9-]+",
       "settings": {
@@ -7106,7 +7199,11 @@
         "properties": {},
         "type": "object"
       },
-      "update": true
+      "update": true,
+      "write": {
+        "method": "PUT",
+        "path": "/api/v1/tag/{id}"
+      }
     }
   },
   "sections": {
@@ -7135,6 +7232,10 @@
           }
         },
         "type": "object"
+      },
+      "write": {
+        "method": "PUT",
+        "path": "/api/v1/config/development/{id}"
       }
     },
     "ui": {
@@ -7174,6 +7275,10 @@
           }
         },
         "type": "object"
+      },
+      "write": {
+        "method": "PUT",
+        "path": "/api/v1/config/ui/{id}"
       }
     }
   },

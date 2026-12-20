@@ -26,7 +26,7 @@ let
     in
     {
       inherit (section) path;
-      writePath = section.writePath or section.path;
+      writePath = section.write.path;
       managed.${field} = builtins.head samples;
       drift.${field} = builtins.elemAt samples 1;
     };

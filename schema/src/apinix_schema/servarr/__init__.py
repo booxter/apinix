@@ -6,6 +6,7 @@ from openapi_pydantic.v3.v3_0 import OpenAPI
 from ..model import Collection
 from ..openapi import inline_references
 from ..swagger import documents
+from ..validation import validate
 from .collections import DEPRECATED, collections
 from .discovery import discover
 from .implementations import implementations
@@ -58,9 +59,11 @@ def extract(
 ) -> dict[str, object]:
     resources = collections(api, version)
     discover_templates(api, version, resources, get)
+    sections = discover(api, version)
+    validate(api, sections, resources)
     return {
         "version": release,
-        "sections": inline_references(api, discover(api, version)),
+        "sections": inline_references(api, sections),
         "resources": inline_references(api, resources),
     }
 

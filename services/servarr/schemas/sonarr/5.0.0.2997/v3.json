@@ -2,8 +2,8 @@
   "resources": {
     "autotagging": {
       "create": true,
+      "identifier": "id",
       "identity": "name",
-      "implementationGroup": "specifications",
       "implementations": {
         "GenreSpecification": {
           "value": {
@@ -205,6 +205,10 @@
           }
         }
       },
+      "insert": {
+        "method": "POST",
+        "path": "/api/v3/autotagging"
+      },
       "kind": "specifications",
       "path": "/api/v3/autotagging",
       "pattern": ".+",
@@ -263,14 +267,28 @@
         "type": "object"
       },
       "template": "/api/v3/autotagging/schema",
-      "update": true
+      "update": true,
+      "variant": {
+        "discriminator": "implementation",
+        "fields": "fields",
+        "group": "specifications"
+      },
+      "write": {
+        "method": "PUT",
+        "path": "/api/v3/autotagging/{id}"
+      }
     },
     "customfilter": {
       "create": true,
+      "identifier": "id",
       "identity": [
         "type",
         "label"
       ],
+      "insert": {
+        "method": "POST",
+        "path": "/api/v3/customfilter"
+      },
       "path": "/api/v3/customfilter",
       "pattern": ".+",
       "settings": {
@@ -292,12 +310,16 @@
         },
         "type": "object"
       },
-      "update": true
+      "update": true,
+      "write": {
+        "method": "PUT",
+        "path": "/api/v3/customfilter/{id}"
+      }
     },
     "customformat": {
       "create": true,
+      "identifier": "id",
       "identity": "name",
-      "implementationGroup": "specifications",
       "implementations": {
         "IndexerFlagSpecification": {
           "value": {
@@ -541,6 +563,10 @@
           }
         }
       },
+      "insert": {
+        "method": "POST",
+        "path": "/api/v3/customformat"
+      },
       "kind": "specifications",
       "path": "/api/v3/customformat",
       "pattern": ".+",
@@ -576,13 +602,27 @@
         "type": "object"
       },
       "template": "/api/v3/customformat/schema",
-      "update": true
+      "update": true,
+      "variant": {
+        "discriminator": "implementation",
+        "fields": "fields",
+        "group": "specifications"
+      },
+      "write": {
+        "method": "PUT",
+        "path": "/api/v3/customformat/{id}"
+      }
     },
     "delayprofile": {
       "create": true,
+      "identifier": "id",
       "identity": [
         "tags"
       ],
+      "insert": {
+        "method": "POST",
+        "path": "/api/v3/delayprofile"
+      },
       "path": "/api/v3/delayprofile",
       "pattern": ".+",
       "references": {
@@ -658,10 +698,15 @@
         },
         "type": "object"
       },
-      "update": true
+      "update": true,
+      "write": {
+        "method": "PUT",
+        "path": "/api/v3/delayprofile/{id}"
+      }
     },
     "downloadclient": {
       "create": true,
+      "identifier": "id",
       "identity": "name",
       "implementations": {
         "Aria2": {
@@ -1604,6 +1649,10 @@
           }
         }
       },
+      "insert": {
+        "method": "POST",
+        "path": "/api/v3/downloadclient"
+      },
       "kind": "provider",
       "path": "/api/v3/downloadclient",
       "pattern": ".+",
@@ -1668,13 +1717,23 @@
         "type": "object"
       },
       "template": "/api/v3/downloadclient/schema",
-      "update": true
+      "update": true,
+      "variant": {
+        "discriminator": "implementation",
+        "fields": "fields",
+        "secrets": "secretFiles"
+      },
+      "write": {
+        "method": "PUT",
+        "path": "/api/v3/downloadclient/{id}"
+      }
     },
     "importlist": {
       "after": [
         "rootfolder"
       ],
       "create": true,
+      "identifier": "id",
       "identity": "name",
       "implementations": {
         "AniListImport": {
@@ -2717,6 +2776,10 @@
           }
         }
       },
+      "insert": {
+        "method": "POST",
+        "path": "/api/v3/importlist"
+      },
       "kind": "provider",
       "path": "/api/v3/importlist",
       "pattern": ".+",
@@ -2849,13 +2912,27 @@
         "type": "object"
       },
       "template": "/api/v3/importlist/schema",
-      "update": true
+      "update": true,
+      "variant": {
+        "discriminator": "implementation",
+        "fields": "fields",
+        "secrets": "secretFiles"
+      },
+      "write": {
+        "method": "PUT",
+        "path": "/api/v3/importlist/{id}"
+      }
     },
     "importlistexclusion": {
       "create": true,
+      "identifier": "id",
       "identity": [
         "tvdbId"
       ],
+      "insert": {
+        "method": "POST",
+        "path": "/api/v3/importlistexclusion"
+      },
       "path": "/api/v3/importlistexclusion",
       "pattern": ".+",
       "settings": {
@@ -2873,10 +2950,15 @@
         },
         "type": "object"
       },
-      "update": true
+      "update": true,
+      "write": {
+        "method": "PUT",
+        "path": "/api/v3/importlistexclusion/{id}"
+      }
     },
     "indexer": {
       "create": true,
+      "identifier": "id",
       "identity": "name",
       "implementations": {
         "BroadcastheNet": {
@@ -4830,6 +4912,10 @@
           }
         }
       },
+      "insert": {
+        "method": "POST",
+        "path": "/api/v3/indexer"
+      },
       "kind": "provider",
       "path": "/api/v3/indexer",
       "pattern": ".+",
@@ -4915,10 +5001,20 @@
         "type": "object"
       },
       "template": "/api/v3/indexer/schema",
-      "update": true
+      "update": true,
+      "variant": {
+        "discriminator": "implementation",
+        "fields": "fields",
+        "secrets": "secretFiles"
+      },
+      "write": {
+        "method": "PUT",
+        "path": "/api/v3/indexer/{id}"
+      }
     },
     "metadata": {
       "create": true,
+      "identifier": "id",
       "identity": "name",
       "implementations": {
         "PlexMetadata": {
@@ -5002,6 +5098,10 @@
           }
         }
       },
+      "insert": {
+        "method": "POST",
+        "path": "/api/v3/metadata"
+      },
       "kind": "provider",
       "path": "/api/v3/metadata",
       "pattern": ".+",
@@ -5054,10 +5154,20 @@
         "type": "object"
       },
       "template": "/api/v3/metadata/schema",
-      "update": true
+      "update": true,
+      "variant": {
+        "discriminator": "implementation",
+        "fields": "fields",
+        "secrets": "secretFiles"
+      },
+      "write": {
+        "method": "PUT",
+        "path": "/api/v3/metadata/{id}"
+      }
     },
     "notification": {
       "create": true,
+      "identifier": "id",
       "identity": "name",
       "implementations": {
         "Apprise": {
@@ -5962,6 +6072,10 @@
           }
         }
       },
+      "insert": {
+        "method": "POST",
+        "path": "/api/v3/notification"
+      },
       "kind": "provider",
       "path": "/api/v3/notification",
       "pattern": ".+",
@@ -6056,10 +6170,20 @@
         "type": "object"
       },
       "template": "/api/v3/notification/schema",
-      "update": true
+      "update": true,
+      "variant": {
+        "discriminator": "implementation",
+        "fields": "fields",
+        "secrets": "secretFiles"
+      },
+      "write": {
+        "method": "PUT",
+        "path": "/api/v3/notification/{id}"
+      }
     },
     "qualitydefinition": {
       "create": false,
+      "identifier": "id",
       "identity": "quality.name",
       "path": "/api/v3/qualitydefinition",
       "pattern": ".+",
@@ -6084,7 +6208,11 @@
         },
         "type": "object"
       },
-      "update": true
+      "update": true,
+      "write": {
+        "method": "PUT",
+        "path": "/api/v3/qualitydefinition/{id}"
+      }
     },
     "qualityprofile": {
       "choices": {
@@ -6110,7 +6238,12 @@
         ]
       },
       "create": true,
+      "identifier": "id",
       "identity": "name",
+      "insert": {
+        "method": "POST",
+        "path": "/api/v3/qualityprofile"
+      },
       "kind": "profile",
       "path": "/api/v3/qualityprofile",
       "pattern": ".+",
@@ -6190,11 +6323,20 @@
         "type": "object"
       },
       "template": "/api/v3/qualityprofile/schema",
-      "update": true
+      "update": true,
+      "write": {
+        "method": "PUT",
+        "path": "/api/v3/qualityprofile/{id}"
+      }
     },
     "releaseprofile": {
       "create": true,
+      "identifier": "id",
       "identity": "name",
+      "insert": {
+        "method": "POST",
+        "path": "/api/v3/releaseprofile"
+      },
       "path": "/api/v3/releaseprofile",
       "pattern": ".+",
       "references": {
@@ -6289,14 +6431,23 @@
         },
         "type": "object"
       },
-      "update": true
+      "update": true,
+      "write": {
+        "method": "PUT",
+        "path": "/api/v3/releaseprofile/{id}"
+      }
     },
     "remotepathmapping": {
       "create": true,
+      "identifier": "id",
       "identity": [
         "host",
         "remotePath"
       ],
+      "insert": {
+        "method": "POST",
+        "path": "/api/v3/remotepathmapping"
+      },
       "path": "/api/v3/remotepathmapping",
       "pattern": ".+",
       "settings": {
@@ -6314,11 +6465,20 @@
         },
         "type": "object"
       },
-      "update": true
+      "update": true,
+      "write": {
+        "method": "PUT",
+        "path": "/api/v3/remotepathmapping/{id}"
+      }
     },
     "rootfolder": {
       "create": true,
+      "identifier": "id",
       "identity": "path",
+      "insert": {
+        "method": "POST",
+        "path": "/api/v3/rootfolder"
+      },
       "path": "/api/v3/rootfolder",
       "pattern": "/[^/]+(/[^/]+)*",
       "settings": {
@@ -6330,7 +6490,12 @@
     },
     "tag": {
       "create": true,
+      "identifier": "id",
       "identity": "label",
+      "insert": {
+        "method": "POST",
+        "path": "/api/v3/tag"
+      },
       "path": "/api/v3/tag",
       "pattern": "[a-z0-9-]+",
       "settings": {
@@ -6338,7 +6503,11 @@
         "properties": {},
         "type": "object"
       },
-      "update": true
+      "update": true,
+      "write": {
+        "method": "PUT",
+        "path": "/api/v3/tag/{id}"
+      }
     }
   },
   "sections": {
@@ -6361,6 +6530,10 @@
           }
         },
         "type": "object"
+      },
+      "write": {
+        "method": "PUT",
+        "path": "/api/v3/config/downloadclient/{id}"
       }
     },
     "importlist": {
@@ -6385,6 +6558,10 @@
           }
         },
         "type": "object"
+      },
+      "write": {
+        "method": "PUT",
+        "path": "/api/v3/config/importlist/{id}"
       }
     },
     "indexer": {
@@ -6418,6 +6595,10 @@
           }
         },
         "type": "object"
+      },
+      "write": {
+        "method": "PUT",
+        "path": "/api/v3/config/indexer/{id}"
       }
     },
     "mediamanagement": {
@@ -6531,6 +6712,10 @@
           }
         },
         "type": "object"
+      },
+      "write": {
+        "method": "PUT",
+        "path": "/api/v3/config/mediamanagement/{id}"
       }
     },
     "naming": {
@@ -6579,6 +6764,10 @@
           }
         },
         "type": "object"
+      },
+      "write": {
+        "method": "PUT",
+        "path": "/api/v3/config/naming/{id}"
       }
     },
     "ui": {
@@ -6624,6 +6813,10 @@
           }
         },
         "type": "object"
+      },
+      "write": {
+        "method": "PUT",
+        "path": "/api/v3/config/ui/{id}"
       }
     }
   },

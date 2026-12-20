@@ -12,6 +12,7 @@ class CollectionRoute:
     write: Operation
     create: bool
     update: bool
+    paged: bool
 
 
 def writable_collections(api: OpenAPI, version: int) -> set[str]:
@@ -46,7 +47,8 @@ def collection_route(api: OpenAPI, path: str) -> CollectionRoute | None:
 
     model = response_model(api, route.get)
     properties = model.properties or {}
-    if {"records", "page", "totalRecords"} <= properties.keys():
+    paged = {"records", "page", "totalRecords"} <= properties.keys()
+    if paged:
         model = resolve(api, properties["records"])
 
     return CollectionRoute(
@@ -54,6 +56,7 @@ def collection_route(api: OpenAPI, path: str) -> CollectionRoute | None:
         write=write,
         create=route.post is not None,
         update=update is not None,
+        paged=paged,
     )
 
 
@@ -92,6 +95,7 @@ def discover(api: OpenAPI, version: int) -> dict[str, Section]:
 
         sections[name] = {
             "path": path,
+            "write": {"method": "PUT", "path": update_path},
             "settings": {
                 "type": "object",
                 "properties": fields,

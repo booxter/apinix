@@ -4,8 +4,10 @@ from pathlib import Path
 import pytest
 from openapi_pydantic.v3.v3_0 import OpenAPI
 
-from apinix_schema.jellyfin import posted, sections, users
+from apinix_schema.jellyfin import posted, resources, sections
 from apinix_schema.jellyfin.server import discover
+from apinix_schema.model import Collection, Write
+from apinix_schema.validation import validate
 
 
 def test_wrapped_request_and_nested_settings() -> None:
@@ -111,6 +113,8 @@ def test_user_policy_can_be_partially_declared() -> None:
         "type": "object",
         "required": ["AuthenticationProviderId"],
         "properties": {
+            "LibraryOptions": {"type": "string"},
+            "CustomName": {"type": "string"},
             "Client": {"type": "string"},
             "Id": {"type": "string"},
             "AuthenticationProviderId": {"type": "string"},
@@ -128,13 +132,33 @@ def test_user_policy_can_be_partially_declared() -> None:
             "openapi": "3.0.4",
             "info": {"title": "Test", "version": "1"},
             "paths": {
+                "/Library/VirtualFolders": post,
+                "/Devices/Options": post,
+                "/ScheduledTasks/{taskId}/Triggers": {
+                    "post": {
+                        "requestBody": {
+                            "content": {
+                                "application/json": {
+                                    "schema": {"type": "array", "items": model}
+                                }
+                            }
+                        },
+                        "responses": {"204": {"description": "OK"}},
+                    }
+                },
                 "/Users/{userId}/Policy": post,
                 "/Users/Configuration": post,
                 "/DisplayPreferences/{displayPreferencesId}": post,
             },
+            "components": {
+                "schemas": {
+                    "CollectionTypeOptions": {"type": "string", "enum": ["movies"]}
+                }
+            },
         }
     )
-    settings = users(api)["settings"]
+    collections = resources(api)
+    settings = collections["users"]["settings"]
     assert isinstance(settings, dict)
     properties = settings["properties"]
     assert isinstance(properties, dict)
@@ -142,3 +166,38 @@ def test_user_policy_can_be_partially_declared() -> None:
     assert not policy.get("required")
     assert "enabledFolderNames" in policy["properties"]
     assert "Password" not in properties
+
+
+def test_invalid_operations() -> None:
+    response = {"responses": {"204": {"description": "OK"}}}
+    api = OpenAPI.model_validate(
+        {
+            "openapi": "3.0.4",
+            "info": {"title": "Test", "version": "1"},
+            "paths": {"/rows": {"post": response, "get": response}},
+        }
+    )
+    write: Write = {"method": "POST", "path": "/rows"}
+    rows: Collection = {
+        "path": "/rows",
+        "write": write,
+        "identity": "name",
+        "pattern": ".+",
+        "settings": {},
+        "create": False,
+        "update": True,
+    }
+    validate(api, {}, {"rows": rows})
+    with pytest.raises(ValueError, match="unknown parameters"):
+        write["query"] = {"typo": "name"}
+        validate(api, {}, {"rows": rows})
+    del write["query"]
+    rows["requires"] = {"key": "missing"}
+    with pytest.raises(ValueError, match="unknown reference targets"):
+        validate(api, {}, {"rows": rows})
+    write["method"] = "PUT"
+    with pytest.raises(ValueError, match="Missing PUT"):
+        validate(api, {}, {"rows": rows})
+    write["path"] = "/missing"
+    with pytest.raises(ValueError, match="Missing route"):
+        validate(api, {}, {"rows": rows})

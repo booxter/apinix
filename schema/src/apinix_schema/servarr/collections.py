@@ -143,6 +143,13 @@ def collections(api: OpenAPI, version: int) -> dict[str, Collection]:
                 "additionalProperties": False,
             },
         )
+        resource["identifier"] = "id"
+        if route.create:
+            resource["insert"] = {"method": "POST", "path": path}
+        if route.update:
+            resource["write"] = {"method": "PUT", "path": path + "/{id}"}
+        if route.paged:
+            resource["paged"] = True
         if policy.after:
             resource["after"] = list(policy.after)
         if policy.kind:
@@ -153,9 +160,18 @@ def collections(api: OpenAPI, version: int) -> dict[str, Collection]:
             resource["template"] = template
             model = request_model(api, route.write)
             if policy.kind == "specifications":
-                resource["implementationGroup"] = "specifications"
+                resource["variant"] = {
+                    "discriminator": "implementation",
+                    "fields": "fields",
+                    "group": "specifications",
+                }
                 fields["specifications"] = specification_fields(api, model)
             elif policy.kind == "provider":
+                resource["variant"] = {
+                    "discriminator": "implementation",
+                    "fields": "fields",
+                    "secrets": "secretFiles",
+                }
                 provider_fields(api, model, fields)
             elif policy.kind == "profile":
                 profile_fields(api, model, fields)

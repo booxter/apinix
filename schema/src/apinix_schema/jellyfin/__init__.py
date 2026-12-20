@@ -7,6 +7,7 @@ from openapi_pydantic.v3.v3_0 import OpenAPI, Reference, Schema
 from ..model import Collection, Section
 from ..model import Reference as Link
 from ..openapi import normalize, request_schema, resolve
+from ..validation import validate
 from .server import discover
 
 
@@ -77,12 +78,23 @@ def sections(api: OpenAPI, stores: dict[str, str]) -> dict[str, Section]:
             continue
         settings = component(api, model)
         settings.pop("required", None)
-        result[name] = {"path": f"{root}/{name}", "settings": settings}
+        path = f"{root}/{name}"
+        result[name] = {
+            "path": path,
+            "write": {"method": "POST", "path": path},
+            "settings": settings,
+        }
+    if "livetv" in result:
+        result["livetv"]["lists"] = {"ListingProviders": "Id", "TunerHosts": "Id"}
 
-    result["system"] = {"path": root, "settings": posted(api, root)}
+    result["system"] = {
+        "path": root,
+        "write": {"method": "POST", "path": root},
+        "settings": posted(api, root),
+    }
     result["branding"] = {
         "path": "/Branding/Configuration",
-        "writePath": root + "/Branding",
+        "write": {"method": "POST", "path": root + "/Branding"},
         "settings": posted(api, root + "/Branding"),
     }
     return result
@@ -115,13 +127,39 @@ def libraries(api: OpenAPI) -> Collection:
     body = posted(api, path)
     properties = body["properties"]
     assert isinstance(properties, dict)
-    return collection(
+    result = collection(
         path,
         {
-            "collectionType": component(api, "CollectionTypeOptions"),
-            "libraryOptions": properties["LibraryOptions"],
+            "collectionType": component(api, "CollectionTypeOptions")
+            | {"wire": "CollectionType", "immutable": True},
+            "libraryOptions": properties["LibraryOptions"]
+            | {"wire": "LibraryOptions", "lists": {"TypeOptions": "Type"}},
         },
     )
+
+    result["identifier"] = "ItemId"
+    result["insert"] = {
+        "method": "POST",
+        "path": path,
+        "query": {"name": "Name", "collectionType": "CollectionType"},
+        "constants": {"refreshLibrary": "true"},
+        "project": {"LibraryOptions": "LibraryOptions"},
+    }
+    result["write"] = {
+        "method": "POST",
+        "path": path + "/LibraryOptions",
+        "project": {"Id": "ItemId", "LibraryOptions": "LibraryOptions"},
+    }
+    result["settings"]["onCreate"] = {
+        "required": ["collectionType", "libraryOptions"],
+        "properties": {
+            "libraryOptions": {
+                "required": ["PathInfos"],
+                "properties": {"PathInfos": {"minItems": 1}},
+            }
+        },
+    }
+    return result
 
 
 def display_preferences(api: OpenAPI) -> dict[str, object]:
@@ -143,16 +181,39 @@ def users(api: OpenAPI) -> Collection:
     result = collection(
         "/Users",
         {
-            "policy": policy,
-            "configuration": preferences,
+            "policy": policy | {"wire": "Policy"},
+            "configuration": preferences | {"wire": "Configuration"},
             "displayPreferences": display_preferences(api),
             "passwordFile": {
+                "secretFor": "Password",
+                "createOnly": True,
                 "type": "string",
                 "pattern": "^/",
                 "description": "Absolute path to the initial password. Only used when creating an account.",
             },
         },
     )
+    result["identifier"] = "Id"
+    result["kind"] = "views"
+    result["settings"]["onCreate"] = {"required": ["passwordFile"]}
+    result["insert"] = {
+        "method": "POST",
+        "path": "/Users/New",
+        "project": {"Name": "Name", "Password": "Password"},
+    }
+    result["parts"] = {
+        "Policy": {
+            "method": "POST",
+            "path": "/Users/{userId}/Policy",
+            "body": "Policy",
+        },
+        "Configuration": {
+            "method": "POST",
+            "path": "/Users/Configuration",
+            "query": {"userId": "Id"},
+            "body": "Configuration",
+        },
+    }
     references: dict[str, Link] = {}
     for group, model, alias, target in [
         ("policy", policy, "enabledFolderNames", "EnabledFolders"),
@@ -176,6 +237,20 @@ def users(api: OpenAPI) -> Collection:
 
 def resources(api: OpenAPI) -> dict[str, Collection]:
     triggers = posted(api, "/ScheduledTasks/{taskId}/Triggers")
+    item = triggers["items"]
+    assert isinstance(item, dict)
+    item["required"] = ["Type"]
+    item["allOf"] = [
+        {
+            "if": {"properties": {"Type": {"const": kind}}},
+            "then": {"required": required},
+        }
+        for kind, required in {
+            "DailyTrigger": ["TimeOfDayTicks"],
+            "WeeklyTrigger": ["TimeOfDayTicks", "DayOfWeek"],
+            "IntervalTrigger": ["IntervalTicks"],
+        }.items()
+    ]
     devices = posted(api, "/Devices/Options")["properties"]
     assert isinstance(devices, dict)
     plugins = collection(
@@ -192,21 +267,50 @@ def resources(api: OpenAPI) -> dict[str, Collection]:
         identity="Id",
     )
     plugins["pattern"] = "[0-9a-f]{32}"
+    plugins["kind"] = "plugins"
+
+    tasks = collection(
+        "/ScheduledTasks",
+        {"triggers": triggers | {"wire": "Triggers"}},
+        identity="Key",
+        create=False,
+    )
+    tasks["identifier"] = "Id"
+    tasks["write"] = {
+        "method": "POST",
+        "path": "/ScheduledTasks/{taskId}/Triggers",
+        "body": "Triggers",
+    }
+
+    device = collection(
+        "/Devices/Options",
+        {"CustomName": devices["CustomName"] | {"minLength": 1}},
+        identity="DeviceId",
+    )
+    device["settings"]["required"] = ["CustomName"]
+    device["keyQuery"] = "id"
+    device["insert"] = device["write"] = {
+        "method": "POST",
+        "path": device["path"],
+        "query": {"id": "DeviceId"},
+    }
+
+    keys = collection("/Auth/Keys", {}, identity="AppName", update=False)
+    keys["envelope"] = "Items"
+    keys["identityOnly"] = True
+    keys["insert"] = {
+        "method": "POST",
+        "path": keys["path"],
+        "query": {"app": "AppName"},
+        "project": {},
+    }
+
     return {
         "libraries": libraries(api),
         "users": users(api),
-        "scheduledTasks": collection(
-            "/ScheduledTasks",
-            {"triggers": triggers},
-            identity="Key",
-            create=False,
-        ),
-        "devices": collection(
-            "/Devices/Options",
-            {"CustomName": devices["CustomName"]},
-            identity="DeviceId",
-        ),
-        "apiKeys": collection("/Auth/Keys", {}, identity="AppName", update=False),
+        "scheduledTasks": tasks,
+        "devices": device,
+        "apiKeys": keys,
         "plugins": plugins,
     }
 
@@ -215,11 +319,14 @@ def generate(
     executable: Path, release: str, stores: Path
 ) -> Iterator[tuple[str, dict[str, object]]]:
     api = discover(executable)
+    settings = sections(api, json.loads(stores.read_bytes()))
+    collections = resources(api)
+    validate(api, settings, collections)
     yield (
         "schema.json",
         {
             "version": release,
-            "sections": sections(api, json.loads(stores.read_bytes())),
-            "resources": resources(api),
+            "sections": settings,
+            "resources": collections,
         },
     )
