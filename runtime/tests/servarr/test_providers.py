@@ -41,6 +41,17 @@ def test_generic_indexer_excludes_tracker_presets() -> None:
         select_template([tracker, generic], desired)
 
 
+def test_indexer_base_template_uses_definition_name() -> None:
+    base = {
+        "implementation": "TorrentRssIndexer",
+        "name": "RSS",
+        "definitionName": "RSS",
+    }
+    preset = base | {"name": "Tracker"}
+    desired: Settings = {"implementation": "TorrentRssIndexer"}
+    assert select_template([preset, base], desired, indexer=True) == base
+
+
 def test_tracker_definition_selects_one_indexer() -> None:
     templates = [
         {

@@ -20,7 +20,16 @@ def tracker_templates(candidates: list[Settings], desired: Settings) -> list[Set
         ]
 
     generic = f"Generic {desired.get('implementation')}"
-    return [entry for entry in candidates if entry.get("name") == generic]
+    matches = [entry for entry in candidates if entry.get("name") == generic]
+    if matches:
+        return matches
+
+    # Some indexers name their base template after the definition itself.
+    return [
+        entry
+        for entry in candidates
+        if entry.get("definitionName") and entry.get("name") == entry["definitionName"]
+    ]
 
 
 def select_template(
