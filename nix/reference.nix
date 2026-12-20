@@ -32,7 +32,7 @@ let
 
   basics = lib.filterAttrs (
     _: option:
-    builtins.length option.loc == 3
+    builtins.length option.loc >= 3
     && !(builtins.elem (lib.last option.loc) [
       "settings"
       "resources"
