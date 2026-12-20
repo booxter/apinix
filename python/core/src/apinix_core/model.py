@@ -34,6 +34,7 @@ class CollectionOptions(TypedDict, total=False):
     parts: dict[str, Write]
     keyQuery: str
     envelope: str
+    unorderedIdentity: list[str]
     identityOnly: bool
     pagination: Pagination
     template: ApiPath

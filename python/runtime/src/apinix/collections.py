@@ -87,13 +87,17 @@ class Change:
     identifier: Identifier | None
 
 
-def identity_values(row: Settings, fields: list[str]) -> Settings:
-    # Multi-valued identity fields are sets. The server can return their
-    # members in a different order from the declaration.
+def identity_values(
+    row: Settings, fields: list[str], unordered: frozenset[str]
+) -> Settings:
     result: Settings = {}
     for field in fields:
         value = row.get(field)
-        result[field] = frozenset(value) if isinstance(value, list) else value
+        result[field] = (
+            frozenset(value)
+            if field in unordered and isinstance(value, list)
+            else value
+        )
     return result
 
 
@@ -115,11 +119,15 @@ def snapshot(resource: CollectionResource, lookup: Lookup) -> dict[str, Settings
             raise ValueError(
                 f"{model.name}.{key}: required identity fields: {', '.join(fields)}"
             )
-        identity = identity_values(desired, fields)
+        identity = identity_values(desired, fields, model.unordered_identity)
         if identity in seen:
             raise ValueError(f"{model.name}.{key}: duplicate identity")
         seen.append(identity)
-        matches = [row for row in available if identity_values(row, fields) == identity]
+        matches = [
+            row
+            for row in available
+            if identity_values(row, fields, model.unordered_identity) == identity
+        ]
         if len(matches) > 1:
             raise ValueError(f"{model.name}.{key}: ambiguous identity")
         if matches:

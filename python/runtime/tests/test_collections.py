@@ -53,12 +53,14 @@ def directory(
     entries: Settings,
     *,
     identity: str | list[str] = "slug",
+    unordered: tuple[str, ...] = (),
     **references: Settings,
 ) -> Directory:
     model = load_collection(
         name,
         {
             "identity": identity,
+            "unorderedIdentity": list(unordered),
             "pattern": ".+",
             "path": f"/{name}",
             "create": True,
@@ -129,6 +131,19 @@ def test_match_multiple_fields_without_sending_the_local_key() -> None:
     link.records["duplicate"] = link.records["uid-1"] | {"uid": "duplicate"}
     with pytest.raises(ValueError, match="ambiguous"):
         plan_collections([link])
+
+
+def test_identity_preserves_order_unless_declared_unordered() -> None:
+    for unordered in [(), ("ids",)]:
+        items = directory(
+            "items", {"local": {"ids": [1, 2]}}, identity=["ids"], unordered=unordered
+        )
+        items.records["a"] = {"uid": "a", "ids": [2, 1]}
+        plan = plan_collections([items])[0]
+        assert bool(plan.changes) == (not unordered)
+
+    with pytest.raises(ValueError, match="unordered identity"):
+        directory("items", {}, identity=["ids"], unordered=("other",))
 
 
 def test_incomplete_or_duplicate_identity_fails_before_writes() -> None:

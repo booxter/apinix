@@ -47,10 +47,18 @@ def check_variant(name: str, result: Collection) -> None:
         raise ValueError(f"{name}: missing implementations")
 
 
+def check_identity(name: str, result: Collection) -> None:
+    identity = result["identity"]
+    if not identity:
+        raise ValueError(f"{name}: empty identity")
+    unordered = result.get("unorderedIdentity", [])
+    if unordered and (isinstance(identity, str) or set(unordered) - set(identity)):
+        raise ValueError(f"{name}: invalid unordered identity fields")
+
+
 def collection(name: str, value: object) -> Collection:
     result = decode(name, value, Collection)
-    if not result["identity"]:
-        raise ValueError(f"{name}: empty identity")
+    check_identity(name, result)
     if "pagination" in result and "envelope" not in result:
         raise ValueError(f"{name}: paginated responses require an envelope")
     if "keyQuery" in result and "envelope" in result:
