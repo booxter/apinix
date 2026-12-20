@@ -1,0 +1,18 @@
+[build-system]
+requires = ["setuptools"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "apinix"
+version = "0.1.0"
+requires-python = ">=3.13"
+dependencies = ["httpx", "jsonschema"]
+
+[tool.ruff]
+src = ["src"]
+
+[tool.mypy]
+strict = true
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]

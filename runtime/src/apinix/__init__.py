@@ -1,0 +1,1 @@
+"""Reconcile declared application settings."""

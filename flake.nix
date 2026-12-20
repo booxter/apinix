@@ -41,6 +41,7 @@
       });
 
       packages = eachSystem (pkgs: {
+        apinix = pkgs.callPackage ./runtime { };
         radarr-schema = pkgs.callPackage ./services/radarr/schema.nix { };
         update-schemas = pkgs.writeShellApplication {
           name = "update-schemas";
@@ -54,6 +55,7 @@
       });
 
       checks = eachSystem (pkgs: {
+        runtime = self.packages.${pkgs.stdenv.hostPlatform.system}.apinix;
         options = pkgs.callPackage ./lib/test-options.nix { };
         schema = pkgs.runCommand "check-radarr-schema" { } ''
           diff -u ${./services/radarr/schema.json} ${
