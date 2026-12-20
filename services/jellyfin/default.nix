@@ -1,25 +1,17 @@
 let
   directory = ./schemas/jellyfin;
-  releases = pkgs: {
-    jellyfin = pkgs.callPackage ../../lib/versions.nix { } {
-      inherit directory;
-      packageVersion = pkgs.jellyfin.version;
-    };
+  registry = import ../../lib/releases.nix {
+    family = "jellyfin";
+    applications.jellyfin = { };
+    generate = pkgs: _: pkgs.callPackage ./schema.nix { };
   };
 in
 {
-  inherit releases;
+  inherit (registry) releases schemas;
   python.runtime = {
     scripts.apinix-jellyfin-provision = "apinix.jellyfin.provision:main";
     checkEnv.JELLYFIN_SCHEMAS = "${directory}";
   };
-  schemas = pkgs: {
-    jellyfin = {
-      package = pkgs.callPackage ./schema.nix { };
-      directory = "services/jellyfin/schemas/jellyfin";
-    };
-  };
-
   module =
     { config, lib, ... }:
     let
@@ -55,7 +47,7 @@ in
       jellyfin-provision = import ./tests/provision.nix { inherit pkgs module; };
       jellyfin = import ./tests {
         inherit pkgs module;
-        schemaFile = (releases pkgs).jellyfin.schemaFile null;
+        schemaFile = (registry.releases pkgs).jellyfin.schemaFile null;
       };
     };
 }

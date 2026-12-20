@@ -1,37 +1,17 @@
 let
   applications = import ./applications.nix;
-  releases =
-    pkgs:
-    let
-      versions = pkgs.callPackage ../../lib/versions.nix { };
-    in
-    builtins.mapAttrs (
-      name: policy:
-      versions (
-        policy
-        // {
-          directory = ./schemas + "/${name}";
-          packageVersion = pkgs.${name}.version;
-        }
-      )
-    ) applications;
+  registry = import ../../lib/releases.nix {
+    family = "servarr";
+    inherit applications;
+    generate = pkgs: pkgs.callPackage ./schema.nix { };
+  };
 in
 {
+  inherit (registry) releases schemas;
+  docs = ./docs;
   module = { lib, ... }: {
     imports = lib.mapAttrsToList (import ./module.nix) applications;
   };
 
-  schemas =
-    pkgs:
-    let
-      generate = pkgs.callPackage ./schema.nix { };
-    in
-    builtins.mapAttrs (name: _: {
-      package = generate name;
-      directory = "services/servarr/schemas/${name}";
-    }) applications;
-
-  inherit releases;
-  docs = ./docs;
-  checks = import ./checks.nix releases;
+  checks = import ./checks.nix registry.releases;
 }
