@@ -1,5 +1,6 @@
 {
   lib,
+  formats,
   python3,
   ruff,
 }:
@@ -7,10 +8,31 @@
   name,
   root,
   dependencies,
-  checkEnv ? { },
   checkInputs ? [ ],
   localNetworking ? false,
 }:
+let
+  services = import ../services;
+  component = baseNameOf root;
+  package = lib.replaceStrings [ "-" ] [ "_" ] name;
+  familyOptions =
+    key: lib.concatMapAttrs (_: service: service.python.${component}.${key} or { }) services;
+  project = builtins.fromTOML (builtins.readFile (root + "/pyproject.toml"));
+  metadata = (formats.toml { }).generate "pyproject.toml" (
+    lib.recursiveUpdate project {
+      project.scripts = familyOptions "scripts";
+      project.entry-points."apinix.${component}" = lib.mapAttrs (
+        family: _: "${package}.${family}"
+      ) services;
+    }
+  );
+  pythonFiles =
+    path:
+    lib.fileset.toSource {
+      root = path;
+      fileset = lib.fileset.fileFilter (file: file.hasExt "py") path;
+    };
+in
 python3.pkgs.buildPythonApplication {
   pname = name;
   meta.mainProgram = name;
@@ -21,12 +43,25 @@ python3.pkgs.buildPythonApplication {
     fileset = lib.fileset.unions [
       (root + "/src")
       (root + "/tests")
-      (root + "/pyproject.toml")
     ];
   };
+  postUnpack = ''
+    cp ${metadata} "$sourceRoot/pyproject.toml"
+  ''
+  + lib.concatMapStrings (
+    family:
+    let
+      directory = ../services + "/${family}";
+    in
+    ''
+      cp -R ${pythonFiles (directory + "/${component}")} "$sourceRoot/src/${package}/${family}"
+      cp -R ${pythonFiles (directory + "/tests/${component}")} "$sourceRoot/tests/${family}"
+    ''
+  ) (builtins.attrNames services);
+
   build-system = [ python3.pkgs.setuptools ];
   inherit dependencies;
-  env = checkEnv;
+  env = familyOptions "checkEnv";
   __darwinAllowLocalNetworking = localNetworking;
   nativeCheckInputs =
     with python3.pkgs;
@@ -42,7 +77,7 @@ python3.pkgs.buildPythonApplication {
     mypy src tests
   '';
   pytestFlags = [
-    "--cov=${lib.replaceStrings [ "-" ] [ "_" ] name}"
+    "--cov=${package}"
     "--cov-fail-under=85"
   ];
 }

@@ -28,9 +28,14 @@ The workflow publishes the site after checks pass on `main`.
 
 Register each service family in `services/default.nix`.
 Keep its NixOS module, schema builds and integration tests together under
-`services/<family>/`. Put API discovery and conventions in
-`schema/src/apinix_schema/<family>/`, and authentication and resource
-transformations in `runtime/src/apinix/<family>/`. Use synthetic examples
+`services/<family>/`. Put discovery in `schema/`, authentication and any
+custom reconciliation in `runtime/`, and their tests in `tests/schema/`
+and `tests/runtime/` within that family. Nix packages the registered
+families as Python entry points for both commands.
+
+Describe ordinary reads, writes, field names and references in the generated
+schema. Keep code for multi-step operations such as plugin installation in
+the service adapter. Use synthetic examples
 to test shared code without depending on a particular service.
 
 Run `nix run .#update-schemas` after updating nixpkgs. On macOS this

@@ -5,7 +5,7 @@ from pathlib import Path
 
 from openapi_pydantic.v3.v3_0 import OpenAPI
 
-from .process import read_output
+from ..process import read_output
 
 
 def versions(output: bytes) -> list[int]:

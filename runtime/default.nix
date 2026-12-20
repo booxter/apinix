@@ -13,6 +13,5 @@ buildApplication {
     pytest-httpserver
     types-jsonschema
   ];
-  checkEnv.JELLYFIN_SCHEMAS = "${../services/jellyfin/schemas/jellyfin}";
   localNetworking = true;
 }

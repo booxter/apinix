@@ -1,6 +1,6 @@
 import pytest
 
-from apinix_schema.swagger import versions
+from apinix_schema.servarr.swagger import versions
 
 
 def test_multiple_documents() -> None:

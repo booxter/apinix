@@ -5,13 +5,13 @@ from openapi_pydantic.v3.v3_0 import OpenAPI
 
 from ..model import Collection
 from ..openapi import inline_references
-from ..swagger import documents
 from ..validation import validate
 from .collections import DEPRECATED, collections
 from .discovery import discover
 from .implementations import implementations
 from .profiles import profile_choices, protocols
 from .server import serve
+from .swagger import documents
 
 
 def discover_templates(
@@ -69,7 +69,7 @@ def extract(
 
 
 def generate(
-    assembly: Path, executable: Path, release: str
+    executable: Path, release: str, assembly: Path
 ) -> Iterator[tuple[str, dict[str, object]]]:
     apis = list(documents(assembly))
     with serve(executable) as server:

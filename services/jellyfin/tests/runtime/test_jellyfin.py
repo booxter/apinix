@@ -10,12 +10,7 @@ from apinix.jellyfin import run
 from apinix.manifest import Manifest, Section, load_collection
 from apinix.operations import Write
 
-directory = Path(
-    os.environ.get(
-        "JELLYFIN_SCHEMAS",
-        Path(__file__).resolve().parents[2] / "services/jellyfin/schemas/jellyfin",
-    )
-)
+directory = Path(os.environ["JELLYFIN_SCHEMAS"])
 resources = json.loads(next(directory.glob("*/schema.json")).read_bytes())["resources"]
 
 

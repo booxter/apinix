@@ -9,6 +9,10 @@ let
 in
 {
   inherit releases;
+  python.runtime = {
+    scripts.apinix-jellyfin-provision = "apinix.jellyfin.provision:main";
+    checkEnv.JELLYFIN_SCHEMAS = "${directory}";
+  };
   schemas = pkgs: {
     jellyfin = {
       package = pkgs.callPackage ./schema.nix { };

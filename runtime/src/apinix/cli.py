@@ -1,18 +1,18 @@
 import argparse
 import sys
+from importlib.metadata import distribution
 from pathlib import Path
 
 import httpx
 
-from . import jellyfin, servarr
 from .manifest import load_manifest
 
-ADAPTERS = {"servarr": servarr.run, "jellyfin": jellyfin.run}
+ADAPTERS = distribution("apinix").entry_points.select(group="apinix.runtime")
 
 
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description="Reconcile application settings")
-    parser.add_argument("adapter", choices=ADAPTERS)
+    parser.add_argument("adapter", choices=sorted(ADAPTERS.names))
     parser.add_argument("--url", required=True)
     parser.add_argument("--schema", required=True, type=Path)
     parser.add_argument("--manifest", required=True, type=Path)
@@ -27,7 +27,8 @@ def main(argv: list[str] | None = None) -> int:
             key = args.api_key_file.read_text().strip()
             if not key or not key.isprintable() or not key.isascii():
                 raise ValueError("Invalid API key file")
-            changes, created = ADAPTERS[args.adapter](
+            adapter = ADAPTERS[args.adapter].load()
+            changes, created = adapter.run(
                 args.url, declaration, key, args.preview, args.state
             )
         else:
