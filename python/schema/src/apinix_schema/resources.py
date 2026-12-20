@@ -37,6 +37,8 @@ def settings_section(
     model.pop("required", None)
     for name in exclude:
         properties(model).pop(name)
+    for name in operation.get("omit", []):
+        properties(model).pop(name, None)
     return section(path, model, operation)
 
 

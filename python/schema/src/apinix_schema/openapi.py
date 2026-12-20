@@ -191,12 +191,27 @@ class RequestFields:
             Reference.model_validate({"$ref": f"#/components/schemas/{name}"})
         )
 
-    def request(self, write: Write) -> dict[str, object]:
+    def request_model(self, write: Write) -> Schema:
         route = self.api.paths[write["path"]]
         operation = route.post if write["method"] == "POST" else route.put
         if not operation:
             raise ValueError(f"{write['path']}: missing {write['method']}")
-        return self.field(request_schema(self.api, operation))
+        return request_schema(self.api, operation)
+
+    def request(self, write: Write) -> dict[str, object]:
+        return self.field(self.request_model(write))
+
+    def replacement(self, write: Write) -> Write:
+        """Keep read-only fields from a GET out of a replacement body."""
+        model = self.request_model(write)
+        omitted = [
+            name
+            for name, field in (model.properties or {}).items()
+            if resolve(self.api, field).readOnly
+        ]
+        if omitted:
+            return Write(**write, omit=omitted)
+        return write
 
     def posted(self, path: str) -> dict[str, object]:
         result = self.request({"path": path, "method": "POST"})
