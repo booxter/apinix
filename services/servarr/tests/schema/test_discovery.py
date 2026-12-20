@@ -14,10 +14,18 @@ def routes(path: str, model: str = "Settings") -> dict[str, object]:
     return {
         path: {"get": {"responses": {}}},
         path + "/{id}": {
+            "parameters": [
+                {
+                    "name": "id",
+                    "in": "path",
+                    "required": True,
+                    "schema": {"type": "integer"},
+                }
+            ],
             "put": {
                 "requestBody": {"content": {"application/json": request}},
                 "responses": {},
-            }
+            },
         },
     }
 

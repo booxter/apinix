@@ -43,3 +43,36 @@ def test_invalid_operations() -> None:
     write["path"] = "/missing"
     with pytest.raises(ValueError, match="Missing route"):
         validate(api, {}, {"rows": rows})
+
+
+def test_path_parameter_must_match_route() -> None:
+    path = "/rows/{id}"
+    api = OpenAPI.model_validate(
+        {
+            "openapi": "3.0.4",
+            "info": {"title": "Test", "version": "1"},
+            "paths": {
+                "/rows": {"get": {"responses": {}}},
+                path: {
+                    "put": {
+                        "parameters": [
+                            {"name": "other", "in": "path", "required": True}
+                        ],
+                        "responses": {},
+                    }
+                },
+            },
+        }
+    )
+    with pytest.raises(ValueError, match="path bindings"):
+        validate(
+            api,
+            {
+                "rows": {
+                    "path": "/rows",
+                    "settings": {},
+                    "write": {"method": "PUT", "path": path},
+                }
+            },
+            {},
+        )
