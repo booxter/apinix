@@ -19,7 +19,9 @@ ignore = [
 known-first-party = ["apinix", "apinix_schema"]
 
 [lint.per-file-ignores]
-"shared/contract.py" = ["INP001"]  # Copied into both packages at build time.
+# Copied into both packages at build time.
+"shared/contract.py" = ["INP001"]
+"services/*/shared.py" = ["INP001"]
 # Pytest and NixOS scripts use assertions and literal fixture values.
 "**/tests/**" = ["S101", "PLR2004", "INP001"]
 # These commands report status directly to stdout and stderr.

@@ -1,6 +1,7 @@
 from pydantic import BaseModel, Field, TypeAdapter
 
 from ..model import FieldSchema, Implementations
+from .shared import is_secret
 
 
 class Choice(BaseModel):
@@ -37,12 +38,7 @@ class ImplementationField(BaseModel):
         return result
 
     def value_schema(self) -> FieldSchema:
-        # Several providers report their API key as a normal textbox.
-        if (
-            self.privacy != "normal"
-            or self.type == "password"
-            or self.name.casefold() == "apikey"
-        ):
+        if is_secret(self.name, self.type, self.privacy):
             return {"type": "secret"}
         if self.type in REFERENCES:
             return {"type": "integer", "reference": REFERENCES[self.type]}

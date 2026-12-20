@@ -2,32 +2,12 @@ from openapi_pydantic.v3.v3_0 import OpenAPI, Schema
 from pydantic import BaseModel, Field, TypeAdapter
 
 from ..openapi import normalize, resolve
+from .shared import CHOICE_FIELDS, CHOICE_KEYS, choice_name
 from .specifications import item_schema
 
-CHOICE_FIELDS = ("items", "primaryAlbumTypes", "secondaryAlbumTypes", "releaseStatuses")
 
-
-class NamedChoice(BaseModel):
+class DelayProtocol(BaseModel):
     name: str
-
-
-class ProfileItem(BaseModel):
-    name: str | None = None
-    quality: NamedChoice | None = None
-    album_type: NamedChoice | None = Field(None, alias="albumType")
-    release_status: NamedChoice | None = Field(None, alias="releaseStatus")
-
-    def label(self) -> str:
-        # The group itself is selectable, not its individual members.
-        choice = self.quality or self.album_type or self.release_status
-        if choice:
-            return choice.name
-        if not self.name:
-            raise ValueError("Unnamed profile choice")
-        return self.name
-
-
-class DelayProtocol(NamedChoice):
     protocol: str
 
 
@@ -43,12 +23,12 @@ def protocols(data: object) -> list[dict[str, str]]:
 def profile_choices(data: object) -> dict[str, list[str]]:
     if not isinstance(data, dict):
         raise TypeError("Expected a profile template")
-    items = TypeAdapter(list[ProfileItem])
+    items = TypeAdapter(list[dict[str, object]])
     result = {}
     for field in CHOICE_FIELDS:
         if field in data:
             choices = items.validate_python(data[field], strict=True)
-            result[field] = [item.label() for item in choices]
+            result[field] = [choice_name(item) for item in choices]
     if not result:
         raise ValueError("No profile choices found")
     return result
@@ -68,9 +48,7 @@ def profile_fields(
                 "id",
                 "name",
                 "items",
-                "quality",
-                "albumType",
-                "releaseStatus",
+                *CHOICE_KEYS,
             }:
                 properties[name] = normalize(resolve(api, definition))
         fields[key]["items"] = {

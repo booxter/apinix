@@ -55,10 +55,15 @@ python3.pkgs.buildPythonApplication {
     family:
     let
       directory = ../services + "/${family}";
+      shared = directory + "/shared.py";
     in
     ''
       cp -R ${pythonFiles (directory + "/${component}")} "$sourceRoot/src/${package}/${family}"
       cp -R ${pythonFiles (directory + "/tests/${component}")} "$sourceRoot/tests/${family}"
+    ''
+    + lib.optionalString (builtins.pathExists shared) ''
+      chmod u+w "$sourceRoot/src/${package}/${family}"
+      cp ${shared} "$sourceRoot/src/${package}/${family}/shared.py"
     ''
   ) (builtins.attrNames services);
 
