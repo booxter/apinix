@@ -14,6 +14,7 @@ let
     {
       inherit source;
       discovered = schema ? openapi;
+      original = schema.upstream.openapi or true;
       package =
         if schema ? openapi then
           schema.openapi source

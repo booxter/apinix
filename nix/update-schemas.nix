@@ -4,7 +4,7 @@ let
   sync = { package, directory, ... }: ''
     # Only replace generated files in the selected artifact directory.
     rsync -rcp --mkpath --chmod=u+w --delete \
-      --include='*/' --include='openapi.json' --include='stores.json' --include='templates.json' \
+      --include='*/' --include='openapi.json' --include='routes.json' --include='stores.json' --include='templates.json' \
       --include='settings.json' --include='models/*.json' --include='schema.json' --include='v[0-9]*.json' --exclude='*' \
       ${package}/ ${pkgs.lib.escapeShellArg directory}/
   '';
