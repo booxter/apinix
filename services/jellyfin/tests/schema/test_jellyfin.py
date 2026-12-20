@@ -4,8 +4,10 @@ from pathlib import Path
 import pytest
 from openapi_pydantic.v3.v3_0 import OpenAPI
 
-from apinix_schema.jellyfin import posted, resources, sections
+from apinix_schema.jellyfin import SECRETS, sections
+from apinix_schema.jellyfin.resources import resources
 from apinix_schema.jellyfin.server import discover
+from apinix_schema.openapi import RequestFields
 
 
 def test_wrapped_request_and_nested_settings() -> None:
@@ -36,7 +38,7 @@ def test_wrapped_request_and_nested_settings() -> None:
             "components": {"schemas": {"Settings": model}},
         }
     )
-    assert posted(api, "/settings") == {
+    assert RequestFields(api).posted("/settings") == {
         "type": "object",
         "additionalProperties": False,
         "properties": {"Paths": {"type": "array", "items": {"type": "string"}}},
@@ -155,7 +157,7 @@ def test_user_policy_can_be_partially_declared() -> None:
             },
         }
     )
-    collections = resources(api)
+    collections = resources(RequestFields(api, SECRETS))
     settings = collections["users"]["settings"]
     assert isinstance(settings, dict)
     properties = settings["properties"]
