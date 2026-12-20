@@ -3,7 +3,7 @@ from pathlib import Path
 import httpx
 
 from ..collections import Plan
-from ..engine import Service
+from ..engine import Finalizers, Service
 from ..manifest import Collection, Manifest
 from ..masked import Credentials
 from .collections import DelayProfiles, Profiles, ServarrCollection
@@ -12,9 +12,6 @@ from .providers import check_field, tracker_templates
 
 
 class Servarr(Service):
-    def __init__(self, credentials: Credentials):
-        self.credentials = credentials
-
     def collection(self, client: httpx.Client, model: Collection) -> ServarrCollection:
         if model.kind == "profile":
             return Profiles(client, model)
@@ -28,14 +25,9 @@ class Servarr(Service):
             check_field=check_field,
         )
 
-    def plan(self, plans: list[Plan]) -> list[str]:
-        self.order = plan_order(plans)
-        return ["delayprofile.order"] if self.order else []
-
-    def finish(self, client: httpx.Client) -> None:
-        if self.order:
-            self.order.apply(client)
-        self.credentials.save()
+    def finalizers(self, plans: list[Plan]) -> Finalizers:
+        order = plan_order(plans)
+        return {"delayprofile.order": order.apply} if order else {}
 
 
 def run(

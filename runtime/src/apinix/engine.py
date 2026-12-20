@@ -1,12 +1,14 @@
+from collections.abc import Callable
 from dataclasses import dataclass
 from functools import partial
 
 import httpx
 
 from .client import connect, retry_read
-from .collections import Plan, apply_plans, plan_collections
+from .collections import Plan, plan_collections
 from .manifest import Collection, Manifest, Section
-from .reconcile import Settings, plan_settings
+from .masked import Credentials
+from .reconcile import Settings, SettingsPlan, plan_settings
 from .records import mapping, merge_lists
 from .resources import HttpCollection
 
@@ -29,46 +31,76 @@ class SettingsResource:
         operation.send(self.client, settings, operation.settings_id(settings))
 
 
+type Finalizers = dict[str, Callable[[httpx.Client], None]]
+
+
+@dataclass
+class Reconciliation:
+    settings: dict[str, SettingsPlan]
+    collections: list[Plan]
+    finalizers: Finalizers
+
+    def report(self) -> tuple[list[str], list[str]]:
+        updated = [
+            f"{name}.{field}"
+            for name, plan in self.settings.items()
+            for field in plan.changes
+        ]
+        updated.extend(self.finalizers)
+        created: list[str] = []
+        for collection in self.collections:
+            for change in collection.changes:
+                labels = created if change.identifier is None else updated
+                labels.append(f"{collection.resource.model.name}.{change.key}")
+        return updated, created
+
+    def apply(self, client: httpx.Client) -> None:
+        for name, plan in self.settings.items():
+            try:
+                plan.apply()
+            except (ValueError, httpx.HTTPError) as error:
+                raise ValueError(f"{name}: {error}") from error
+        for collection in self.collections:
+            collection.apply()
+        for finish in self.finalizers.values():
+            finish(client)
+
+
+@dataclass
 class Service:
+    credentials: Credentials | None = None
+
     def collection(self, client: httpx.Client, model: Collection) -> HttpCollection:
-        return HttpCollection(client, model)
+        return HttpCollection(client, model, credentials=self.credentials)
 
-    def plan(self, plans: list[Plan]) -> list[str]:
-        return []
+    def finalizers(self, plans: list[Plan]) -> Finalizers:
+        return {}
 
-    def finish(self, client: httpx.Client) -> None:
-        """Commit service-specific state after all resources have converged."""
+    def plan(self, client: httpx.Client, declaration: Manifest) -> Reconciliation:
+        collections = retry_read(
+            lambda: plan_collections(
+                self.collection(client, model) for model in declaration.collections
+            )
+        )
+        settings = {}
+        for section in declaration.sections:
+            try:
+                settings[section.name] = plan_settings(
+                    SettingsResource(client, section),
+                    section.desired,
+                    partial(merge_lists, identities=section.lists),
+                )
+            except (ValueError, httpx.HTTPError) as error:
+                raise ValueError(f"{section.name}: {error}") from error
+        return Reconciliation(settings, collections, self.finalizers(collections))
 
     def run(
         self, url: str, headers: dict[str, str], declaration: Manifest, preview: bool
     ) -> tuple[list[str], list[str]]:
         with connect(url, headers) as client:
-            plans = retry_read(
-                lambda: plan_collections(
-                    self.collection(client, model) for model in declaration.collections
-                )
-            )
-            extra = self.plan(plans)
-            settings = []
-            changes: list[str] = []
-            # Finish every initial read before allowing the first mutation.
-            try:
-                for section in declaration.sections:
-                    resource = SettingsResource(client, section)
-                    plan = plan_settings(
-                        resource,
-                        section.desired,
-                        partial(merge_lists, identities=section.lists),
-                    )
-                    settings.append((section, plan))
-                    changes.extend(f"{section.name}.{field}" for field in plan.changes)
-                if not preview:
-                    for section, plan in settings:
-                        plan.apply()
-            except (ValueError, httpx.HTTPError) as error:
-                raise ValueError(f"{section.name}: {error}") from error
-
-            updated, created = apply_plans(plans, preview=preview)
+            plan = self.plan(client, declaration)
             if not preview:
-                self.finish(client)
-            return changes + extra + updated, created
+                plan.apply(client)
+                if self.credentials:
+                    self.credentials.save()
+            return plan.report()

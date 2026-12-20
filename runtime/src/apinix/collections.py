@@ -211,15 +211,3 @@ def plan_collections(resources: Iterable[CollectionResource]) -> list[Plan]:
         catalog.rows[name] = snapshot(resource, catalog.preview)
         plans.append(plan_collection(resource, catalog))
     return plans
-
-
-def apply_plans(plans: list[Plan], *, preview: bool) -> tuple[list[str], list[str]]:
-    updated: list[str] = []
-    created: list[str] = []
-    for plan in plans:
-        if not preview:
-            plan.apply()
-        for change in plan.changes:
-            labels = created if change.identifier is None else updated
-            labels.append(f"{plan.resource.model.name}.{change.key}")
-    return updated, created
