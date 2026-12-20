@@ -69,9 +69,14 @@ in
   docs = ./docs;
   standaloneExamples = [ ./docs/examples/provision.nix ];
   checks =
-    { pkgs, module }:
+    {
+      pkgs,
+      module,
+      servicePkgs ? pkgs,
+      ...
+    }:
     pkgs.lib.optionalAttrs pkgs.stdenv.hostPlatform.isLinux {
       aurral = import ./tests { inherit pkgs module; };
-      aurral-provision = import ./tests/provision.nix { inherit pkgs module; };
+      aurral-provision = import ./tests/provision.nix { inherit pkgs module servicePkgs; };
     };
 }

@@ -1,0 +1,29 @@
+# Evaluate a single release so a matrix job only imports one historical nixpkgs.
+{
+  service,
+  version,
+  system ? "x86_64-linux",
+}:
+let
+  flake = builtins.getFlake (toString ../.);
+  pkgs = flake.inputs.nixpkgs.legacyPackages.${system};
+  inherit (pkgs) lib;
+  sources = import ./release-pins.nix { inherit pkgs; };
+  servicePkgs = sources.forRelease service version;
+  family =
+    lib.findSingle (candidate: builtins.hasAttr service (candidate.releases pkgs))
+      (throw "Unknown application ${service}")
+      (throw "Duplicate application ${service}")
+      (builtins.attrValues (import ../services).configured);
+
+  checks = family.checks {
+    inherit pkgs service servicePkgs;
+    module = {
+      imports = [ flake.nixosModules.default ];
+      services.${service}.package = servicePkgs.${service};
+    };
+  };
+  selected = lib.filterAttrs (name: _: name == service || lib.hasPrefix "${service}-" name) checks;
+in
+assert lib.assertMsg (selected != { }) "No integration tests for ${service} ${version}";
+pkgs.linkFarm "test-${service}-${version}" selected

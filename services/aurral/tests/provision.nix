@@ -1,4 +1,8 @@
-{ pkgs, module }:
+{
+  pkgs,
+  module,
+  servicePkgs,
+}:
 pkgs.testers.runNixOSTest {
   name = "apinix-aurral-provision";
   containers.machine = {
@@ -10,7 +14,7 @@ pkgs.testers.runNixOSTest {
     ];
     services.aurral = {
       enable = true;
-      plugins = [ pkgs.aurralPlugins.lidarr ];
+      plugins = [ servicePkgs.aurralPlugins.lidarr ];
       directories = [ "/srv/music" ];
       environment.LIBRARY_FOLDER = "/var/lib/aurral-music";
     };

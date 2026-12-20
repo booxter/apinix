@@ -55,11 +55,16 @@ in
   docs = ./docs;
   standaloneExamples = [ ./docs/examples/provision.nix ];
   checks =
-    { pkgs, module }:
+    {
+      pkgs,
+      module,
+      servicePkgs ? pkgs,
+      ...
+    }:
     pkgs.lib.optionalAttrs pkgs.stdenv.hostPlatform.isLinux {
       seerr = import ./tests {
         inherit pkgs module;
-        release = (registry.releases pkgs).seerr;
+        release = (registry.releases servicePkgs).seerr;
       };
     };
 }

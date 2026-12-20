@@ -1,8 +1,14 @@
 releasesFor:
-{ pkgs, module }:
+{
+  pkgs,
+  module,
+  servicePkgs ? pkgs,
+  service ? null,
+}:
 let
   test = import ./tests { inherit pkgs module; };
-  releases = releasesFor pkgs;
+  releases = lib.filterAttrs (name: _: service == null || service == name) (releasesFor servicePkgs);
+  inherit (pkgs) lib;
 
   testsFor =
     name: versions:

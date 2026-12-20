@@ -58,12 +58,17 @@ in
   docs = ./docs;
   standaloneExamples = [ ./docs/examples/provision.nix ];
   checks =
-    { pkgs, module }:
+    {
+      pkgs,
+      module,
+      servicePkgs ? pkgs,
+      ...
+    }:
     pkgs.lib.optionalAttrs pkgs.stdenv.hostPlatform.isLinux {
       jellyfin-provision = import ./tests/provision.nix { inherit pkgs module; };
       jellyfin = import ./tests {
         inherit pkgs module;
-        schemaFile = (registry.releases pkgs).jellyfin.schemaFile null;
+        schemaFile = (registry.releases servicePkgs).jellyfin.schemaFile null;
       };
     };
 }
