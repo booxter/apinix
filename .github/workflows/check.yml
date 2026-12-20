@@ -16,6 +16,11 @@ jobs:
         with:
           persist-credentials: false
       - uses: cachix/install-nix-action@v31.11.5
+        with:
+          # NixOS container tests require uid-range.
+          extra_nix_config: |
+            extra-experimental-features = auto-allocate-uids
+            auto-allocate-uids = true
       - run: nix flake check -L
       - name: Build the checked site
         if: github.event_name == 'push' && github.ref == 'refs/heads/main'
