@@ -14,12 +14,11 @@ def main(argv: list[str] | None = None) -> None:
     parser.add_argument("source", type=Path)
     parser.add_argument("--version", required=True)
     parser.add_argument("--path", required=True)
-    parser.add_argument("--exclude", nargs="*", default=[])
     args = parser.parse_args(argv)
 
     try:
         api = OpenAPI.model_validate_json(args.source.read_bytes())
-        settings = extract(api, args.path, set(args.exclude))
+        settings = extract(api, args.path)
     except (OSError, TypeError, ValueError) as error:
         parser.error(str(error))
 

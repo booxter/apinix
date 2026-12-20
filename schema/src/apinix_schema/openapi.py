@@ -50,11 +50,12 @@ def normalize(field: Schema) -> dict[str, object]:
     return result
 
 
-def extract(api: OpenAPI, path: str, exclude: set[str]) -> dict[str, object]:
+def extract(api: OpenAPI, path: str) -> dict[str, object]:
     model = settings_model(api, path)
     properties = {}
     for name, definition in (model.properties or {}).items():
-        if name in exclude:
+        # The live ID selects the PUT target and must survive the merge.
+        if name == "id":
             continue
 
         field = resolve(api, definition)

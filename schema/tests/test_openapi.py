@@ -38,7 +38,7 @@ def document() -> dict[str, object]:
 def test_partial_settings(tmp_path: Path, capsys: pytest.CaptureFixture[str]) -> None:
     source = tmp_path / "api.json"
     source.write_text(json.dumps(document()))
-    main([str(source), "--version", "1", "--path", "/settings", "--exclude", "id"])
+    main([str(source), "--version", "1", "--path", "/settings"])
     result = json.loads(capsys.readouterr().out)
     assert result["settings"]["properties"] == {
         "label": {"type": "string"},
