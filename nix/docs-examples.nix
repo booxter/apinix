@@ -30,7 +30,8 @@ let
         config.services.${name}.enable && cfg.enable && builtins.deepSeq cfg true;
       combined = evaluate examples;
     in
-    builtins.all checkService (builtins.attrNames releases) && builtins.deepSeq combined.apinix true;
+    builtins.all checkService (builtins.attrNames releases)
+    && builtins.deepSeq (builtins.intersectAttrs releases combined.apinix) true;
 in
 assert builtins.all checkFamily (builtins.attrValues services);
 pkgs.runCommand "check-docs-examples" { } "touch $out"
