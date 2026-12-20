@@ -1,3 +1,4 @@
+from pathlib import Path
 from typing import TypedDict
 
 from openapi_pydantic.v3.v3_0 import OpenAPI
@@ -8,6 +9,20 @@ from .openapi import writable_fields
 class Section(TypedDict):
     path: str
     settings: dict[str, object]
+
+
+def specifications(source: Path, application: str) -> dict[int, Path]:
+    """Find the API versions shipped in one application's source tree."""
+    prefix = f"{application}.Api.V"
+    versions = {}
+    for path in source.glob(f"{prefix}*/openapi.json"):
+        suffix = path.parent.name.removeprefix(prefix)
+        if suffix.isdecimal():
+            versions[int(suffix)] = path
+
+    if not versions:
+        raise ValueError(f"No versioned {application} OpenAPI documents in {source}")
+    return versions
 
 
 def discover(api: OpenAPI, version: int) -> dict[str, Section]:

@@ -5,7 +5,7 @@ import pytest
 from openapi_pydantic.v3.v3_0 import OpenAPI
 
 from apinix_schema.cli import main
-from apinix_schema.servarr import discover
+from apinix_schema.servarr import discover, specifications
 
 
 def routes(path: str, model: str = "Settings") -> dict[str, object]:
@@ -56,10 +56,30 @@ def test_discover_writable_sections() -> None:
     assert set(discover(api, 1)) == {"ui", "new"}
 
 
+def test_bundled_versions(tmp_path: Path) -> None:
+    for directory in ("Example.Api.V3", "Example.Api.V10", "Other.Api.V1"):
+        (tmp_path / directory).mkdir()
+        (tmp_path / directory / "openapi.json").touch()
+    assert set(specifications(tmp_path, "Example")) == {3, 10}
+    with pytest.raises(ValueError, match="MissingApp"):
+        specifications(tmp_path, "MissingApp")
+
+
 def test_partial_settings(tmp_path: Path, capsys: pytest.CaptureFixture[str]) -> None:
-    source = tmp_path / "api.json"
+    source = tmp_path / "Example.Api.V1" / "openapi.json"
+    source.parent.mkdir()
     source.write_text(json.dumps(document(routes("/api/v1/config/ui"))))
-    main([str(source), "--version", "1", "--api-version", "1"])
+    main(
+        [
+            str(tmp_path),
+            "--application",
+            "Example",
+            "--version",
+            "1",
+            "--api-version",
+            "1",
+        ]
+    )
     result = json.loads(capsys.readouterr().out)
     assert result["sections"]["ui"]["settings"]["properties"] == {
         "label": {"type": "string"},
