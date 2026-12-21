@@ -1,5 +1,5 @@
 :root {
-  --scalar-custom-header-height: 3.5rem;
+  --scalar-custom-header-height: 100px;
 }
 
 body {
@@ -10,33 +10,79 @@ body {
   position: sticky;
   top: 0;
   z-index: 10;
-  display: flex;
+  display: grid;
+  grid-template-columns: auto auto minmax(0, 1fr);
+  grid-template-rows: 52px 48px;
   align-items: center;
-  gap: 1rem;
-  height: var(--scalar-custom-header-height);
-  padding: 0 1rem;
-  overflow-x: auto;
-  white-space: nowrap;
-  background: #192f52;
+  column-gap: 1em;
+  padding: 0 1em;
+  background: linear-gradient(#192f52 52px, var(--md-default-bg-color) 52px);
   color: white;
-  font: 1rem system-ui, sans-serif;
-}
-
-.apinix p:last-child {
-  margin-left: auto;
+  font: 15px system-ui, sans-serif;
 }
 
 .apinix img {
   display: block;
 }
 
-.apinix a {
+.apinix > p {
+  margin: 0;
+  white-space: nowrap;
+}
+
+.apinix > p:last-child {
+  overflow-x: auto;
+  text-align: right;
+}
+
+.apinix > p a {
   color: #a9d9ff;
   text-underline-offset: .2em;
 }
 
-.apinix a:hover {
-  color: white;
+.apinix .service-nav {
+  grid-column: 1 / -1;
+  grid-row: 2;
+  display: flex;
+  align-items: center;
+  gap: 1em;
+  height: 100%;
+  color: var(--scalar-color-1);
+  border-bottom: 1px solid var(--scalar-border-color);
+}
+
+.apinix .version-choice {
+  white-space: nowrap;
+  margin: 0;
+}
+
+.apinix .version-choice a {
+  color: var(--md-primary-fg-color);
+}
+
+.apinix .service-tabs {
+  margin-left: auto;
+  border: none;
+  align-self: end;
+}
+
+@media (max-width: 850px) {
+  :root {
+    --scalar-custom-header-height: 140px;
+  }
+
+  .apinix {
+    grid-template-rows: 52px 88px;
+  }
+
+  .apinix .service-nav {
+    flex-wrap: wrap;
+    gap: 0 1em;
+  }
+
+  .apinix .service-tabs {
+    width: 100%;
+  }
 }
 
 /* Scalar also puts a mode directly on individual request and response cards. */
