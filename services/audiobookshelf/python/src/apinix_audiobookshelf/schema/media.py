@@ -1,6 +1,6 @@
 from apinix_core.contract import Removal, Write
 from apinix_core.model import Collection, Reference
-from apinix_schema.fields import add_references, properties
+from apinix_schema.fields import add_references, object_schema, properties
 from apinix_schema.openapi import RequestFields
 from apinix_schema.resources import allow_removal, collection
 
@@ -67,3 +67,38 @@ def feeds(fields: RequestFields) -> Collection:
     resource["update"] = True
     allow_removal(resource, Removal(method="POST", path="/api/feeds/{id}/close"))
     return resource
+
+
+def membership(fields: RequestFields, name: str) -> Collection:
+    path = "/api/" + name
+    model = fields.posted(path)
+    options = properties(model)
+    options.pop("name")
+    identifier: dict[str, object] = {"type": "string", "minLength": 1}
+    if name == "collections":
+        options["books"] = {"type": "array", "items": identifier, "uniqueItems": True}
+    else:
+        item = object_schema(
+            {"libraryItemId": identifier, "episodeId": identifier},
+            required=["libraryItemId"],
+        )
+        # The server deletes a playlist when its last member is removed.
+        options["items"] = {
+            "type": "array",
+            "items": item,
+            "uniqueItems": True,
+            "minItems": 1,
+        }
+    model["onCreate"] = {"required": ["libraryId"]}
+    return collection(
+        path,
+        "name",
+        model,
+        envelope=name,
+        identifier="id",
+        kind="membership",
+        references=library_reference(model),
+        partial=True,
+        insert=Write(method="POST", path=path),
+        write=Write(method="PATCH", path=path + "/{id}", omit=["libraryId"]),
+    )

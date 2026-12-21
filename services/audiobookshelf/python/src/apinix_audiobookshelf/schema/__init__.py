@@ -14,7 +14,7 @@ from apinix_schema.resources import allow_removal, identify, settings_section
 from apinix_schema.validation import validate
 
 from .coverage import check_routes
-from .media import feeds, podcasts
+from .media import feeds, membership, podcasts
 from .openapi import discover
 from .resources import api_keys, libraries, notifications, providers, users
 
@@ -96,6 +96,8 @@ def translate(source: Path) -> Iterator[tuple[str, dict[str, object]]]:
         "notifications": notifications(fields),
         "apiKeys": api_keys(fields),
         "metadataProviders": providers(fields),
+        "collections": membership(fields, "collections"),
+        "playlists": membership(fields, "playlists"),
     }
     resources["libraries"]["after"] = ["metadataProviders"]
     for resource in resources.values():
@@ -110,7 +112,15 @@ def translate(source: Path) -> Iterator[tuple[str, dict[str, object]]]:
         sections,
         resources,
         adapters=frozenset(
-            {"libraries", "users", "notifications", "apiKeys", "providers", "podcasts"}
+            {
+                "libraries",
+                "users",
+                "notifications",
+                "apiKeys",
+                "providers",
+                "podcasts",
+                "membership",
+            }
         ),
         custom_writes=frozenset({"feeds"}),
     )
