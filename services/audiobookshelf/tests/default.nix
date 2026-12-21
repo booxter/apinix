@@ -13,6 +13,11 @@ pkgs.testers.runNixOSTest {
       enable = true;
       apiKeyFile = "/run/key";
       settings = {
+        server.backupsToKeep = 4;
+        authentication = {
+          authOpenIDButtonText = "My login";
+          authOpenIDClientSecretFile = "/run/password";
+        };
         email = {
           host = "mail.example.org";
           passFile = "/run/password";
@@ -38,7 +43,12 @@ pkgs.testers.runNixOSTest {
     )
     apply = "systemctl start apinix-audiobookshelf"
     preview = "apinix-audiobookshelf-preview"
+    pid = "systemctl show -p MainPID --value audiobookshelf"
+    before = machine.succeed(pid)
     machine.succeed(apply)
+    machine.wait_for_open_port(8000)
+    assert before != machine.succeed(pid)
+    after = machine.succeed(pid)
     assert "No changes" in machine.succeed(preview)
     machine.succeed(f"umask 077; sed 's/^/Authorization: Bearer /' {key} > /run/header")
     api = f"curl -fsS -H @/run/header {url}/api"
@@ -53,6 +63,7 @@ pkgs.testers.runNixOSTest {
     machine.succeed(apply)
     machine.succeed(f"{api}/emails/settings | jq -e '.settings.port == 2525'")
     assert original == machine.succeed(folder_id)
+    assert after == machine.succeed(pid)
     assert "No changes" in machine.succeed(preview)
   '';
 }
