@@ -40,6 +40,28 @@ def membership(paths: dict[str, Schema], name: str, field: str, item: Schema) ->
             update[key]["readOnly"] = True
 
 
+def libraries(paths: dict[str, Schema]) -> None:
+    create = properties(request(paths, "/api/libraries"))
+    update = properties(request(paths, "/api/libraries/{id}", "patch"))
+    # LibraryController assigns the next position on creation.
+    create.pop("displayOrder")
+    path = {"type": "string", "minLength": 1}
+    names = {"fullPath": path, "path": path}
+    by_path = [{"required": [name]} for name in names]
+    create["folders"] = {
+        "type": "array",
+        "items": {"type": "object", "properties": names, "anyOf": by_path},
+    }
+    update["folders"] = {
+        "type": "array",
+        "items": {
+            "type": "object",
+            "properties": names | {"id": {"$ref": "#/components/schemas/folderId"}},
+            "anyOf": [*by_path, {"required": ["id"]}],
+        },
+    }
+
+
 def accounts(paths: dict[str, Schema]) -> None:
     for path, method in (("/api/users", "post"), ("/api/users/{id}", "patch")):
         model = request(paths, path, method)
@@ -63,6 +85,7 @@ def accounts(paths: dict[str, Schema]) -> None:
 
 
 def annotate(paths: dict[str, Schema], schemas: Schema) -> None:
+    libraries(paths)
     accounts(paths)
     membership(paths, "collections", "books", IDENTIFIER)
     membership(paths, "playlists", "items", MEMBER)

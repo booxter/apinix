@@ -7,6 +7,7 @@
   settings returned by authorization. Redact credentials in auth debug logs.
 - **Libraries** — Document book and podcast options separately and distinguish
   folder creation by path from replacement by ID. Omitting IDs can remove items.
+  Document both path spellings and reserve displayOrder for updates.
 - **Credentials** — Mark the SMTP password, OIDC client secret, user password
   and metadata provider header with `format: password`.
 - **Devices** — Reject empty specific-user grants instead of widening access.

@@ -15,7 +15,7 @@ from openapi_pydantic.v3.v3_0 import (
 
 from apinix_core.contract import Write
 
-from .fields import secret
+from .fields import properties, secret
 
 
 def write_operation(route: PathItem, write: Write) -> Operation:
@@ -69,7 +69,11 @@ def array_item(api: OpenAPI, model: Schema) -> Schema:
 
 def wrapped_schema(model: Schema) -> Schema | Reference | None:
     """Support a single wrapped model with annotations, never guess a union."""
-    if model.oneOf or model.anyOf:
+    # Alternatives that only require existing keys do not change their types.
+    if model.oneOf or any(
+        not isinstance(branch, Schema) or branch.model_fields_set != {"required"}
+        for branch in model.anyOf or []
+    ):
         raise ValueError("Unsupported OpenAPI union")
     if not model.allOf:
         return None
@@ -181,6 +185,11 @@ class RequestFields:
         result = normalize(model)
         if model.properties:
             result.update(self.object_fields(definition, parents))
+        if model.anyOf:
+            keys = set(properties(result))
+            for branch in model.anyOf:
+                if isinstance(branch, Schema) and not keys.issuperset(branch.required or []):
+                    raise ValueError("Unknown or renamed field in anyOf")
         if isinstance(model.items, (Schema, Reference)):
             result["items"] = self.field(model.items, parents)
         return result
