@@ -59,6 +59,13 @@ def controller_inputs(paths: dict[str, Schema], models: Schema) -> None:
                 continue
             source = mapping(inputs[handler])
             fields: Schema = {key: {} for key in keys(source["fields"])}
+            if handler == "ShareController.createMediaItemShare.bind":
+                fields["expiresAt"] = {
+                    "type": "integer",
+                    "minimum": 0,
+                    "description": "Expiry in Unix milliseconds. Zero means no expiry.",
+                }
+                fields["isDownloadable"] = {"type": "boolean"}
             if handler.startswith("UserController."):
                 fields["type"] = {"type": "string", "enum": user["types"]}
                 permissions = {

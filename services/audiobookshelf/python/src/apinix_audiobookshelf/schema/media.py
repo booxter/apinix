@@ -78,7 +78,7 @@ def shares(fields: RequestFields) -> Collection:
     options.pop("mediaItemId")
     protect(model, "slug")
     options["replace"] = {"type": "boolean"}
-    model["onCreate"] = {"required": ["slugFile"]}
+    model["onCreate"] = {"required": ["slugFile", "expiresAt"]}
     resource = collection(
         "/api/items/{id}",
         "libraryItemId",

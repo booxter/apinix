@@ -89,6 +89,9 @@ class Shares(Replaceable):
                     row["expiresAt"] = round(
                         datetime.fromisoformat(expires).timestamp() * 1000
                     )
+                elif expires is None:
+                    # ShareController stores the client's zero as a null date.
+                    row["expiresAt"] = 0
                 result.append({"libraryItemId": key, **row})
         return result
 
