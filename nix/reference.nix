@@ -28,9 +28,20 @@ let
       ]
       (lib.escapeXML value);
 
+  table = header: rows: ''
+    | ${header} |
+    | --- | --- | --- |
+    ${lib.concatStringsSep "\n" rows}
+  '';
+
+  fieldLabel =
+    name: description:
+    "`${name}`"
+    + lib.optionalString (description != null && description != "") "<br>${text description}";
+
   # Group by the evaluated option path. Keep list items (*) and dynamic
   # attribute names (<name>) visible in nested fields.
-  table =
+  optionTable =
     parent: entries:
     let
       row =
@@ -38,9 +49,11 @@ let
         let
           field = lib.removePrefix "${parent}." path;
           description = option.description or null;
-          help = lib.optionalString (
-            description != null && description != "" && !(lib.hasPrefix "Manage the ``" description)
-          ) "<br>${text description}";
+          help =
+            if lib.hasPrefix "Manage the ``" (if description == null then "" else description) then
+              null
+            else
+              description;
           default =
             if path == "${prefix}.apiVersion" then
               if api.defaultVersion == null then "Required" else "`${toString api.defaultVersion}`"
@@ -49,13 +62,9 @@ let
             else
               "Required";
         in
-        "| `${field}`${help} | ${cell option.type} | ${default} |";
+        "| ${fieldLabel field help} | ${cell option.type} | ${default} |";
     in
-    ''
-      | Option | Type | Default |
-      | --- | --- | --- |
-      ${lib.concatStringsSep "\n" (lib.mapAttrsToList row entries)}
-    '';
+    table "Option | Type | Default" (lib.mapAttrsToList row entries);
 
   basics = lib.filterAttrs (
     _: option:
@@ -136,32 +145,38 @@ let
     expected "settings" api.schema.sections ++ expected "resources" api.schema.resources
   );
 
-  group =
-    kind: key:
+  optionFields =
+    parent: path: _:
     let
+      fields = lib.filterAttrs (key: _: lib.hasPrefix "${parent}." key) options;
+    in
+    if fields == { } then "Use `{ }` to declare an entry." else optionTable path fields;
+
+  group =
+    fields: kind: key:
+    let
+      definition =
+        if kind == "resources" then api.schema.resources.${key} else api.schema.sections.${key};
       parent = "${prefix}.${kind}.${key}";
-      fields = lib.filterAttrs (path: _: lib.hasPrefix "${parent}." path) options;
-      path = parent + itemPath kind api.schema.${kind}.${key};
+      path = parent + itemPath kind definition;
     in
     ''
       ### `${key}` {#${kind}-${key}}
 
       `${path}`
 
-      ${lib.optionalString (kind == "resources") (resourceInfo api.schema.resources.${key})}
+      ${lib.optionalString (kind == "resources") (resourceInfo definition)}
 
-      ${if fields == { } then "Use `{ }` to declare an entry." else table path fields}
-      ${lib.optionalString (kind == "resources" && api.schema.resources.${key} ? implementations) ''
+      ${fields parent path definition}
+      ${lib.optionalString (kind == "resources" && definition ? implementations) ''
         **Implementation fields**
 
-        ${lib.optionalString (api.schema.resources.${key}.variant ? group)
-          "Set these options under `${api.schema.resources.${key}.variant.group}.<name>`."
-        }
+        ${lib.optionalString (
+          definition.variant ? group
+        ) "Set these options under `${definition.variant.group}.<name>`."}
 
         ${lib.concatStringsSep "\n" (
-          lib.mapAttrsToList (implementation
-            api.schema.resources.${key}.variant
-          ) api.schema.resources.${key}.implementations
+          lib.mapAttrsToList (implementation definition.variant) definition.implementations
         )}
       ''}
     '';
@@ -173,7 +188,7 @@ let
         _: option: builtins.length option.loc == 4 && builtins.elemAt option.loc 2 == kind
       ) options;
     in
-    lib.concatMapStringsSep "\n" (option: group kind (lib.last option.loc)) (
+    lib.concatMapStringsSep "\n" (option: group optionFields kind (lib.last option.loc)) (
       builtins.attrValues parents
     );
 in
@@ -193,7 +208,7 @@ assert lib.assertMsg (
 
   `${prefix}`
 
-  ${table prefix basics}
+  ${optionTable prefix basics}
 
   A default of `null` leaves the current value alone. Replace `<name>` with
   your entry's key. A `*` stands for one item in a list.
