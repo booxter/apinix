@@ -1,0 +1,189 @@
+{
+  "server": {
+    "file": "server/objects/settings/ServerSettings.js",
+    "serialized": [
+      "id",
+      "tokenSecret",
+      "scannerFindCovers",
+      "scannerCoverProvider",
+      "scannerParseSubtitle",
+      "scannerPreferMatchedMetadata",
+      "scannerDisableWatcher",
+      "storeCoverWithItem",
+      "storeMetadataWithItem",
+      "metadataFileFormat",
+      "rateLimitLoginRequests",
+      "rateLimitLoginWindow",
+      "allowIframe",
+      "backupPath",
+      "backupSchedule",
+      "backupsToKeep",
+      "maxBackupSize",
+      "loggerDailyLogsToKeep",
+      "loggerScannerLogsToKeep",
+      "homeBookshelfView",
+      "bookshelfView",
+      "podcastEpisodeSchedule",
+      "sortingIgnorePrefix",
+      "sortingPrefixes",
+      "chromecastEnabled",
+      "dateFormat",
+      "timeFormat",
+      "language",
+      "allowedOrigins",
+      "logLevel",
+      "version",
+      "buildNumber",
+      "authLoginCustomMessage",
+      "authActiveAuthMethods",
+      "authOpenIDIssuerURL",
+      "authOpenIDAuthorizationURL",
+      "authOpenIDTokenURL",
+      "authOpenIDUserInfoURL",
+      "authOpenIDJwksURL",
+      "authOpenIDLogoutURL",
+      "authOpenIDClientID",
+      "authOpenIDClientSecret",
+      "authOpenIDTokenSigningAlgorithm",
+      "authOpenIDButtonText",
+      "authOpenIDAutoLaunch",
+      "authOpenIDAutoRegister",
+      "authOpenIDMatchExistingBy",
+      "authOpenIDMobileRedirectURIs",
+      "authOpenIDGroupClaim",
+      "authOpenIDAdvancedPermsClaim",
+      "authOpenIDSubfolderForRedirectURLs"
+    ],
+    "authentication": [
+      "authLoginCustomMessage",
+      "authActiveAuthMethods",
+      "authOpenIDIssuerURL",
+      "authOpenIDAuthorizationURL",
+      "authOpenIDTokenURL",
+      "authOpenIDUserInfoURL",
+      "authOpenIDJwksURL",
+      "authOpenIDLogoutURL",
+      "authOpenIDClientID",
+      "authOpenIDClientSecret",
+      "authOpenIDTokenSigningAlgorithm",
+      "authOpenIDButtonText",
+      "authOpenIDAutoLaunch",
+      "authOpenIDAutoRegister",
+      "authOpenIDMatchExistingBy",
+      "authOpenIDMobileRedirectURIs",
+      "authOpenIDGroupClaim",
+      "authOpenIDAdvancedPermsClaim",
+      "authOpenIDSubfolderForRedirectURLs"
+    ],
+    "methods": [
+      "local",
+      "openid"
+    ]
+  },
+  "library": {
+    "file": "server/models/Library.js",
+    "podcast": [
+      "coverAspectRatio",
+      "disableWatcher",
+      "autoScanCronExpression",
+      "podcastSearchRegion",
+      "markAsFinishedPercentComplete",
+      "markAsFinishedTimeRemaining"
+    ],
+    "book": [
+      "coverAspectRatio",
+      "disableWatcher",
+      "autoScanCronExpression",
+      "skipMatchingMediaWithAsin",
+      "skipMatchingMediaWithIsbn",
+      "audiobooksOnly",
+      "epubsAllowScriptedContent",
+      "hideSingleBookSeries",
+      "onlyShowLaterBooksInContinueSeries",
+      "metadataPrecedence",
+      "markAsFinishedPercentComplete",
+      "markAsFinishedTimeRemaining"
+    ]
+  },
+  "user": {
+    "file": "server/models/User.js",
+    "types": [
+      "admin",
+      "user",
+      "guest"
+    ],
+    "permissions": [
+      "download",
+      "update",
+      "delete",
+      "upload",
+      "createEreader",
+      "accessAllLibraries",
+      "accessAllTags",
+      "accessExplicitContent",
+      "selectedTagsNotAccessible",
+      "librariesAccessible",
+      "itemTagsSelected"
+    ]
+  },
+  "inputs": {
+    "UserController.create.bind": {
+      "file": "server/controllers/UserController.js",
+      "fields": [
+        "email",
+        "isActive",
+        "itemTagsSelected",
+        "librariesAccessible",
+        "password",
+        "permissions",
+        "type",
+        "username"
+      ]
+    },
+    "UserController.update.bind": {
+      "file": "server/controllers/UserController.js",
+      "fields": [
+        "email",
+        "isActive",
+        "itemTagsSelected",
+        "lastSeen",
+        "librariesAccessible",
+        "password",
+        "permissions",
+        "type",
+        "username"
+      ]
+    },
+    "ApiKeyController.create.bind": {
+      "file": "server/controllers/ApiKeyController.js",
+      "fields": [
+        "expiresIn",
+        "isActive",
+        "name",
+        "userId"
+      ]
+    },
+    "ApiKeyController.update.bind": {
+      "file": "server/controllers/ApiKeyController.js",
+      "fields": [
+        "isActive",
+        "userId"
+      ]
+    },
+    "BackupController.updatePath.bind": {
+      "file": "server/controllers/BackupController.js",
+      "fields": [
+        "path"
+      ]
+    },
+    "CustomMetadataProviderController.create.bind": {
+      "file": "server/controllers/CustomMetadataProviderController.js",
+      "fields": [
+        "authHeaderValue",
+        "mediaType",
+        "name",
+        "url"
+      ]
+    }
+  }
+}
