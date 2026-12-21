@@ -750,7 +750,8 @@
         "additionalProperties": false,
         "onCreate": {
           "required": [
-            "slugFile"
+            "slugFile",
+            "expiresAt"
           ]
         },
         "properties": {
@@ -758,8 +759,14 @@
             "description": "Remove this entry. Omitted entries are preserved.",
             "type": "boolean"
           },
-          "expiresAt": {},
-          "isDownloadable": {},
+          "expiresAt": {
+            "description": "Expiry in Unix milliseconds. Zero means no expiry.",
+            "minimum": 0.0,
+            "type": "integer"
+          },
+          "isDownloadable": {
+            "type": "boolean"
+          },
           "replace": {
             "type": "boolean"
           },
