@@ -1,11 +1,16 @@
 {
   "resources": {
     "apiKeys": {
-      "create": false,
+      "create": true,
       "envelope": "apiKeys",
       "identifier": "id",
       "identifierType": "string",
       "identity": "name",
+      "insert": {
+        "method": "POST",
+        "path": "/api/api-keys"
+      },
+      "kind": "apiKeys",
       "partial": true,
       "path": "/api/api-keys",
       "pattern": ".+",
@@ -16,10 +21,31 @@
           "resource": "users"
         }
       },
+      "remove": {
+        "method": "DELETE",
+        "path": "/api/api-keys/{id}"
+      },
       "settings": {
         "additionalProperties": false,
+        "onCreate": {
+          "required": [
+            "userId",
+            "isActive"
+          ]
+        },
         "properties": {
+          "absent": {
+            "description": "Remove this entry. Omitted entries are preserved.",
+            "type": "boolean"
+          },
+          "expiresIn": {
+            "createOnly": true
+          },
           "isActive": {},
+          "issue": {
+            "description": "Issue a key and save its token in private Apinix state.",
+            "type": "boolean"
+          },
           "userId": {},
           "userName": {
             "type": "string"
@@ -45,12 +71,19 @@
       "identity": "name",
       "insert": {
         "method": "POST",
+        "omit": [
+          "displayOrder"
+        ],
         "path": "/api/libraries"
       },
       "kind": "libraries",
       "partial": true,
       "path": "/api/libraries",
       "pattern": ".+",
+      "remove": {
+        "method": "DELETE",
+        "path": "/api/libraries/{id}"
+      },
       "settings": {
         "additionalProperties": false,
         "onCreate": {
@@ -59,6 +92,10 @@
           ]
         },
         "properties": {
+          "absent": {
+            "description": "Remove this entry. Omitted entries are preserved.",
+            "type": "boolean"
+          },
           "displayOrder": {
             "description": "The display order of the library. Must be >= 1.",
             "example": 1,
@@ -66,7 +103,6 @@
             "type": "integer"
           },
           "folders": {
-            "createOnly": true,
             "description": "The folders of the library. Only specify the fullPath.",
             "items": {
               "additionalProperties": false,
@@ -82,6 +118,7 @@
               ],
               "type": "object"
             },
+            "minItems": 1,
             "type": "array"
           },
           "icon": {
@@ -99,6 +136,15 @@
             "description": "Preferred metadata provider for the library. See Metadata Providers for a list of possible providers.",
             "example": "audible",
             "type": "string"
+          },
+          "removeFolders": {
+            "description": "Explicitly remove these folders and their indexed items.",
+            "items": {
+              "description": "The path on the server for the folder. (Read Only)",
+              "example": "/podcasts",
+              "type": "string"
+            },
+            "type": "array"
           },
           "settings": {
             "additionalProperties": false,
@@ -195,11 +241,26 @@
         "method": "POST",
         "path": "/api/custom-metadata-providers"
       },
+      "kind": "providers",
       "path": "/api/custom-metadata-providers",
       "pattern": ".+",
+      "remove": {
+        "method": "DELETE",
+        "path": "/api/custom-metadata-providers/{id}"
+      },
       "settings": {
         "additionalProperties": false,
+        "onCreate": {
+          "required": [
+            "url",
+            "mediaType"
+          ]
+        },
         "properties": {
+          "absent": {
+            "description": "Remove this entry. Omitted entries are preserved.",
+            "type": "boolean"
+          },
           "authHeaderValueFile": {
             "description": "Absolute path to a file containing authHeaderValue.",
             "pattern": "^/",
@@ -207,12 +268,20 @@
             "type": "string"
           },
           "mediaType": {},
+          "replace": {
+            "description": "Allow replacement of an unused provider.",
+            "type": "boolean"
+          },
           "url": {}
         },
         "type": "object",
         "x-apinix-source": "server/controllers/CustomMetadataProviderController.js"
       },
-      "update": false
+      "update": true,
+      "write": {
+        "method": "POST",
+        "path": "/api/custom-metadata-providers"
+      }
     },
     "notifications": {
       "create": true,
@@ -233,6 +302,10 @@
       ],
       "path": "/api/notifications",
       "pattern": ".+",
+      "remove": {
+        "method": "DELETE",
+        "path": "/api/notifications/{id}"
+      },
       "settings": {
         "additionalProperties": false,
         "onCreate": {
@@ -244,6 +317,10 @@
           ]
         },
         "properties": {
+          "absent": {
+            "description": "Remove this entry. Omitted entries are preserved.",
+            "type": "boolean"
+          },
           "bodyTemplate": {
             "description": "The template for the notification body.",
             "example": "{{episodeTitle}} has been added to {{libraryName}} library.",
@@ -322,6 +399,10 @@
           "resource": "libraries"
         }
       },
+      "remove": {
+        "method": "DELETE",
+        "path": "/api/users/{id}"
+      },
       "settings": {
         "additionalProperties": false,
         "onCreate": {
@@ -330,6 +411,10 @@
           ]
         },
         "properties": {
+          "absent": {
+            "description": "Remove this entry. Omitted entries are preserved.",
+            "type": "boolean"
+          },
           "email": {},
           "isActive": {},
           "itemTagsSelected": {
@@ -349,6 +434,10 @@
               "type": "string"
             },
             "type": "array"
+          },
+          "managePassword": {
+            "description": "Apply changes to passwordFile to an existing account.",
+            "type": "boolean"
           },
           "passwordFile": {
             "createOnly": true,
@@ -398,6 +487,10 @@
               "guest"
             ],
             "type": "string"
+          },
+          "unlinkOpenID": {
+            "description": "Keep this account detached from its OpenID identity.",
+            "type": "boolean"
           }
         },
         "type": "object",
@@ -491,6 +584,13 @@
             "items": {
               "additionalProperties": false,
               "description": "An e-reader device configured to receive EPUB through e-mail.",
+              "else": {
+                "not": {
+                  "required": [
+                    "userNames"
+                  ]
+                }
+              },
               "if": {
                 "properties": {
                   "availabilityOption": {
@@ -517,6 +617,13 @@
                   "description": "The name of the e-reader device.",
                   "type": "string"
                 },
+                "userNames": {
+                  "items": {
+                    "type": "string"
+                  },
+                  "minItems": 1,
+                  "type": "array"
+                },
                 "users": {
                   "description": "List of specific users allowed to access the device.",
                   "items": {
@@ -531,14 +638,23 @@
                 "availabilityOption"
               ],
               "then": {
+                "oneOf": [
+                  {
+                    "required": [
+                      "users"
+                    ]
+                  },
+                  {
+                    "required": [
+                      "userNames"
+                    ]
+                  }
+                ],
                 "properties": {
                   "users": {
                     "minItems": 1
                   }
-                },
-                "required": [
-                  "users"
-                ]
+                }
               },
               "type": "object"
             },
