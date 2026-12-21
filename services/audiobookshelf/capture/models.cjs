@@ -4,10 +4,17 @@ const ts = require(compiler);
 const server = 'server/objects/settings/ServerSettings.js';
 const library = 'server/models/Library.js';
 const user = 'server/models/User.js';
-const controllers = ['User', 'ApiKey', 'Backup', 'CustomMetadataProvider']
+const podcast = 'server/models/Podcast.js';
+const feeds = 'server/managers/RssFeedManager.js';
+const controllers = [
+  'User', 'ApiKey', 'Backup', 'CustomMetadataProvider', 'Share',
+  'RSSFeed', 'Podcast', 'Playlist', 'Collection',
+]
   .map(name => 'server/controllers/' + name + 'Controller.js')
   .filter(file => fs.existsSync(file));
-const {program, find} = require(javascript)(ts, [server, library, user, ...controllers]);
+const {program, find} = require(javascript)(ts, [
+  server, library, user, podcast, feeds, ...controllers,
+]);
 
 function member(file, name) {
   return find(program.getSourceFile(file), node =>
@@ -60,15 +67,20 @@ models.user = {
 };
 
 // Record only direct accesses and destructuring, without interpreting validation.
-function inputs(method) {
+function inputs(method, target = 'req.body') {
   const fields = new Set();
+  const aliases = new Set([target]);
   function visit(node) {
+    if (target === 'req.body' && ts.isVariableDeclaration(node) && ts.isIdentifier(node.name) &&
+        ['req.body', 'req.body || {}'].includes(node.initializer?.getText())) {
+      aliases.add(node.name.text);
+    }
     if (ts.isPropertyAccessExpression(node) &&
-        ['req.body', 'updatePayload'].includes(node.expression.getText())) {
+        aliases.has(node.expression.getText())) {
       fields.add(node.name.text);
     }
     if (ts.isVariableDeclaration(node) && ts.isObjectBindingPattern(node.name) &&
-        node.initializer?.getText() === 'req.body') {
+        node.initializer?.getText() === target) {
       for (const field of node.name.elements) fields.add(field.name.text);
     }
     ts.forEachChild(node, visit);
@@ -77,10 +89,24 @@ function inputs(method) {
   return [...fields].sort();
 }
 
+models.podcast = {
+  file: podcast,
+  create: inputs(member(podcast, 'createFromRequest'), 'payload'),
+  update: inputs(member(podcast, 'updateFromRequest'), 'payload'),
+  metadata: inputs(member(podcast, 'createFromRequest'), 'payload.metadata'),
+};
+models.feed = {
+  file: feeds,
+  options: inputs(program.getSourceFile(feeds), 'options'),
+  metadata: inputs(program.getSourceFile(feeds), 'metadataDetails'),
+};
+
 models.inputs = {};
 for (const file of controllers) {
   const controller = find(program.getSourceFile(file), ts.isClassDeclaration);
   for (const method of controller.members.filter(ts.isMethodDeclaration)) {
+    // This operation takes an array of episodes, not an object.
+    if (method.name.text === 'downloadEpisodes') continue;
     const fields = inputs(method);
     const handler = controller.name.text + '.' + method.name.text + '.bind';
     if (fields.length) models.inputs[handler] = {file, fields};
