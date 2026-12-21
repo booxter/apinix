@@ -1,6 +1,9 @@
 """Attach models only to the handlers that consume them."""
 
 from apinix_schema.components import Schema, mapping
+from apinix_schema.enrich import request
+
+from .contracts import annotate, responses
 
 
 def keys(value: object) -> list[str]:
@@ -112,6 +115,8 @@ def podcast_inputs(paths: dict[str, Schema], schemas: Schema, models: Schema) ->
 
 def feed_inputs(paths: dict[str, Schema], feed: Schema) -> None:
     options: Schema = {name: {} for name in keys(feed["options"])}
+    for key in ("serverAddress", "slug"):
+        options[key] = {"type": "string"}
     options["metadataDetails"] = {
         "type": "object",
         "properties": {name: {} for name in keys(feed["metadata"])},
@@ -119,6 +124,7 @@ def feed_inputs(paths: dict[str, Schema], feed: Schema) -> None:
     for path, methods in paths.items():
         if path.startswith("/api/feeds/") and path.endswith("/open"):
             mapping(methods["post"])["requestBody"] = body(options, feed["file"])
+            request(paths, path)["required"] = ["serverAddress", "slug"]
 
 
 def enrich(paths: dict[str, Schema], schemas: Schema, models: Schema) -> None:
@@ -132,21 +138,5 @@ def enrich(paths: dict[str, Schema], schemas: Schema, models: Schema) -> None:
     for name in keys(library["book"]) + keys(library["podcast"]):
         properties.setdefault(name, {"x-apinix-source": library["file"]})
 
-    # These lists return records whose IDs are UUIDs from the database models.
-    for path, envelope in (
-        ("users", "users"),
-        ("api-keys", "apiKeys"),
-        ("custom-metadata-providers", "providers"),
-        ("collections", "collections"),
-        ("playlists", "playlists"),
-        ("feeds", "feeds"),
-    ):
-        if "/api/" + path not in paths:
-            continue
-        operation = mapping(paths["/api/" + path]["get"])
-        record = {"type": "object", "properties": {"id": {"type": "string"}}}
-        response = body(
-            {envelope: {"type": "array", "items": record}},
-            operation["x-apinix-source"],
-        )
-        operation["responses"] = {"200": {"description": envelope, **response}}
+    annotate(paths, schemas)
+    responses(paths, models)

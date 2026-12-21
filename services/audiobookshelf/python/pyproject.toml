@@ -20,7 +20,6 @@ audiobookshelf = "apinix_audiobookshelf.schema"
 
 [project.scripts]
 apinix-audiobookshelf-provision = "apinix_audiobookshelf.runtime.provision:main"
-apinix-audiobookshelf-openapi = "apinix_audiobookshelf.schema.openapi:main"
 
 [dependency-groups]
 test = ["pytest", "pytest-httpserver", "openapi-spec-validator"]

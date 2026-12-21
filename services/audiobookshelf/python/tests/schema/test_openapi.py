@@ -11,7 +11,7 @@ from pytest_httpserver import HTTPServer
 
 from apinix.manifest import load_manifest
 from apinix_audiobookshelf.runtime import run
-from apinix_audiobookshelf.schema import translate
+from apinix_audiobookshelf.schema import extract
 from apinix_audiobookshelf.schema.coverage import REVIEWED
 from apinix_audiobookshelf.schema.openapi import discover
 from apinix_schema.coverage import operations
@@ -36,7 +36,9 @@ def test_discovered_api() -> None:
 def schema(tmp_path: Path) -> Path:
     source = next(Path(os.environ["AUDIOBOOKSHELF_UPSTREAM"]).iterdir())
     path = tmp_path / "schema.json"
-    path.write_text(json.dumps(next(translate(source))[1]))
+    path.write_text(
+        json.dumps(extract(OpenAPI.model_validate(discover(source)), source.name))
+    )
     return path
 
 
@@ -49,7 +51,7 @@ def test_new_operation_requires_review(tmp_path: Path, method: str) -> None:
     routes[f"{method} /api/new"] = {"file": "example.js"}
     (tmp_path / "routes.json").write_text(json.dumps(routes))
     with pytest.raises(ValueError, match=f"{method} /api/new"):
-        list(translate(tmp_path))
+        extract(OpenAPI.model_validate(discover(tmp_path)), source.name)
 
 
 def test_missing_adapter_endpoint_stops_translation(tmp_path: Path) -> None:
@@ -60,7 +62,7 @@ def test_missing_adapter_endpoint_stops_translation(tmp_path: Path) -> None:
     del routes["POST /api/collections/:id/batch/add"]
     (tmp_path / "routes.json").write_text(json.dumps(routes))
     with pytest.raises(ValueError, match="batch/add"):
-        list(translate(tmp_path))
+        extract(OpenAPI.model_validate(discover(tmp_path)), source.name)
 
 
 def test_empty_grant_cannot_expand_access(schema: Path, tmp_path: Path) -> None:

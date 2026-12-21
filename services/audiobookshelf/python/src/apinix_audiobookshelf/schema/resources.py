@@ -2,7 +2,7 @@ from apinix_core.contract import Write
 from apinix_core.model import Collection, Reference
 from apinix_schema.components import mapping
 from apinix_schema.fields import add_references, object_schema, properties
-from apinix_schema.openapi import RequestFields, protect
+from apinix_schema.openapi import RequestFields
 from apinix_schema.resources import collection
 
 
@@ -50,7 +50,6 @@ def users(fields: RequestFields) -> Collection:
     options = properties(model)
     options.pop("username")
     options.pop("lastSeen", None)
-    protect(model, "password")
     options["passwordFile"]["createOnly"] = True
     options["managePassword"] = {
         "type": "boolean",
@@ -60,7 +59,7 @@ def users(fields: RequestFields) -> Collection:
         "type": "boolean",
         "description": "Keep this account detached from its OpenID identity.",
     }
-    model["onCreate"] = {"required": ["passwordFile"]}
+    model["onCreate"] = {"required": fields.creation_fields(path, "username")}
     links = {
         "libraryNames": Reference(
             resource="libraries", field="librariesAccessible", many=True
@@ -85,14 +84,11 @@ def notifications(fields: RequestFields) -> Collection:
     path = "/api/notifications"
     write = Write(method="PATCH", path=path + "/{id}")
     model = fields.request(write)
-    required = fields.request_model(Write(method="POST", path=path)).required or []
-    protect(model, "urls")
+    required = fields.creation_fields(path)
     properties(model)["urlsFile"]["description"] = (
         "Absolute path to a JSON array of private Apprise URLs."
     )
-    model["onCreate"] = {
-        "required": ["urlsFile" if key == "urls" else key for key in required]
-    }
+    model["onCreate"] = {"required": required}
     # NotificationSettings.updateNotification reads the ID from the body too.
     return collection(
         path,
@@ -111,8 +107,7 @@ def providers(fields: RequestFields) -> Collection:
     path = "/api/custom-metadata-providers"
     model = fields.posted(path)
     properties(model).pop("name")
-    protect(model, "authHeaderValue")
-    model["onCreate"] = {"required": ["url", "mediaType"]}
+    model["onCreate"] = {"required": fields.creation_fields(path, "name")}
     properties(model)["replace"] = {
         "type": "boolean",
         "description": "Allow replacement of an unused provider.",
@@ -140,7 +135,10 @@ def api_keys(fields: RequestFields) -> Collection:
         "type": "boolean",
         "description": "Issue a key and save its token in private Apinix state.",
     }
-    model["onCreate"] = {"required": ["userId", "isActive"]}
+    # Require an explicit activation choice when issuing a key.
+    model["onCreate"] = {
+        "required": [*fields.creation_fields(path, "name"), "isActive"]
+    }
     links = {"userName": Reference(resource="users", field="userId", many=False)}
     add_references(properties(model), links)
     return collection(

@@ -191,10 +191,14 @@ def check_routes(
         REVIEWED,
     )
     fields = RequestFields(api)
-    shares = fields.posted("/api/share/mediaitem")
     check_coverage(
         "share inputs",
-        set(properties(shares)),
+        set(
+            fields.request_model(
+                {"path": "/api/share/mediaitem", "method": "POST"}
+            ).properties
+            or {}
+        ),
         wire_fields(resources["shares"]),
         {"mediaItemType", "mediaItemId"},
     )
@@ -211,7 +215,9 @@ def check_routes(
         managed = wire_fields(section) | set(write.get("project", {}))
         # The stored email record includes its server-assigned identifier.
         ignored = {"id"} if name == "email" else set()
-        check_coverage(name, set(properties(fields.request(write))), managed, ignored)
+        check_coverage(
+            name, set(fields.request_model(write).properties or {}), managed, ignored
+        )
     for name, resource in resources.items():
         managed = wire_fields(resource)
         identity = resource["identity"]
@@ -225,5 +231,8 @@ def check_routes(
         for operation in (resource.get("write"), resource.get("insert")):
             if operation and "body" not in operation:
                 check_coverage(
-                    name, set(properties(fields.request(operation))), managed, ignored
+                    name,
+                    set(fields.request_model(operation).properties or {}),
+                    managed,
+                    ignored,
                 )

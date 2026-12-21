@@ -42,14 +42,22 @@
             "type": "boolean"
           },
           "expiresIn": {
-            "createOnly": true
+            "createOnly": true,
+            "description": "Lifetime in seconds.",
+            "minimum": 0.0,
+            "type": "number"
           },
-          "isActive": {},
+          "isActive": {
+            "type": "boolean"
+          },
           "issue": {
             "description": "Issue a key and save its token in private Apinix state.",
             "type": "boolean"
           },
-          "userId": {},
+          "userId": {
+            "minLength": 1,
+            "type": "string"
+          },
           "userName": {
             "type": "string"
           }
@@ -94,7 +102,13 @@
       "settings": {
         "additionalProperties": false,
         "onCreate": {
+          "properties": {
+            "books": {
+              "minItems": 1
+            }
+          },
           "required": [
+            "books",
             "libraryId"
           ]
         },
@@ -111,9 +125,12 @@
             "type": "array",
             "uniqueItems": true
           },
-          "description": {},
+          "description": {
+            "type": "string"
+          },
           "libraryId": {
-            "immutable": true
+            "immutable": true,
+            "type": "string"
           },
           "libraryName": {
             "type": "string"
@@ -186,7 +203,9 @@
           "replace": {
             "type": "boolean"
           },
-          "serverAddress": {}
+          "serverAddress": {
+            "type": "string"
+          }
         },
         "type": "object",
         "x-apinix-source": "server/managers/RssFeedManager.js"
@@ -385,8 +404,8 @@
         "additionalProperties": false,
         "onCreate": {
           "required": [
-            "url",
-            "mediaType"
+            "mediaType",
+            "url"
           ]
         },
         "properties": {
@@ -400,12 +419,16 @@
             "secretFor": "authHeaderValue",
             "type": "string"
           },
-          "mediaType": {},
+          "mediaType": {
+            "type": "string"
+          },
           "replace": {
             "description": "Allow replacement of an unused provider.",
             "type": "boolean"
           },
-          "url": {}
+          "url": {
+            "type": "string"
+          }
         },
         "type": "object",
         "x-apinix-source": "server/controllers/CustomMetadataProviderController.js"
@@ -555,7 +578,9 @@
             "description": "Remove this entry. Omitted entries are preserved.",
             "type": "boolean"
           },
-          "description": {},
+          "description": {
+            "type": "string"
+          },
           "items": {
             "items": {
               "additionalProperties": false,
@@ -579,7 +604,8 @@
             "uniqueItems": true
           },
           "libraryId": {
-            "immutable": true
+            "immutable": true,
+            "type": "string"
           },
           "libraryName": {
             "type": "string"
@@ -774,8 +800,8 @@
         "additionalProperties": false,
         "onCreate": {
           "required": [
-            "slugFile",
-            "expiresAt"
+            "expiresAt",
+            "slugFile"
           ]
         },
         "properties": {
@@ -846,8 +872,12 @@
             "description": "Remove this entry. Omitted entries are preserved.",
             "type": "boolean"
           },
-          "email": {},
-          "isActive": {},
+          "email": {
+            "type": "string"
+          },
+          "isActive": {
+            "type": "boolean"
+          },
           "itemTagsSelected": {
             "items": {
               "type": "string"

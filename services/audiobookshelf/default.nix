@@ -1,5 +1,6 @@
 let
   registry = import ../../lib/releases.nix {
+    enrich = true;
     family = "audiobookshelf";
     applications.audiobookshelf = { };
     discover =
@@ -8,19 +9,7 @@ let
   };
 in
 {
-  inherit (registry) releases;
-  schemas = pkgs: discoveryPkgs: {
-    audiobookshelf = (registry.schemas pkgs discoveryPkgs).audiobookshelf // {
-      openapi =
-        { source, packageVersion }:
-        pkgs.runCommand "audiobookshelf-openapi-${packageVersion}"
-          { nativeBuildInputs = [ (pkgs.callPackage ../../python { }).schema ]; }
-          ''
-            mkdir "$out"
-            apinix-audiobookshelf-openapi ${source} "$out/openapi.json"
-          '';
-    };
-  };
+  inherit (registry) releases schemas;
   python = {
     root = ./python;
     checkEnv.AUDIOBOOKSHELF_UPSTREAM = "${./upstream/audiobookshelf}";

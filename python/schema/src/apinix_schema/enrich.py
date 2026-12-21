@@ -1,16 +1,19 @@
 """Work on wire schemas before projecting them into Nix options."""
 
+from collections.abc import Mapping
+
 from .components import Schema, mapping
 from .fields import properties
 
 
-def child(model: Schema, *keys: str) -> Schema:
+def child(root: Mapping[str, object], *keys: str) -> Schema:
+    model = mapping(root)
     for key in keys:
         model = mapping(model[key])
     return model
 
 
-def request(paths: Schema, path: str, method: str = "post") -> Schema:
+def request(paths: Mapping[str, object], path: str, method: str = "post") -> Schema:
     return child(
         paths, path, method, "requestBody", "content", "application/json", "schema"
     )

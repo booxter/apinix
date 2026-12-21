@@ -1,8 +1,8 @@
 from apinix_core.contract import Removal, Write
 from apinix_core.model import Collection, Reference
-from apinix_schema.fields import add_references, object_schema, properties
-from apinix_schema.openapi import RequestFields, protect
-from apinix_schema.resources import allow_removal, collection
+from apinix_schema.fields import add_references, properties
+from apinix_schema.openapi import RequestFields, array_item, resolve
+from apinix_schema.resources import allow_removal, collection, read_model
 
 
 def library_reference(model: dict[str, object]) -> dict[str, Reference]:
@@ -47,13 +47,19 @@ def feeds(fields: RequestFields) -> Collection:
     model = fields.posted("/api/feeds/item/{itemId}/open")
     options = properties(model)
     options.pop("slug")
-    options["entityType"] = {
-        "type": "string",
-        "enum": ["libraryItem", "collection", "series"],
-    }
-    options["entityId"] = {"type": "string"}
+    envelope = read_model(fields.api, "/api/feeds")
+    feeds = resolve(fields.api, (envelope.properties or {})["feeds"])
+    record = properties(fields.field(array_item(fields.api, feeds)))
+    for key in ("entityType", "entityId"):
+        options[key] = record[key]
     options["replace"] = {"type": "boolean"}
-    model["onCreate"] = {"required": ["entityType", "entityId", "serverAddress"]}
+    model["onCreate"] = {
+        "required": [
+            "entityType",
+            "entityId",
+            *fields.creation_fields("/api/feeds/item/{itemId}/open", "slug"),
+        ]
+    }
     resource = collection(
         "/api/feeds",
         "slug",
@@ -76,9 +82,12 @@ def shares(fields: RequestFields) -> Collection:
     # opens a playback session, so it cannot be used for readback.
     options.pop("mediaItemType")
     options.pop("mediaItemId")
-    protect(model, "slug")
     options["replace"] = {"type": "boolean"}
-    model["onCreate"] = {"required": ["slugFile", "expiresAt"]}
+    model["onCreate"] = {
+        "required": fields.creation_fields(
+            "/api/share/mediaitem", "mediaItemType", "mediaItemId"
+        )
+    }
     resource = collection(
         "/api/items/{id}",
         "libraryItemId",
@@ -97,22 +106,20 @@ def membership(fields: RequestFields, name: str) -> Collection:
     model = fields.posted(path)
     options = properties(model)
     options.pop("name")
-    identifier: dict[str, object] = {"type": "string", "minLength": 1}
+    members = "books" if name == "collections" else "items"
+    options[members]["uniqueItems"] = True
+    if name == "playlists":
+        # Removing the last member deletes the playlist.
+        options[members]["minItems"] = 1
+    required = fields.creation_fields(path, "name")
+    model["onCreate"] = {"required": required}
+    # Existing collections can be emptied. The minimum only applies at creation.
     if name == "collections":
-        options["books"] = {"type": "array", "items": identifier, "uniqueItems": True}
-    else:
-        item = object_schema(
-            {"libraryItemId": identifier, "episodeId": identifier},
-            required=["libraryItemId"],
-        )
-        # The server deletes a playlist when its last member is removed.
-        options["items"] = {
-            "type": "array",
-            "items": item,
-            "uniqueItems": True,
-            "minItems": 1,
+        minimum = options[members].pop("minItems")
+        model["onCreate"] = {
+            "required": required,
+            "properties": {members: {"minItems": minimum}},
         }
-    model["onCreate"] = {"required": ["libraryId"]}
     return collection(
         path,
         "name",

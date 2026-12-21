@@ -1,6 +1,5 @@
 """Project the registered Audiobookshelf operations over its bundled document."""
 
-import argparse
 import json
 import re
 from pathlib import Path
@@ -62,11 +61,3 @@ def discover(source: Path) -> Schema:
     models = mapping(json.loads((source / "models.json").read_bytes()))
     enrich(paths, mapping(mapping(api["components"])["schemas"]), models)
     return api
-
-
-def main() -> None:
-    parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("source", type=Path)
-    parser.add_argument("output", type=Path)
-    args = parser.parse_args()
-    args.output.write_text(json.dumps(discover(args.source), indent=2) + "\n")

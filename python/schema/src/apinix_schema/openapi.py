@@ -232,6 +232,14 @@ class RequestFields:
             return Write(**write, omit=omitted)
         return write
 
+    def creation_fields(self, path: str, *provided: str) -> list[str]:
+        """Return required POST fields excluding adapter-supplied identities."""
+        model = self.request({"path": path, "method": "POST"})
+        required = model.get("required", [])
+        if not isinstance(required, list):
+            raise TypeError(f"Invalid required fields for {path}")
+        return [name for name in required if name not in provided]
+
     def posted(self, path: str) -> dict[str, object]:
         result = self.request({"path": path, "method": "POST"})
         result.pop("required", None)

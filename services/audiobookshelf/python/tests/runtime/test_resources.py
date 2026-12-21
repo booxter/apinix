@@ -4,18 +4,22 @@ import os
 from pathlib import Path
 
 import pytest
+from openapi_pydantic.v3.v3_0 import OpenAPI
 from pytest_httpserver import HTTPServer
 
 from apinix.manifest import load_manifest
 from apinix_audiobookshelf.runtime import run
-from apinix_audiobookshelf.schema import translate
+from apinix_audiobookshelf.schema import extract
+from apinix_audiobookshelf.schema.openapi import discover
 
 
 @pytest.fixture
 def schema(tmp_path: Path) -> Path:
     release = max(Path(os.environ["AUDIOBOOKSHELF_UPSTREAM"]).iterdir())
     path = tmp_path / "schema.json"
-    path.write_text(json.dumps(next(translate(release))[1]))
+    path.write_text(
+        json.dumps(extract(OpenAPI.model_validate(discover(release)), release.name))
+    )
     return path
 
 

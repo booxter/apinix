@@ -1,21 +1,18 @@
 """Translate Audiobookshelf's discovered API offline."""
 
-from collections.abc import Iterator
-from pathlib import Path
-
 from openapi_pydantic.v3.v3_0 import OpenAPI
 
 from apinix_core.contract import Removal, Write
 from apinix_core.model import Section
 from apinix_schema.components import mapping
 from apinix_schema.fields import properties
-from apinix_schema.openapi import RequestFields, protect
+from apinix_schema.openapi import RequestFields
 from apinix_schema.resources import allow_removal, identify, settings_section
 from apinix_schema.validation import validate
 
 from .coverage import check_routes
 from .media import feeds, membership, podcasts, shares
-from .openapi import discover
+from .openapi import discover as discover
 from .resources import api_keys, libraries, notifications, providers, users
 
 
@@ -49,7 +46,6 @@ def settings(fields: RequestFields) -> dict[str, Section]:
     email = wrapped(fields, "/api/emails/settings")
     email["partial"] = True
     properties(email["settings"]).pop("id")
-    protect(email["settings"], "pass")
     # An empty specific-user grant broadens access to every administrator.
     devices = properties(email["settings"])["ereaderDevices"]
     device = mapping(devices["items"])
@@ -72,7 +68,6 @@ def settings(fields: RequestFields) -> dict[str, Section]:
 
     path = "/api/auth-settings"
     auth = settings_section(fields, path, write=Write(method="PATCH", path=path))
-    protect(auth["settings"], "authOpenIDClientSecret")
     auth["partial"] = True
     # A configured OIDC strategy keeps the issuer and credentials it loaded.
     auth["restart"] = True
@@ -86,8 +81,7 @@ def settings(fields: RequestFields) -> dict[str, Section]:
     }
 
 
-def translate(source: Path) -> Iterator[tuple[str, dict[str, object]]]:
-    api = OpenAPI.model_validate(discover(source))
+def extract(api: OpenAPI, release: str) -> dict[str, object]:
     fields = RequestFields(api)
     sections = settings(fields)
     resources = {
@@ -136,11 +130,4 @@ def translate(source: Path) -> Iterator[tuple[str, dict[str, object]]]:
         custom_writes=frozenset({"feeds", "shares"}),
     )
     check_routes(api, sections, resources)
-    yield (
-        "schema.json",
-        {
-            "version": source.name,
-            "sections": sections,
-            "resources": resources,
-        },
-    )
+    return {"version": release, "sections": sections, "resources": resources}
