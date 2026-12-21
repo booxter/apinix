@@ -10,12 +10,12 @@ let
 in
 pkgs.testers.runNixOSTest {
   name = "apinix-audiobookshelf";
-  containers.machine = {
+  containers.machine = { apinixRuntimes, ... }: {
     imports = [ module ];
     environment = {
       systemPackages = [
         pkgs.jq
-        (pkgs.callPackage ../../../python { }).runtime
+        apinixRuntimes.audiobookshelf
       ];
       etc."schema.json".source = release.schemaFile release.default;
       etc."apprise.json".text = builtins.toJSON [ "json://127.0.0.1/notify" ];

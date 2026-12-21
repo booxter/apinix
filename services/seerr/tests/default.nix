@@ -50,11 +50,11 @@ let
 in
 pkgs.testers.runNixOSTest {
   name = "apinix-seerr";
-  containers.machine = { lib, ... }: {
+  containers.machine = { apinixRuntimes, lib, ... }: {
     imports = [ module ];
     environment.systemPackages = [
       pkgs.jq
-      (pkgs.callPackage ../../../python { }).runtime
+      apinixRuntimes.seerr
     ];
     environment.etc."seerr-schema.json".source = release.schemaFile release.default;
     systemd = {
