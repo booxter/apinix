@@ -5,7 +5,7 @@ import httpx
 import pytest
 from pytest_httpserver import HTTPServer
 
-from apinix_seerr.runtime.provision import connection, setup
+from apinix_seerr.runtime.provision import JellyfinAccount, connection, setup
 
 
 @pytest.fixture
@@ -37,7 +37,12 @@ def test_resume_after_login(
         public | {"initialized": True}
     )
     with httpx.Client(base_url=httpserver.url_for("/")) as client:
-        setup(client, config, tmp_path, "owner", "http://localhost:8096")
+        setup(
+            client,
+            config,
+            tmp_path,
+            JellyfinAccount("owner", "http://localhost:8096", "password"),
+        )
     key = tmp_path / "api-key"
     assert key.read_text() == "key"
     assert key.stat().st_mode & 0o077 == 0
@@ -57,7 +62,12 @@ def test_no_takeover(
         httpx.Client(base_url=httpserver.url_for("/")) as client,
         pytest.raises(ValueError, match=error),
     ):
-        setup(client, config, tmp_path, "owner", "http://localhost:8096")
+        setup(
+            client,
+            config,
+            tmp_path,
+            JellyfinAccount("owner", "http://localhost:8096", "password"),
+        )
     assert not (tmp_path / "api-key").exists()
     assert not (tmp_path / "pending").exists()
 

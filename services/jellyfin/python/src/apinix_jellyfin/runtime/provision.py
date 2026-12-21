@@ -74,6 +74,12 @@ def wait_ready(client: httpx.Client) -> None:
     raise TimeoutError("Jellyfin did not become healthy")
 
 
+def provision(args: argparse.Namespace, password: str) -> None:
+    with connect(args.url, {"Authorization": CLIENT}) as client:
+        wait_ready(client)
+        setup(client, args.administrator, password, args.state_dir)
+
+
 def main() -> int:
     parser = argparse.ArgumentParser()
     parser.add_argument("administrator")

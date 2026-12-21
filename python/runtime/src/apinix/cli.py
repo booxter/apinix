@@ -9,6 +9,7 @@ from .catalog import select
 from .inventory import inventory
 from .json_schema import declaration_schema
 from .manifest import load_manifest
+from .provision import provision, provision_command
 from .report import Report
 from .runner import Target, state_directory
 
@@ -16,6 +17,9 @@ from .runner import Target, state_directory
 def parser() -> argparse.ArgumentParser:
     root = argparse.ArgumentParser(description="Reconcile application settings")
     commands = root.add_subparsers(dest="command", required=True)
+    provision_command(
+        commands.add_parser("provision", help="Initialize a fresh server")
+    )
     for name in (
         "list-services",
         "list-versions",
@@ -71,6 +75,9 @@ def resolve(args: argparse.Namespace) -> tuple[str, Path]:
 
 
 def execute(args: argparse.Namespace) -> int:
+    if args.command == "provision":
+        print(f"Saved API key to {provision(args)}")
+        return 0
     if args.command.startswith("list-"):
         print(inventory(getattr(args, "service", None), machine=args.json))
         return 0
@@ -104,6 +111,13 @@ def main(argv: list[str] | None = None) -> int:
     args = parser().parse_args(argv)
     try:
         return execute(args)
-    except (OSError, TypeError, ValueError, httpx.HTTPError) as error:
+    except (
+        KeyError,
+        OSError,
+        TypeError,
+        ValueError,
+        httpx.HTTPError,
+        httpx.InvalidURL,
+    ) as error:
         print(f"apinix: {error}", file=sys.stderr)
         return 1

@@ -18,6 +18,9 @@ seerr = "apinix_seerr.runtime"
 [project.entry-points."apinix.schema"]
 seerr = "apinix_seerr.schema"
 
+[project.entry-points."apinix.provision"]
+seerr = "apinix_seerr.runtime.provision"
+
 [project.scripts]
 apinix-seerr-provision = "apinix_seerr.runtime.provision:main"
 

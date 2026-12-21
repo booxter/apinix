@@ -18,6 +18,9 @@ audiobookshelf = "apinix_audiobookshelf.runtime"
 [project.entry-points."apinix.schema"]
 audiobookshelf = "apinix_audiobookshelf.schema"
 
+[project.entry-points."apinix.provision"]
+audiobookshelf = "apinix_audiobookshelf.runtime.provision"
+
 [project.scripts]
 apinix-audiobookshelf-provision = "apinix_audiobookshelf.runtime.provision:main"
 

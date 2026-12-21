@@ -50,3 +50,37 @@ def test_standalone(tmp_path: Path, httpserver: HTTPServer) -> None:
             assert main([command, *args]) == 0
             assert main(["preview", *args, "--check"]) == 0
     httpserver.check_assertions()
+
+
+def test_provision(tmp_path: Path, httpserver: HTTPServer) -> None:
+    password = tmp_path / "password"
+    password.write_text("private")
+    state = tmp_path / "state"
+    args = [
+        "provision",
+        "jellyfin",
+        "--administrator",
+        "owner",
+        "--url",
+        httpserver.url_for("/"),
+        "--state-dir",
+        str(state),
+        "--password-file",
+        str(password),
+    ]
+    httpserver.expect_request("/health").respond_with_data("Healthy")
+    httpserver.expect_request("/System/Info/Public").respond_with_json(
+        {"Id": "local", "StartupWizardCompleted": False}
+    )
+    httpserver.expect_request("/Startup/FirstUser").respond_with_json({})
+    httpserver.expect_request("/Startup/User", method="POST").respond_with_json({})
+    httpserver.expect_request(
+        "/Users/AuthenticateByName", method="POST"
+    ).respond_with_json({"AccessToken": "session"})
+    httpserver.expect_request("/Startup/Complete", method="POST").respond_with_json({})
+    httpserver.expect_request("/Auth/Keys").respond_with_json(
+        {"Items": [{"AppName": "Apinix", "AccessToken": "saved"}]}
+    )
+    assert main(args) == 0
+    assert (state / "api-key").read_text() == "saved"
+    assert main(args) == 1

@@ -4,6 +4,7 @@ import argparse
 import json
 import os
 import socket
+from dataclasses import dataclass, field
 from pathlib import Path
 
 import httpx
@@ -43,8 +44,18 @@ def connection(address: str) -> dict[str, object]:
     }
 
 
+@dataclass(frozen=True)
+class JellyfinAccount:
+    name: str
+    address: str
+    password: str = field(repr=False)
+
+
 def setup(
-    client: httpx.Client, config: Path, state: Path, administrator: str, address: str
+    client: httpx.Client,
+    config: Path,
+    state: Path,
+    account: JellyfinAccount,
 ) -> None:
     public = retry_read(
         lambda: client.get("/settings/public").raise_for_status()
@@ -57,10 +68,10 @@ def setup(
         state, local["clientId"], initialized=public["initialized"] or configured
     )
     if not configured:
-        body = connection(address)
+        body = connection(account.address)
         body.update(
-            username=administrator,
-            password=administrator_password(),
+            username=account.name,
+            password=account.password,
             serverType=JELLYFIN,
         )
         client.post("/auth/jellyfin", json=body).raise_for_status()
@@ -75,13 +86,28 @@ def setup(
     client.cookies.clear()
     client.headers["X-Api-Key"] = key
     owner = client.get("/auth/me").raise_for_status().json()
-    if owner["id"] != 1 or owner.get("jellyfinUsername") != administrator:
+    if owner["id"] != 1 or owner.get("jellyfinUsername") != account.name:
         raise ValueError("Unexpected Seerr owner")
     if not public["initialized"]:
         client.post("/settings/initialize").raise_for_status()
     if not client.get("/settings/public").raise_for_status().json()["initialized"]:
         raise ValueError("Seerr setup did not complete")
     save_key(state, key)
+
+
+def arguments(parser: argparse.ArgumentParser) -> None:
+    parser.add_argument("--server-config", type=Path, required=True)
+    parser.add_argument("--jellyfin-url", required=True)
+
+
+def provision(args: argparse.Namespace, password: str) -> None:
+    with connect(args.url, {}) as client:
+        setup(
+            client,
+            args.server_config,
+            args.state_dir,
+            JellyfinAccount(args.administrator, args.jellyfin_url, password),
+        )
 
 
 def main() -> int:
@@ -101,7 +127,14 @@ def main() -> int:
         os.environ.update(HOST=host, PORT=str(port))
         url = f"http://{host}:{port}/api/v{args.version}"
         with temporary_server([args.server]), connect(url, {}) as client:
-            setup(client, config, state, args.administrator, args.jellyfin)
+            setup(
+                client,
+                config,
+                state,
+                JellyfinAccount(
+                    args.administrator, args.jellyfin, administrator_password()
+                ),
+            )
     except (OSError, KeyError, TypeError, ValueError, httpx.HTTPError) as error:
         parser.exit(1, f"Seerr setup failed: {error}\n")
     return 0

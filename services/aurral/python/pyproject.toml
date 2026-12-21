@@ -18,6 +18,9 @@ aurral = "apinix_aurral.runtime"
 [project.entry-points."apinix.schema"]
 aurral = "apinix_aurral.schema"
 
+[project.entry-points."apinix.provision"]
+aurral = "apinix_aurral.runtime.provision"
+
 [project.scripts]
 apinix-aurral-provision = "apinix_aurral.runtime.provision:main"
 

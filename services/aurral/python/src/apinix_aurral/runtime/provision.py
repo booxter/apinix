@@ -52,6 +52,15 @@ def setup(
     save_key(state, key)
 
 
+def arguments(parser: argparse.ArgumentParser) -> None:
+    parser.add_argument("--database", type=Path, required=True)
+
+
+def provision(args: argparse.Namespace, password: str) -> None:
+    with connect(args.url, {}) as client:
+        setup(client, args.state_dir, args.administrator, args.database, password)
+
+
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("administrator")
