@@ -58,7 +58,6 @@ let
   ) apis;
   options = builtins.intersectAttrs inventory documents;
   allApis = lib.concatLists (builtins.attrValues documents);
-  defaults = builtins.filter (api: api.alias) allApis;
   render = import ./reference.nix lib;
   title = lib.strings.toSentenceCase;
   servicePath = name: "services/${name}.md";
@@ -234,9 +233,9 @@ let
       }) apis
     );
 
-  referenceNav =
-    path: entries:
-    map (api: { "${apiTitle api}" = path api; }) (builtins.filter (api: api.alias) entries);
+  landingPage = name: entries:
+    if inventory ? ${name} then servicePath name
+    else discoveredPath (recommended (builtins.filter (api: api.alias) entries));
 in
 {
   specs = lib.mergeAttrsList (
@@ -272,27 +271,13 @@ in
         builtins.readFile ../docs/index.md
         + "\n"
         + lib.concatStringsSep "\n" (
-          lib.mapAttrsToList (name: _: "- [${title name}](${servicePath name})") inventory
-        )
-        + (
-          "\n\n## Explore APIs\n\nBrowse API models extracted from application source code.\n\n"
-          + lib.concatMapStringsSep "\n" (
-            api:
-            "- ${apiTitle api} · "
-            + lib.optionalString api.original "${upstreamLink api} · "
-            + "[Discovered API](/${discoveredPath api})"
-          ) defaults
+          lib.mapAttrsToList (name: entries: "- [${title name}](${landingPage name entries})") documents
         );
     };
-  guides = lib.mapAttrsToList (family: _: {
-    "${title family} examples" = "guides/${family}.md";
+  examples = lib.mapAttrsToList (family: _: {
+    "${title family}" = "guides/${family}.md";
   }) services;
-  navigation = [
-    {
-      Services = lib.mapAttrsToList (name: _: { "${title name}" = servicePath name; }) inventory;
-    }
-    { "NixOS options" = referenceNav optionPath (lib.concatLists (builtins.attrValues options)); }
-    { "Upstream API" = referenceNav apiPath (builtins.filter (api: api.original) allApis); }
-    { "Discovered API" = referenceNav discoveredPath defaults; }
-  ];
+  navigation = lib.mapAttrsToList (name: entries: {
+    "${title name}" = landingPage name entries;
+  }) documents;
 }

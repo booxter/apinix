@@ -33,12 +33,12 @@ let
             { "Match entries" = "guides/resources.md"; }
             { "Choose a package and API" = "guides/versions.md"; }
             { "Keep keys private" = "guides/secrets.md"; }
-          ]
-          ++ site.guides;
+          ];
         }
-      ]
-      ++ site.navigation
-      ++ [ { Contributing = "contributing.md"; } ];
+        { Examples = site.examples; }
+        { Services = site.navigation; }
+        { Contributing = "contributing.md"; }
+      ];
     }
   );
 in
