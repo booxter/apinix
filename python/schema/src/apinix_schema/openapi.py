@@ -47,9 +47,9 @@ def parameters(
     api: OpenAPI, route: PathItem, operation: Operation
 ) -> dict[tuple[str, str], Parameter]:
     """Operation parameters override path defaults at the same location."""
-    result = {}
+    result: dict[tuple[str, str], Parameter] = {}
     for group in (route.parameters, operation.parameters):
-        local = {}
+        local: dict[tuple[str, str], Parameter] = {}
         for item in group or []:
             param = item
             if isinstance(item, Reference):
