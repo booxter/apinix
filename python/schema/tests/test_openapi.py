@@ -44,6 +44,35 @@ def test_paired_settings_use_wire_keys_for_insert() -> None:
     assert "createOnly" not in options["shared"]
 
 
+def test_operation_parameters_override_path_defaults() -> None:
+    query = {"name": "mode", "in": "query", "schema": {"type": "string"}}
+    api = OpenAPI.model_validate(
+        {
+            "openapi": "3.0.3",
+            "info": {"title": "Example", "version": "1"},
+            "components": {
+                "parameters": {
+                    "Mode": query | {"schema": {"type": "string", "enum": ["auto"]}}
+                }
+            },
+            "paths": {
+                "/settings": {
+                    "parameters": [query],
+                    "post": {
+                        "responses": {},
+                        "parameters": [{"$ref": "#/components/parameters/Mode"}],
+                    },
+                }
+            },
+        }
+    )
+    fields = RequestFields(api)
+    write = Write(method="POST", path="/settings")
+    assert fields.parameter(write, "query", "mode")["enum"] == ["auto"]
+    with pytest.raises(ValueError, match="Missing path parameter"):
+        fields.parameter(write, "path", "mode")
+
+
 def test_identifier_from_wrapped_post_response() -> None:
     record = {"type": "object", "properties": {"id": {"type": "string"}}}
     wrapper = {"type": "object", "properties": {"settings": record}}

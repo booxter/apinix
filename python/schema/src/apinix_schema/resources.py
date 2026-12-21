@@ -1,13 +1,20 @@
 import re
 from typing import Unpack
 
-from openapi_pydantic.v3.v3_0 import DataType, OpenAPI, Parameter, Schema
+from openapi_pydantic.v3.v3_0 import DataType, OpenAPI, Schema
 
 from apinix_core.contract import IdentifierType, Removal, Write
 from apinix_core.model import Collection, CollectionOptions, FieldSchema, Section
 
 from .fields import object_schema, properties
-from .openapi import RequestFields, array_item, resolve, response_model, write_operation
+from .openapi import (
+    RequestFields,
+    array_item,
+    parameters,
+    resolve,
+    response_model,
+    write_operation,
+)
 
 
 def section(
@@ -120,12 +127,8 @@ def path_type(api: OpenAPI, write: Write | None) -> DataType | None:
         return None
     route = api.paths[write["path"]]
     operation = write_operation(route, write)
-    for param in (operation.parameters or []) + (route.parameters or []):
-        if (
-            isinstance(param, Parameter)
-            and param.param_in == "path"
-            and param.param_schema
-        ):
+    for param in parameters(api, route, operation).values():
+        if param.param_in == "path" and param.param_schema:
             return resolve(api, param.param_schema).type
     return None
 

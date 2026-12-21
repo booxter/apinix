@@ -1,14 +1,20 @@
 import re
 from graphlib import TopologicalSorter
 
-from openapi_pydantic.v3.v3_0 import OpenAPI, Operation, Parameter, PathItem
+from openapi_pydantic.v3.v3_0 import OpenAPI, Operation, PathItem
 
 from apinix_core import validation
 from apinix_core.contract import Child, Write
 from apinix_core.model import Collection, Section
 
 from .fields import properties
-from .openapi import request_schema, resolve, wrapped_schema, write_operation
+from .openapi import (
+    parameters,
+    request_schema,
+    resolve,
+    wrapped_schema,
+    write_operation,
+)
 
 
 def check_coverage(label: str, candidates: set[str], *classified: set[str]) -> None:
@@ -31,23 +37,19 @@ def route_for(api: OpenAPI, path: str) -> tuple[str, PathItem]:
 
 
 def check_parameters(
+    api: OpenAPI,
     path: str,
-    route: PathItem,
     operation: Operation,
     bound: set[str],
     *,
     identifier: bool = False,
 ) -> None:
-    parameters = (route.parameters or []) + (operation.parameters or [])
+    params = parameters(api, api.paths[path], operation)
     slots = re.findall(r"\{(\w+)\}", path)
-    declared = {
-        p.name for p in parameters if isinstance(p, Parameter) and p.param_in == "path"
-    }
+    declared = {name for location, name in params if location == "path"}
     if len(slots) > int(identifier) or set(slots) != declared:
         raise ValueError(f"{path}: invalid path bindings")
-    query = [
-        p for p in parameters if isinstance(p, Parameter) and p.param_in == "query"
-    ]
+    query = [p for p in params.values() if p.param_in == "query"]
     if unknown := bound - {p.name for p in query}:
         raise ValueError(f"{path}: unknown parameters {sorted(unknown)}")
     if missing := {p.name for p in query if p.required} - bound:
@@ -69,7 +71,7 @@ def check_write(
     operation = write_operation(route, write)
     bound = set(write.get("query", {})) | set(write.get("constants", {}))
     check_parameters(
-        template, route, operation, bound, identifier=identifier or template != path
+        api, template, operation, bound, identifier=identifier or template != path
     )
 
     project = write.get("project", {})
@@ -128,7 +130,7 @@ def check_child(api: OpenAPI, child: Child) -> None:
     if "groupQuery" in child:
         params.add(child["groupQuery"])
     for operation in [route.get, write]:
-        check_parameters(path, route, operation, params, identifier=True)
+        check_parameters(api, path, operation, params, identifier=True)
 
 
 def check_collection(name: str, resource: Collection, *, custom: bool) -> None:
@@ -164,14 +166,14 @@ def check_reads(api: OpenAPI, name: str, resource: Collection, *, custom: bool) 
         template = api.paths.get(path)
         if not template or not template.get:
             raise ValueError(f"{name}: missing template GET {path}")
-        check_parameters(path, template, template.get, set())
+        check_parameters(api, path, template.get, set())
     route = api.paths.get(resource["path"])
     if not route or not route.get:
         raise ValueError(f"{name}: missing collection read")
     query = {resource["keyQuery"]} if "keyQuery" in resource else set()
     if "pagination" in resource:
         query.add(resource["pagination"]["query"])
-    check_parameters(resource["path"], route, route.get, query, identifier=custom)
+    check_parameters(api, resource["path"], route.get, query, identifier=custom)
 
 
 def check_removal(api: OpenAPI, name: str, resource: Collection) -> None:
@@ -181,7 +183,7 @@ def check_removal(api: OpenAPI, name: str, resource: Collection) -> None:
         operation = endpoint.delete if removal["method"] == "DELETE" else endpoint.post
         if not operation or "{" not in path or path != removal["path"]:
             raise ValueError(f"{name}: expected a keyed removal operation")
-        check_parameters(path, endpoint, operation, set(), identifier=True)
+        check_parameters(api, path, operation, set(), identifier=True)
 
 
 def check_operations(
@@ -205,7 +207,7 @@ def check_operations(
         path, route = route_for(api, resource["parts"][key]["path"])
         if not route.get:
             raise ValueError(f"{name}: missing GET {path}")
-        check_parameters(path, route, route.get, set(), identifier=True)
+        check_parameters(api, path, route.get, set(), identifier=True)
 
     children = resource.get("children", {})
     if children and (
@@ -232,7 +234,7 @@ def validate(
         read = route.post if section.get("readMethod") == "POST" else route.get
         if not read:
             raise ValueError(f"{name}: missing settings read")
-        check_parameters(path, route, read, set(), identifier=path != section["path"])
+        check_parameters(api, path, read, set(), identifier=path != section["path"])
         check_write(api, section["write"], wire_fields(section))
 
     for name, resource in resources.items():

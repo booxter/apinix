@@ -6,6 +6,7 @@ from openapi_pydantic.v3.v3_0 import (
     MediaType,
     OpenAPI,
     Operation,
+    Parameter,
     PathItem,
     Reference,
     RequestBody,
@@ -40,6 +41,33 @@ def resolve(api: OpenAPI, model: Schema | Reference) -> Schema:
     if not isinstance(target, Schema):
         raise TypeError(f"Cannot resolve schema {model.ref}")
     return target
+
+
+def parameters(
+    api: OpenAPI, route: PathItem, operation: Operation
+) -> dict[tuple[str, str], Parameter]:
+    """Operation parameters override path defaults at the same location."""
+    result = {}
+    for group in (route.parameters, operation.parameters):
+        local = {}
+        for item in group or []:
+            param = item
+            if isinstance(item, Reference):
+                prefix = "#/components/parameters/"
+                definitions = api.components.parameters if api.components else None
+                if not item.ref.startswith(prefix):
+                    raise ValueError(
+                        f"Expected a local parameter reference: {item.ref}"
+                    )
+                param = (definitions or {}).get(item.ref.removeprefix(prefix))
+            if not isinstance(param, Parameter):
+                raise TypeError(f"Unresolved parameter: {item}")
+            key = (param.param_in, param.name)
+            if key in local:
+                raise ValueError(f"Duplicate parameter: {key}")
+            local[key] = param
+        result.update(local)
+    return result
 
 
 def response_media(operation: Operation) -> MediaType:
@@ -225,6 +253,17 @@ class RequestFields:
         return self.field(
             Reference.model_validate({"$ref": f"#/components/schemas/{name}"})
         )
+
+    def parameter(self, write: Write, location: str, name: str) -> dict[str, object]:
+        route = self.api.paths[write["path"]]
+        operation = write_operation(route, write)
+        param = parameters(self.api, route, operation).get((location, name))
+        if not param or not param.param_schema:
+            raise ValueError(f"Missing {location} parameter {name} on {write['path']}")
+        field = self.field(param.param_schema)
+        if param.description:
+            field["description"] = param.description
+        return field
 
     def request_model(self, write: Write) -> Schema:
         route = self.api.paths[write["path"]]
