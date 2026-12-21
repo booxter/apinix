@@ -24,6 +24,8 @@ its API key. The CLI reads YAML or JSON files. The examples below use Radarr.
     The image runs as UID 10001. Give that user read access to the
     directory and files. The named volume keeps state between runs.
 
+    --8<-- "snippets/container-tags.md"
+
 === "Docker Compose"
 
     Add this service and volume to the Compose project that runs
@@ -53,6 +55,8 @@ its API key. The CLI reads YAML or JSON files. The examples below use Radarr.
     }
     apinix list-services
     ```
+
+    --8<-- "snippets/container-tags.md"
 
 === "Python"
 
@@ -86,21 +90,6 @@ its API key. The CLI reads YAML or JSON files. The examples below use Radarr.
     ```
 
     To apply settings at boot, use the [NixOS module](getting-started.md).
-
-## Container tags
-
-The published image targets Linux amd64. Pin a [release](https://github.com/booxter/apinix/releases)
-such as `ghcr.io/booxter/apinix:0.1.1` for automation. Omit the leading
-`v` from the Git tag.
-
-`ghcr.io/booxter/apinix:latest` tracks the newest stable release.
-Prereleases only get their version tag. To follow stable releases,
-replace `0.1.1` with `latest` in the Docker or Compose example and
-pull the image whenever you want to update.
-
-```sh
-docker pull ghcr.io/booxter/apinix:latest
-```
 
 ## Try Radarr
 

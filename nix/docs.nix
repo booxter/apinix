@@ -56,6 +56,7 @@ pkgs.runCommand "apinix-docs" { nativeBuildInputs = [ python ]; } ''
   cp ${../docs}/getting-started.md ${../docs}/standalone.md docs/
   cp ${../CONTRIBUTING.md} docs/contributing.md
   cp -R ${../docs}/guides docs/
+  ln -s ${../docs}/snippets snippets
   ln -s ${
     pkgs.linkFarm "apinix-examples" (
       builtins.mapAttrs (_: service: service.docs + "/examples") services

@@ -158,6 +158,13 @@ def check_standalone(page: Page) -> None:
     ):
         article.get_by_text(label, exact=True).click()
         expect(article.locator("pre").filter(has_text=command)).to_be_visible()
+        containers = int(label.startswith("Docker"))
+        expect(
+            article.locator("strong:visible").filter(has_text="Container tags")
+        ).to_have_count(containers)
+        expect(
+            article.locator("pre:visible").filter(has_text="docker pull")
+        ).to_have_count(containers)
 
 
 def check_examples(page: Page) -> None:
