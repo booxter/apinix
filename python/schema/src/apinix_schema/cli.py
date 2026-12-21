@@ -17,9 +17,9 @@ def main(argv: list[str] | None = None) -> None:
     parser.add_argument("driver", choices=sorted(DRIVERS.names))
     parser.add_argument("source", type=Path)
     parser.add_argument("--output", required=True, type=Path)
-    parser.add_argument("--implementation")
-    parser.add_argument("--discover", action="store_true")
-    parser.add_argument("--release")
+    stage = parser.add_mutually_exclusive_group(required=True)
+    stage.add_argument("--discover", action="store_true")
+    stage.add_argument("--release")
     args = parser.parse_args(argv)
 
     try:
@@ -36,20 +36,13 @@ def main(argv: list[str] | None = None) -> None:
                 OpenAPI.model_validate(document)
                 target.write_text(json.dumps(document, indent=2) + "\n")
             return
-        if args.release:
-            if (args.source / "openapi.json").is_file():
-                api = OpenAPI.model_validate(original(args.source))
-                result = driver.extract(api, args.release)
-                write(args.output / "schema.json", result)
-            else:
-                for version, directory, api in versioned(args.source):
-                    result = driver.extract(api, args.release, version)
-                    write(args.output / f"{directory.name}.json", result)
-            return
-        options = {"implementation": args.implementation} if args.implementation else {}
-        for filename, result in driver.translate(args.source, **options):
-            target = args.output / filename
-            target.write_text(json.dumps(result, indent=2, sort_keys=True) + "\n")
+        if (args.source / "openapi.json").is_file():
+            api = OpenAPI.model_validate(original(args.source))
+            write(args.output / "schema.json", driver.extract(api, args.release))
+        else:
+            for version, directory, api in versioned(args.source):
+                result = driver.extract(api, args.release, version)
+                write(args.output / f"{directory.name}.json", result)
     except (KeyError, OSError, RuntimeError, TypeError, ValueError) as error:
         parser.error(str(error))
 

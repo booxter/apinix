@@ -1,6 +1,5 @@
 let
   registry = import ../../lib/releases.nix {
-    enrich = true;
     original = false;
     family = "aurral";
     applications.aurral = { };

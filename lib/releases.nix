@@ -2,7 +2,6 @@
   family,
   applications,
   discover,
-  enrich ? false,
   original ? true,
   implementations ? [ ],
 }:
@@ -59,32 +58,16 @@ in
           package = upstream.capture discoveryPkgs;
         };
         tools = [ (pkgs.callPackage ../python { }).schema ];
-        openapi = version: source:
+        openapi =
+          version: source:
           pkgs.runCommand "${name}-openapi-${version}" { nativeBuildInputs = tools; } ''
             apinix-schema ${family} "${source}/${version}" --discover --output "$out"
           '';
         translate =
           version: source:
-          let
-            selector =
-              if implementations == [ ] then
-                ""
-              else if pkgs.lib.isDerivation source then
-                ''--implementation "$(cat ${source}/implementation)"''
-              else
-                "--implementation ${pkgs.lib.escapeShellArg (implementation name version)}";
-          in
-          pkgs.runCommand "${name}-settings-${version}"
-            {
-              nativeBuildInputs = [ (pkgs.callPackage ../python { }).schema ];
-            }
-            ''
-              ${if enrich then ''
-                apinix-schema ${family} ${openapi version source} --release ${version} --output "$out/${version}"
-              '' else ''
-              apinix-schema ${family} "${source}/${version}" ${selector} --output "$out/${version}"
-              ''}
-            '';
+          pkgs.runCommand "${name}-settings-${version}" { nativeBuildInputs = tools; } ''
+            apinix-schema ${family} ${openapi version source} --release ${version} --output "$out/${version}"
+          '';
       in
       {
         inherit
@@ -98,8 +81,7 @@ in
         versions = import ./package-versions.nix { inherit (pkgs) lib; } (../. + "/${upstream.directory}");
         directory = directory name;
         package = translate packageVersion (../. + "/${upstream.directory}");
-      } // pkgs.lib.optionalAttrs enrich {
-        openapi = { packageVersion, ... }: openapi packageVersion (../. + "/${upstream.directory}");
+        openapi = version: openapi version (../. + "/${upstream.directory}");
       }
     ) applications;
 }

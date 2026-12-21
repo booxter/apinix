@@ -2,7 +2,6 @@ let
   directory = ./schemas/jellyfin;
   registry = import ../../lib/releases.nix {
     family = "jellyfin";
-    enrich = true;
     applications.jellyfin = { };
     discover =
       pkgs: servicePkgs: _:

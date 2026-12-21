@@ -90,7 +90,10 @@ undeclared resources. Require explicit intent for removal.
 
 ## Offline translation
 
-Read the captured files without starting a process or contacting a server.
+Implement `discover(source)` to produce the OpenAPI document. The shared
+CLI validates and serializes it before calling `extract(api, release)`
+in a separate build. Numbered APIs also receive the API version as a
+third argument. Only enrichment receives a path to the captures.
 Write Apinix models under `schemas/<application>/<release>/`.
 
 In the package's `schema/` directory, declare [sections and collections](../python/schema/src/apinix_schema/resources.py).
@@ -122,7 +125,7 @@ against a fresh read and check that a second apply does nothing.
 - Jellyfin's named configuration route omits the store-to-model mapping.
   Read it from the packaged factories. Ask upstream for request schemas
   per store and `format: password` on the three credential properties in
-  [the adapter](jellyfin/python/src/apinix_jellyfin/schema/__init__.py).
+  [the enrichment step](jellyfin/python/src/apinix_jellyfin/schema/openapi.py).
   Keep those properties file-only until the annotations are available.
 - A Jellyfin plugin can have several installed versions. Check the states
   used by the adapter against the published enum. Installation and

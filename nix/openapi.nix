@@ -8,18 +8,8 @@ let
     in
     {
       inherit source packageVersion;
-      discovered = schema ? openapi;
-      original = schema.upstream.openapi or true;
-      package =
-        if schema ? openapi then
-          schema.openapi { inherit source packageVersion; }
-        else
-          pkgs.runCommand "${schema.name}-openapi-${packageVersion}" { } ''
-            cd ${source}
-            shopt -s globstar failglob
-            mkdir -p "$out"
-            cp --parents **/openapi.json "$out"
-          '';
+      original = schema.upstream.openapi;
+      package = schema.openapi packageVersion;
     };
   releases = pkgs.lib.genAttrs schema.versions release;
 in

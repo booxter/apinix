@@ -14,7 +14,6 @@ from openapi_pydantic.v3.v3_0 import (
 
 from apinix_core.contract import Write
 
-from .fields import properties as fields_of
 from .fields import secret
 
 
@@ -141,7 +140,6 @@ def inline_references(
 @dataclass(frozen=True)
 class RequestFields:
     api: OpenAPI
-    secrets: frozenset[tuple[str, str]] = frozenset()
 
     def supports(self, read: str, *writes: Write) -> bool:
         """Require the complete read/write pair before offering a resource."""
@@ -201,11 +199,6 @@ class RequestFields:
         if model.required:
             result["required"] = required
         result["properties"] = properties
-        if isinstance(definition, Reference):
-            component = definition.ref.rsplit("/", 1)[1]
-            for owner, path in sorted(self.secrets):
-                if owner == component:
-                    protect(result, path)
         return result
 
     def component(self, name: str) -> dict[str, object]:
@@ -244,25 +237,3 @@ class RequestFields:
         result = self.request({"path": path, "method": "POST"})
         result.pop("required", None)
         return result
-
-
-def protect(model: dict[str, object], path: str) -> None:
-    """Annotate a credential inside an object or a list of objects."""
-    name, _, rest = path.partition(".")
-    fields = fields_of(model)
-    if rest:
-        nested = fields[name]
-        item = nested.get("items", nested)
-        if not isinstance(item, dict):
-            raise TypeError(f"Invalid credential path: {path}")
-        protect(item, rest)
-        return
-
-    key = name + "File"
-    if key in fields:
-        raise ValueError(f"Duplicate configuration field: {key}")
-    fields.pop(name)
-    fields[key] = secret(name)
-    required = model.get("required")
-    if isinstance(required, list) and name in required:
-        required[required.index(name)] = key

@@ -50,14 +50,7 @@ def connection(fields: RequestFields, name: str) -> Collection:
     options = properties(model)
     options.pop("name")
     insert = Write(method="POST", path=path)
-    required = set(fields.request_model(insert).required or []) - {"name"}
-    # Creation requirements come from the validator. A later update can
-    # inherit any of them from the existing server connection.
-    create = [
-        key for key, field in options.items() if field.get("secretFor", key) in required
-    ]
-    if len(create) != len(required):
-        raise ValueError(f"{path}: missing required creation fields")
+    create = fields.creation_fields(path, "name")
     return collection(
         path,
         "name",

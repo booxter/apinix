@@ -39,7 +39,6 @@ let
       map (version: {
         inherit name version;
         inherit (api)
-          discovered
           original
           packageVersion
           source
@@ -51,7 +50,6 @@ let
   ) apis;
   allApis = lib.concatLists (builtins.attrValues documents);
   defaults = builtins.filter (api: api.alias) allApis;
-  enriched = builtins.filter (api: api.discovered) defaults;
   render = import ./reference.nix lib;
   title = lib.strings.toSentenceCase;
   servicePath = name: "services/${name}.md";
@@ -72,10 +70,8 @@ let
   upstreamLink = api: "[Upstream API](/${apiPath api})";
   referenceLink =
     api:
-    if apis.${api.name}.current.original then
-      upstreamLink api
-    else
-      "[Discovered API](/${discoveredPath api})";
+    lib.optionalString apis.${api.name}.current.original "${upstreamLink api} · "
+    + "[Discovered API](/${discoveredPath api})";
 
   versionLinks =
     path: current:
@@ -139,9 +135,7 @@ let
           (optionsLink api)
         ]
         ++ lib.optional api.original (if discovered then upstreamLink api else "**Upstream API**")
-        ++ lib.optional api.discovered (
-          if discovered then "**Discovered API**" else "[Discovered API](/${discoveredPath api})"
-        );
+        ++ [ (if discovered then "**Discovered API**" else "[Discovered API](/${discoveredPath api})") ];
     in
     ''
       ---
@@ -226,7 +220,7 @@ in
       lib.optionalAttrs api.original {
         "${apiDirectory api}/openapi.json" = api.source + "/${api.file}";
       }
-      // lib.optionalAttrs api.discovered {
+      // {
         "${apiDirectory api}/discovered/openapi.json" = "${api.package}/${api.file}";
       }
     ) allApis
@@ -239,7 +233,7 @@ in
         lib.optionalAttrs api.original {
           "${apiPath api}" = apiPage api false;
         }
-        // lib.optionalAttrs api.discovered {
+        // {
           "${discoveredPath api}" = apiPage api true;
         }
       ) allApis
@@ -255,14 +249,14 @@ in
         + lib.concatStringsSep "\n" (
           lib.mapAttrsToList (name: _: "- [${title name}](${servicePath name})") inventory
         )
-        + lib.optionalString (enriched != [ ]) (
+        + (
           "\n\n## Explore APIs\n\nBrowse API models extracted from application source code.\n\n"
           + lib.concatMapStringsSep "\n" (
             api:
             "- ${apiTitle api} · "
             + lib.optionalString api.original "${upstreamLink api} · "
             + "[Discovered API](/${discoveredPath api})"
-          ) enriched
+          ) defaults
         );
     };
   guides = lib.mapAttrsToList (family: _: {
@@ -274,6 +268,6 @@ in
     }
     { "NixOS options" = referenceNav optionPath (lib.concatLists (builtins.attrValues options)); }
     { "Upstream API" = referenceNav apiPath (builtins.filter (api: api.original) allApis); }
-  ]
-  ++ lib.optional (enriched != [ ]) { "Discovered API" = referenceNav discoveredPath enriched; };
+    { "Discovered API" = referenceNav discoveredPath defaults; }
+  ];
 }

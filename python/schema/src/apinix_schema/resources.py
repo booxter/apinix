@@ -28,12 +28,11 @@ def settings_section(
     path: str,
     *,
     write: Write | None = None,
-    component: str | None = None,
     exclude: tuple[str, ...] = (),
 ) -> Section:
-    """Use the request contract unless the adapter supplies a verified model."""
+    """Project settings from the request contract."""
     operation = write or Write(method="POST", path=path)
-    model = fields.component(component) if component else fields.request(operation)
+    model = fields.request(operation)
     model.pop("required", None)
     for name in exclude:
         properties(model).pop(name)

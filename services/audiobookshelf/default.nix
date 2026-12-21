@@ -1,6 +1,5 @@
 let
   registry = import ../../lib/releases.nix {
-    enrich = true;
     family = "audiobookshelf";
     applications.audiobookshelf = { };
     discover =

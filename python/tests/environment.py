@@ -15,7 +15,8 @@ def check(component: str, families: list[str]) -> None:
         elif component == "discovery":
             assert callable(module.discover)
         else:
-            assert callable(module.translate)
+            assert callable(module.discover)
+            assert callable(module.extract)
 
     if component != "schema":
         for name in ("apinix_schema", "openapi_pydantic", "pydantic"):

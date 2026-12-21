@@ -1,6 +1,5 @@
 let
   registry = import ../../lib/releases.nix {
-    enrich = true;
     family = "seerr";
     applications.seerr = { };
     discover =

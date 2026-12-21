@@ -40,10 +40,8 @@ let
               cmp "${api.source}/$spec" "$page/openapi.json"
               test -s "$page/index.html"
             ''}
-            ${pkgs.lib.optionalString api.discovered ''
-              cmp "$spec" "$page/discovered/openapi.json"
-              test -s "$page/discovered/index.html"
-            ''}
+            cmp "$spec" "$page/discovered/openapi.json"
+            test -s "$page/discovered/index.html"
           done
         )
       '';
