@@ -39,7 +39,7 @@ def test_replacing_last_playlist_item_preserves_playlist(
     for action, member in (("add", new), ("remove", old)):
         httpserver.expect_ordered_request(
             f"{path}/one/batch/{action}", method="POST", json={"items": [member]}
-        ).respond_with_json({})
+        ).respond_with_json({"items": [old, new] if action == "add" else [new]})
     httpserver.expect_ordered_request(
         f"{path}/one", method="PATCH", json={"items": [new]}
     ).respond_with_json({})

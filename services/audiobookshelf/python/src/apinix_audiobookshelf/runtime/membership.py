@@ -2,7 +2,7 @@ from typing import override
 
 from apinix.operations import bind_path
 from apinix.reconcile import Settings
-from apinix.records import rows
+from apinix.records import mapping, rows
 from apinix.resources import HttpCollection
 
 
@@ -11,22 +11,20 @@ class Membership(HttpCollection):
     def field(self) -> str:
         return "books" if self.model.name == "collections" else "items"
 
+    def members(self, entry: Settings) -> list[object]:
+        members = rows(entry[self.field], self.field)
+        if self.field == "books":
+            return [book["id"] for book in members]
+        return [
+            {key: item[key] for key in ("libraryItemId", "episodeId") if item.get(key)}
+            for item in members
+        ]
+
     @override
     def read(self) -> list[Settings]:
         entries = super().read()
         for entry in entries:
-            members = rows(entry[self.field], self.field)
-            if self.field == "books":
-                entry[self.field] = [book["id"] for book in members]
-            else:
-                entry[self.field] = [
-                    {
-                        key: item[key]
-                        for key in ("libraryItemId", "episodeId")
-                        if item.get(key)
-                    }
-                    for item in members
-                ]
+            entry[self.field] = self.members(entry)
         return entries
 
     @override
@@ -42,11 +40,16 @@ class Membership(HttpCollection):
             raise TypeError("Expected member lists")
         base = bind_path(self.model.path + "/{id}/batch/", self.identifier(current))
         # Adding first keeps a playlist alive when replacing all its items.
-        changes = {
-            "add": [item for item in desired if item not in previous],
-            "remove": [item for item in previous if item not in desired],
-        }
-        for action, members in changes.items():
-            if members:
-                payload = {self.field: members}
-                self.client.post(base + action, json=payload).raise_for_status()
+        added = [item for item in desired if item not in previous]
+        removed = [item for item in previous if item not in desired]
+        if added:
+            response = self.client.post(base + "add", json={self.field: added})
+            # A batch can succeed with only a subset of the requested books.
+            actual = self.members(
+                mapping(response.raise_for_status().json(), self.field)
+            )
+            if any(item not in actual for item in added):
+                raise ValueError(f"{self.model.name}: incomplete additions")
+        if removed:
+            payload = {self.field: removed}
+            self.client.post(base + "remove", json=payload).raise_for_status()

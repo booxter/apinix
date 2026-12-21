@@ -99,6 +99,23 @@ def test_password_change_and_device_grant(schema: Path, httpserver: HTTPServer) 
         assert reconcile(httpserver, schema, declaration) == ([], [])
 
 
+def test_partial_addition_stops_before_removing_existing_books(
+    schema: Path, httpserver: HTTPServer
+) -> None:
+    current = {"name": "Shelf", "id": "a", "books": [{"id": "original"}]}
+    httpserver.expect_request("/api/collections", method="GET").respond_with_json(
+        {"collections": [current]}
+    )
+    httpserver.expect_request(
+        "/api/collections/a/batch/add", method="POST"
+    ).respond_with_json({"books": [{"id": "original"}, {"id": "one"}]})
+    desired = {"books": ["one", "missing"]}
+    with pytest.raises(ValueError, match="incomplete additions"):
+        reconcile(
+            httpserver, schema, {"resources": {"collections": {"Shelf": desired}}}
+        )
+
+
 def test_cannot_replace_provider_in_use(schema: Path, httpserver: HTTPServer) -> None:
     provider = {"id": "one", "name": "local", "url": "https://old.example.org"}
     httpserver.expect_request("/api/custom-metadata-providers").respond_with_json(
