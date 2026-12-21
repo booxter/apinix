@@ -2,17 +2,22 @@
 {
   directory,
   packageVersion,
+  strict ? true,
   untested ? [ ],
 }:
 let
   name = baseNameOf directory;
   releases = import ./package-versions.nix { inherit lib; } directory;
-  release = directory + "/${packageVersion}";
-  files =
+  older = builtins.filter (version: lib.versionOlder version packageVersion) releases;
+  schemaVersion =
     if builtins.elem packageVersion releases then
-      builtins.attrNames (builtins.readDir release)
+      packageVersion
+    else if !strict && older != [ ] then
+      lib.last older
     else
       throw "Apinix has no schema for ${name} ${packageVersion}. Supported packages: ${lib.concatStringsSep ", " releases}. Set services.${name}.package to a supported release.";
+  release = directory + "/${schemaVersion}";
+  files = builtins.attrNames (builtins.readDir release);
 
   versionOf =
     file:
@@ -27,14 +32,14 @@ let
     else if numbered == [ ] then
       [ null ]
     else
-      throw "Mixed versioned and unversioned schemas for ${name} ${packageVersion}.";
+      throw "Mixed versioned and unversioned schemas for ${name} ${schemaVersion}.";
   tested = lib.subtractLists untested available;
 in
 {
-  inherit available tested packageVersion;
+  inherit available tested packageVersion schemaVersion;
   default =
     if tested == [ ] then
-      throw "No tested API for ${name} ${packageVersion}. Set apinix.${name}.apiVersion explicitly."
+      throw "No tested API for ${name} ${schemaVersion}. Set apinix.${name}.apiVersion explicitly."
     else
       lib.last tested;
   schemaFile =
@@ -42,7 +47,7 @@ in
     if builtins.elem version available then
       release + (if version == null then "/schema.json" else "/v${toString version}.json")
     else
-      throw "No API v${toString version} for ${name} ${packageVersion}. Available versions: ${
+      throw "No API v${toString version} for ${name} ${schemaVersion}. Available versions: ${
         lib.concatMapStringsSep ", " toString available
       }.";
 }
