@@ -60,6 +60,63 @@
         "path": "/api/api-keys/{id}"
       }
     },
+    "feeds": {
+      "create": true,
+      "envelope": "feeds",
+      "identifier": "id",
+      "identifierType": "string",
+      "identity": "slug",
+      "kind": "feeds",
+      "path": "/api/feeds",
+      "pattern": ".+",
+      "remove": {
+        "method": "POST",
+        "path": "/api/feeds/{id}/close"
+      },
+      "settings": {
+        "additionalProperties": false,
+        "onCreate": {
+          "required": [
+            "entityType",
+            "entityId",
+            "serverAddress"
+          ]
+        },
+        "properties": {
+          "absent": {
+            "description": "Remove this entry. Omitted entries are preserved.",
+            "type": "boolean"
+          },
+          "entityId": {
+            "type": "string"
+          },
+          "entityType": {
+            "enum": [
+              "libraryItem",
+              "collection",
+              "series"
+            ],
+            "type": "string"
+          },
+          "metadataDetails": {
+            "additionalProperties": false,
+            "properties": {
+              "ownerEmail": {},
+              "ownerName": {},
+              "preventIndexing": {}
+            },
+            "type": "object"
+          },
+          "replace": {
+            "type": "boolean"
+          },
+          "serverAddress": {}
+        },
+        "type": "object",
+        "x-apinix-source": "server/managers/RssFeedManager.js"
+      },
+      "update": true
+    },
     "libraries": {
       "after": [
         "metadataProviders"
@@ -376,6 +433,162 @@
       "write": {
         "method": "PATCH",
         "path": "/api/notifications/{id}"
+      }
+    },
+    "podcasts": {
+      "create": true,
+      "envelope": "libraries",
+      "identifier": "id",
+      "identifierType": "string",
+      "identity": "path",
+      "insert": {
+        "method": "POST",
+        "path": "/api/podcasts"
+      },
+      "kind": "podcasts",
+      "path": "/api/libraries",
+      "pattern": "/.+",
+      "references": {
+        "libraryName": {
+          "field": "libraryId",
+          "many": false,
+          "resource": "libraries"
+        }
+      },
+      "remove": {
+        "method": "DELETE",
+        "path": "/api/items/{id}"
+      },
+      "settings": {
+        "additionalProperties": false,
+        "onCreate": {
+          "properties": {
+            "media": {
+              "required": [
+                "metadata"
+              ]
+            }
+          },
+          "required": [
+            "libraryId",
+            "media"
+          ]
+        },
+        "properties": {
+          "absent": {
+            "description": "Remove this entry. Omitted entries are preserved.",
+            "type": "boolean"
+          },
+          "folderId": {
+            "immutable": true
+          },
+          "libraryId": {
+            "immutable": true
+          },
+          "libraryName": {
+            "type": "string"
+          },
+          "media": {
+            "additionalProperties": false,
+            "properties": {
+              "autoDownloadEpisodes": {
+                "description": "Whether episodes are automatically downloaded.",
+                "type": "boolean"
+              },
+              "autoDownloadSchedule": {
+                "description": "The schedule for automatic episode downloads, in cron format.",
+                "type": "string"
+              },
+              "maxEpisodesToKeep": {
+                "description": "The maximum number of episodes to keep.",
+                "type": "integer"
+              },
+              "maxNewEpisodesToDownload": {
+                "description": "The maximum number of new episodes to download when automatically downloading epsiodes.",
+                "type": "integer"
+              },
+              "metadata": {
+                "additionalProperties": false,
+                "properties": {
+                  "author": {
+                    "description": "The author of the podcast.",
+                    "type": "string"
+                  },
+                  "description": {
+                    "description": "The description of the podcast.",
+                    "type": "string"
+                  },
+                  "explicit": {
+                    "description": "Whether the podcast contains explicit content.",
+                    "type": "boolean"
+                  },
+                  "feedUrl": {
+                    "description": "The URL of the podcast feed.",
+                    "type": "string"
+                  },
+                  "genres": {
+                    "description": "The genres of the podcast.",
+                    "items": {
+                      "type": "string"
+                    },
+                    "type": "array"
+                  },
+                  "imageUrl": {
+                    "description": "The URL of the podcast's image.",
+                    "type": "string"
+                  },
+                  "itunesArtistId": {
+                    "description": "The iTunes artist ID of the podcast.",
+                    "type": "string"
+                  },
+                  "itunesId": {
+                    "description": "The iTunes ID of the podcast.",
+                    "type": "string"
+                  },
+                  "itunesPageUrl": {
+                    "description": "The URL of the podcast's iTunes page.",
+                    "type": "string"
+                  },
+                  "language": {
+                    "description": "The language of the podcast.",
+                    "type": "string"
+                  },
+                  "releaseDate": {
+                    "description": "The release date of the podcast.",
+                    "format": "date-time",
+                    "type": "string"
+                  },
+                  "title": {
+                    "description": "The title of the podcast.",
+                    "type": "string"
+                  },
+                  "type": {
+                    "description": "The type of podcast (e.g., episodic, serial).",
+                    "type": "string"
+                  }
+                },
+                "type": "object"
+              },
+              "tags": {
+                "description": "The tags associated with the podcast.",
+                "items": {
+                  "type": "string"
+                },
+                "type": "array"
+              }
+            },
+            "type": "object",
+            "x-apinix-source": "server/models/Podcast.js"
+          }
+        },
+        "type": "object",
+        "x-apinix-source": "server/controllers/PodcastController.js"
+      },
+      "update": true,
+      "write": {
+        "body": "media",
+        "method": "PATCH",
+        "path": "/api/items/{id}/media"
       }
     },
     "users": {
