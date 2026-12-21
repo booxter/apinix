@@ -442,8 +442,8 @@
                 "properties": {
                   "albumPriority": {
                     "description": "Album priority",
-                    "maximum": 1000,
-                    "minimum": 1,
+                    "maximum": 1000.0,
+                    "minimum": 1.0,
                     "type": "number"
                   },
                   "bitrate": {
@@ -456,8 +456,8 @@
                   },
                   "priority": {
                     "description": "Track priority",
-                    "maximum": 1000,
-                    "minimum": 1,
+                    "maximum": 1000.0,
+                    "minimum": 1.0,
                     "type": "number"
                   },
                   "url": {
@@ -552,8 +552,8 @@
                 "properties": {
                   "albumPriority": {
                     "description": "Album priority",
-                    "maximum": 1000,
-                    "minimum": 1,
+                    "maximum": 1000.0,
+                    "minimum": 1.0,
                     "type": "number"
                   },
                   "category": {
@@ -576,8 +576,8 @@
                   },
                   "priority": {
                     "description": "Track priority",
-                    "maximum": 1000,
-                    "minimum": 1,
+                    "maximum": 1000.0,
+                    "minimum": 1.0,
                     "type": "number"
                   },
                   "url": {
@@ -635,8 +635,8 @@
                 "properties": {
                   "albumPriority": {
                     "description": "Album priority",
-                    "maximum": 1000,
-                    "minimum": 1,
+                    "maximum": 1000.0,
+                    "minimum": 1.0,
                     "type": "number"
                   },
                   "category": {
@@ -655,8 +655,8 @@
                   },
                   "priority": {
                     "description": "Track priority",
-                    "maximum": 1000,
-                    "minimum": 1,
+                    "maximum": 1000.0,
+                    "minimum": 1.0,
                     "type": "number"
                   },
                   "url": {
@@ -675,8 +675,8 @@
                 "properties": {
                   "albumPriority": {
                     "description": "Album priority",
-                    "maximum": 1000,
-                    "minimum": 1,
+                    "maximum": 1000.0,
+                    "minimum": 1.0,
                     "type": "number"
                   },
                   "apiKeyFile": {
@@ -695,8 +695,8 @@
                   },
                   "priority": {
                     "description": "Track priority",
-                    "maximum": 1000,
-                    "minimum": 1,
+                    "maximum": 1000.0,
+                    "minimum": 1.0,
                     "type": "number"
                   },
                   "url": {
@@ -711,8 +711,8 @@
                 "properties": {
                   "albumPriority": {
                     "description": "Album priority",
-                    "maximum": 1000,
-                    "minimum": 1,
+                    "maximum": 1000.0,
+                    "minimum": 1.0,
                     "type": "number"
                   },
                   "apiKeyFile": {
@@ -742,8 +742,8 @@
                   },
                   "priority": {
                     "description": "Track priority",
-                    "maximum": 1000,
-                    "minimum": 1,
+                    "maximum": 1000.0,
+                    "minimum": 1.0,
                     "type": "number"
                   },
                   "promptDismissed": {
@@ -779,8 +779,8 @@
                 "properties": {
                   "albumPriority": {
                     "description": "Album priority",
-                    "maximum": 1000,
-                    "minimum": 1,
+                    "maximum": 1000.0,
+                    "minimum": 1.0,
                     "type": "number"
                   },
                   "apiKeyFile": {
@@ -795,8 +795,8 @@
                   },
                   "priority": {
                     "description": "Track priority",
-                    "maximum": 1000,
-                    "minimum": 1,
+                    "maximum": 1000.0,
+                    "minimum": 1.0,
                     "type": "number"
                   },
                   "url": {
@@ -878,8 +878,8 @@
                   },
                   "priority": {
                     "description": "Source priority",
-                    "maximum": 1000,
-                    "minimum": 1,
+                    "maximum": 1000.0,
+                    "minimum": 1.0,
                     "type": "number"
                   },
                   "stagingPath": {

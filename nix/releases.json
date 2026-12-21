@@ -12,13 +12,11 @@
   },
   "aurral": {
     "3.2.0": {
-      "implementation": "hono",
       "narHash": "sha256-q39haHvxf/fBpIedCMBbrw4p21r7ten01l6hA0ajIbU=",
       "rev": "2e0fad7ab0a68d9bf55984e003f2e525a2bf1843",
       "url": "https://releases.nixos.org/nixpkgs/26.11/nixpkgs-26.11pre1132647.2e0fad7ab0a6/nixexprs.tar.zst"
     },
     "3.4.0": {
-      "implementation": "hono",
       "narHash": "sha256-NxW4dvb9hbBje56jymYsBWiG0ychvcbDJknuLDnO7zE=",
       "rev": "23bf3288d87fd6d46b0f2ef6e7050b770839f5d6"
     }

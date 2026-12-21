@@ -77,6 +77,10 @@ MEDIA = routes(
 ) | routes(
     "POST",
     """
+    library/albums/{albumId}/refresh-tags library/albums/{albumId}/research
+    library/artists/{mbid}/refresh-tags library/tracks/queue
+    playlists/jobs/retry playlists/jobs/{jobId}/import-file
+    playlists/jobs/{jobId}/link-file
     artists/{mbid}/appears-on discover/playlists/{provider}/{playlistId}/library
     library/albums library/albums/lookup/batch library/albums/request
     library/albums/{albumId}/cancel library/artists
@@ -112,6 +116,10 @@ ACTIONS = routes(
     """
     auth/hub/desktop/complete auth/hub/desktop/start auth/hub/direct/complete
     auth/hub/direct/start auth/hub/exchange
+    plugins/catalog/install
+    settings/slskd/managed/dismiss-prompt settings/slskd/managed/rescan
+    settings/slskd/managed/setup settings/slskd/managed/switch-manual
+    settings/slskd/managed/uninstall settings/slskd/managed/update
     auth/api-key/rotate auth/connect-exchange auth/google/exchange
     auth/google/link/start auth/oidc/exchange auth/oidc/link/start auth/pair
     auth/pairing-codes auth/reauth backup/restore connect/disable connect/enable

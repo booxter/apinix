@@ -1,7 +1,7 @@
-"""Captured HTTP operations shared by both routers."""
+"""Captured HTTP operations."""
 
 from pathlib import Path
-from typing import NotRequired, TypedDict
+from typing import TypedDict
 
 import msgspec
 
@@ -14,7 +14,6 @@ class Response(TypedDict, total=False):
 
 
 class Route(TypedDict):
-    handler: NotRequired[str]
     input: dict[str, Schema]
     responses: list[Response]
 

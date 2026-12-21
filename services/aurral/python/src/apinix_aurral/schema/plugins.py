@@ -1,11 +1,13 @@
 from pathlib import Path
 
 import msgspec
+from openapi_pydantic.v3.v3_0 import Reference
 
 from apinix_core.contract import Write
 from apinix_core.model import Collection, FieldSchema
-from apinix_schema.fields import object_schema, properties, secret
-from apinix_schema.openapi import RequestFields
+from apinix_schema.components import mapping
+from apinix_schema.fields import object_schema, properties
+from apinix_schema.openapi import RequestFields, write_operation
 from apinix_schema.resources import collection
 
 
@@ -23,7 +25,7 @@ class Plugin(msgspec.Struct):
         fields: dict[str, FieldSchema] = {}
         for item in self.settings:
             if item.type == "password":
-                fields[item.key + "File"] = secret(item.key)
+                fields[item.key] = {"type": "string", "format": "password"}
             else:
                 fields[item.key] = {
                     "type": {
@@ -33,19 +35,31 @@ class Plugin(msgspec.Struct):
                     }[item.type],
                     "description": item.label,
                 }
-        return object_schema(fields)
+        return {
+            "type": "object",
+            "properties": fields,
+            "x-plugin-id": self.id,
+            "x-apinix-source": "models/plugins.json",
+        }
 
 
-def plugins(fields: RequestFields, source: Path, write: Write) -> Collection:
+def plugin_schemas(source: Path) -> dict[str, FieldSchema]:
     manifests = msgspec.json.decode(
         (source / "models/plugins.json").read_bytes(), type=list[Plugin]
     )
+    return {f"Plugin.{item.id}": item.options() for item in manifests}
+
+
+def plugins(fields: RequestFields, write: Write) -> Collection:
     common = properties(fields.request(write))
     common.pop("settings")
-    entries = {
-        item.id: object_schema(common | {"settings": item.options()})
-        for item in manifests
-    }
+    operation = write_operation(fields.api.paths[write["path"]], write)
+    variants = mapping((operation.model_extra or {}).get("x-plugin-settings"))
+    entries = {}
+    for name, ref in variants.items():
+        model = fields.field(Reference.model_validate(ref))
+        settings = object_schema(properties(model))
+        entries[name] = object_schema(common | {"settings": settings})
     return collection(
         "/plugins",
         "id",

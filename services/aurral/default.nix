@@ -1,46 +1,21 @@
 let
-  routers = {
-    hono = [ "backend/routes/api.ts" ];
-  };
   registry = import ../../lib/releases.nix {
+    enrich = true;
+    original = false;
     family = "aurral";
-    implementations = builtins.attrNames routers;
     applications.aurral = { };
     discover =
       pkgs: servicePkgs: _:
       pkgs.callPackage ./discovery.nix {
-        inherit routers;
         inherit (servicePkgs) aurral;
         aurralPlugins = servicePkgs.aurralPlugins or { };
       };
   };
 in
 {
-  inherit (registry) releases implementations;
-  schemas = pkgs: discoveryPkgs: {
-    aurral =
-      let
-        base = (registry.schemas pkgs discoveryPkgs).aurral;
-      in
-      base
-      // {
-        upstream = base.upstream // {
-          openapi = false;
-        };
-        openapi =
-          { source, packageVersion }:
-          pkgs.runCommand "aurral-openapi-${packageVersion}"
-            { nativeBuildInputs = [ (pkgs.callPackage ../../python { }).schema ]; }
-            ''
-              mkdir "$out"
-              apinix-aurral-openapi ${source} "$out/openapi.json" --version ${packageVersion} \
-                --implementation ${base.implementation packageVersion}
-            '';
-      };
-  };
+  inherit (registry) releases schemas;
   python = {
     root = ./python;
-    checkEnv.APINIX_RELEASES = "${../../nix/releases.json}";
     checkEnv.AURRAL_UPSTREAM = "${./upstream/aurral}";
   };
   module = { config, lib, ... }: {
@@ -93,7 +68,6 @@ in
       {
         aurral = import ./tests {
           inherit pkgs module;
-          inherit (release) implementation;
           inherit (schema) sections;
         };
       }

@@ -1,11 +1,10 @@
 {
   pkgs,
   module,
-  implementation,
   sections,
 }:
 let
-  fixture = import (./. + "/${implementation}.nix");
+  fixture = import ./hono.nix;
 in
 pkgs.testers.runNixOSTest {
   name = "apinix-aurral";

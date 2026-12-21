@@ -1,17 +1,19 @@
 """Build an OpenAPI document from Aurral's captured routes."""
 
-import argparse
-import json
 import re
 from pathlib import Path
 
 from apinix_schema.components import Schema, mapping
 from apinix_schema.fields import properties
 
-from . import hono
-from .routes import Response
+from .plugins import plugin_schemas
+from .registry import enrich
+from .routes import Response, read_routes
 
-ROUTERS = {"hono": hono}
+DESCRIPTION = (
+    "Apinix reads Aurral's Hono routes, TypeScript types and Valibot "
+    "validators. Untyped fields and checks inside handlers may be missing."
+)
 
 
 def union(items: list[Schema]) -> Schema:
@@ -88,9 +90,8 @@ def parameters(path: str, inputs: dict[str, Schema]) -> list[Schema]:
     ]
 
 
-def discover(source: Path, version: str, implementation: str) -> Schema:
-    router = ROUTERS[implementation]
-    routes = router.routes(source)
+def discover(source: Path) -> Schema:
+    routes = read_routes(source)
     paths: dict[str, Schema] = {}
     for key, route in routes.items():
         method, raw = key.split(" ")
@@ -101,7 +102,7 @@ def discover(source: Path, version: str, implementation: str) -> Schema:
         inputs = route["input"]
         operation: Schema = {
             "x-apinix-source": {
-                "router": route["handler"],
+                "router": "backend/routes/api.ts",
                 "operation": key,
             },
             "parameters": parameters(path, inputs),
@@ -110,24 +111,20 @@ def discover(source: Path, version: str, implementation: str) -> Schema:
         if "json" in inputs:
             operation["requestBody"] = content(project(inputs["json"]))
         methods[method.lower()] = operation
+    enrich(paths, source)
+    plugins = plugin_schemas(source)
+    mapping(paths["/plugins/{id}"]["put"])["x-plugin-settings"] = {
+        str(model["x-plugin-id"]): {"$ref": f"#/components/schemas/{key}"}
+        for key, model in plugins.items()
+    }
     return {
+        "components": {"schemas": plugins},
         "openapi": "3.0.3",
         "info": {
             "title": "Aurral (discovered)",
-            "version": version,
-            "description": router.DESCRIPTION,
+            "version": source.name,
+            "description": DESCRIPTION,
         },
         "servers": [{"url": "/api"}],
         "paths": paths,
     }
-
-
-def main() -> None:
-    parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("source", type=Path)
-    parser.add_argument("output", type=Path)
-    parser.add_argument("--version", required=True)
-    parser.add_argument("--implementation", required=True, choices=sorted(ROUTERS))
-    args = parser.parse_args()
-    api = discover(args.source, args.version, args.implementation)
-    args.output.write_text(json.dumps(api, indent=2) + "\n")

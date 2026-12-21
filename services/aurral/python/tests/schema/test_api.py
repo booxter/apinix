@@ -6,29 +6,22 @@ import pytest
 from openapi_pydantic.v3.v3_0 import OpenAPI
 from openapi_spec_validator import validate
 
-from apinix_aurral.schema import translate
+from apinix_aurral.schema import extract
 from apinix_aurral.schema.coverage import REVIEWED
-from apinix_aurral.schema.openapi import ROUTERS, discover
+from apinix_aurral.schema.openapi import discover
 from apinix_schema.coverage import operations
-
-
-def implementation(source: Path) -> str:
-    releases = json.loads(Path(os.environ["APINIX_RELEASES"]).read_bytes())
-    return releases["aurral"][source.name]["implementation"]
 
 
 def test_discovered_operations() -> None:
     known: set[str] = set()
-    active: set[str] = set()
     for source in Path(os.environ["AURRAL_UPSTREAM"]).iterdir():
-        router = implementation(source)
-        active.add(router)
-        api = discover(source, "1.2.3-test", router)
+        api = discover(source)
         validate(api)
+        extract(OpenAPI.model_validate(api), source.name)
         known.update(operations(OpenAPI.model_validate(api)))
         info = api["info"]
         assert isinstance(info, dict)
-        assert info["version"] == "1.2.3-test"
+        assert info["version"] == source.name
         paths = api["paths"]
         assert isinstance(paths, dict)
         entries = [
@@ -50,7 +43,6 @@ def test_discovered_operations() -> None:
         body = paths["/auth/connect-exchange"]["post"]["requestBody"]
         token = body["content"]["application/json"]["schema"]["properties"]["assertion"]
         assert token["minLength"] > 0
-    assert active == set(ROUTERS)
     assert not REVIEWED - known
 
 
@@ -61,4 +53,4 @@ def test_new_write_requires_review(tmp_path: Path) -> None:
     (tmp_path / "routes.json").write_text(json.dumps(routes))
     (tmp_path / "models").symlink_to(source / "models")
     with pytest.raises(ValueError, match="POST /new"):
-        list(translate(tmp_path, implementation=implementation(source)))
+        extract(OpenAPI.model_validate(discover(tmp_path)), source.name)
