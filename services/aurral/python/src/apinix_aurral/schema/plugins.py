@@ -36,11 +36,10 @@ class Plugin(msgspec.Struct):
         return object_schema(fields)
 
 
-def plugins(fields: RequestFields, source: Path) -> Collection:
+def plugins(fields: RequestFields, source: Path, write: Write) -> Collection:
     manifests = msgspec.json.decode(
         (source / "models/plugins.json").read_bytes(), type=list[Plugin]
     )
-    write = Write(method="PUT", path="/plugins/{id}")
     common = properties(fields.request(write))
     common.pop("settings")
     entries = {

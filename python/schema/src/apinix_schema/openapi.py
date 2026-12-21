@@ -143,6 +143,17 @@ class RequestFields:
     api: OpenAPI
     secrets: frozenset[tuple[str, str]] = frozenset()
 
+    def supports(self, read: str, *writes: Write) -> bool:
+        """Require the complete read/write pair before offering a resource."""
+        route = self.api.paths.get(read)
+        if not route or not route.get:
+            return False
+        for write in writes:
+            target = self.api.paths.get(write["path"])
+            if not target or not getattr(target, write["method"].lower()):
+                return False
+        return True
+
     def field(
         self, definition: Schema | Reference, parents: tuple[str, ...] = ()
     ) -> dict[str, object]:

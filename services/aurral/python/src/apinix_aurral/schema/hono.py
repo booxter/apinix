@@ -4,7 +4,6 @@ from pathlib import Path
 
 from apinix_core.contract import Write
 from apinix_core.model import Collection, FieldSchema, Section
-from apinix_schema.coverage import operations
 from apinix_schema.fields import object_schema, properties
 from apinix_schema.openapi import RequestFields, protect
 from apinix_schema.resources import (
@@ -114,19 +113,19 @@ def server(fields: RequestFields, registry: Registry) -> Section:
     return result
 
 
-def worker_settings(fields: RequestFields) -> Section:
+def worker_settings(fields: RequestFields, write: Write) -> Section:
     # The request accepts strings as well as numbers for concurrency.
     # Use the representation returned by the server for stable comparisons.
-    path = "/playlists/worker/settings"
-    write = Write(method="PUT", path=path)
+    path = write["path"]
     readable = properties(fields.field(read_model(fields.api, path)))
     keys = fields.request_model(write).properties or {}
     model = object_schema({key: readable[key] for key in keys})
     return section(path, model, write)
 
 
-def users(fields: RequestFields, server_settings: Section) -> Collection:
-    update = Write(method="PATCH", path="/users/{id}")
+def users(
+    fields: RequestFields, server_settings: Section, insert: Write, update: Write
+) -> Collection:
     model = fields.request(update)
     options = properties(model)
     options.pop("currentPassword")
@@ -146,7 +145,7 @@ def users(fields: RequestFields, server_settings: Section) -> Collection:
         model,
         identifier="id",
         partial=True,
-        insert=Write(method="POST", path="/users", omit=["status"]),
+        insert=insert,
         write=update,
     )
 
@@ -157,22 +156,29 @@ def configuration(
     registry = read_registry(source)
     sections = {"server": server(fields, registry)}
     resources: dict[str, Collection] = {}
-    available = operations(fields.api)
-    if {"GET /playlists/worker/settings", "PUT /playlists/worker/settings"} <= available:
-        sections["playlistWorker"] = worker_settings(fields)
+    worker = Write(method="PUT", path="/playlists/worker/settings")
+    if fields.supports(worker["path"], worker):
+        sections["playlistWorker"] = worker_settings(fields, worker)
         sections["playlistWorker"]["partial"] = True
-    if {"GET /plugins", "PUT /plugins/{id}"} <= available:
-        resources["plugins"] = plugins(fields, source)
-    if {"GET /users", "POST /users", "PATCH /users/{id}"} <= available:
-        resources["users"] = users(fields, sections["server"])
+
+    plugin = Write(method="PUT", path="/plugins/{id}")
+    if fields.supports("/plugins", plugin):
+        resources["plugins"] = plugins(fields, source, plugin)
+
+    insert = Write(method="POST", path="/users", omit=["status"])
+    update = Write(method="PATCH", path="/users/{id}")
+    if fields.supports("/users", insert, update):
+        resources["users"] = users(fields, sections["server"], insert, update)
+
     folders = "/library/files/read-only-folders"
-    if {f"GET {folders}", f"POST {folders}"} <= available:
+    add = Write(method="POST", path=folders)
+    if fields.supports(folders, add):
         resources["libraryFolders"] = collection(
             folders,
             "path",
             object_schema({}),
             envelope="folders",
             identityOnly=True,
-            insert=Write(method="POST", path=folders),
+            insert=add,
         )
     return sections, resources
