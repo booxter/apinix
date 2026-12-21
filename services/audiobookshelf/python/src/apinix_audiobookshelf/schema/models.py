@@ -77,9 +77,65 @@ def controller_inputs(paths: dict[str, Schema], models: Schema) -> None:
             operation["requestBody"] = body(fields, source["file"])
 
 
+def selected(model: object, names: list[str]) -> Schema:
+    fields = mapping(mapping(model)["properties"])
+    return {name: fields.get(name, {}) for name in names}
+
+
+def podcast_inputs(paths: dict[str, Schema], schemas: Schema, models: Schema) -> None:
+    podcast = mapping(models["podcast"])
+    origin = podcast["file"]
+    metadata = selected(schemas["PodcastMetadata"], keys(podcast["metadata"]))
+    for action in ("create", "update"):
+        names = keys(podcast[action])
+        if action == "update":
+            names = names + keys(podcast["numbers"])
+        media = selected(schemas["Podcast"], names)
+        media["metadata"] = {"type": "object", "properties": metadata}
+        schemas["Podcast" + action.title()] = {
+            "type": "object",
+            "properties": media,
+            "x-apinix-source": origin,
+        }
+    source = mapping(mapping(models["inputs"])["PodcastController.create.bind"])
+    fields: Schema = {name: {} for name in keys(source["fields"])}
+    fields["media"] = {"$ref": "#/components/schemas/PodcastCreate"}
+    mapping(paths["/api/podcasts"]["post"])["requestBody"] = body(
+        fields, source["file"]
+    )
+    # The item endpoint also accepts book metadata.
+    update = mapping(paths["/api/items/{id}/media"]["patch"])
+    update["requestBody"] = {
+        "content": {
+            "application/json": {
+                "schema": {
+                    "anyOf": [
+                        {"$ref": "#/components/schemas/PodcastUpdate"},
+                        {"type": "object"},
+                    ],
+                    "x-apinix-source": origin,
+                }
+            }
+        }
+    }
+
+
+def feed_inputs(paths: dict[str, Schema], feed: Schema) -> None:
+    options: Schema = {name: {} for name in keys(feed["options"])}
+    options["metadataDetails"] = {
+        "type": "object",
+        "properties": {name: {} for name in keys(feed["metadata"])},
+    }
+    for path, methods in paths.items():
+        if path.startswith("/api/feeds/") and path.endswith("/open"):
+            mapping(methods["post"])["requestBody"] = body(options, feed["file"])
+
+
 def enrich(paths: dict[str, Schema], schemas: Schema, models: Schema) -> None:
     settings(paths, mapping(models["server"]))
     controller_inputs(paths, models)
+    podcast_inputs(paths, schemas, models)
+    feed_inputs(paths, mapping(models["feed"]))
     # The published model combines both library kinds (TODO.md).
     library = mapping(models["library"])
     properties = mapping(mapping(schemas["librarySettings"])["properties"])
@@ -91,6 +147,9 @@ def enrich(paths: dict[str, Schema], schemas: Schema, models: Schema) -> None:
         ("users", "users"),
         ("api-keys", "apiKeys"),
         ("custom-metadata-providers", "providers"),
+        ("collections", "collections"),
+        ("playlists", "playlists"),
+        ("feeds", "feeds"),
     ):
         if "/api/" + path not in paths:
             continue
