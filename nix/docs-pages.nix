@@ -13,9 +13,9 @@ let
     name: describe:
     let
       entry = alias: release: map (api: api // { inherit alias; }) (describe release);
-      inherit (apis.${name}) current releases;
+      inherit (apis.${name}) latest releases;
     in
-    entry true current ++ lib.concatMap (entry false) (builtins.attrValues releases);
+    entry true latest ++ lib.concatMap (entry false) (builtins.attrValues releases);
 
   documents = lib.mapAttrs (
     name: _:

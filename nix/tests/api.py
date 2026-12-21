@@ -116,7 +116,9 @@ def check_versions(page: Page) -> None:
     if len(releases) == 1:
         expect(package).to_have_count(0)
         return
-    assert sorted(package.locator("option").all_text_contents()) == releases
+    versions = package.locator("option").all_text_contents()
+    assert sorted(versions) == releases
+    expect(package.locator("option:checked")).to_have_text(versions[0])
     for version in package.locator("option:not(:checked)").all_text_contents():
         package.select_option(label=version)
         expect(page).to_have_url(BASE + f"services/aurral/{version}/")

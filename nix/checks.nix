@@ -58,7 +58,7 @@ let
         )
       '';
     in
-    compare name apis.current
+    compare name apis.latest
     + pkgs.lib.concatStringsSep "\n" (
       pkgs.lib.mapAttrsToList (version: compare "${name}/${version}") apis.releases
     );

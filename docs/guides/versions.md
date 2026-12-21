@@ -12,9 +12,9 @@ its own pinned nixpkgs to build the configuration tool.
 }
 ```
 
-Replace `pkgs.radarr` with your package. The **Package** menu on the
-options and API pages lists supported versions. Choose the version you
-run to see its settings.
+Replace `pkgs.radarr` with your package. The documentation opens on the
+newest supported release. If you run an older version, choose it in the
+**Package** menu to see its settings.
 
 ## Numbered APIs
 

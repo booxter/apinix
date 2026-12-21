@@ -15,5 +15,5 @@ let
 in
 {
   inherit releases;
-  current = releases.${schema.packageVersion};
+  latest = releases.${pkgs.lib.last schema.versions};
 }

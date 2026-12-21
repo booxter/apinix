@@ -16,7 +16,7 @@ let
     name: schema:
     {
       "${name}-upstream" = schema.upstream.package;
-      "${name}-openapi" = apis.${name}.current.package;
+      "${name}-openapi" = apis.${name}.releases.${schema.packageVersion}.package;
     }
     // lib.optionalAttrs (schema ? translate) {
       "${name}-schema" = schema.package;

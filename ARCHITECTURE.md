@@ -91,6 +91,10 @@ Register it in the [artifact check](python/tests/test_artifacts.py).
 
 ## Versions
 
+The documentation and standalone CLI default to the newest supported
+package in Nix version order. The NixOS module follows the package
+configured for the service.
+
 The module selects an exact package version when available. Otherwise
 it uses the nearest older schema in Nix version order and warns by default.
 `apinix.warnOnVersionFallback` controls only that warning. Never select
