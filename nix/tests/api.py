@@ -49,7 +49,7 @@ def check_reference(page: Page, spec: Path) -> None:
     expect(navigation.get_by_text("Overview")).to_have_count(int(configured))
     expect(navigation.get_by_text("NixOS options")).to_have_count(int(configured))
     if configured:
-        declaration = navigation.get_by_text("YAML / JSON")
+        declaration = navigation.get_by_text("CLI config")
         assert (
             declaration.evaluate("link => link.href")
             == BASE + f"declarations/{relative}/"
@@ -96,7 +96,7 @@ def check_versions(page: Page) -> None:
     for label, target in (
         ("Examples", "examples/sonarr/v3/"),
         ("NixOS options", "options/sonarr/v3/"),
-        ("YAML / JSON", "declarations/sonarr/v3/"),
+        ("CLI config", "declarations/sonarr/v3/"),
         ("Upstream API", "api/sonarr/v3/"),
         ("Discovered API", "api/sonarr/v3/discovered/"),
         ("Overview", "services/sonarr/v3/"),
@@ -142,8 +142,14 @@ def check_mobile(page: Page) -> None:
 
 
 def check_standalone(page: Page) -> None:
-    page.goto(BASE + "standalone/")
+    page.goto(BASE)
     article = page.locator("article")
+    article.get_by_text("Standalone CLI", exact=True).click()
+    expect(
+        article.locator("pre").filter(has_text="showRelativeDates: false")
+    ).to_be_visible()
+    article.get_by_role("link", name="Use the standalone CLI").click()
+    expect(page).to_have_url(BASE + "standalone/")
     for label, command in (
         ("Docker", "docker run"),
         ("Docker Compose", "docker compose run"),

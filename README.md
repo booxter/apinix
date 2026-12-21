@@ -1,7 +1,8 @@
 # Apinix
 
-Manage application settings with NixOS, YAML or JSON. Apinix applies your
-choices through each application's API and leaves other settings alone.
+Manage application settings with the NixOS module or the standalone CLI.
+Apinix applies your choices through each application's API and leaves
+other settings alone.
 
 [NixOS](https://booxter.github.io/apinix/getting-started/) ·
 [Standalone CLI](https://booxter.github.io/apinix/standalone/) ·

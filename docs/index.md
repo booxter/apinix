@@ -1,20 +1,30 @@
 # Apinix
 
-Manage application settings with NixOS, YAML or JSON. Apinix applies
-your choices through the application's API and checks that they were saved.
+Manage application settings with the NixOS module or the standalone CLI.
+Apinix applies your choices through each application's API and checks
+that they were saved.
 
-For example, to show dates instead of “yesterday” in Radarr, set:
+For example, here's how to show dates instead of “yesterday” in Radarr.
 
-```nix
-apinix.radarr.settings.ui.showRelativeDates = false;
-```
+=== "NixOS"
 
-Everything else stays as you set it in Radarr. If you change this option
-in the web interface, the next run restores your choice from Nix.
+    ```nix
+    apinix.radarr.settings.ui.showRelativeDates = false;
+    ```
+
+=== "Standalone CLI"
+
+    ```yaml
+    settings:
+      ui:
+        showRelativeDates: false
+    ```
+
+If you change this setting in Radarr, the next apply restores your choice.
+Other settings stay as you left them.
 
 [Get started on NixOS](getting-started.md){ .md-button .md-button--primary }
-
-[Use YAML or JSON](standalone.md){ .md-button }
+[Use the standalone CLI](standalone.md){ .md-button }
 
 ## Find a setting
 

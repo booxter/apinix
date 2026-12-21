@@ -29,7 +29,7 @@ let
       nav = [
         { Home = "index.md"; }
         { "NixOS" = "getting-started.md"; }
-        { "YAML and JSON" = "standalone.md"; }
+        { "Standalone CLI" = "standalone.md"; }
         {
           Guides = [
             { "Preview and apply" = "guides/changes.md"; }

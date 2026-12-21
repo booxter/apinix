@@ -160,7 +160,7 @@ let
           (tab "Overview" overviewPath)
           (tab "Examples" examplesPath)
           (tab "NixOS options" optionPath)
-          (tab "YAML / JSON" declarationPath)
+          (tab "CLI config" declarationPath)
         ]
         ++ lib.optional api.original (tab "Upstream API" apiPath)
         ++ [ (tab "Discovered API" discoveredPath) ];
@@ -262,14 +262,14 @@ let
       keys = fields: lib.concatMapStringsSep ", " (name: "`${name}`") (builtins.attrNames fields);
     in
     ''
-      # ${pageTitle api "YAML / JSON"}
+      # ${pageTitle api "CLI config"}
 
       ${serviceNav api declarationPath}
 
       [Download YAML](example.yaml) · [Download JSON Schema](schema.json)
 
       [Run Apinix](/standalone.md) with Docker, Python or Nix.
-      Save this as `${api.name}.yaml` and check it offline.
+      The CLI reads YAML or JSON. Save this example as `${api.name}.yaml` and check it offline.
 
       ```yaml
       --8<-- "docs/${declarationDir api}/example.yaml"

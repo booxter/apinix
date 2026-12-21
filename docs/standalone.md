@@ -1,7 +1,7 @@
 # Run Apinix from the command line
 
 Apinix runs once each time you call it. Start with a running service and
-its API key. The examples below use Radarr.
+its API key. The CLI reads YAML or JSON files. The examples below use Radarr.
 
 ## Choose how to run Apinix
 
@@ -113,7 +113,7 @@ settings:
     showRelativeDates: false
 ```
 
-Check the file offline. For another service, choose **YAML / JSON** on its
+Check the file offline. For another service, choose **CLI config** on its
 [service page](index.md#find-a-setting) to download a working example
 and the JSON Schema for your editor.
 
