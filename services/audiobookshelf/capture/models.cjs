@@ -89,10 +89,14 @@ function inputs(method, target = 'req.body') {
   return [...fields].sort();
 }
 
+const updatePodcast = member(podcast, 'updateFromRequest');
+const numberKeys = find(updatePodcast, node =>
+  ts.isVariableDeclaration(node) && node.name.getText() === 'numberKeys');
 models.podcast = {
   file: podcast,
   create: inputs(member(podcast, 'createFromRequest'), 'payload'),
-  update: inputs(member(podcast, 'updateFromRequest'), 'payload'),
+  update: inputs(updatePodcast, 'payload'),
+  numbers: strings(numberKeys.initializer),
   metadata: inputs(member(podcast, 'createFromRequest'), 'payload.metadata'),
 };
 models.feed = {
