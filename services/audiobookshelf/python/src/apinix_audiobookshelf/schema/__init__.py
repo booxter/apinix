@@ -1,1 +1,54 @@
 """Translate Audiobookshelf's discovered API offline."""
+
+from collections.abc import Iterator
+from pathlib import Path
+
+from openapi_pydantic.v3.v3_0 import OpenAPI
+
+from apinix_core.contract import Write
+from apinix_core.model import Section
+from apinix_schema.fields import properties
+from apinix_schema.openapi import RequestFields, protect
+from apinix_schema.resources import identify, settings_section
+from apinix_schema.validation import validate
+
+from .coverage import check_routes
+from .openapi import discover
+from .resources import libraries
+
+
+def wrapped(fields: RequestFields, path: str) -> Section:
+    result = settings_section(fields, path, write=Write(method="PATCH", path=path))
+    result["envelope"] = "settings"
+    return result
+
+
+def settings(fields: RequestFields) -> dict[str, Section]:
+    email = wrapped(fields, "/api/emails/settings")
+    email["partial"] = True
+    properties(email["settings"]).pop("id")
+    protect(email["settings"], "pass")
+
+    # NotificationSettings resets omitted properties to defaults on PATCH.
+    notifications = wrapped(fields, "/api/notifications")
+    options = properties(notifications["settings"])
+    notifications["write"]["project"] = {key: key for key in options}
+    return {"email": email, "notifications": notifications}
+
+
+def translate(source: Path) -> Iterator[tuple[str, dict[str, object]]]:
+    api = OpenAPI.model_validate(discover(source))
+    fields = RequestFields(api)
+    sections = settings(fields)
+    resources = {"libraries": libraries(fields)}
+    identify(api, sections, resources)
+    validate(api, sections, resources, adapters=frozenset({"libraries"}))
+    check_routes(api, sections, resources)
+    yield (
+        "schema.json",
+        {
+            "version": source.name,
+            "sections": sections,
+            "resources": resources,
+        },
+    )
