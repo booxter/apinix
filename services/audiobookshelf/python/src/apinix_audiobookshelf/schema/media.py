@@ -1,8 +1,13 @@
 from apinix_core.contract import Removal, Write
 from apinix_core.model import Collection, Reference
 from apinix_schema.fields import add_references, properties
-from apinix_schema.openapi import RequestFields, array_item, resolve
-from apinix_schema.resources import allow_removal, collection, read_model
+from apinix_schema.openapi import RequestFields
+from apinix_schema.resources import (
+    allow_removal,
+    collection,
+    collection_item,
+    read_model,
+)
 
 
 def library_reference(model: dict[str, object]) -> dict[str, Reference]:
@@ -33,7 +38,6 @@ def podcasts(fields: RequestFields) -> Collection:
         "path",
         model,
         pattern="/.+",
-        envelope="libraries",
         identifier="id",
         kind="podcasts",
         references=library_reference(model),
@@ -48,9 +52,8 @@ def feeds(fields: RequestFields) -> Collection:
     model = fields.posted("/api/feeds/item/{itemId}/open")
     options = properties(model)
     options.pop("slug")
-    envelope = read_model(fields.api, "/api/feeds")
-    feeds = resolve(fields.api, (envelope.properties or {})["feeds"])
-    record = properties(fields.field(array_item(fields.api, feeds)))
+    _, item = collection_item(fields.api, read_model(fields.api, "/api/feeds"))
+    record = properties(fields.field(item))
     for key in ("entityType", "entityId"):
         options[key] = record[key]
     options["replace"] = {"type": "boolean"}
@@ -65,7 +68,6 @@ def feeds(fields: RequestFields) -> Collection:
         "/api/feeds",
         "slug",
         model,
-        envelope="feeds",
         identifier="id",
         kind="feeds",
     )
@@ -125,7 +127,6 @@ def membership(fields: RequestFields, name: str) -> Collection:
         path,
         "name",
         model,
-        envelope=name,
         identifier="id",
         kind="membership",
         references=library_reference(model),

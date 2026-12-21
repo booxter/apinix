@@ -80,7 +80,6 @@ def blocklist(fields: RequestFields) -> Collection:
         object_schema(
             options, required=identity, on_create={"required": model["required"]}
         ),
-        envelope="results",
         pagination=PAGES,
         references=links,
         insert=insert,

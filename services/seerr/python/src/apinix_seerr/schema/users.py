@@ -35,7 +35,6 @@ def users(fields: RequestFields) -> Collection:
         settings,
         identifier="id",
         pattern="[^A-Z]+",
-        envelope="results",
         pagination=PAGES,
         insert=Write(
             method="POST",

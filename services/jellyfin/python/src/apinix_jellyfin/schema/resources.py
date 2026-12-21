@@ -155,7 +155,6 @@ def api_keys() -> Collection:
         path,
         "AppName",
         object_schema({}),
-        envelope="Items",
         identityOnly=True,
         insert={
             "method": "POST",

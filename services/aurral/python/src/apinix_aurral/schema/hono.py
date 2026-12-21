@@ -84,7 +84,6 @@ def configuration(
             folders,
             "path",
             object_schema({}),
-            envelope="folders",
             identityOnly=True,
             insert=add,
         )

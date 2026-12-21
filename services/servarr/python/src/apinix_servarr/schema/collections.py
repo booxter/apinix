@@ -176,7 +176,6 @@ def describe_collection(
         **options,
     )
     if route.paged:
-        resource["envelope"] = "records"
         resource["pagination"] = {
             "query": "page",
             "page": "page",

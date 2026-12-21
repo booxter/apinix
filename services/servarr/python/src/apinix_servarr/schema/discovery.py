@@ -4,8 +4,8 @@ from openapi_pydantic.v3.v3_0 import OpenAPI, Operation, Schema
 
 from apinix_core.model import Section
 from apinix_schema.fields import object_schema
-from apinix_schema.openapi import array_item, resolve, response_model, writable_fields
-from apinix_schema.resources import section
+from apinix_schema.openapi import response_model, writable_fields
+from apinix_schema.resources import collection_item, section
 
 
 @dataclass(frozen=True)
@@ -49,12 +49,11 @@ def collection_route(api: OpenAPI, path: str) -> CollectionRoute | None:
 
     model = response_model(api, route.get)
     properties = model.properties or {}
-    paged = {"records", "page", "totalRecords"} <= properties.keys()
-    if paged:
-        model = resolve(api, properties["records"])
+    _, record = collection_item(api, model)
+    paged = {"page", "totalRecords"} <= properties.keys()
 
     return CollectionRoute(
-        model=array_item(api, model),
+        model=record,
         write=write,
         create=route.post is not None,
         update=update is not None,
