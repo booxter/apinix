@@ -11,8 +11,25 @@ permissions:
   contents: read
 
 jobs:
-  checks:
+  evaluate:
     if: github.event_name != 'schedule'
+    runs-on: ubuntu-latest
+    outputs:
+      groups: ${{ steps.select.outputs.groups }}
+    steps:
+      - uses: actions/checkout@v4.4.0
+        with:
+          persist-credentials: false
+      - uses: cachix/install-nix-action@v31.11.5
+      - run: nix flake check --no-build
+      - id: select
+        name: List Linux check groups
+        run: |
+          groups=$(nix eval --impure --json -f nix/ci.nix --apply builtins.attrNames)
+          echo "groups=$groups" >> "$GITHUB_OUTPUT"
+
+  checks:
+    needs: evaluate
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4.4.0
