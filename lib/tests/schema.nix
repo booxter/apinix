@@ -4,6 +4,19 @@ let
   option = import ../options.nix { inherit lib; };
   collection = import ../collection-option.nix { inherit lib; };
   sample = import ./sample.nix;
+  cases = builtins.fromJSON (builtins.readFile ./validation.json);
+
+  accepts =
+    model: declaration:
+    let
+      settings = lib.mapAttrs (name: evaluate (option model.sections.${name}.settings)) (
+        declaration.settings or { }
+      );
+      resources = lib.mapAttrs (name: evaluate (collection name model.resources.${name})) (
+        declaration.resources or { }
+      );
+    in
+    (builtins.tryEval (builtins.deepSeq [ settings resources ] true)).success;
 
   checkSection =
     section:
@@ -38,14 +51,19 @@ let
     evaluate (collection name definition) declared == declared;
 
   checkFile =
-    file:
+    examples: file:
     let
       model = builtins.fromJSON (builtins.readFile file);
     in
     builtins.all checkSection (builtins.attrValues model.sections)
-    && lib.all lib.id (lib.mapAttrsToList checkCollection model.resources);
+    && lib.all lib.id (lib.mapAttrsToList checkCollection model.resources)
+    && lib.all (accepts model) examples.valid
+    && lib.all (example: !(accepts model example)) examples.invalid;
 in
 directory:
-builtins.all checkFile (
+let
+  family = baseNameOf (dirOf (dirOf directory));
+in
+builtins.all (checkFile cases.${family}) (
   builtins.filter (lib.hasSuffix ".json") (lib.filesystem.listFilesRecursive directory)
 )

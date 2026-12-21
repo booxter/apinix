@@ -1,0 +1,70 @@
+{
+  "audiobookshelf": {
+    "valid": [
+      {"resources": {"libraries": {"Books": {"displayOrder": 1}}}},
+      {"resources": {"libraries": {"Books": {}}}},
+      {"resources": {"playlists": {"test": {"items": [{"libraryItemId": "a"}]}}}},
+      {"settings": {"email": {"ereaderDevices": [
+        {"name": "Reader", "email": "test@example.org", "availabilityOption": "specificUsers", "users": ["a"]}
+      ]}}},
+      {"settings": {"email": {"ereaderDevices": [
+        {"name": "Reader", "email": "test@example.org", "availabilityOption": "specificUsers", "userNames": ["reader"]}
+      ]}}},
+      {"settings": {"email": {"ereaderDevices": [
+        {"name": "Reader", "email": "test@example.org", "availabilityOption": "adminOrUp"}
+      ]}}}
+    ],
+    "invalid": [
+      {"resources": {"libraries": {"Books": {"displayOrder": 0}}}},
+      {"resources": {"libraries": {"Books": {"folders": []}}}},
+      {"resources": {"libraries": {"Books": {"folders": [{}]}}}},
+      {"resources": {"libraries": {"Books": {"folders": [{"fullPath": ""}]}}}},
+      {"resources": {"playlists": {"test": {"items": [{"libraryItemId": "a"}, {"libraryItemId": "a"}]}}}},
+      {"settings": {"email": {"ereaderDevices": [
+        {"name": "Reader", "email": "test@example.org", "availabilityOption": "specificUsers"}
+      ]}}},
+      {"settings": {"email": {"ereaderDevices": [
+        {"name": "Reader", "email": "test@example.org", "availabilityOption": "specificUsers", "users": []}
+      ]}}},
+      {"settings": {"email": {"ereaderDevices": [
+        {"name": "Reader", "email": "test@example.org", "availabilityOption": "specificUsers", "users": ["a"],"userNames": ["reader"]}
+      ]}}},
+      {"settings": {"email": {"ereaderDevices": [
+        {"name": "Reader", "email": "test@example.org", "availabilityOption": "adminOrUp", "userNames": ["reader"]}
+      ]}}}
+    ]
+  },
+  "aurral": {
+    "valid": [
+      {"resources": {"plugins": {"lidarr": {"priority": 1000}}}}
+    ],
+    "invalid": [
+      {"resources": {"plugins": {"lidarr": {"priority": 1001}}}}
+    ]
+  },
+  "seerr": {
+    "valid": [
+      {"resources": {"discoverSliders": [{"type": 1}]}}
+    ],
+    "invalid": [
+      {"resources": {"discoverSliders": [{}]}}
+    ]
+  },
+  "jellyfin": {
+    "valid": [
+      {"resources": {"users": {"test": {"displayPreferences": {"client": {"home": {}}}}}}}
+    ],
+    "invalid": [
+      {"resources": {"users": {"test": {"displayPreferences": {"client": {"..": {}}}}}}},
+      {"resources": {"users": {"test": {"displayPreferences": {"client": {"folder/view": {}}}}}}}
+    ]
+  },
+  "servarr": {
+    "valid": [
+      {"resources": {"downloadclient": {"test": {"tagNames": ["local"]}}}}
+    ],
+    "invalid": [
+      {"resources": {"downloadclient": {"test": {"tagNames": ["local", "local"]}}}}
+    ]
+  }
+}

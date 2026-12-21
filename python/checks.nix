@@ -24,6 +24,7 @@ let
         [ (./. + "/${component}/tests") ]
         ++ lib.optionals (component == "schema") [
           ./tests/test_artifacts.py
+          ../lib/tests/validation.json
         ]
         ++ lib.optionals (component != "runtime") (artifacts component)
         ++ map (name: services.${name}.python.root + "/tests/${component}") python.adapterNames.${component}

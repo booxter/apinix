@@ -7,9 +7,11 @@ from pathlib import Path
 import pytest
 from openapi_spec_validator import validate
 
+from apinix.manifest import load_manifest
 from apinix_schema.cli import main
 
 SERVICES = Path(__file__).resolve().parents[2] / "services"
+CASES = json.loads((SERVICES.parent / "lib/tests/validation.json").read_bytes())
 
 # Each exception needs a rationale and consumer in ARCHITECTURE.md.
 APINIX_EXTENSIONS = {"x-apinix-source"}
@@ -28,6 +30,20 @@ def extensions(
             if name.startswith("x-"):
                 yield location, item
             yield from extensions(item, location)
+
+
+@pytest.mark.parametrize("schema", sorted(SERVICES.glob("*/schemas/*/*/*.json")))
+def test_manifest_validation(schema: Path, tmp_path: Path) -> None:
+    """Use the same declarations as the Nix option evaluation check."""
+    examples = CASES[schema.parents[3].name]
+    manifest = tmp_path / "manifest.json"
+    for declaration in examples["valid"]:
+        manifest.write_text(json.dumps(declaration))
+        load_manifest(schema, manifest)
+    for declaration in examples["invalid"]:
+        manifest.write_text(json.dumps(declaration))
+        with pytest.raises(ValueError, match=r": (invalid setting|missing )"):
+            load_manifest(schema, manifest)
 
 
 @pytest.mark.parametrize("release", sorted(SERVICES.glob("*/upstream/*/*")))
