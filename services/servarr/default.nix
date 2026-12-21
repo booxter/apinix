@@ -11,6 +11,7 @@ in
   compatibility.swagger-cli = ./discovery/swagger;
   docs = ./docs;
   python.root = ./python;
+  python.checkEnv.SERVARR_UPSTREAM = "${./upstream}";
   module = { lib, ... }: {
     imports = lib.mapAttrsToList (import ./module.nix) applications;
   };

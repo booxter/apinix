@@ -2,6 +2,8 @@ from pydantic import BaseModel, Field, TypeAdapter
 
 from apinix_core.model import FieldSchema, Implementations
 from apinix_schema.components import mapping
+from apinix_schema.enrich import child
+from apinix_schema.fields import properties
 from apinix_servarr.shared import is_secret
 
 
@@ -20,6 +22,15 @@ REFERENCES = {
 }
 
 
+def variant(key: str, name: str, fields: FieldSchema) -> FieldSchema:
+    """Use a single allowed property value to distinguish inline oneOf branches."""
+    return {
+        "type": "object",
+        "required": [key],
+        "properties": {key: {"type": "string", "enum": [name]}, **fields},
+    }
+
+
 class ImplementationField(BaseModel):
     name: str
     type: str
@@ -30,14 +41,24 @@ class ImplementationField(BaseModel):
     help_link: str | None = Field(None, alias="helpLink")
 
     def describe(self) -> FieldSchema:
-        result = self.value_schema()
-        result["x-apinix-widget"] = self.type
-        result["x-apinix-privacy"] = self.privacy
+        value = self.value_schema()
         if self.help_text:
-            result["description"] = self.help_text
+            value["description"] = self.help_text
         if self.help_link and self.help_link.startswith(("https://", "http://")):
-            result["x-apinix-help-link"] = self.help_link
-        return result
+            value["externalDocs"] = {"url": self.help_link}
+        fields: FieldSchema = {
+            "type": {"type": "string", "enum": [self.type]},
+            "value": value,
+        }
+        if self.choices and not is_secret(self.type, self.privacy):
+            # The same selector can accept one ID or many. Publish the choices
+            # on the actual selectOptions property without constraining value.
+            fields["selectOptions"] = {
+                "type": "array",
+                "items": {"type": "object"},
+                "example": [item.model_dump() for item in self.choices],
+            }
+        return variant("name", self.name, fields)
 
     def value_schema(self) -> FieldSchema:
         if is_secret(self.type, self.privacy):
@@ -49,10 +70,7 @@ class ImplementationField(BaseModel):
         if self.type == "number":
             return {"type": "number" if self.is_float else "integer"}
         if self.choices:
-            # Servarr gives the same widget to single and multiple selections.
-            return {
-                "x-apinix-select-options": [item.model_dump() for item in self.choices],
-            }
+            return {}
         return self.widget_schema()
 
     def widget_schema(self) -> FieldSchema:
@@ -73,41 +91,73 @@ class Template(BaseModel):
 templates = TypeAdapter(list[Template])
 
 
-def field_schemas(data: object) -> Implementations:
-    result: Implementations = {}
+def field_schemas(data: object) -> FieldSchema:
+    result: dict[str, FieldSchema] = {}
     for template in templates.validate_python(data, strict=True):
         name = template.implementation
         fields = {field.name: field.describe() for field in template.fields}
         if len(fields) != len(template.fields):
             raise ValueError(f"{name}: duplicate field names")
-        if result.setdefault(name, fields) != fields:
+        entries: FieldSchema = {"type": "array", "items": {}}
+        if fields:
+            entries["items"] = {"oneOf": [fields[key] for key in sorted(fields)]}
+        else:
+            entries["maxItems"] = 0
+        model = variant("implementation", name, {"fields": entries})
+        if result.setdefault(name, model) != model:
             raise ValueError(f"{name}: presets disagree on implementation fields")
 
     if not result:
         raise ValueError("No implementation templates found")
+    return {"oneOf": list(result.values())}
+
+
+def literal(field: FieldSchema) -> str:
+    match field.get("enum"):
+        case [str(name)]:
+            return name
+        case _:
+            raise ValueError("Expected a single variant name")
+
+
+def variants(model: FieldSchema, key: str) -> dict[str, FieldSchema]:
+    branches = model.get("oneOf")
+    if not isinstance(branches, list) or not branches:
+        raise ValueError(f"Missing {key} variants")
+    result: dict[str, FieldSchema] = {}
+    for branch in branches:
+        fields = properties(branch)
+        name = literal(fields[key])
+        if name in result:
+            raise ValueError(f"Duplicate {key}: {name}")
+        result[name] = dict(fields)
     return result
 
 
-def option(schema: FieldSchema) -> FieldSchema:
-    value = schema.copy()
-    widget = value.pop("x-apinix-widget")
-    value.pop("x-apinix-privacy")
+def option(fields: FieldSchema) -> FieldSchema:
+    value = child(fields, "value").copy()
+    widget = literal(child(fields, "type"))
     if value.pop("format", None) == "password":
         value["type"] = "secret"
-    elif isinstance(widget, str) and widget in REFERENCES:
+    elif widget in REFERENCES:
         value["reference"] = REFERENCES[widget]
     value.setdefault("type", "any")
     if value.get("items") == {}:
         value["items"] = {"type": "any"}
-    if "x-apinix-help-link" in value:
-        value["helpLink"] = value.pop("x-apinix-help-link")
-    if "x-apinix-select-options" in value:
-        value["selectOptions"] = value.pop("x-apinix-select-options")
+    if "externalDocs" in value:
+        value["helpLink"] = mapping(value.pop("externalDocs"))["url"]
+    if "selectOptions" in fields:
+        value["selectOptions"] = child(fields, "selectOptions")["example"]
     return value
 
 
-def implementations(data: object) -> Implementations:
-    return {
-        name: {key: option(mapping(value)) for key, value in mapping(fields).items()}
-        for name, fields in mapping(data).items()
-    }
+def implementations(model: FieldSchema) -> Implementations:
+    result: Implementations = {}
+    for name, provider in variants(model, "implementation").items():
+        fields = child(provider, "fields")
+        if fields.get("maxItems") == 0:
+            result[name] = {}
+            continue
+        entries = variants(child(fields, "items"), "name")
+        result[name] = {key: option(entry) for key, entry in entries.items()}
+    return result

@@ -14,6 +14,43 @@ from .collections import COLLECTIONS
 from .implementations import field_schemas
 
 
+def template_base(api: Schema, item: Schema, records: list[Schema]) -> Schema:
+    """Relax only constraints contradicted by the captured GET response."""
+    ref = item.get("$ref")
+    if not isinstance(ref, str):
+        return item
+    base = child(api, "components", "schemas", ref.split("/")[-1])
+    fields = child(base, "properties")
+    required = TypeAdapter(list[str]).validate_python(base.get("required", []))
+    common = [key for key in required if all(key in row for row in records)]
+    extra = {key for row in records for key in row if key not in fields}
+    if not extra and required == common:
+        return item
+
+    # A shared resource component can also describe writes. Keep it intact.
+    model = base.copy()
+    model["properties"] = fields | {key: {} for key in sorted(extra)}
+    model.pop("required", None)
+    if common:
+        model["required"] = common
+    return model
+
+
+def provider_response(api: Schema, operation: Schema, data: object) -> None:
+    # Some controllers omit the response body entirely.
+    response = child(operation, "responses", "200")
+    content = mapping(response.setdefault("content", {}))
+    media = mapping(content.setdefault("application/json", {}))
+    array = mapping(media.setdefault("schema", {"type": "array"}))
+    if array.get("type") != "array":
+        raise ValueError("Expected a template array")
+    items = field_schemas(data)
+    if "items" in array:
+        records = TypeAdapter(list[Schema]).validate_python(data, strict=True)
+        items["allOf"] = [template_base(api, child(array, "items"), records)]
+    array["items"] = items
+
+
 def annotate(api: Schema, templates: Schema) -> None:
     for path, data in templates.items():
         operation = child(api, "paths", path, "get")
@@ -22,9 +59,7 @@ def annotate(api: Schema, templates: Schema) -> None:
             continue
         operation["x-apinix-source"] = path
         if policy.kind in VARIANTS:
-            # The wire format is a list of name/value pairs. Its value schema
-            # depends on both the enclosing implementation and the field name.
-            operation["x-apinix-field-schemas"] = field_schemas(data)
+            provider_response(api, operation, data)
         elif policy.kind in {"profile", "delay"}:
             media = child(operation, "responses", "200", "content", "application/json")
             if "example" in media or "examples" in media:
@@ -50,8 +85,8 @@ def discover(source: Path) -> Schema:
     info = child(api, "info")
     info["title"] = f"{info['title']} (discovered)"
     info["description"] = (
-        "GET schema operations include field value schemas by implementation "
-        "and name in x-apinix-field-schemas, profile choices and delay protocols. "
+        "GET schema operations describe fields by implementation and name. "
+        "Profile examples show available choices and delay protocols. "
         "Selector cardinality may be unknown.\n\n" + str(info.get("description", ""))
     )
     return api

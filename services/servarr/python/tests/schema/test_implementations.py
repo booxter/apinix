@@ -1,7 +1,27 @@
+import json
+import os
+from pathlib import Path
+
 import pytest
+from openapi_schema_validator import OAS30Validator
 
 from apinix_core.model import Implementations
 from apinix_servarr.schema.implementations import field_schemas, implementations
+from apinix_servarr.schema.openapi import discover
+
+
+@pytest.mark.parametrize(
+    "capture",
+    sorted(Path(os.environ["SERVARR_UPSTREAM"]).glob("*/*/v*/templates.json")),
+)
+def test_template_responses(capture: Path) -> None:
+    api = discover(capture.parent)
+    paths = api["paths"]
+    assert isinstance(paths, dict)
+    for path, response in json.loads(capture.read_bytes()).items():
+        content = paths[path]["get"]["responses"]["200"]["content"]
+        schema = content["application/json"]["schema"]
+        OAS30Validator({"components": api["components"], **schema}).validate(response)
 
 
 def project(data: object) -> Implementations:

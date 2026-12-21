@@ -1,7 +1,12 @@
 from openapi_pydantic.v3.v3_0 import OpenAPI
 
 from apinix_core.model import Collection
-from apinix_schema.openapi import inline_references, response_media
+from apinix_schema.openapi import (
+    array_item,
+    inline_references,
+    response_media,
+    response_model,
+)
 from apinix_schema.resources import identify
 from apinix_schema.validation import validate
 from apinix_servarr.shared import ADAPTERS, VARIANTS
@@ -29,11 +34,11 @@ def discover_templates(
             raise ValueError(f"Missing resource for template: {path}")
         if COLLECTIONS[name].defaults_only:
             continue
-        metadata = route.get.model_extra or {}
         kind = resource.get("kind")
         if kind in VARIANTS:
+            item = array_item(api, response_model(api, route.get))
             resource["implementations"] = implementations(
-                metadata["x-apinix-field-schemas"]
+                item.model_dump(by_alias=True, exclude_unset=True)
             )
         elif kind == "profile":
             resource["choices"] = profile_choices(response_media(route.get).example)
