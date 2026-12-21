@@ -17,7 +17,10 @@ pkgs.testers.runNixOSTest {
   };
   testScript = ''
     machine.wait_for_unit("multi-user.target")
-    machine.succeed("systemctl status jellyfin")
+    machine.succeed(
+        "systemctl status jellyfin",
+        "systemctl show -P Result apinix-jellyfin.service | grep -Fx success",
+    )
     machine.wait_until_succeeds("apinix-jellyfin-preview | grep 'No changes'")
     machine.succeed("systemctl restart jellyfin")
     machine.wait_until_succeeds("apinix-jellyfin-preview | grep 'No changes'")
