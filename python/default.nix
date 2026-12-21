@@ -22,10 +22,7 @@ let
   };
   inherit (import ../services) configured;
   families =
-    if adapterFamily == null then
-      configured
-    else
-      { ${adapterFamily} = configured.${adapterFamily}; };
+    if adapterFamily == null then configured else { ${adapterFamily} = configured.${adapterFamily}; };
   adapters = lib.mapAttrs (_: family: build family.python) families;
   plugins = builtins.attrValues adapters;
   forComponent =

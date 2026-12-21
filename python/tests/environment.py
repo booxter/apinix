@@ -3,12 +3,20 @@
 import sys
 from importlib.metadata import entry_points
 from importlib.util import find_spec
+from pathlib import Path
 
 
-def check(component: str, families: list[str]) -> None:
+def check(commands: Path, component: str, families: list[str]) -> None:
     adapters = entry_points(group=f"apinix.{component}")
     assert sorted(entry.name for entry in adapters) == sorted(families)
+    expected = {"apinix" if component == "runtime" else f"apinix-{component}"}
     for adapter in adapters:
+        expected.update(
+            script.name
+            for script in entry_points(group="console_scripts")
+            if script.module == adapter.module
+            or script.module.startswith(f"{adapter.module}.")
+        )
         module = adapter.load()
         if component == "runtime":
             assert callable(module.run)
@@ -17,6 +25,8 @@ def check(component: str, families: list[str]) -> None:
         else:
             assert callable(module.discover)
             assert callable(module.extract)
+
+    assert {path.name for path in commands.iterdir()} == expected
 
     if component != "schema":
         for name in ("apinix_schema", "openapi_pydantic", "pydantic"):
@@ -28,4 +38,4 @@ def check(component: str, families: list[str]) -> None:
 
 
 if __name__ == "__main__":
-    check(sys.argv[1], sys.argv[2:])
+    check(Path(sys.argv[1]), sys.argv[2], sys.argv[3:])
