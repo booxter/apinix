@@ -6,10 +6,16 @@ let
   evaluateOption = import ./evaluate.nix { inherit lib; };
   evaluateSection = section: evaluateOption (import ../options.nix { inherit lib; } section.settings);
   merged =
+    second:
     (lib.evalModules {
       modules = [
         {
           options.settings = import ../options.nix { inherit lib; } {
+            properties.labels = {
+              type = "array";
+              items.type = "string";
+              uniqueItems = true;
+            };
             properties.account = {
               type = "object";
               required = [
@@ -23,8 +29,14 @@ let
             };
           };
         }
-        { settings.account.name = "reader"; }
-        { settings.account.enabled = false; }
+        {
+          settings.account.name = "reader";
+          settings.labels = [ "first" ];
+        }
+        {
+          settings.account.enabled = false;
+          settings.labels = [ second ];
+        }
       ];
     }).config.settings;
   evaluateLabels = evaluateOption (
@@ -195,10 +207,11 @@ let
   };
 in
 assert
-  merged.account == {
+  (merged "second").account == {
     name = "reader";
     enabled = false;
   };
+assert rejects merged "first";
 assert rejects evaluateProvider { local.fields.password = "inline"; };
 assert rejects evaluateProvider {
   local = {
