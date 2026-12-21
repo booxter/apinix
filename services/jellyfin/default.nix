@@ -2,6 +2,7 @@ let
   directory = ./schemas/jellyfin;
   registry = import ../../lib/releases.nix {
     family = "jellyfin";
+    enrich = true;
     applications.jellyfin = { };
     discover =
       pkgs: servicePkgs: _:
@@ -13,6 +14,7 @@ in
   compatibility.swaggergen = ./compatibility;
   python = {
     root = ./python;
+    checkEnv.JELLYFIN_UPSTREAM = "${./upstream/jellyfin}";
     checkEnv.JELLYFIN_SCHEMAS = "${directory}";
   };
   module =

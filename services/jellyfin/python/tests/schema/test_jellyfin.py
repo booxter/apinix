@@ -1,6 +1,9 @@
+import os
+from pathlib import Path
+
 from openapi_pydantic.v3.v3_0 import OpenAPI
 
-from apinix_jellyfin.schema import SECRETS, sections
+from apinix_jellyfin.schema import discover, sections
 from apinix_jellyfin.schema.resources import resources
 from apinix_schema.openapi import RequestFields
 
@@ -41,60 +44,18 @@ def test_wrapped_request_and_nested_settings() -> None:
 
 
 def test_configuration_credentials_stay_out_of_settings() -> None:
-    def settings(*names: str) -> dict[str, object]:
-        return {
-            "type": "object",
-            "properties": {name: {"type": "string"} for name in names},
-        }
-
-    responses = {"responses": {"200": {"description": "OK"}}}
-    update = {
-        "post": responses
-        | {
-            "requestBody": {
-                "content": {"application/json": {"schema": settings("Name")}}
-            }
-        }
-    }
-    api = OpenAPI.model_validate(
-        {
-            "openapi": "3.0.4",
-            "info": {"title": "Test", "version": "1"},
-            "paths": {
-                "/System/Configuration": update,
-                "/System/Configuration/Branding": update,
-                "/System/Configuration/{key}": {"get": responses, "post": responses},
-            },
-            "components": {
-                "schemas": {
-                    "EncodingOptions": settings("Preset", "Password"),
-                    "MetadataConfiguration": settings("Default"),
-                    "NetworkConfiguration": settings("BaseUrl", "CertificatePassword"),
-                    "ListingsProviderInfo": settings("RecordingPath", "Password"),
-                    "XbmcMetadataOptions": settings("ReleaseDateFormat"),
-                }
-            },
-        }
-    )
-    models = sections(
-        api,
-        {
-            "network": "NetworkConfiguration",
-            "livetv": "ListingsProviderInfo",
-            "custom": "EncodingOptions",
-        },
-    )
-    assert "custom" in models
-    for section, allowed in [
-        ("custom", {"Preset", "Password"}),
-        ("network", {"BaseUrl", "CertificatePasswordFile"}),
-        ("livetv", {"RecordingPath", "PasswordFile"}),
-    ]:
-        entry = models[section]
-        assert isinstance(entry, dict)
-        properties = entry["settings"]["properties"]
-        assert isinstance(properties, dict)
-        assert set(properties) == allowed
+    source = next(Path(os.environ["JELLYFIN_UPSTREAM"]).iterdir())
+    api = OpenAPI.model_validate(discover(source))
+    models = sections(api)
+    network = models["network"]["settings"]["properties"]
+    assert isinstance(network, dict)
+    assert "CertificatePasswordFile" in network
+    assert "CertificatePassword" not in network
+    database = models["database"]["settings"]["properties"]
+    assert isinstance(database, dict)
+    provider = database["CustomProviderOptions"]["properties"]
+    assert "ConnectionStringFile" in provider
+    assert "ConnectionString" not in provider
 
 
 def test_user_policy_can_be_partially_declared() -> None:
@@ -156,7 +117,7 @@ def test_user_policy_can_be_partially_declared() -> None:
             },
         }
     )
-    collections = resources(RequestFields(api, SECRETS))
+    collections = resources(RequestFields(api))
     tasks = collections["scheduledTasks"]["settings"]["properties"]
     assert isinstance(tasks, dict)
     assert tasks["triggers"]["items"]["required"] == ["AuthenticationProviderId"]

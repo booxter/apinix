@@ -189,7 +189,9 @@ class RequestFields:
         required = []
         for name, child in writable_properties(self.api, model):
             field = self.field(child, parents)
-            private = field.get("format") == "password"
+            private = (
+                field.get("format") == "password" or field.get("x-sensitive") is True
+            )
             key = name + "File" if private else name
             if key in properties:
                 raise ValueError(f"Duplicate configuration field: {key}")

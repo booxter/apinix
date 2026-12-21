@@ -2,6 +2,8 @@
   family,
   applications,
   discover,
+  enrich ? false,
+  original ? true,
   implementations ? [ ],
 }:
 let
@@ -51,10 +53,16 @@ in
       let
         packageVersion = pkgs.${name}.version;
         upstream = {
+          openapi = original;
           directory = upstreamDirectory name;
           capture = servicePkgs: discover discoveryPkgs servicePkgs name;
           package = upstream.capture discoveryPkgs;
         };
+        tools = [ (pkgs.callPackage ../python { }).schema ];
+        openapi = version: source:
+          pkgs.runCommand "${name}-openapi-${version}" { nativeBuildInputs = tools; } ''
+            apinix-schema ${family} "${source}/${version}" --discover --output "$out"
+          '';
         translate =
           version: source:
           let
@@ -71,7 +79,11 @@ in
               nativeBuildInputs = [ (pkgs.callPackage ../python { }).schema ];
             }
             ''
+              ${if enrich then ''
+                apinix-schema ${family} ${openapi version source} --release ${version} --output "$out/${version}"
+              '' else ''
               apinix-schema ${family} "${source}/${version}" ${selector} --output "$out/${version}"
+              ''}
             '';
       in
       {
@@ -86,6 +98,8 @@ in
         versions = import ./package-versions.nix { inherit (pkgs) lib; } (../. + "/${upstream.directory}");
         directory = directory name;
         package = translate packageVersion (../. + "/${upstream.directory}");
+      } // pkgs.lib.optionalAttrs enrich {
+        openapi = { packageVersion, ... }: openapi packageVersion (../. + "/${upstream.directory}");
       }
     ) applications;
 }
