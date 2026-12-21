@@ -39,7 +39,19 @@ def settings(fields: RequestFields) -> dict[str, Section]:
     server["readMethod"] = "POST"
     server["envelope"] = "serverSettings"
     server["partial"] = True
-    return {"email": email, "notifications": notifications, "server": server}
+
+    path = "/api/auth-settings"
+    auth = settings_section(fields, path, write=Write(method="PATCH", path=path))
+    protect(auth["settings"], "authOpenIDClientSecret")
+    auth["partial"] = True
+    # A configured OIDC strategy keeps the issuer and credentials it loaded.
+    auth["restart"] = True
+    return {
+        "email": email,
+        "notifications": notifications,
+        "server": server,
+        "authentication": auth,
+    }
 
 
 def translate(source: Path) -> Iterator[tuple[str, dict[str, object]]]:

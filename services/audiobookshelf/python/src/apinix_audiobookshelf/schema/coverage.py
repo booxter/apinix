@@ -67,8 +67,7 @@ REVIEWED = SETUP | PERSONAL | ACTIONS | MEDIA
 
 PENDING = routes(
     "PATCH",
-    "api-keys/{id} auth-settings backups/path notifications/{id} "
-    "sorting-prefixes users/{id}",
+    "api-keys/{id} backups/path notifications/{id} sorting-prefixes users/{id}",
 ) | routes("POST", "api-keys custom-metadata-providers notifications users")
 
 
