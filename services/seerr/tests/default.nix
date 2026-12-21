@@ -56,7 +56,6 @@ pkgs.testers.runNixOSTest {
       pkgs.jq
       apinixRuntimes.seerr
     ];
-    environment.etc."seerr-schema.json".source = release.schemaFile release.default;
     systemd = {
       tmpfiles.rules = [
         "C /run/admin 0600 root root - /etc/machine-id"
@@ -197,7 +196,7 @@ pkgs.testers.runNixOSTest {
         )
         command = (
             f"apinix {{action}} seerr --url {api} --api-key-file {key} "
-            "--schema /etc/seerr-schema.json --config /run/library.json"
+            "--strict --package-version ${release.packageVersion} --state-dir /run/standalone --config /run/library.json"
         )
         assert "Updated" in machine.succeed(command.format(action="apply"))
         assert "No changes" in machine.succeed(command.format(action="preview"))

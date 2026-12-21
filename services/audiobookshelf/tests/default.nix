@@ -17,7 +17,6 @@ pkgs.testers.runNixOSTest {
         pkgs.jq
         apinixRuntimes.audiobookshelf
       ];
-      etc."schema.json".source = release.schemaFile release.default;
       etc."apprise.json".text = builtins.toJSON [ "json://127.0.0.1/notify" ];
     };
     systemd.tmpfiles.rules = [
@@ -142,7 +141,7 @@ pkgs.testers.runNixOSTest {
     # Media IDs come from the server after scanning the two local tracks.
     command = (
         f"apinix {{action}} audiobookshelf --url {url} --api-key-file {key} "
-        "--schema /etc/schema.json --config /run/media.json --state /run/state.json"
+        "--strict --package-version ${release.packageVersion} --state-dir /run/standalone --config /run/media.json"
     )
 
     def reconcile(resources: dict) -> None:
