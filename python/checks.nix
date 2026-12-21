@@ -48,6 +48,7 @@ let
       root = ../.;
       fileset = lib.fileset.unions (
         [ (./. + "/${component}/tests") ]
+        ++ lib.optional (component == "runtime") ./tests/test_standalone.py
         ++ lib.optionals (component == "schema") [
           ./tests/test_artifacts.py
           ../lib/tests/validation.json
