@@ -70,16 +70,16 @@ family and scope them to the dependency version.
 
 ## When validation runs
 
-Nix checks the generated option types as values are evaluated. These
-include known field names, enums and some path and integer constraints.
-An omitted option or a null value leaves a setting unmanaged. Empty
-strings, zero and false are explicit values.
+Reject invalid declarations during Nix evaluation whenever the generated
+schema and declaration provide enough information. Evaluation must work
+offline, without building a validator or using import from derivation.
+Check constraints across fields and lists after merging module definitions
+and removing unmanaged nulls. Empty strings, zero and false remain explicit.
 
-Preview and apply both load the manifest and validate it against the
-translated settings model before contacting the server. This catches
-constraints such as minimum lengths and numeric bounds that the Nix types
-do not enforce. For example, Audiobookshelf's library `displayOrder`
-accepts integers in Nix, but the manifest requires a value of at least 1.
+Keep runtime validation independent. Preview and apply both validate the
+manifest against the translated settings model before contacting the server.
+Defer checks that need live state or credential contents. For example, a
+partial update may omit the initial password of an existing user.
 
 Planning reads live state to resolve references and determine which
 resources need creation. Creation requirements apply only to new entries.
