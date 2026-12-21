@@ -6,11 +6,10 @@ const ts = require(compiler);
 const ext = fs.existsSync('backend/server.ts') ? 'ts' : 'js';
 const server = 'backend/server.' + ext;
 const handler = 'backend/routes/settings/handlers/general.' + ext;
-const {program, find} = require(javascript)(ts, [server, handler,
+const {program, find, checker} = require(javascript)(ts, [server, handler,
   'backend/services/download/downloadClientSettings.' + ext,
   'backend/config/encryption.' + ext,
 ]);
-const checker = program.getTypeChecker();
 
 const mount = find(program.getSourceFile(server), node =>
   ts.isCallExpression(node) && node.expression.getText() === 'app.use'
