@@ -124,6 +124,8 @@ def enrich(paths: dict[str, FieldSchema], source: Path) -> None:
 
     permissions = properties(options["security"])["defaultPermissions"]
     create = request(paths, "/users")
+    # The route checks both fields after Valibot accepts the body.
+    create["required"] = ["username", "password"]
     update = request(paths, "/users/{id}", "patch")
     for model in (create, update):
         properties(model)["permissions"] = permissions
