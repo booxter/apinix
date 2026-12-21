@@ -11,20 +11,23 @@ from apinix_schema.cli import main
 
 SERVICES = Path(__file__).resolve().parents[2] / "services"
 
+# Each exception needs a rationale and consumer in services/README.md.
+APINIX_EXTENSIONS = {f"x-apinix-{name}" for name in ("source", "plugin-settings")}
 
-def foreign_extensions(
+
+def extensions(
     value: object, path: tuple[str, ...] = ()
 ) -> Iterator[tuple[tuple[str, ...], object]]:
-    """Collect extensions outside our namespace at their document paths."""
+    """Collect extensions at their document paths, including nested schemas."""
     if isinstance(value, list):
         for index, item in enumerate(value):
-            yield from foreign_extensions(item, (*path, str(index)))
+            yield from extensions(item, (*path, str(index)))
     elif isinstance(value, dict):
         for name, item in value.items():
             location = (*path, name)
-            if name.startswith("x-") and not name.startswith("x-apinix-"):
+            if name.startswith("x-"):
                 yield location, item
-            yield from foreign_extensions(item, location)
+            yield from extensions(item, location)
 
 
 @pytest.mark.parametrize("release", sorted(SERVICES.glob("*/upstream/*/*")))
@@ -41,7 +44,10 @@ def test_translate_release(release: Path, tmp_path: Path) -> None:
         validate(document)
         source = release / file.relative_to(documents)
         upstream = json.loads(source.read_bytes()) if source.is_file() else {}
-        assert dict(foreign_extensions(document)) == dict(foreign_extensions(upstream))
+        actual = dict(extensions(document))
+        for path, value in extensions(upstream):
+            assert actual.pop(path) == value
+        assert {path[-1] for path in actual} <= APINIX_EXTENSIONS
 
     output = tmp_path / "settings"
     main(

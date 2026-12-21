@@ -13,9 +13,10 @@
   the upstream change that would let us remove it. Follow up separately.
   Never guess from names or sample values,
   hide ignored fields, or duplicate server validation to prevent drift.
-- Prefer standard OpenAPI keywords. Prefix every extension Apinix adds
-  with `x-apinix-`, including nested extensions. Preserve upstream
-  extensions at their original locations with their names and values intact.
+- Use standard OpenAPI wherever it can express the contract. Before adding
+  an `x-apinix-*` extension, document the upstream fact, the limitation
+  of standard OpenAPI and the consumer in services/README.md. Register it
+  in the artifact check. Preserve upstream extensions verbatim in place.
 - Translate only the OpenAPI document published on the site. Enrich it
   before translation with the same release's request and response models,
   variants, constraints and credential annotations. Never read auxiliary

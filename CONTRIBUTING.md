@@ -49,8 +49,10 @@ Build the published OpenAPI from that release's captures. Enrich missing
 request and response shapes, variants and credential annotations where
 the handler or public metadata provides evidence. Record the source and
 track missing upstream declarations in the family's TODO.md.
-Use standard OpenAPI keywords where possible. Every extension we add
-must start with `x-apinix-`. Preserve upstream extensions unchanged.
+Use standard OpenAPI keywords wherever possible. Preserve upstream
+extensions unchanged. Justify any new `x-apinix-*` extension in the
+[service guide](https://github.com/booxter/apinix/blob/main/services/README.md#openapi-extensions) and add it
+to the artifact check.
 
 Translate only that published OpenAPI into an Apinix model. Keep ownership,
 references, file handling and reconciliation in Apinix. Call `validate`

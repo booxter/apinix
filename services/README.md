@@ -59,10 +59,6 @@ auxiliary captures. Put API facts such as field privacy, supported variants
 and request constraints here. Translation gets only the published API and
 version identifiers.
 
-Prefer standard OpenAPI keywords. Use `x-apinix-*` for every extension
-we introduce, including nested field metadata. Keep upstream extensions
-such as `x-jellyfin-version` unchanged at their original locations.
-
 Associate models with operations only where the handler uses them. Record
 their origin in `x-apinix-source`. Storage requirements and writable fields
 need separate evidence. Keep Nix options and reconciliation rules out of
@@ -75,6 +71,24 @@ Put a note in the family's `TODO.md` or by the workaround explaining what upstre
 could publish or fix so we can retire it. Track follow-up separately.
 Keep behavior such as credential storage and safe update ordering in the
 adapter.
+
+## OpenAPI extensions
+
+Use standard OpenAPI first. Describe variants with `oneOf` and distinct
+property values. Put examples on the corresponding response or field.
+Keep upstream extensions such as `x-jellyfin-version` unchanged in place.
+
+For each new extension, explain the upstream fact, why standard OpenAPI
+cannot express it and who consumes it. Use the `x-apinix-` prefix and
+update the [artifact check](../python/tests/test_artifacts.py).
+
+- `x-apinix-source` identifies the route, declaration or registry behind
+  a discovered model. OpenAPI has no structured provenance field. Reviewers
+  use it to trace definitions and enrichment checks it for conflicting sources.
+- `x-apinix-plugin-settings` maps Aurral plugin IDs to settings schema
+  references. The ID is in the URL. A body discriminator cannot select a
+  schema from a path parameter. The Aurral translator uses this mapping to
+  generate options for each packaged plugin.
 
 ## Coverage
 
