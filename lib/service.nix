@@ -20,7 +20,7 @@ let
   server = config.services.${name};
   versions = import ./versions.nix { inherit lib; } {
     inherit directory;
-    strict = config.apinix.strictVersions;
+    strict = cfg.strictVersions;
     packageVersion =
       let
         version = server.package.version or null;
@@ -147,6 +147,10 @@ in
       default = { };
     };
   }
+  // import ./version-options.nix {
+    inherit lib;
+    defaults = config.apinix;
+  }
   // lib.optionalAttrs versioned {
     apiVersion = lib.mkOption {
       type = lib.types.ints.positive;
@@ -158,7 +162,7 @@ in
 
   config = lib.mkIf cfg.enable {
     warnings =
-      lib.optional (config.apinix.warnOnVersionFallback && packageVersion != schemaVersion)
+      lib.optional (cfg.warnOnVersionFallback && packageVersion != schemaVersion)
         "Apinix has no schema for ${title} ${packageVersion}. Using the schema for ${schemaVersion}. Compatibility is unverified."
       ++ lib.optional (
         versioned && builtins.elem cfg.apiVersion untested
