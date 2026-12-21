@@ -13,11 +13,27 @@ let
 
   firstError = lib.findFirst (error: error != null) null;
 
+  # The artifact check restricts property names to full-match patterns
+  # shared by the Nix and runtime regular expression engines.
+  validName =
+    rule: key:
+    (!(rule ? pattern) || builtins.match rule.pattern key != null)
+    && !(builtins.elem key (rule.not.enum or [ ]));
+
   check =
     path: schema: value:
     let
       missing = builtins.filter (key: !(value ? ${key})) (schema.required or [ ]);
-      child = key: schema.properties.${key} or (schema.additionalProperties or { });
+      child =
+        key: item:
+        let
+          location = path ++ [ key ];
+          field = schema.properties.${key} or (schema.additionalProperties or { });
+        in
+        if schema ? propertyNames && !(validName schema.propertyNames key) then
+          "${lib.showOption location}: invalid property name"
+        else
+          check location field item;
     in
     if !builtins.isAttrs schema then
       null
@@ -25,7 +41,7 @@ let
       if missing != [ ] then
         "${lib.showOption path}: missing ${lib.concatStringsSep ", " missing}"
       else
-        firstError (lib.mapAttrsToList (key: check (path ++ [ key ]) (child key)) value)
+        firstError (lib.mapAttrsToList child value)
     else if builtins.isList value then
       if builtins.length value < schema.minItems or 0 then
         "${lib.showOption path}: expected at least ${toString schema.minItems} items"

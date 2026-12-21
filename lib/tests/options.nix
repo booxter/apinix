@@ -34,6 +34,19 @@ let
       settings.properties = { };
     }
   );
+  evaluateViews = evaluateSection {
+    settings.properties.views = {
+      type = "object";
+      propertyNames = {
+        pattern = "^[^/]+$";
+        not.enum = [
+          "."
+          ".."
+        ];
+      };
+      additionalProperties.type = "boolean";
+    };
+  };
   evaluateProvider = evaluateOption (
     import ../collection-option.nix { inherit lib; } "provider" {
       identity = "name";
@@ -280,6 +293,9 @@ assert rejects nested {
   ];
 };
 assert evaluateLabels { work-1 = { }; } == { work-1 = { }; };
+assert (evaluateViews { views.main = true; }).views.main;
+assert rejects evaluateViews { views.".." = true; };
+assert rejects evaluateViews { views."a/b" = false; };
 assert rejects evaluateLabels { Mixed = { }; };
 assert rejects evaluateLabels { work.label = "another"; };
 assert evaluate { } == { };
