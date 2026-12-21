@@ -126,6 +126,50 @@
       "itemTagsSelected"
     ]
   },
+  "podcast": {
+    "file": "server/models/Podcast.js",
+    "create": [
+      "autoDownloadEpisodes",
+      "autoDownloadSchedule",
+      "metadata",
+      "tags"
+    ],
+    "update": [
+      "autoDownloadEpisodes",
+      "autoDownloadSchedule",
+      "lastEpisodeCheck",
+      "metadata",
+      "tags"
+    ],
+    "metadata": [
+      "author",
+      "description",
+      "explicit",
+      "feedUrl",
+      "genres",
+      "imageUrl",
+      "itunesArtistId",
+      "itunesId",
+      "itunesPageUrl",
+      "language",
+      "releaseDate",
+      "title",
+      "type"
+    ]
+  },
+  "feed": {
+    "file": "server/managers/RssFeedManager.js",
+    "options": [
+      "metadataDetails",
+      "serverAddress",
+      "slug"
+    ],
+    "metadata": [
+      "ownerEmail",
+      "ownerName",
+      "preventIndexing"
+    ]
+  },
   "inputs": {
     "UserController.create.bind": {
       "file": "server/controllers/UserController.js",
@@ -183,6 +227,152 @@
         "mediaType",
         "name",
         "url"
+      ]
+    },
+    "ShareController.updateMediaItemShareProgress.bind": {
+      "file": "server/controllers/ShareController.js",
+      "fields": [
+        "currentTime"
+      ]
+    },
+    "ShareController.createMediaItemShare.bind": {
+      "file": "server/controllers/ShareController.js",
+      "fields": [
+        "expiresAt",
+        "isDownloadable",
+        "mediaItemId",
+        "mediaItemType",
+        "slug"
+      ]
+    },
+    "RSSFeedController.openRSSFeedForItem.bind": {
+      "file": "server/controllers/RSSFeedController.js",
+      "fields": [
+        "serverAddress",
+        "slug"
+      ]
+    },
+    "RSSFeedController.openRSSFeedForCollection.bind": {
+      "file": "server/controllers/RSSFeedController.js",
+      "fields": [
+        "serverAddress",
+        "slug"
+      ]
+    },
+    "RSSFeedController.openRSSFeedForSeries.bind": {
+      "file": "server/controllers/RSSFeedController.js",
+      "fields": [
+        "serverAddress",
+        "slug"
+      ]
+    },
+    "PodcastController.create.bind": {
+      "file": "server/controllers/PodcastController.js",
+      "fields": [
+        "folderId",
+        "libraryId",
+        "media",
+        "path"
+      ]
+    },
+    "PodcastController.getPodcastFeed.bind": {
+      "file": "server/controllers/PodcastController.js",
+      "fields": [
+        "rssFeed"
+      ]
+    },
+    "PodcastController.getFeedsFromOPMLText.bind": {
+      "file": "server/controllers/PodcastController.js",
+      "fields": [
+        "opmlText"
+      ]
+    },
+    "PodcastController.bulkCreatePodcastsFromOpmlFeedUrls.bind": {
+      "file": "server/controllers/PodcastController.js",
+      "fields": [
+        "autoDownloadEpisodes",
+        "feeds",
+        "folderId",
+        "libraryId"
+      ]
+    },
+    "PodcastController.updateEpisode.bind": {
+      "file": "server/controllers/PodcastController.js",
+      "fields": [
+        "enclosure"
+      ]
+    },
+    "PlaylistController.create.bind": {
+      "file": "server/controllers/PlaylistController.js",
+      "fields": [
+        "description",
+        "items",
+        "libraryId",
+        "name"
+      ]
+    },
+    "PlaylistController.update.bind": {
+      "file": "server/controllers/PlaylistController.js",
+      "fields": [
+        "description",
+        "items",
+        "libraryId",
+        "name",
+        "userId"
+      ]
+    },
+    "PlaylistController.addItem.bind": {
+      "file": "server/controllers/PlaylistController.js",
+      "fields": [
+        "episodeId",
+        "libraryItemId"
+      ]
+    },
+    "PlaylistController.addBatch.bind": {
+      "file": "server/controllers/PlaylistController.js",
+      "fields": [
+        "items"
+      ]
+    },
+    "PlaylistController.removeBatch.bind": {
+      "file": "server/controllers/PlaylistController.js",
+      "fields": [
+        "items"
+      ]
+    },
+    "CollectionController.create.bind": {
+      "file": "server/controllers/CollectionController.js",
+      "fields": [
+        "books",
+        "description",
+        "libraryId",
+        "name"
+      ]
+    },
+    "CollectionController.update.bind": {
+      "file": "server/controllers/CollectionController.js",
+      "fields": [
+        "books",
+        "description",
+        "name"
+      ]
+    },
+    "CollectionController.addBook.bind": {
+      "file": "server/controllers/CollectionController.js",
+      "fields": [
+        "id"
+      ]
+    },
+    "CollectionController.addBatch.bind": {
+      "file": "server/controllers/CollectionController.js",
+      "fields": [
+        "books"
+      ]
+    },
+    "CollectionController.removeBatch.bind": {
+      "file": "server/controllers/CollectionController.js",
+      "fields": [
+        "books"
       ]
     }
   }

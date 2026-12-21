@@ -787,13 +787,72 @@
     "file": "server/routers/ApiRouter.js",
     "handler": "MiscController.getLoggerData.bind"
   },
+  "GET /public/share/:slug": {
+    "file": "server/routers/PublicRouter.js",
+    "handler": "ShareController.getMediaItemShareBySlug.bind"
+  },
+  "GET /public/share/:slug/track/:index": {
+    "file": "server/routers/PublicRouter.js",
+    "handler": "ShareController.getMediaItemShareAudioTrack.bind"
+  },
+  "GET /public/share/:slug/cover": {
+    "file": "server/routers/PublicRouter.js",
+    "handler": "ShareController.getMediaItemShareCoverImage.bind"
+  },
+  "GET /public/share/:slug/download": {
+    "file": "server/routers/PublicRouter.js",
+    "handler": "ShareController.downloadMediaItemShare.bind"
+  },
+  "PATCH /public/share/:slug/progress": {
+    "file": "server/routers/PublicRouter.js",
+    "handler": "ShareController.updateMediaItemShareProgress.bind"
+  },
+  "GET /public/session/:id/track/:index": {
+    "file": "server/routers/PublicRouter.js",
+    "handler": "SessionController.getTrack.bind"
+  },
+  "GET /hls/:stream/:file": {
+    "file": "server/routers/HlsRouter.js",
+    "handler": "this.streamFileRequest.bind"
+  },
+  "GET /feed/:slug": {
+    "file": "server/Server.js"
+  },
+  "GET /feed/:slug/cover*": {
+    "file": "server/Server.js"
+  },
+  "GET /feed/:slug/item/:episodeId/*": {
+    "file": "server/Server.js"
+  },
   "POST /init": {
     "file": "server/Server.js"
   },
   "GET /status": {
     "file": "server/Server.js"
   },
+  "GET /ping": {
+    "file": "server/Server.js"
+  },
+  "GET /healthcheck": {
+    "file": "server/Server.js"
+  },
   "POST /login": {
+    "file": "server/Auth.js"
+  },
+  "POST /auth/refresh": {
+    "file": "server/Auth.js"
+  },
+  "GET /auth/openid": {
+    "file": "server/Auth.js"
+  },
+  "GET /auth/openid/mobile-redirect": {
+    "file": "server/Auth.js"
+  },
+  "GET /auth/openid/callback": {
+    "file": "server/Auth.js",
+    "handler": "this.handleLoginSuccessBasedOnCookie.bind"
+  },
+  "GET /auth/openid/config": {
     "file": "server/Auth.js"
   },
   "POST /logout": {
