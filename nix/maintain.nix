@@ -35,6 +35,8 @@ let
         else
           sources.current;
       servicePkgs = sources.packages pin;
+      capture = schema.upstream.capture servicePkgs;
+      compatibility = capture.compatibility or { };
       packageVersion = servicePkgs.${name}.version;
     in
     if action == "update-schemas" then
@@ -51,9 +53,14 @@ let
       ) "Expected ${name} ${version}, found ${packageVersion} at ${pin.rev}";
       schema
       // {
-        inherit pin packageVersion;
+        inherit packageVersion;
+        pin =
+          builtins.intersectAttrs sources.current pin
+          // lib.optionalAttrs (compatibility != { }) {
+            inherit compatibility;
+          };
         upstream = schema.upstream // {
-          package = schema.upstream.capture servicePkgs;
+          package = capture;
         };
       };
 in

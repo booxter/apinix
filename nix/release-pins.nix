@@ -21,7 +21,7 @@ let
   packages =
     release:
     let
-      pin = removeAttrs release [ "implementation" ];
+      pin = builtins.intersectAttrs current release;
     in
     if pin == current then pkgs else import (fetch pin) { inherit (pkgs.stdenv.hostPlatform) system; };
 in

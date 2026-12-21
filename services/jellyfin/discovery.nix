@@ -6,10 +6,11 @@
   runCommand,
 }:
 let
-  discoveryServer = import ./compatibility { inherit lib jellyfin; };
+  selection = import ./compatibility { inherit lib jellyfin; };
 in
 runCommand "jellyfin-upstream-${jellyfin.version}"
   {
+    passthru.compatibility = selection.compatibility or { };
     nativeBuildInputs = [
       dotnetCorePackages.sdk_10_0
       (callPackage ../../python { }).discovery
@@ -18,11 +19,11 @@ runCommand "jellyfin-upstream-${jellyfin.version}"
   ''
     export HOME="$TMPDIR"
     export DOTNET_CLI_TELEMETRY_OPTOUT=1
-    server=${discoveryServer}/lib/jellyfin
+    server=${selection.server}/lib/jellyfin
     cp -r ${./discovery} discovery
     chmod -R u+w discovery
     dotnet build discovery -p:JellyfinDir="$server" -o build
     dotnet build/Stores.dll "$server" stores.json
-    apinix-discovery --executable ${discoveryServer}/bin/jellyfin \
+    apinix-discovery --executable ${selection.server}/bin/jellyfin \
       --output "$out/${jellyfin.version}" jellyfin stores.json
   ''

@@ -8,6 +8,7 @@ let
 in
 {
   inherit (registry) releases schemas;
+  compatibility.swagger-cli = ./discovery/swagger;
   docs = ./docs;
   python.root = ./python;
   module = { lib, ... }: {

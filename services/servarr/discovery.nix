@@ -18,6 +18,7 @@ let
 in
 runCommand "${name}-upstream-${package.version}"
   {
+    passthru.compatibility.swagger-cli = swagger.version;
     # Swagger loads the assembly directly, bypassing the server wrapper.
     LD_LIBRARY_PATH = lib.makeLibraryPath package.dotnetRuntimeDeps;
     nativeBuildInputs = [

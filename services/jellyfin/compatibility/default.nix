@@ -10,8 +10,11 @@ let
   fix = ./. + "/${version}";
 in
 if lib.versionAtLeast version "10.3.0" then
-  jellyfin
+  { server = jellyfin; }
 else if builtins.pathExists (fix + "/default.nix") then
-  import fix jellyfin
+  {
+    server = import fix jellyfin;
+    compatibility.swaggergen = version;
+  }
 else
   throw "Review XML comment ordering for Jellyfin SwaggerGen ${version}"

@@ -19,6 +19,7 @@ let
   schema = (family.schemas pkgs pkgs).${service};
   verify = import ./check-capture.nix {
     inherit version;
+    compatibility = sources.pins.${service}.${version}.compatibility or { };
     implementation = schema.implementation version;
     inherit (schema.upstream) directory;
     capture = schema.upstream.capture servicePkgs;

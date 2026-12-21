@@ -10,6 +10,7 @@ let
 in
 {
   inherit (registry) releases schemas;
+  compatibility.swaggergen = ./compatibility;
   python = {
     root = ./python;
     checkEnv.JELLYFIN_SCHEMAS = "${directory}";

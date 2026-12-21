@@ -54,30 +54,51 @@
   },
   "jellyfin": {
     "10.11.10": {
+      "compatibility": {
+        "swaggergen": "6.2.3"
+      },
       "narHash": "sha256-3av0pIjlOWQ6rDbNOmpUSvbNnJkGORQKKjb4LtCZsIY=",
       "rev": "a799d3e3886da994fa307f817a6bc705ae538eeb"
     },
     "10.11.11": {
+      "compatibility": {
+        "swaggergen": "6.2.3"
+      },
       "narHash": "sha256-2V9GZGvPfrNzxFozhI9dcqV+c3QdA8YZrvAAzqEB+dI=",
       "rev": "d6524aaca2ff07876657ae2b323f24be4874944b"
     },
     "10.11.8": {
+      "compatibility": {
+        "swaggergen": "6.2.3"
+      },
       "narHash": "sha256-tpyBcxPpcQb8ukyNF7DoCwfSY3VPsxHoYwj00Cayv5o=",
       "rev": "64c08a7ca051951c8eae34e3e3cb1e202fe36786"
     },
     "12.0": {
+      "compatibility": {
+        "swaggergen": "10.2.3"
+      },
       "narHash": "sha256-ZKhUe/2IJUq1JhKxKMu8rbkgSGmPP2ZCqlIPn40aGCM=",
       "rev": "e554fab72f81915600f3f449b786fd9af40439a5"
     },
     "12.1": {
+      "compatibility": {
+        "swaggergen": "10.2.3"
+      },
       "narHash": "sha256-Miqqk/ammqnTUxaoCyvtwoPeLbI1ksFyLxi/CazZpWY=",
       "rev": "151fa4e8ddfdd8dd25d945ad94ed54a13de9f6e4"
     },
     "12.2": {
+      "compatibility": {
+        "swaggergen": "10.2.3"
+      },
       "narHash": "sha256-dhoW6VgFWlaodSY5jrBn+CF2FLmaUvDVgM7+C7T2+NM=",
       "rev": "31ecbaca1bdefa45dffc409f0250bd8039ea0010"
     },
     "12.4": {
+      "compatibility": {
+        "swaggergen": "10.2.3"
+      },
       "narHash": "sha256-q39haHvxf/fBpIedCMBbrw4p21r7ten01l6hA0ajIbU=",
       "rev": "2e0fad7ab0a68d9bf55984e003f2e525a2bf1843",
       "url": "https://releases.nixos.org/nixpkgs/26.11/nixpkgs-26.11pre1132647.2e0fad7ab0a6/nixexprs.tar.zst"
@@ -85,10 +106,16 @@
   },
   "lidarr": {
     "3.1.0.4875": {
+      "compatibility": {
+        "swagger-cli": "9.0.6"
+      },
       "narHash": "sha256-fiPJ88izTVucjeo2EQ3jk4aWmLg03I1D4vxnX2QjEgE=",
       "rev": "0bb2eedc20e4739f29e8045034f2828ad7054f8f"
     },
     "3.1.6.5079": {
+      "compatibility": {
+        "swagger-cli": "9.0.6"
+      },
       "narHash": "sha256-q39haHvxf/fBpIedCMBbrw4p21r7ten01l6hA0ajIbU=",
       "rev": "2e0fad7ab0a68d9bf55984e003f2e525a2bf1843",
       "url": "https://releases.nixos.org/nixpkgs/26.11/nixpkgs-26.11pre1132647.2e0fad7ab0a6/nixexprs.tar.zst"
@@ -96,30 +123,51 @@
   },
   "prowlarr": {
     "2.3.5.5327": {
+      "compatibility": {
+        "swagger-cli": "8.1.4"
+      },
       "narHash": "sha256-md8WlXOlfnIeHeOScMTTHFyf2d6iaTwPl2apR5EQ3P4=",
       "rev": "9ae611a455b90cf061d8f332b977e387bda8e1ca"
     },
     "2.4.0.5397": {
+      "compatibility": {
+        "swagger-cli": "8.1.4"
+      },
       "narHash": "sha256-m0pDuRJG7EDo9ri+4Ksu83VsI+PlxNC9lNBfydejce4=",
       "rev": "624af665418d3c65d544145b4d34ad696439570e"
     },
     "2.5.2.5491": {
+      "compatibility": {
+        "swagger-cli": "8.1.4"
+      },
       "narHash": "sha256-MYiI+CzL0tuWgRPjGsKCDHqYs2T3OzMlMQWOYWG0qso=",
       "rev": "6774f7bc253789b113a4f39285dc0fa100abeacc"
     },
     "2.6.5.5623": {
+      "compatibility": {
+        "swagger-cli": "8.1.4"
+      },
       "narHash": "sha256-ziZn2PvCJE5JEEpqTdxXwJpPB+L3YqoCpTAMCzyaP3U=",
       "rev": "f4a03c008967841f2a0b3cb7c436fc6fc31671f6"
     },
     "2.7.0.5723": {
+      "compatibility": {
+        "swagger-cli": "8.1.4"
+      },
       "narHash": "sha256-S5keGWzaKpuXo9MNoIC2FfTIuTyTnx8P4NhYJMEsTLI=",
       "rev": "0bb8272318b4ca41bf0edc6224df3e3e3046b70d"
     },
     "3.0.2.5780": {
+      "compatibility": {
+        "swagger-cli": "10.3.1"
+      },
       "narHash": "sha256-P2MPChVGraSc3Lt8RCUpTwu07reSinLxqmVV/rzq2io=",
       "rev": "c555305170f8bdcc9d420912c04cdf3d6d61d08c"
     },
     "3.1.0.5799": {
+      "compatibility": {
+        "swagger-cli": "10.3.1"
+      },
       "narHash": "sha256-q39haHvxf/fBpIedCMBbrw4p21r7ten01l6hA0ajIbU=",
       "rev": "2e0fad7ab0a68d9bf55984e003f2e525a2bf1843",
       "url": "https://releases.nixos.org/nixpkgs/26.11/nixpkgs-26.11pre1132647.2e0fad7ab0a6/nixexprs.tar.zst"
@@ -127,22 +175,37 @@
   },
   "radarr": {
     "6.1.1.10360": {
+      "compatibility": {
+        "swagger-cli": "8.1.4"
+      },
       "narHash": "sha256-md8WlXOlfnIeHeOScMTTHFyf2d6iaTwPl2apR5EQ3P4=",
       "rev": "9ae611a455b90cf061d8f332b977e387bda8e1ca"
     },
     "6.2.1.10461": {
+      "compatibility": {
+        "swagger-cli": "8.1.4"
+      },
       "narHash": "sha256-djcLt/JJphyNt4eDY9XTly+/WbCK5lqWq9lSgCmJkkQ=",
       "rev": "18b9261cb3294b6d2a06d03f96872827b8fe2698"
     },
     "6.3.0.10514": {
+      "compatibility": {
+        "swagger-cli": "8.1.4"
+      },
       "narHash": "sha256-B44WL6h0XoLjJ41bUPJk0X5SDinLCII//6EcBLXKiJ0=",
       "rev": "20b1ddd1aa5ace70c9468305030aa4f9ef79671b"
     },
     "6.4.4.10685": {
+      "compatibility": {
+        "swagger-cli": "8.1.4"
+      },
       "narHash": "sha256-S5keGWzaKpuXo9MNoIC2FfTIuTyTnx8P4NhYJMEsTLI=",
       "rev": "0bb8272318b4ca41bf0edc6224df3e3e3046b70d"
     },
     "7.0.3.10918": {
+      "compatibility": {
+        "swagger-cli": "10.3.1"
+      },
       "narHash": "sha256-q39haHvxf/fBpIedCMBbrw4p21r7ten01l6hA0ajIbU=",
       "rev": "2e0fad7ab0a68d9bf55984e003f2e525a2bf1843",
       "url": "https://releases.nixos.org/nixpkgs/26.11/nixpkgs-26.11pre1132647.2e0fad7ab0a6/nixexprs.tar.zst"
@@ -177,22 +240,37 @@
   },
   "sonarr": {
     "4.0.17.2952": {
+      "compatibility": {
+        "swagger-cli": "6.6.2"
+      },
       "narHash": "sha256-lrp67w8AulE9Ks53n27I45ADSzbOCn4H+CNW1Ck8B+8=",
       "rev": "567a49d1913ce81ac6e9582e3553dd90a955875f"
     },
     "4.0.18.2971": {
+      "compatibility": {
+        "swagger-cli": "6.6.2"
+      },
       "narHash": "sha256-8S3Kcxs7D4UtxJxSJZz0m14CGhuW0MxfrIwJxeGWGnQ=",
       "rev": "279b4a8275f032c566576b3f181fa0f27197f588"
     },
     "4.0.19.2979": {
+      "compatibility": {
+        "swagger-cli": "6.6.2"
+      },
       "narHash": "sha256-jBYGPi4udQ9uo4KQp9m2J0546nJVQitG15gvZSaVVAs=",
       "rev": "55bfb4d7437bd4e09ab7cba58a43bd68eb310044"
     },
     "4.0.20.3014": {
+      "compatibility": {
+        "swagger-cli": "6.6.2"
+      },
       "narHash": "sha256-S5keGWzaKpuXo9MNoIC2FfTIuTyTnx8P4NhYJMEsTLI=",
       "rev": "0bb8272318b4ca41bf0edc6224df3e3e3046b70d"
     },
     "5.0.0.2997": {
+      "compatibility": {
+        "swagger-cli": "10.3.1"
+      },
       "narHash": "sha256-q39haHvxf/fBpIedCMBbrw4p21r7ten01l6hA0ajIbU=",
       "rev": "2e0fad7ab0a68d9bf55984e003f2e525a2bf1843",
       "url": "https://releases.nixos.org/nixpkgs/26.11/nixpkgs-26.11pre1132647.2e0fad7ab0a6/nixexprs.tar.zst"
