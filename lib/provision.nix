@@ -5,6 +5,7 @@
   environment ? (_: { }),
   local ? (_: true),
   directories ? (_: [ ]),
+  workingDirectory ? (server: server.dataDir),
 }:
 {
   apinixRuntime,
@@ -65,7 +66,7 @@ in
           UMask = "0077";
           StateDirectory = [ state ] ++ directories server;
           StateDirectoryMode = "0700";
-          WorkingDirectory = server.dataDir;
+          WorkingDirectory = workingDirectory server;
           LoadCredential = "password:${admin.passwordFile or "/dev/null"}";
           ExecStart = utils.escapeSystemdExecArgs (
             [

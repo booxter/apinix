@@ -27,6 +27,13 @@ in
   };
   module = { config, ... }: {
     imports = [
+      (import ../../lib/provision.nix {
+        service = "audiobookshelf";
+        validAdmin = admin: !(admin ? type) && admin.isActive or true;
+        directories = server: [ server.dataDir ];
+        workingDirectory = server: "/var/lib/${server.dataDir}";
+        arguments = server: [ (toString server.port) ];
+      })
       (import ../../lib/service.nix {
         name = "audiobookshelf";
         adapter = "audiobookshelf";
