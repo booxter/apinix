@@ -12,7 +12,10 @@ let
   typeLabel =
     field:
     if field.type or null == "array" then
-      "list of ${typeLabel (field.items or { })}"
+      let
+        item = typeLabel (field.items or { });
+      in
+      if item == "unspecified" then "list" else "list of ${item}s"
     else if builtins.isAttrs (field.additionalProperties or null) then
       "map"
     else
@@ -25,25 +28,44 @@ let
     ++ lib.optional (field ? minimum) "Minimum ${code field.minimum}"
     ++ lib.optional (field ? maximum) "Maximum ${code field.maximum}"
     ++ lib.optional (field ? minLength) "Minimum length ${toString field.minLength}"
-    ++ lib.optional (field ? minItems) "Minimum items ${toString field.minItems}"
+    ++ lib.optional (field ? minItems) (
+      if field.minItems == 1 then "At least one item" else "At least ${toString field.minItems} items"
+    )
     ++ lib.optional (field.uniqueItems or false) "Unique items"
     ++ lib.optional (field ? pattern) "Pattern `${cell field.pattern}`"
     ++ lib.optional (field ? format) "Format `${cell field.format}`"
-    ++ lib.optional (field ? propertyNames) "Key rules ${code field.propertyNames}"
-    ++
-      lib.optional (field ? "if")
-        "Conditional rules ${
-          code (
-            builtins.intersectAttrs {
-              "if" = null;
-              "then" = null;
-              "else" = null;
-            } field
-          )
-        }"
+    ++ lib.optional (field ? propertyNames.pattern) "Key pattern `${cell field.propertyNames.pattern}`"
+    ++ lib.optional (
+      field ? propertyNames.not.enum
+    ) "Excluded keys ${choices field.propertyNames.not.enum}"
+    ++ lib.optional (field ? "if") (condition field)
     ++ lib.optional (field.createOnly or false) "Used only on creation"
     ++ lib.optional (field.immutable or false) "Cannot be changed"
     ++ lib.optional (field.deprecated or false) "Deprecated";
+
+  # Render branch constraints where the user chooses the enclosing object.
+  condition =
+    field:
+    let
+      describe =
+        rule:
+        lib.concatStringsSep "<br>" (
+          lib.mapAttrsToList (
+            key: spec:
+            if spec ? const then
+              "`${key}` is ${code spec.const}"
+            else
+              "`${key}` · ${lib.concatStringsSep ", " (constraints spec)}"
+          ) (rule.properties or { })
+          ++ map (name: "`${name}`") (rule.required or [ ])
+          ++ map (name: "omit `${name}`") (rule.not.required or [ ])
+          ++ lib.optional (rule ? oneOf) (
+            "Supply exactly one of " + lib.concatMapStringsSep " or " describe rule.oneOf
+          )
+        );
+    in
+    "When ${describe field."if"}<br>${describe (field."then" or { })}"
+    + lib.optionalString (field ? "else") "<br>Otherwise ${describe field."else"}";
 
   # A required ID may also come from a name resolved before creation.
   requirement =

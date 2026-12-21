@@ -69,6 +69,8 @@ let
         (
           if resource.ordered or false then
             "Declare a list in display order. Apinix matches by ${identity} and keeps other entries after yours."
+          else if resource.keyed or false then
+            "Use the named entries listed below."
           else if builtins.isList resource.identity then
             "The key is a local label. Apinix matches entries by ${identity}."
           else
