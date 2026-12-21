@@ -7,9 +7,9 @@
   directories ? (_: [ ]),
 }:
 {
+  apinixRuntime,
   config,
   lib,
-  pkgs,
   utils,
   ...
 }:
@@ -21,7 +21,6 @@ let
   admin = cfg.resources.users.${name} or { };
   state = "apinix-${service}-setup";
   key = "/var/lib/${state}/api-key";
-  inherit (pkgs.callPackage ../python { }) runtime;
 in
 {
   options.apinix.${service}.provision.administrator = lib.mkOption {
@@ -70,7 +69,7 @@ in
           LoadCredential = "password:${admin.passwordFile or "/dev/null"}";
           ExecStart = utils.escapeSystemdExecArgs (
             [
-              "${runtime}/bin/apinix-${service}-provision"
+              "${apinixRuntime}/bin/apinix-${service}-provision"
               name
               (lib.getExe server.package)
             ]

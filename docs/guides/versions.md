@@ -2,7 +2,8 @@
 
 Apinix reads the version of the package selected by your NixOS service.
 By default this comes from your nixpkgs. To use a different build, set
-the service's package in the same module that enables it.
+the service's package in the same module that enables it. Apinix uses
+its own pinned nixpkgs to build the configuration tool.
 
 ```nix
 { pkgs, ... }:

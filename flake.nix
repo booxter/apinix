@@ -4,7 +4,7 @@
   inputs.nixpkgs.url = "https://channels.nixos.org/nixpkgs-26.11/nixexprs.tar.zst";
 
   outputs =
-    { nixpkgs, ... }:
+    { self, nixpkgs, ... }:
     let
       eachSystem =
         f:
@@ -16,7 +16,11 @@
 
       catalog = import ./services;
       services = catalog.configured;
-      module.imports = nixpkgs.lib.mapAttrsToList (_: family: family.module) services;
+      module = { pkgs, ... }: {
+        imports = nixpkgs.lib.mapAttrsToList (_: family: family.module) services;
+        # Older NixOS releases may lack Apinix's build dependencies.
+        _module.args.apinixRuntime = self.packages.${pkgs.stdenv.hostPlatform.system}.apinix;
+      };
       dev = import ./nix/dev.nix;
       packagesFor = import ./nix/packages.nix { inherit catalog module; };
     in

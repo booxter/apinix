@@ -1,7 +1,7 @@
 {
+  apinixRuntime,
   config,
   lib,
-  pkgs,
   utils,
   ...
 }:
@@ -11,7 +11,6 @@ let
   setup = cfg.provision.jellyfin;
   state = "apinix-seerr-setup";
   key = "/var/lib/${state}/api-key";
-  inherit (pkgs.callPackage ../../python { }) runtime;
 in
 {
   options.apinix.seerr.provision.jellyfin = lib.mkOption {
@@ -69,7 +68,7 @@ in
           StateDirectoryMode = "0700";
           LoadCredential = "password:${setup.passwordFile}";
           ExecStart = utils.escapeSystemdExecArgs [
-            "${runtime}/bin/apinix-seerr-provision"
+            "${apinixRuntime}/bin/apinix-seerr-provision"
             setup.administrator
             setup.url
             (toString cfg.apiVersion)

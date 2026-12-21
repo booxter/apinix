@@ -7,6 +7,7 @@
   untested ? [ ],
 }:
 {
+  apinixRuntime,
   config,
   lib,
   pkgs,
@@ -43,7 +44,6 @@ let
       ${pkgs.coreutils}/bin/rm -f "$marker"
     fi
   '';
-  inherit (pkgs.callPackage ../python { }) runtime;
   collectionOption = import ./collection-option.nix { inherit lib; };
 
   # An empty entry declares existence. Only omit empty collections.
@@ -88,7 +88,7 @@ let
   );
 
   command = [
-    (lib.getExe runtime)
+    (lib.getExe apinixRuntime)
     adapter
     "--url"
     url
