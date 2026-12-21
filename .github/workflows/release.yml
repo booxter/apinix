@@ -16,19 +16,13 @@ jobs:
         with:
           persist-credentials: false
       - uses: cachix/install-nix-action@v31.11.5
-      - name: Match the tag to the package version
+      - name: Build and check the tagged release
         run: |
-          version=$(nix eval --raw --expr '(builtins.fromTOML (builtins.readFile ./python/runtime/pyproject.toml)).project.version' --impure)
-          test "$GITHUB_REF_NAME" = "v$version"
+          nix build --impure -f nix/release.nix --argstr tag "$GITHUB_REF_NAME"
+          version="${GITHUB_REF_NAME#v}"
+          docker load < result/image
+          docker run --rm --network none "apinix:$version" list-services
           echo "VERSION=$version" >> "$GITHUB_ENV"
-      - name: Check the runtime and release artifacts
-        run: |
-          nix build --no-link .#checks.x86_64-linux.runtime-coverage \
-            .#checks.x86_64-linux.wheels .#checks.x86_64-linux.image
-          nix build .#wheels -o wheels
-          nix build .#image -o image
-          docker load < image
-          docker run --rm --network none "apinix:$VERSION" list-services
       - name: Publish the Linux amd64 image and Python wheels
         env:
           GH_TOKEN: ${{ github.token }}
@@ -41,4 +35,4 @@ jobs:
             docker tag "apinix:$VERSION" "$image:latest"
             docker push "$image:latest"
           fi
-          gh release create "$GITHUB_REF_NAME" --verify-tag --generate-notes wheels/*.whl
+          gh release create "$GITHUB_REF_NAME" --verify-tag --generate-notes result/wheels/*.whl

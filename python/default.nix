@@ -5,10 +5,19 @@
   callPackage,
   python3,
   adapterFamily ? null,
+  releaseVersion ? "0.0.0.dev0",
 }:
 let
   py = python3.pkgs;
-  build = args: callPackage ./build.nix { } (args // { inherit local; });
+  build =
+    args:
+    callPackage ./build.nix { } (
+      args
+      // {
+        inherit local;
+        version = releaseVersion;
+      }
+    );
   local = {
     apinix-core = core;
     apinix = engines.runtime;
@@ -93,13 +102,14 @@ in
       ]
       ++ builtins.attrValues (forComponent "runtime");
     in
-    assert lib.assertMsg (lib.all (
-      pkg: pkg.version == engines.runtime.version
-    ) runtimePackages) "Release all runtime wheels at the same version";
-    runCommand "apinix-wheels" { } ''
-      mkdir "$out"
-      ${lib.concatMapStringsSep "\n" (pkg: ''cp ${pkg.dist}/*.whl "$out/"'') runtimePackages}
-    '';
+    runCommand "apinix-wheels-${releaseVersion}"
+      {
+        passthru.requirements = map (pkg: "${pkg.pname}==${releaseVersion}") runtimePackages;
+      }
+      ''
+        mkdir "$out"
+        ${lib.concatMapStringsSep "\n" (pkg: ''cp ${pkg.dist}/*.whl "$out/"'') runtimePackages}
+      '';
   adapterNames = lib.mapAttrs (component: _: builtins.attrNames (forComponent component)) engines;
   runtime = commands "runtime" [
     engines.schema

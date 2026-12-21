@@ -2,15 +2,19 @@
 
 ## Standalone releases
 
-Keep the runtime, core and adapter versions in sync in their
-`pyproject.toml` files. Build `nix build .#wheels` for the runtime wheels
-with their installed catalogs. On Linux, `nix build .#image` produces a
-Docker archive. Check both with the `wheels` and `image` flake checks.
+The Git tag sets the version for all wheels and the Linux amd64 image.
+To build and check a release locally without publishing it, run
 
-A pushed tag matching `v<version>` publishes the Linux amd64 image to GHCR
-and attaches the wheels to a GitHub release. Stable versions such as
-`1.2.3` also update the image's `latest` tag. Prereleases keep only their
-version tag. The workflow uses the repository token.
+```sh
+nix build --impure -f nix/release.nix --argstr tag v1.2.3
+```
+
+Pushing a tag such as `v1.2.3` publishes the image to GHCR, updates
+`latest` and attaches the wheels to a GitHub release. Prereleases such as
+`v1.2.3rc1` skip `latest`. Use `a1`, `b1` or `rc1` for the first alpha,
+beta or release candidate.
+
+Ordinary flake builds use `0.0.0.dev0`.
 
 ## Package releases
 

@@ -4,9 +4,12 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "apinix-servarr"
-version = "0.1.0"
+dynamic = ["version"]
 requires-python = ">=3.13"
 dependencies = ["apinix-core"]
+
+[tool.setuptools.dynamic]
+version = { file = "VERSION" }
 
 [project.optional-dependencies]
 discovery = ["apinix-discovery"]

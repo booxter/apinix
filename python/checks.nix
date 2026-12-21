@@ -1,7 +1,10 @@
-{ pkgs, services }:
+{
+  pkgs,
+  services,
+  python ? pkgs.callPackage ./. { },
+}:
 let
   inherit (pkgs) lib;
-  python = pkgs.callPackage ./. { };
   checkEnvironment =
     component: selected: expected:
     let

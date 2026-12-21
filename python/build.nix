@@ -7,6 +7,7 @@
 {
   root,
   local,
+  version,
   checkEnv ? { },
   catalog ? { },
 }:
@@ -25,7 +26,7 @@ let
 in
 python3.pkgs.buildPythonPackage {
   pname = project.name;
-  inherit (project) version;
+  inherit version;
   dependencies = inputs project.dependencies;
   pyproject = true;
   src = lib.fileset.toSource {
@@ -38,7 +39,10 @@ python3.pkgs.buildPythonPackage {
       ++ lib.optional tests (root + "/tests")
     );
   };
-  postPatch = lib.optionalString (catalog != { }) ''
+  postPatch = ''
+    cp ${builtins.toFile "VERSION" version} VERSION
+  ''
+  + lib.optionalString (catalog != { }) ''
     mkdir -p src/${package}/catalog
     cp ${builtins.toFile "catalog.json" (builtins.toJSON catalog)} src/${package}/catalog/index.json
     ${lib.concatMapStringsSep "\n" (name: ''
