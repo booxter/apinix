@@ -26,7 +26,7 @@ let
     inherit pkgs service servicePkgs;
     module = {
       imports = [ flake.nixosModules.default ];
-      services.${service}.package = servicePkgs.${service};
+      services.${service}.package = (family.testPackage or lib.id) servicePkgs.${service};
     };
   };
   selected = lib.filterAttrs (name: _: name == service || lib.hasPrefix "${service}-" name) checks;

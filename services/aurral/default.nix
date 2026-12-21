@@ -71,6 +71,15 @@ in
   };
   docs = ./docs;
   standaloneExamples = [ ./docs/examples/provision.nix ];
+  # Only the historical package build needs these upstream test fixes.
+  testPackage =
+    package:
+    if package.version == "2.12.0" then
+      package.overrideAttrs (old: {
+        patches = (old.patches or [ ]) ++ [ ./tests/aurral-2.12.0.patch ];
+      })
+    else
+      package;
   checks =
     {
       pkgs,
