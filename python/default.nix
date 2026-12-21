@@ -1,6 +1,7 @@
 {
   lib,
   linkFarm,
+  runCommand,
   callPackage,
   python3,
   adapterFamily ? null,
@@ -83,6 +84,22 @@ let
 in
 {
   inherit build environments adapters;
+  inherit (engines.runtime) version;
+  wheels =
+    let
+      runtimePackages = [
+        core
+        engines.runtime
+      ]
+      ++ builtins.attrValues (forComponent "runtime");
+    in
+    assert lib.assertMsg (lib.all (
+      pkg: pkg.version == engines.runtime.version
+    ) runtimePackages) "Release all runtime wheels at the same version";
+    runCommand "apinix-wheels" { } ''
+      mkdir "$out"
+      ${lib.concatMapStringsSep "\n" (pkg: ''cp ${pkg.dist}/*.whl "$out/"'') runtimePackages}
+    '';
   adapterNames = lib.mapAttrs (component: _: builtins.attrNames (forComponent component)) engines;
   runtime = commands "runtime" [
     engines.schema

@@ -99,6 +99,7 @@ assert builtins.all (name: matches name schemas.${name}) (builtins.attrNames sch
   releases = import ./tests/releases.nix { inherit pkgs; };
   update = import ./tests/update.nix { inherit pkgs schemas; };
   runtime = packages.apinix;
+  wheels = import ./tests/wheels.nix { inherit pkgs packages; };
   inherit (packages) docs;
   docs-openapi = pkgs.runCommand "check-published-openapi" { } ''
     shopt -s globstar failglob
@@ -124,6 +125,7 @@ assert builtins.all (name: matches name schemas.${name}) (builtins.attrNames sch
   '';
 }
 // pkgs.lib.optionalAttrs pkgs.stdenv.hostPlatform.isLinux {
+  image = import ./tests/image.nix { inherit pkgs packages; };
   docs-browser =
     pkgs.runCommand "check-api-browser"
       {

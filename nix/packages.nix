@@ -27,6 +27,7 @@ let
     services = catalog.configured;
     inherit (import ./release-pins.nix { inherit pkgs; }) pins;
   };
+  python = pkgs.callPackage ../python { };
   updater = import ./update-command.nix { inherit pkgs; };
 in
 {
@@ -49,10 +50,14 @@ in
           exec ${pkgs.python3}/bin/python -m http.server --bind 127.0.0.1 --directory ${docs} "$@"
         '';
       };
-      apinix = (pkgs.callPackage ../python { }).runtime;
+      apinix = python.runtime;
+      inherit (python) wheels;
       update-upstream = updater "update-upstream";
       update-schemas = updater "update-schemas";
       update = updater "update";
       add-release = updater "add-release";
+    }
+    // lib.optionalAttrs pkgs.stdenv.hostPlatform.isLinux {
+      image = import ./image.nix { inherit pkgs python; };
     };
 }
