@@ -47,5 +47,6 @@ in
     { pkgs, module, ... }:
     pkgs.lib.optionalAttrs pkgs.stdenv.hostPlatform.isLinux {
       audiobookshelf = import ./tests { inherit pkgs module; };
+      audiobookshelf-provision = import ./tests/provision.nix { inherit pkgs module; };
     };
 }

@@ -1,8 +1,8 @@
 from apinix_core.contract import Write
-from apinix_core.model import Collection
+from apinix_core.model import Collection, Reference
 from apinix_schema.components import mapping
-from apinix_schema.fields import object_schema, properties
-from apinix_schema.openapi import RequestFields
+from apinix_schema.fields import add_references, object_schema, properties
+from apinix_schema.openapi import RequestFields, protect
 from apinix_schema.resources import collection
 
 
@@ -34,6 +34,36 @@ def libraries(fields: RequestFields) -> Collection:
         envelope="libraries",
         kind="libraries",
         partial=True,
+        insert=Write(method="POST", path=path),
+        write=write,
+    )
+
+
+def users(fields: RequestFields) -> Collection:
+    path = "/api/users"
+    write = Write(method="PATCH", path=path + "/{id}")
+    model = fields.request(write)
+    options = properties(model)
+    options.pop("username")
+    options.pop("lastSeen", None)
+    protect(model, "password")
+    options["passwordFile"]["createOnly"] = True
+    model["onCreate"] = {"required": ["passwordFile"]}
+    links = {
+        "libraryNames": Reference(
+            resource="libraries", field="librariesAccessible", many=True
+        )
+    }
+    add_references(options, links)
+    return collection(
+        path,
+        "username",
+        model,
+        identifier="id",
+        envelope="users",
+        references=links,
+        partial=True,
+        kind="users",
         insert=Write(method="POST", path=path),
         write=write,
     )

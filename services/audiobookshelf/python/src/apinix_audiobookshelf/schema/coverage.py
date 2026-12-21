@@ -67,8 +67,8 @@ REVIEWED = SETUP | PERSONAL | ACTIONS | MEDIA
 
 PENDING = routes(
     "PATCH",
-    "api-keys/{id} backups/path notifications/{id} sorting-prefixes users/{id}",
-) | routes("POST", "api-keys custom-metadata-providers notifications users")
+    "api-keys/{id} backups/path notifications/{id} sorting-prefixes",
+) | routes("POST", "api-keys custom-metadata-providers notifications")
 
 
 def check_routes(

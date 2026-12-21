@@ -1,14 +1,25 @@
 from pathlib import Path
-from typing import ClassVar
+from typing import ClassVar, override
 
 from apinix.engine import Adapter, Service
 from apinix.manifest import Manifest
+from apinix.reconcile import Settings
+from apinix.resources import HttpCollection
 
 from .libraries import Libraries
 
 
+class Users(HttpCollection):
+    @override
+    def write(self, current: Settings | None, fields: Settings) -> None:
+        # UserController processes list changes only inside its permissions block.
+        if current and {"librariesAccessible", "itemTagsSelected"} & fields.keys():
+            fields = {"permissions": {}, **fields}
+        super().write(current, fields)
+
+
 class Audiobookshelf(Service):
-    adapters: ClassVar[dict[str, Adapter]] = {"libraries": Libraries}
+    adapters: ClassVar[dict[str, Adapter]] = {"libraries": Libraries, "users": Users}
 
 
 def run(

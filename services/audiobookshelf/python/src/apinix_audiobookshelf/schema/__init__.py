@@ -14,7 +14,7 @@ from apinix_schema.validation import validate
 
 from .coverage import check_routes
 from .openapi import discover
-from .resources import libraries
+from .resources import libraries, users
 
 
 def wrapped(fields: RequestFields, path: str) -> Section:
@@ -58,9 +58,9 @@ def translate(source: Path) -> Iterator[tuple[str, dict[str, object]]]:
     api = OpenAPI.model_validate(discover(source))
     fields = RequestFields(api)
     sections = settings(fields)
-    resources = {"libraries": libraries(fields)}
+    resources = {"libraries": libraries(fields), "users": users(fields)}
     identify(api, sections, resources)
-    validate(api, sections, resources, adapters=frozenset({"libraries"}))
+    validate(api, sections, resources, adapters=frozenset({"libraries", "users"}))
     check_routes(api, sections, resources)
     yield (
         "schema.json",
