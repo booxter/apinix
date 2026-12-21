@@ -1,0 +1,285 @@
+{
+  "resources": {
+    "libraries": {
+      "create": true,
+      "envelope": "libraries",
+      "identifier": "id",
+      "identifierType": "string",
+      "identity": "name",
+      "insert": {
+        "method": "POST",
+        "path": "/api/libraries"
+      },
+      "kind": "libraries",
+      "partial": true,
+      "path": "/api/libraries",
+      "pattern": ".+",
+      "settings": {
+        "additionalProperties": false,
+        "onCreate": {
+          "required": [
+            "folders"
+          ]
+        },
+        "properties": {
+          "displayOrder": {
+            "description": "The display order of the library. Must be >= 1.",
+            "example": 1,
+            "minimum": 1.0,
+            "type": "integer"
+          },
+          "folders": {
+            "createOnly": true,
+            "description": "The folders of the library. Only specify the fullPath.",
+            "items": {
+              "additionalProperties": false,
+              "properties": {
+                "fullPath": {
+                  "description": "The path on the server for the folder. (Read Only)",
+                  "example": "/podcasts",
+                  "type": "string"
+                }
+              },
+              "required": [
+                "fullPath"
+              ],
+              "type": "object"
+            },
+            "type": "array"
+          },
+          "icon": {
+            "description": "The icon of the library. See Library Icons for a list of possible icons.",
+            "example": "audiobookshelf",
+            "type": "string"
+          },
+          "mediaType": {
+            "description": "The type of media that the library contains. Must be `book` or `podcast`.",
+            "example": "book",
+            "immutable": true,
+            "type": "string"
+          },
+          "provider": {
+            "description": "Preferred metadata provider for the library. See Metadata Providers for a list of possible providers.",
+            "example": "audible",
+            "type": "string"
+          },
+          "settings": {
+            "additionalProperties": false,
+            "description": "The settings for the library.",
+            "properties": {
+              "audiobooksOnly": {
+                "description": "Whether the library should ignore ebook files and only allow ebook files to be supplementary.",
+                "example": false,
+                "type": "boolean"
+              },
+              "autoScanCronExpression": {
+                "description": "The cron expression for when to automatically scan the library folders. If null, automatic scanning will be disabled.",
+                "example": "0 0 0 * * *",
+                "type": "string"
+              },
+              "coverAspectRatio": {
+                "description": "Whether the library should use square book covers. Must be 0 (for false) or 1 (for true).",
+                "example": 1,
+                "type": "integer"
+              },
+              "disableWatcher": {
+                "description": "Whether to disable the folder watcher for the library.",
+                "example": false,
+                "type": "boolean"
+              },
+              "epubsAllowScriptedContent": {
+                "x-apinix-source": "server/models/Library.js"
+              },
+              "hideSingleBookSeries": {
+                "description": "Whether to hide series with only one book.",
+                "example": false,
+                "type": "boolean"
+              },
+              "markAsFinishedPercentComplete": {
+                "x-apinix-source": "server/models/Library.js"
+              },
+              "markAsFinishedTimeRemaining": {
+                "x-apinix-source": "server/models/Library.js"
+              },
+              "metadataPrecedence": {
+                "description": "The precedence of metadata sources. See Metadata Providers for a list of possible providers.",
+                "example": [
+                  "folderStructure",
+                  "audioMetatags",
+                  "nfoFile",
+                  "txtFiles",
+                  "opfFile",
+                  "absMetadata"
+                ],
+                "items": {
+                  "type": "string"
+                },
+                "type": "array"
+              },
+              "onlyShowLaterBooksInContinueSeries": {
+                "description": "Whether to only show books in a series after the highest series sequence.",
+                "example": false,
+                "type": "boolean"
+              },
+              "podcastSearchRegion": {
+                "description": "The region to use when searching for podcasts.",
+                "example": "us",
+                "type": "string"
+              },
+              "skipMatchingMediaWithAsin": {
+                "description": "Whether to skip matching books that already have an ASIN.",
+                "example": false,
+                "type": "boolean"
+              },
+              "skipMatchingMediaWithIsbn": {
+                "description": "Whether to skip matching books that already have an ISBN.",
+                "example": false,
+                "type": "boolean"
+              }
+            },
+            "type": "object"
+          }
+        },
+        "type": "object"
+      },
+      "update": true,
+      "write": {
+        "method": "PATCH",
+        "path": "/api/libraries/{id}"
+      }
+    }
+  },
+  "sections": {
+    "email": {
+      "envelope": "settings",
+      "partial": true,
+      "path": "/api/emails/settings",
+      "settings": {
+        "additionalProperties": false,
+        "description": "The email settings configuration for the server. This includes the credentials to send e-books and an array of e-reader devices.",
+        "properties": {
+          "ereaderDevices": {
+            "description": "List of configured e-reader devices.",
+            "items": {
+              "additionalProperties": false,
+              "description": "An e-reader device configured to receive EPUB through e-mail.",
+              "properties": {
+                "availabilityOption": {
+                  "description": "The availability option for the device.",
+                  "enum": [
+                    "adminOrUp",
+                    "userOrUp",
+                    "guestOrUp",
+                    "specificUsers"
+                  ],
+                  "type": "string"
+                },
+                "email": {
+                  "description": "The email address associated with the e-reader device.",
+                  "type": "string"
+                },
+                "name": {
+                  "description": "The name of the e-reader device.",
+                  "type": "string"
+                },
+                "users": {
+                  "description": "List of specific users allowed to access the device.",
+                  "items": {
+                    "type": "string"
+                  },
+                  "type": "array"
+                }
+              },
+              "required": [
+                "name",
+                "email",
+                "availabilityOption"
+              ],
+              "type": "object"
+            },
+            "type": "array"
+          },
+          "fromAddress": {
+            "description": "The default \"from\" email address for outgoing emails.",
+            "type": "string"
+          },
+          "host": {
+            "description": "The SMTP host address.",
+            "type": "string"
+          },
+          "passFile": {
+            "description": "Absolute path to a file containing pass.",
+            "pattern": "^/",
+            "secretFor": "pass",
+            "type": "string"
+          },
+          "port": {
+            "description": "The port number for the SMTP server.",
+            "example": 465,
+            "format": "int32",
+            "maximum": 2147483647,
+            "minimum": -2147483648,
+            "type": "integer"
+          },
+          "rejectUnauthorized": {
+            "description": "Indicates if unauthorized SSL/TLS certificates should be rejected.",
+            "example": true,
+            "type": "boolean"
+          },
+          "secure": {
+            "description": "Indicates if the connection should use SSL/TLS.",
+            "example": true,
+            "type": "boolean"
+          },
+          "testAddress": {
+            "description": "The test email address used for sending test emails.",
+            "type": "string"
+          },
+          "user": {
+            "description": "The username for SMTP authentication.",
+            "type": "string"
+          }
+        },
+        "type": "object"
+      },
+      "write": {
+        "method": "PATCH",
+        "path": "/api/emails/settings"
+      }
+    },
+    "notifications": {
+      "envelope": "settings",
+      "path": "/api/notifications",
+      "settings": {
+        "additionalProperties": false,
+        "properties": {
+          "appriseApiUrl": {
+            "description": "The full URL where the Apprise API to use is located.",
+            "type": "string"
+          },
+          "maxFailedAttempts": {
+            "default": 5,
+            "description": "The maximum number of times a notification fails before being disabled.",
+            "minimum": 0.0,
+            "type": "integer"
+          },
+          "maxNotificationQueue": {
+            "description": "The maximum number of notifications in the notification queue before events are ignored.",
+            "type": "integer"
+          }
+        },
+        "type": "object"
+      },
+      "write": {
+        "method": "PATCH",
+        "path": "/api/notifications",
+        "project": {
+          "appriseApiUrl": "appriseApiUrl",
+          "maxFailedAttempts": "maxFailedAttempts",
+          "maxNotificationQueue": "maxNotificationQueue"
+        }
+      }
+    }
+  },
+  "version": "2.36.0"
+}
