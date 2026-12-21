@@ -160,8 +160,9 @@ in
     warnings =
       lib.optional (packageVersion != schemaVersion)
         "Apinix has no schema for ${title} ${packageVersion}. Using the schema for ${schemaVersion}. Compatibility is unverified."
-      ++ lib.optional (versioned && builtins.elem cfg.apiVersion untested)
-        "Apinix has no integration test for ${title} ${schemaVersion} API v${toString cfg.apiVersion}.";
+      ++ lib.optional (
+        versioned && builtins.elem cfg.apiVersion untested
+      ) "Apinix has no integration test for ${title} ${schemaVersion} API v${toString cfg.apiVersion}.";
 
     assertions = [
       {

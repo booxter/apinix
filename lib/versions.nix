@@ -36,7 +36,12 @@ let
   tested = lib.subtractLists untested available;
 in
 {
-  inherit available tested packageVersion schemaVersion;
+  inherit
+    available
+    tested
+    packageVersion
+    schemaVersion
+    ;
   default =
     if tested == [ ] then
       throw "No tested API for ${name} ${schemaVersion}. Set apinix.${name}.apiVersion explicitly."
