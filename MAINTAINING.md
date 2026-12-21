@@ -98,6 +98,13 @@ service list and API options from the same modules and schemas users get.
   Keep extra examples in that directory too. See `services/servarr/docs/radarr.md` for
   how to include them.
 
+After changing a schema, check **NixOS options** and **CLI config** on
+the affected service page. The site build reports missing CLI fields
+with the page, section and field path. Compare the table with the page's
+downloadable JSON Schema when investigating a failure.
+
 Add new files to Git so Nix sees them. Run `nix flake check` to check
-the examples, option coverage and site links. Only commit the sources.
+the examples, option coverage and site links. Run
+`nix build --no-link .#checks.x86_64-linux.docs-browser` for navigation,
+search and provider tables. Only commit the sources.
 The workflow publishes the site after checks pass on `main`.
