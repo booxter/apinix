@@ -112,6 +112,18 @@
     }
   },
   "radarr": {
+    "6.1.1.10360": {
+      "narHash": "sha256-md8WlXOlfnIeHeOScMTTHFyf2d6iaTwPl2apR5EQ3P4=",
+      "rev": "9ae611a455b90cf061d8f332b977e387bda8e1ca"
+    },
+    "6.2.1.10461": {
+      "narHash": "sha256-djcLt/JJphyNt4eDY9XTly+/WbCK5lqWq9lSgCmJkkQ=",
+      "rev": "18b9261cb3294b6d2a06d03f96872827b8fe2698"
+    },
+    "6.3.0.10514": {
+      "narHash": "sha256-B44WL6h0XoLjJ41bUPJk0X5SDinLCII//6EcBLXKiJ0=",
+      "rev": "20b1ddd1aa5ace70c9468305030aa4f9ef79671b"
+    },
     "6.4.4.10685": {
       "narHash": "sha256-S5keGWzaKpuXo9MNoIC2FfTIuTyTnx8P4NhYJMEsTLI=",
       "rev": "0bb8272318b4ca41bf0edc6224df3e3e3046b70d"
