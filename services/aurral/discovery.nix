@@ -5,7 +5,6 @@
   stdenvNoCC,
   nodejs,
   jq,
-  lib,
 }:
 let
   capture = callPackage ../../lib/capture.nix { };
@@ -25,8 +24,6 @@ stdenvNoCC.mkDerivation {
     mkdir -p "$dest/models"
     node ${./capture}/hono.cjs ${capture.compiler} "$PWD/tsconfig.json" \
       "$dest/routes.json" "$dest/models/registry.json" ${capture.javascript}
-    ${lib.optionalString (aurralPlugins ? lidarr) ''
-      ${jq}/bin/jq -sS . ${aurralPlugins.lidarr.src}/*/manifest.json > "$dest/models/plugins.json"
-    ''}
+    ${jq}/bin/jq -sS . ${aurralPlugins.lidarr.src}/*/manifest.json > "$dest/models/plugins.json"
   '';
 }

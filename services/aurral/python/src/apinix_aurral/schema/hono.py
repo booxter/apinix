@@ -19,11 +19,9 @@ def server(fields: RequestFields) -> Section:
     result["partial"] = True
     # The handler defaults omitted inbox flags and replaces permission maps.
     options = properties(result["settings"])
-    replace = ["inbox"]
-    if "defaultPermissions" in properties(options["security"]):
-        replace.append("security.defaultPermissions")
     result["replaceFields"] = [
-        *replace,
+        "inbox",
+        "security.defaultPermissions",
         "integrations.prowlarr.indexers",
         "integrations.news.groups",
     ]

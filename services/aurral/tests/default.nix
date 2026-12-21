@@ -1,11 +1,4 @@
-{
-  pkgs,
-  module,
-  sections,
-}:
-let
-  fixture = import ./hono.nix;
-in
+{ pkgs, module }:
 pkgs.testers.runNixOSTest {
   name = "apinix-aurral";
   containers.machine = { lib, ... }: {
@@ -21,19 +14,19 @@ pkgs.testers.runNixOSTest {
     apinix.aurral = {
       enable = true;
       apiKeyFile = "/run/key";
-      settings =
-        lib.recursiveUpdate {
-          server = {
-            dateTimeFormat = "day-first";
-            integrations = {
-              ytdlp.priority = 42;
-              slskd.apiKeyFile = "/run/connection";
-            };
+      settings = {
+        server = {
+          dateTimeFormat = "day-first";
+          qualityProfile.intervalDays = 6;
+          inbox.news = false;
+          integrations = {
+            prowlarr.indexers."1".priority = 27;
+            ytdlp.priority = 42;
+            slskd.apiKeyFile = "/run/connection";
           };
-        } fixture.settings
-        // lib.optionalAttrs (sections ? playlistWorker) {
-          playlistWorker.concurrency = 2;
         };
+        playlistWorker.concurrency = 2;
+      };
     };
   };
   testScript = ''
@@ -62,7 +55,7 @@ pkgs.testers.runNixOSTest {
         assert "No changes" in machine.succeed("apinix-aurral-preview")
 
     owner = {"authUser": "owner", "authPassword": "test-password"}
-    ${fixture.onboard}
+    post("onboarding/complete", owner)
     post("settings", {
         "inbox": {"shows": False},
         "integrations": {"prowlarr": {"indexers": {"2": {"priority": 31}}}},
@@ -76,7 +69,7 @@ pkgs.testers.runNixOSTest {
     apply()
     machine.succeed(
         f"{curl} {api}/settings | jq -e --rawfile key /run/connection " +
-        r"""'.inbox.shows == false ${fixture.verify or ""}
+        r"""'.inbox.shows == false and .inbox.news == false
         and .integrations.prowlarr.indexers["2"].priority == 31
         and .integrations.slskd.apiKey == ($key|rtrimstr("\n"))'"""
     )

@@ -6,8 +6,7 @@ let
     discover =
       pkgs: servicePkgs: _:
       pkgs.callPackage ./discovery.nix {
-        inherit (servicePkgs) aurral;
-        aurralPlugins = servicePkgs.aurralPlugins or { };
+        inherit (servicePkgs) aurral aurralPlugins;
       };
   };
 in
@@ -59,22 +58,8 @@ in
       servicePkgs ? pkgs,
       ...
     }:
-    let
-      release = (registry.releases servicePkgs).aurral;
-      schema = builtins.fromJSON (builtins.readFile (release.schemaFile null));
-    in
-    pkgs.lib.optionalAttrs pkgs.stdenv.hostPlatform.isLinux (
-      {
-        aurral = import ./tests {
-          inherit pkgs module;
-          inherit (schema) sections;
-        };
-      }
-      // pkgs.lib.optionalAttrs (schema.resources ? users) {
-        aurral-provision = import ./tests/provision.nix {
-          inherit pkgs module servicePkgs;
-          inherit (schema) resources;
-        };
-      }
-    );
+    pkgs.lib.optionalAttrs pkgs.stdenv.hostPlatform.isLinux {
+      aurral = import ./tests { inherit pkgs module; };
+      aurral-provision = import ./tests/provision.nix { inherit pkgs module servicePkgs; };
+    };
 }
