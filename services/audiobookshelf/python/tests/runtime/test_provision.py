@@ -1,3 +1,5 @@
+"""Check recovery after first-run setup was interrupted."""
+
 from pathlib import Path
 
 import httpx

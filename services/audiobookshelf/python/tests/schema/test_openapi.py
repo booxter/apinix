@@ -1,3 +1,5 @@
+"""Verify discovered routes and the resulting configuration contract."""
+
 import json
 import os
 from pathlib import Path
