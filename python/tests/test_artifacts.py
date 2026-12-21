@@ -1,6 +1,7 @@
 """Exercise every committed release without a server or discovery program."""
 
 import json
+from collections.abc import Iterator
 from pathlib import Path
 
 import pytest
@@ -9,6 +10,21 @@ from openapi_spec_validator import validate
 from apinix_schema.cli import main
 
 SERVICES = Path(__file__).resolve().parents[2] / "services"
+
+
+def foreign_extensions(
+    value: object, path: tuple[str, ...] = ()
+) -> Iterator[tuple[tuple[str, ...], object]]:
+    """Collect extensions outside our namespace at their document paths."""
+    if isinstance(value, list):
+        for index, item in enumerate(value):
+            yield from foreign_extensions(item, (*path, str(index)))
+    elif isinstance(value, dict):
+        for name, item in value.items():
+            location = (*path, name)
+            if name.startswith("x-") and not name.startswith("x-apinix-"):
+                yield location, item
+            yield from foreign_extensions(item, location)
 
 
 @pytest.mark.parametrize("release", sorted(SERVICES.glob("*/upstream/*/*")))
@@ -21,7 +37,11 @@ def test_translate_release(release: Path, tmp_path: Path) -> None:
     assert files
     for file in files:
         assert file.name == "openapi.json"
-        validate(json.loads(file.read_bytes()))
+        document = json.loads(file.read_bytes())
+        validate(document)
+        source = release / file.relative_to(documents)
+        upstream = json.loads(source.read_bytes()) if source.is_file() else {}
+        assert dict(foreign_extensions(document)) == dict(foreign_extensions(upstream))
 
     output = tmp_path / "settings"
     main(

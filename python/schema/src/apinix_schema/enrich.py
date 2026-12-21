@@ -26,6 +26,6 @@ def credential(model: Schema, path: str) -> None:
     if rest:
         credential(mapping(field.get("items", field)), rest)
     elif field.get("type") == "array":
-        field["x-sensitive"] = True
+        field["x-apinix-sensitive"] = True
     else:
         field["format"] = "password"

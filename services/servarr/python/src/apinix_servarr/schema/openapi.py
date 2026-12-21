@@ -25,11 +25,11 @@ def annotate(api: Schema, templates: Schema) -> None:
         if policy.kind in VARIANTS:
             # The wire format is a list of name/value pairs. Its value schema
             # depends on both the enclosing implementation and the field name.
-            operation["x-field-schemas"] = field_schemas(data)
+            operation["x-apinix-field-schemas"] = field_schemas(data)
         elif policy.kind == "profile":
-            operation["x-profile-choices"] = profile_choices(data)
+            operation["x-apinix-profile-choices"] = profile_choices(data)
         elif policy.kind == "delay":
-            operation["x-protocols"] = protocols(data)
+            operation["x-apinix-protocols"] = protocols(data)
         else:
             raise ValueError(f"Unclassified template: {path}")
 
@@ -51,7 +51,7 @@ def discover(source: Path) -> Schema:
     info["title"] = f"{info['title']} (discovered)"
     info["description"] = (
         "GET schema operations include field value schemas by implementation "
-        "and name in x-field-schemas, profile choices and delay protocols. "
+        "and name in x-apinix-field-schemas, profile choices and delay protocols. "
         "Selector cardinality may be unknown.\n\n" + str(info.get("description", ""))
     )
     return api

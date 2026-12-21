@@ -32,14 +32,16 @@ def discover_templates(
         metadata = route.get.model_extra or {}
         kind = resource.get("kind")
         if kind in VARIANTS:
-            resource["implementations"] = implementations(metadata["x-field-schemas"])
+            resource["implementations"] = implementations(
+                metadata["x-apinix-field-schemas"]
+            )
         elif kind == "profile":
             resource["choices"] = TypeAdapter(dict[str, list[str]]).validate_python(
-                metadata["x-profile-choices"], strict=True
+                metadata["x-apinix-profile-choices"], strict=True
             )
         elif kind == "delay":
             items = TypeAdapter(list[dict[str, str]]).validate_python(
-                metadata["x-protocols"], strict=True
+                metadata["x-apinix-protocols"], strict=True
             )
             resource["examples"] = {"items": items}
         else:

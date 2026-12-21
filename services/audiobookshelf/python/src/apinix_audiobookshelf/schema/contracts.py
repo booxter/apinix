@@ -67,7 +67,7 @@ def annotate(paths: dict[str, Schema], schemas: Schema) -> None:
     membership(paths, "collections", "books", IDENTIFIER)
     membership(paths, "playlists", "items", MEMBER)
     credential(child(schemas, "EmailSettings"), "pass")
-    child(schemas, "urls")["x-sensitive"] = True
+    child(schemas, "urls")["x-apinix-sensitive"] = True
     credential(request(paths, "/api/auth-settings", "patch"), "authOpenIDClientSecret")
 
     provider = request(paths, "/api/custom-metadata-providers")

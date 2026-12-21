@@ -113,8 +113,8 @@ def discover(source: Path) -> Schema:
         methods[method.lower()] = operation
     enrich(paths, source)
     plugins = plugin_schemas(source)
-    mapping(paths["/plugins/{id}"]["put"])["x-plugin-settings"] = {
-        str(model["x-plugin-id"]): {"$ref": f"#/components/schemas/{key}"}
+    mapping(paths["/plugins/{id}"]["put"])["x-apinix-plugin-settings"] = {
+        str(model["x-apinix-plugin-id"]): {"$ref": f"#/components/schemas/{key}"}
         for key, model in plugins.items()
     }
     return {

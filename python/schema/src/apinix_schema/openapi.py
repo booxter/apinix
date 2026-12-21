@@ -188,7 +188,8 @@ class RequestFields:
         for name, child in writable_properties(self.api, model):
             field = self.field(child, parents)
             private = (
-                field.get("format") == "password" or field.get("x-sensitive") is True
+                field.get("format") == "password"
+                or field.get("x-apinix-sensitive") is True
             )
             key = name + "File" if private else name
             if key in properties:

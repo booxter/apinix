@@ -59,6 +59,10 @@ auxiliary captures. Put API facts such as field privacy, supported variants
 and request constraints here. Translation gets only the published API and
 version identifiers.
 
+Prefer standard OpenAPI keywords. Use `x-apinix-*` for every extension
+we introduce, including nested field metadata. Keep upstream extensions
+such as `x-jellyfin-version` unchanged at their original locations.
+
 Associate models with operations only where the handler uses them. Record
 their origin in `x-apinix-source`. Storage requirements and writable fields
 need separate evidence. Keep Nix options and reconciliation rules out of

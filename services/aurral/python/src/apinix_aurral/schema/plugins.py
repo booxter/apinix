@@ -38,7 +38,7 @@ class Plugin(msgspec.Struct):
         return {
             "type": "object",
             "properties": fields,
-            "x-plugin-id": self.id,
+            "x-apinix-plugin-id": self.id,
             "x-apinix-source": "models/plugins.json",
         }
 
@@ -54,7 +54,7 @@ def plugins(fields: RequestFields, write: Write) -> Collection:
     common = properties(fields.request(write))
     common.pop("settings")
     operation = write_operation(fields.api.paths[write["path"]], write)
-    variants = mapping((operation.model_extra or {}).get("x-plugin-settings"))
+    variants = mapping((operation.model_extra or {}).get("x-apinix-plugin-settings"))
     entries = {}
     for name, ref in variants.items():
         model = fields.field(Reference.model_validate(ref))

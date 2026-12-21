@@ -31,12 +31,12 @@ class ImplementationField(BaseModel):
 
     def describe(self) -> FieldSchema:
         result = self.value_schema()
-        result["x-widget"] = self.type
-        result["x-privacy"] = self.privacy
+        result["x-apinix-widget"] = self.type
+        result["x-apinix-privacy"] = self.privacy
         if self.help_text:
             result["description"] = self.help_text
         if self.help_link and self.help_link.startswith(("https://", "http://")):
-            result["x-help-link"] = self.help_link
+            result["x-apinix-help-link"] = self.help_link
         return result
 
     def value_schema(self) -> FieldSchema:
@@ -51,7 +51,7 @@ class ImplementationField(BaseModel):
         if self.choices:
             # Servarr gives the same widget to single and multiple selections.
             return {
-                "x-select-options": [item.model_dump() for item in self.choices],
+                "x-apinix-select-options": [item.model_dump() for item in self.choices],
             }
         return self.widget_schema()
 
@@ -90,8 +90,8 @@ def field_schemas(data: object) -> Implementations:
 
 def option(schema: FieldSchema) -> FieldSchema:
     value = schema.copy()
-    widget = value.pop("x-widget")
-    value.pop("x-privacy")
+    widget = value.pop("x-apinix-widget")
+    value.pop("x-apinix-privacy")
     if value.pop("format", None) == "password":
         value["type"] = "secret"
     elif isinstance(widget, str) and widget in REFERENCES:
@@ -99,10 +99,10 @@ def option(schema: FieldSchema) -> FieldSchema:
     value.setdefault("type", "any")
     if value.get("items") == {}:
         value["items"] = {"type": "any"}
-    if "x-help-link" in value:
-        value["helpLink"] = value.pop("x-help-link")
-    if "x-select-options" in value:
-        value["selectOptions"] = value.pop("x-select-options")
+    if "x-apinix-help-link" in value:
+        value["helpLink"] = value.pop("x-apinix-help-link")
+    if "x-apinix-select-options" in value:
+        value["selectOptions"] = value.pop("x-apinix-select-options")
     return value
 
 
