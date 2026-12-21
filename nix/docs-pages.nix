@@ -58,7 +58,8 @@ let
   ) apis;
   options = builtins.intersectAttrs inventory documents;
   allApis = lib.concatLists (builtins.attrValues documents);
-  render = import ./nixos-reference.nix lib;
+  nixosReference = import ./nixos-reference.nix lib;
+  cliReference = import ./cli-reference.nix lib;
   title = lib.strings.toSentenceCase;
   servicePath = name: "services/${name}.md";
   location = api: api.name + lib.optionalString (!api.alias) "/${api.packageVersion}";
@@ -259,7 +260,7 @@ let
   declarationPage =
     api:
     let
-      keys = fields: lib.concatMapStringsSep ", " (name: "`${name}`") (builtins.attrNames fields);
+      apiFlag = lib.optionalString (api.version != null) " --api-version ${toString api.version}";
     in
     ''
       # ${pageTitle api "CLI config"}
@@ -276,16 +277,13 @@ let
       ```
 
       ```sh
-      apinix validate ${api.name} --config ${api.name}.yaml --package-version ${api.packageVersion}${
-        lib.optionalString (api.version != null) " --api-version ${toString api.version}"
-      } --strict
+      apinix validate ${api.name} --config ${api.name}.yaml \
+        --package-version ${api.packageVersion}${apiFlag} --strict
       ```
 
       Use the JSON Schema in your editor for field names and accepted values.
 
-      ${lib.optionalString (api.schema.sections != { }) "**Settings** · ${keys api.schema.sections}"}
-
-      ${lib.optionalString (api.schema.resources != { }) "**Resources** · ${keys api.schema.resources}"}
+      ${cliReference api.schema}
     '';
 
   pagesFor =
@@ -295,7 +293,9 @@ let
         "${examplesPath api}" = examplesPage api;
         "${declarationPath api}" = declarationPage api;
         "${overviewPath api}" = servicePage api;
-        "${optionPath api}" = render api (pageTitle api "NixOS options") (serviceNav api optionPath);
+        "${optionPath api}" = nixosReference api (pageTitle api "NixOS options") (
+          serviceNav api optionPath
+        );
       }) entries
     );
 
