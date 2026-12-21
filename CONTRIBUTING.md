@@ -95,6 +95,27 @@ Commit its pin and capture together, then the generated schema separately.
 Keep discovery fixes with the affected service. Select a fix by the
 dependency or feature that requires it and use the stock package at runtime.
 
+### Compatibility and retirement
+
+Run `nix run .#list-compatibility` to see which releases use each
+implementation, discovery fix and package test exception. The command
+reads the checkout offline.
+
+Use the captured HTTP methods and paths to decide which resources to
+offer. Reserve a separate implementation for a change in architecture,
+such as Aurral's move from Express to Hono. Discovery records the router
+in the release pin. Translation, API pages and test fixtures use that
+selection. Keep reconciliation shared.
+
+If an old package cannot build because its own tests have expired, list
+the affected version in the family's `skipPackageChecks` and explain why.
+The release job still repeats discovery and runs the NixOS tests.
+
+To retire a release, remove its pin and both generated directories.
+Run `nix flake check` and remove any unused implementation, dependency
+fix, fixture or operation classification it reports. Check the inventory
+again before deleting anything shared with another application.
+
 ### Updating and testing
 
 | Change | Command |
@@ -115,9 +136,9 @@ The corresponding `radarr-schema` package reads the committed artifacts.
 
 For Servarr, the build reads OpenAPI from each packaged assembly and starts
 a temporary server to discover provider fields. It never contacts your
-running services. If SwaggerGen changes, add the matching upstream tag in
-`services/servarr/discovery/swagger-cli.nix` and its NuGet dependencies
-in the adjacent `swagger/` directory.
+running services. If SwaggerGen changes, put the matching CLI source hash,
+target framework, NuGet dependencies and any patches together in
+`services/servarr/discovery/swagger/<version>/`.
 The `schema` check compares offline translation with the committed schemas.
 The Linux `upstream` check compares two independent captures with each
 other and with the committed upstream files.

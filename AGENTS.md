@@ -13,6 +13,16 @@
   service metadata with `nix run .#update-upstream`. Keep Apinix policy in
   offline translation (`nix run .#update-schemas`). Use `nix run .#update`
   for a package upgrade. Review and commit both generated trees separately.
+- A routine release should only add its pin, capture and translated schema.
+  Use the actual read and write operations for optional resources. When the
+  architecture changes, select a named implementation once during discovery
+  and reuse it for translation, documentation and NixOS fixtures.
+- Keep dependency fixes in the affected family, scoped to the dependency
+  version. Limit broken upstream test exceptions to individual release
+  builds. Always run Apinix's tests against the packaged server.
+- Before retiring a release, run `nix run .#list-compatibility`. Remove
+  unused selectors, implementations, fixes, fixtures and route exclusions
+  together with the last release that requires them.
 - Add shared abstractions when a second integration demonstrates the need.
 - Preserve undeclared settings and avoid writes when the server agrees.
 - Keep credentials out of the Nix store, command lines and logs.
