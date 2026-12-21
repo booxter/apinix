@@ -184,7 +184,7 @@ pkgs.testers.runNixOSTest {
     reconcile({"apiKeys": {"first": issue}})
     reconcile({"apiKeys": {"first": {"absent": True}, "second": issue}})
     machine.succeed(
-        "test $(stat -c %a /run/keys/second) = 600",
+        "test $(stat -c %a /run/standalone/keys/second) = 600",
         f"""{api}/api-keys | jq -e '[.apiKeys[].name] == ["second"]'""",
     )
     reconcile({"metadataProviders": {"Local": {
