@@ -71,11 +71,11 @@ def test_folder_conflict_stops_apply(
     path = tmp_path / "manifest.json"
     library = {"folders": [{"fullPath": "/srv/new"}]}
     path.write_text(json.dumps({"resources": {"libraries": {"Books": library}}}))
-    old = {"id": "one", "name": "Books", "folders": [{"fullPath": "/srv/old"}]}
+    old = {"id": "one", "name": "Other", "folders": [{"fullPath": "/srv/new"}]}
     httpserver.expect_request("/api/libraries", method="GET").respond_with_json(
         {"libraries": [old]}
     )
-    with pytest.raises(ValueError, match="cannot replace"):
+    with pytest.raises(ValueError, match="belongs to another"):
         run(
             httpserver.url_for("/"),
             load_manifest(schema, path),

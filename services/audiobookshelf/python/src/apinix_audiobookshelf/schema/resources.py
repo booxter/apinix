@@ -14,16 +14,20 @@ def libraries(fields: RequestFields) -> Collection:
     options.pop("name")
     model.pop("required", None)
 
-    # Creation takes paths. Replacing the list without existing IDs deletes
-    # indexed items, so never send folders on a library update.
+    # IDs for existing folders come from the server.
     folders = options["folders"]
     path_field = properties(mapping(folders["items"]))["fullPath"]
     folders.update(
         {
             "items": object_schema({"fullPath": path_field}, required=["fullPath"]),
-            "createOnly": True,
+            "minItems": 1,
         }
     )
+    options["removeFolders"] = {
+        "type": "array",
+        "items": path_field,
+        "description": "Explicitly remove these folders and their indexed items.",
+    }
     options["mediaType"]["immutable"] = True
     model["onCreate"] = {"required": ["folders"]}
     return collection(
@@ -34,7 +38,7 @@ def libraries(fields: RequestFields) -> Collection:
         envelope="libraries",
         kind="libraries",
         partial=True,
-        insert=Write(method="POST", path=path),
+        insert=Write(method="POST", path=path, omit=["displayOrder"]),
         write=write,
     )
 

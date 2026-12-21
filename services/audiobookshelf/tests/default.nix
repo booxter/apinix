@@ -7,6 +7,7 @@ pkgs.testers.runNixOSTest {
     environment.etc."apprise.json".text = builtins.toJSON [ "json://127.0.0.1/notify" ];
     systemd.tmpfiles.rules = [
       "d /srv/books 0755 audiobookshelf audiobookshelf -"
+      "d /srv/podcasts 0755 audiobookshelf audiobookshelf -"
       "C /run/password 0600 root root - /etc/machine-id"
     ];
     services.audiobookshelf.enable = true;
@@ -41,8 +42,14 @@ pkgs.testers.runNixOSTest {
       };
       resources = {
         libraries.Books = {
+          displayOrder = 5;
           folders = [ { fullPath = "/srv/books"; } ];
           settings.audiobooksOnly = true;
+        };
+        libraries.Podcasts = {
+          folders = [ { fullPath = "/srv/podcasts"; } ];
+          mediaType = "podcast";
+          settings.disableWatcher = true;
         };
         metadataProviders.Local = {
           url = "http://127.0.0.1:9000";
@@ -81,7 +88,7 @@ pkgs.testers.runNixOSTest {
     assert "No changes" in machine.succeed(preview)
     machine.succeed(f"umask 077; sed 's/^/Authorization: Bearer /' {key} > /run/header")
     api = f"curl -fsS -H @/run/header {url}/api"
-    folder_id = f"{api}/libraries | jq -er '.libraries[0].folders[0].id'"
+    folder_id = f"""{api}/libraries | jq -er '.libraries[] | select(.name == "Books") | .folders[0].id'"""
     original = machine.succeed(folder_id)
     rule = machine.succeed(f"{api}/notifications | jq -er '.settings.notifications[0].id'").strip()
     machine.succeed(
