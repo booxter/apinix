@@ -49,7 +49,6 @@ PERSONAL = routes("POST", "me/item/{id}/bookmark") | routes(
     """
     me/item/{id}/bookmark me/password me/progress/batch/update
     me/progress/{libraryItemId} me/progress/{libraryItemId}/{episodeId}
-    users/{id}/openid-unlink
     """,
 )
 
@@ -69,7 +68,7 @@ MEDIA = routes(
     "PATCH",
     """
     authors/{id} collections/{id} items/{id}/cover items/{id}/ebook/{fileid}/status
-    items/{id}/media items/{id}/tracks libraries/{id}/narrators/{narratorId}
+    items/{id}/tracks libraries/{id}/narrators/{narratorId}
     playlists/{id} podcasts/{id}/episode/{episodeId} series/{id}
     """,
 ) | routes(
@@ -77,13 +76,12 @@ MEDIA = routes(
     """
     authors/{id}/image authors/{id}/match collections collections/{id}/batch/add
     collections/{id}/batch/remove collections/{id}/book
-    feeds/collection/{collectionId}/open
-    feeds/item/{itemId}/open feeds/series/{seriesId}/open feeds/{id}/close genres/rename
+    genres/rename
     items/batch/delete items/batch/get items/batch/quickmatch items/batch/scan
     items/batch/update items/{id}/chapters items/{id}/cover items/{id}/match
     items/{id}/play items/{id}/play/{episodeId} items/{id}/scan playlists
     playlists/collection/{collectionId} playlists/{id}/batch/add
-    playlists/{id}/batch/remove playlists/{id}/item podcasts podcasts/feed
+    playlists/{id}/batch/remove playlists/{id}/item podcasts/feed
     podcasts/opml/create podcasts/opml/parse podcasts/{id}/download-episodes
     podcasts/{id}/match-episodes podcasts/episodes/batch/delete
     podcasts/episodes/batch/download podcasts/episodes/batch/get
@@ -145,11 +143,19 @@ READS = routes(
 PENDING = routes(
     "DELETE",
     """
-    items/{id} share/mediaitem/{id}
+    share/mediaitem/{id}
     collections/{id} collections/{id}/book/{bookId} playlists/{id}
     playlists/{id}/item/{libraryItemId} playlists/{id}/item/{libraryItemId}/{episodeId}
 """,
-) | routes("GET", "libraries/{id}/items items/{id} collections playlists feeds")
+) | routes("GET", "items/{id} collections playlists")
+
+ADAPTERS = {
+    "PATCH /api/users/{id}/openid-unlink",
+    "GET /api/libraries/{id}/items",
+    "POST /api/feeds/collection/{collectionId}/open",
+    "POST /api/feeds/item/{itemId}/open",
+    "POST /api/feeds/series/{seriesId}/open",
+}
 
 REVIEWED = (
     SETUP
@@ -163,6 +169,7 @@ REVIEWED = (
     | COMMANDS
     | CONTENT
     | PENDING
+    | ADAPTERS
 )
 
 
@@ -190,7 +197,7 @@ def check_routes(
         # Account activity belongs to the signed-in client.
         ignored = {"lastSeen"} if name == "users" else set()
         for operation in (resource.get("write"), resource.get("insert")):
-            if operation:
+            if operation and "body" not in operation:
                 check_coverage(
                     name, set(properties(fields.request(operation))), managed, ignored
                 )

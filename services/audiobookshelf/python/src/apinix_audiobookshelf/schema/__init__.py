@@ -14,6 +14,7 @@ from apinix_schema.resources import allow_removal, identify, settings_section
 from apinix_schema.validation import validate
 
 from .coverage import check_routes
+from .media import feeds, podcasts
 from .openapi import discover
 from .resources import api_keys, libraries, notifications, providers, users
 
@@ -101,14 +102,17 @@ def translate(source: Path) -> Iterator[tuple[str, dict[str, object]]]:
         allow_removal(
             resource, Removal(method="DELETE", path=resource["path"] + "/{id}")
         )
+    resources["podcasts"] = podcasts(fields)
+    resources["feeds"] = feeds(fields)
     identify(api, sections, resources)
     validate(
         api,
         sections,
         resources,
         adapters=frozenset(
-            {"libraries", "users", "notifications", "apiKeys", "providers"}
+            {"libraries", "users", "notifications", "apiKeys", "providers", "podcasts"}
         ),
+        custom_writes=frozenset({"feeds"}),
     )
     check_routes(api, sections, resources)
     yield (

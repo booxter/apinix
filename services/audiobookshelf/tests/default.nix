@@ -51,6 +51,17 @@ pkgs.testers.runNixOSTest {
           mediaType = "podcast";
           settings.disableWatcher = true;
         };
+        podcasts."/srv/podcasts/Local" = {
+          libraryName = "Podcasts";
+          media = {
+            metadata = {
+              title = "Local";
+              feedUrl = "http://127.0.0.1:9000/feed";
+            };
+            autoDownloadEpisodes = false;
+            maxEpisodesToKeep = 7;
+          };
+        };
         metadataProviders.Local = {
           url = "http://127.0.0.1:9000";
           mediaType = "book";
