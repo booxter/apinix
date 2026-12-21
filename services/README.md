@@ -72,6 +72,11 @@ could publish or fix so we can retire it. Track follow-up separately.
 Keep behavior such as credential storage and safe update ordering in the
 adapter.
 
+If another client needs the same fact, put it in the contract. For example,
+describe inputs for creation and updates separately when the handlers differ.
+Derive options from those operations. A password required by Apinix alone
+must remain optional in the published API.
+
 ## OpenAPI extensions
 
 Use standard OpenAPI first. Describe variants with `oneOf` and distinct

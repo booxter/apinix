@@ -55,6 +55,8 @@ extensions unchanged. Justify any new `x-apinix-*` extension in the
 to the artifact check.
 
 Translate only that published OpenAPI into an Apinix model. Keep ownership,
+replacement safeguards and initial password policy in Apinix. Derive
+creation requirements from the operation that creates the resource. Keep
 references, file handling and reconciliation in Apinix. Call `validate`
 against the document before emitting the model.
 
