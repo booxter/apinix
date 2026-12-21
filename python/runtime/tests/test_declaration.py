@@ -10,7 +10,7 @@ from apinix.report import Report
 def test_invalid_yaml(tmp_path: Path, text: str) -> None:
     path = tmp_path / "manifest.yaml"
     path.write_text(text)
-    with pytest.raises(ValueError, match="YAML|string keys"):
+    with pytest.raises(ValueError, match=r"YAML|string keys"):
         read_config(path)
 
 

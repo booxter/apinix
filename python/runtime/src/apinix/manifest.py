@@ -12,6 +12,7 @@ from apinix_core.model import Reference
 
 from .credentials import resolve_secrets
 from .declaration import read_config
+from .json_schema import entry_schema
 from .operations import Write
 from .reconcile import Settings
 from .records import mapping, rows
@@ -165,19 +166,18 @@ def load_collection(name: str, raw: object, value: object) -> Collection:
     pattern = definition["pattern"]
 
     entries = {}
+    schema = entry_schema(definition)
     ordered = definition.get("ordered", False)
     keyed = definition.get("keyed", False)
     if keyed:
-        value = validate(definition["settings"], value, name)
+        value = validate(schema, value, name)
     if ordered:
         value = {str(index): row for index, row in enumerate(rows(value, name), 1)}
     for key, fields in mapping(value, name).items():
         if not re.fullmatch(pattern, key):
             raise ValueError(f"{name}: invalid {identity} {key!r}")
         entries[key] = (
-            mapping(fields, key)
-            if keyed
-            else validate(definition["settings"], fields, f"{name}.{key}")
+            mapping(fields, key) if keyed else validate(schema, fields, f"{name}.{key}")
         )
 
     variant = definition.get("variant")

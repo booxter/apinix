@@ -7,6 +7,7 @@ import httpx
 
 from .catalog import select
 from .inventory import inventory
+from .json_schema import declaration_schema
 from .manifest import load_manifest
 from .report import Report
 from .runner import Target
@@ -15,14 +16,22 @@ from .runner import Target
 def parser() -> argparse.ArgumentParser:
     root = argparse.ArgumentParser(description="Reconcile application settings")
     commands = root.add_subparsers(dest="command", required=True)
-    for name in ("list-services", "list-versions", "validate", "preview", "apply"):
+    for name in (
+        "list-services",
+        "list-versions",
+        "schema",
+        "validate",
+        "preview",
+        "apply",
+    ):
         command = commands.add_parser(name)
         command.add_argument("--json", action="store_true")
         if name != "list-services":
             command.add_argument("service")
         if name.startswith("list-"):
             continue
-        command.add_argument("--config", type=Path, required=True)
+        if name != "schema":
+            command.add_argument("--config", type=Path, required=True)
         command.add_argument("--package-version")
         command.add_argument("--api-version", type=int)
         command.add_argument("--strict", action="store_true")
@@ -55,6 +64,9 @@ def execute(args: argparse.Namespace) -> int:
         print(inventory(getattr(args, "service", None), machine=args.json))
         return 0
     family, schema = resolve(args)
+    if args.command == "schema":
+        print(json.dumps(declaration_schema(json.loads(schema.read_bytes())), indent=2))
+        return 0
     offline = args.command == "validate"
     declaration = load_manifest(schema, args.config, offline=offline)
     if offline:
