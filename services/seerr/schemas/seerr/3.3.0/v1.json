@@ -1,0 +1,1826 @@
+{
+  "resources": {
+    "blocklist": {
+      "create": true,
+      "envelope": "results",
+      "identity": [
+        "mediaType",
+        "tmdbId"
+      ],
+      "insert": {
+        "method": "POST",
+        "path": "/blocklist"
+      },
+      "pagination": {
+        "metadata": "pageInfo",
+        "offset": true,
+        "page": "page",
+        "query": "skip",
+        "total": "results"
+      },
+      "path": "/blocklist",
+      "pattern": ".+",
+      "references": {
+        "userEmail": {
+          "field": "user",
+          "many": false,
+          "resource": "users"
+        }
+      },
+      "settings": {
+        "additionalProperties": false,
+        "onCreate": {
+          "required": [
+            "tmdbId",
+            "mediaType",
+            "user"
+          ]
+        },
+        "properties": {
+          "blocklistedTags": {
+            "createOnly": true,
+            "type": "string"
+          },
+          "mediaType": {
+            "enum": [
+              "movie",
+              "tv"
+            ],
+            "type": "string"
+          },
+          "title": {
+            "createOnly": true,
+            "type": "string"
+          },
+          "tmdbId": {
+            "type": "number"
+          },
+          "user": {
+            "createOnly": true,
+            "type": "number"
+          },
+          "userEmail": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "mediaType",
+          "tmdbId"
+        ],
+        "type": "object"
+      },
+      "update": false
+    },
+    "discoverSliders": {
+      "create": true,
+      "identity": [
+        "type",
+        "title"
+      ],
+      "insert": {
+        "method": "POST",
+        "path": "/settings/discover"
+      },
+      "optionalIdentity": [
+        "title"
+      ],
+      "ordered": true,
+      "path": "/settings/discover",
+      "pattern": ".+",
+      "settings": {
+        "additionalProperties": false,
+        "onCreate": {
+          "required": [
+            "type",
+            "enabled",
+            "title",
+            "data"
+          ]
+        },
+        "properties": {
+          "data": {
+            "example": "1234",
+            "type": "string"
+          },
+          "enabled": {
+            "type": "boolean"
+          },
+          "title": {
+            "type": "string"
+          },
+          "type": {
+            "enum": [
+              1,
+              2,
+              3,
+              4,
+              5,
+              6,
+              7,
+              8,
+              9,
+              10,
+              11,
+              12,
+              13,
+              14,
+              15,
+              16,
+              17,
+              18,
+              19,
+              20,
+              21
+            ],
+            "type": "number",
+            "x-apinix-source": {
+              "entryPoint": "server/constants/discover.ts",
+              "kind": "typescript",
+              "symbol": "DiscoverSliderType"
+            }
+          }
+        },
+        "required": [
+          "type"
+        ],
+        "type": "object"
+      },
+      "update": true,
+      "write": {
+        "method": "POST",
+        "path": "/settings/discover"
+      }
+    },
+    "jobs": {
+      "create": false,
+      "identifierType": "string",
+      "identity": "id",
+      "path": "/settings/jobs",
+      "pattern": ".+",
+      "settings": {
+        "additionalProperties": false,
+        "properties": {
+          "schedule": {
+            "example": "0 */5 * * * *",
+            "type": "string",
+            "wire": "cronSchedule"
+          }
+        },
+        "type": "object"
+      },
+      "update": true,
+      "write": {
+        "method": "POST",
+        "path": "/settings/jobs/{jobId}/schedule",
+        "project": {
+          "schedule": "cronSchedule"
+        }
+      }
+    },
+    "overrideRules": {
+      "create": true,
+      "identifier": "id",
+      "identifierType": "integer",
+      "identity": [
+        "radarrServiceId",
+        "sonarrServiceId",
+        "users",
+        "genre",
+        "language",
+        "keywords"
+      ],
+      "insert": {
+        "method": "POST",
+        "path": "/overrideRule"
+      },
+      "optionalIdentity": [
+        "radarrServiceId",
+        "sonarrServiceId",
+        "users",
+        "genre",
+        "language",
+        "keywords"
+      ],
+      "path": "/overrideRule",
+      "pattern": ".+",
+      "references": {
+        "radarr": {
+          "field": "radarrServiceId",
+          "many": false,
+          "resource": "radarr"
+        },
+        "sonarr": {
+          "field": "sonarrServiceId",
+          "many": false,
+          "resource": "sonarr"
+        }
+      },
+      "settings": {
+        "additionalProperties": false,
+        "properties": {
+          "genre": {
+            "type": "string"
+          },
+          "keywords": {
+            "type": "string"
+          },
+          "language": {
+            "type": "string"
+          },
+          "profileId": {
+            "type": "number"
+          },
+          "radarr": {
+            "type": "string"
+          },
+          "radarrServiceId": {
+            "type": "number"
+          },
+          "rootFolder": {
+            "type": "string"
+          },
+          "sonarr": {
+            "type": "string"
+          },
+          "sonarrServiceId": {
+            "type": "number"
+          },
+          "tags": {
+            "type": "string"
+          },
+          "users": {
+            "type": "string"
+          }
+        },
+        "type": "object"
+      },
+      "update": true,
+      "write": {
+        "method": "PUT",
+        "path": "/overrideRule/{ruleId}",
+        "project": {
+          "genre": "genre",
+          "keywords": "keywords",
+          "language": "language",
+          "profileId": "profileId",
+          "radarrServiceId": "radarrServiceId",
+          "rootFolder": "rootFolder",
+          "sonarrServiceId": "sonarrServiceId",
+          "tags": "tags",
+          "users": "users"
+        }
+      }
+    },
+    "radarr": {
+      "create": true,
+      "identifier": "id",
+      "identifierType": "integer",
+      "identity": "name",
+      "insert": {
+        "method": "POST",
+        "path": "/settings/radarr"
+      },
+      "path": "/settings/radarr",
+      "pattern": ".+",
+      "settings": {
+        "additionalProperties": false,
+        "onCreate": {
+          "required": [
+            "activeDirectory",
+            "activeProfileId",
+            "activeProfileName",
+            "hostname",
+            "is4k",
+            "isDefault",
+            "minimumAvailability",
+            "port",
+            "useSsl",
+            "apiKeyFile"
+          ]
+        },
+        "properties": {
+          "activeDirectory": {
+            "type": "string"
+          },
+          "activeProfileId": {
+            "type": "number"
+          },
+          "activeProfileName": {
+            "type": "string"
+          },
+          "apiKeyFile": {
+            "description": "Absolute path to a file containing apiKey.",
+            "pattern": "^/",
+            "secretFor": "apiKey",
+            "type": "string"
+          },
+          "baseUrl": {
+            "type": "string"
+          },
+          "externalUrl": {
+            "type": "string"
+          },
+          "hostname": {
+            "type": "string"
+          },
+          "is4k": {
+            "type": "boolean"
+          },
+          "isDefault": {
+            "type": "boolean"
+          },
+          "minimumAvailability": {
+            "type": "string"
+          },
+          "overrideRule": {
+            "items": {
+              "type": "number"
+            },
+            "type": "array"
+          },
+          "port": {
+            "type": "number"
+          },
+          "preventSearch": {
+            "type": "boolean"
+          },
+          "syncEnabled": {
+            "type": "boolean"
+          },
+          "tagRequests": {
+            "type": "boolean"
+          },
+          "tags": {
+            "items": {
+              "type": "number"
+            },
+            "type": "array"
+          },
+          "useSsl": {
+            "type": "boolean"
+          }
+        },
+        "type": "object"
+      },
+      "update": true,
+      "write": {
+        "method": "PUT",
+        "omit": [
+          "id"
+        ],
+        "path": "/settings/radarr/{radarrId}"
+      }
+    },
+    "sonarr": {
+      "create": true,
+      "identifier": "id",
+      "identifierType": "integer",
+      "identity": "name",
+      "insert": {
+        "method": "POST",
+        "path": "/settings/sonarr"
+      },
+      "path": "/settings/sonarr",
+      "pattern": ".+",
+      "settings": {
+        "additionalProperties": false,
+        "onCreate": {
+          "required": [
+            "activeDirectory",
+            "activeProfileId",
+            "activeProfileName",
+            "enableSeasonFolders",
+            "hostname",
+            "is4k",
+            "isDefault",
+            "port",
+            "useSsl",
+            "apiKeyFile"
+          ]
+        },
+        "properties": {
+          "activeAnimeDirectory": {
+            "type": "string"
+          },
+          "activeAnimeLanguageProfileId": {
+            "type": "number"
+          },
+          "activeAnimeProfileId": {
+            "type": "number"
+          },
+          "activeAnimeProfileName": {
+            "type": "string"
+          },
+          "activeDirectory": {
+            "type": "string"
+          },
+          "activeLanguageProfileId": {
+            "type": "number"
+          },
+          "activeProfileId": {
+            "type": "number"
+          },
+          "activeProfileName": {
+            "type": "string"
+          },
+          "animeSeriesType": {
+            "enum": [
+              "standard",
+              "daily",
+              "anime"
+            ],
+            "type": "string"
+          },
+          "animeTags": {
+            "items": {
+              "type": "number"
+            },
+            "type": "array"
+          },
+          "apiKeyFile": {
+            "description": "Absolute path to a file containing apiKey.",
+            "pattern": "^/",
+            "secretFor": "apiKey",
+            "type": "string"
+          },
+          "baseUrl": {
+            "type": "string"
+          },
+          "enableSeasonFolders": {
+            "type": "boolean"
+          },
+          "externalUrl": {
+            "type": "string"
+          },
+          "hostname": {
+            "type": "string"
+          },
+          "is4k": {
+            "type": "boolean"
+          },
+          "isDefault": {
+            "type": "boolean"
+          },
+          "monitorNewItems": {
+            "enum": [
+              "all",
+              "none"
+            ],
+            "type": "string"
+          },
+          "overrideRule": {
+            "items": {
+              "type": "number"
+            },
+            "type": "array"
+          },
+          "port": {
+            "type": "number"
+          },
+          "preventSearch": {
+            "type": "boolean"
+          },
+          "seriesType": {
+            "enum": [
+              "standard",
+              "daily",
+              "anime"
+            ],
+            "type": "string"
+          },
+          "syncEnabled": {
+            "type": "boolean"
+          },
+          "tagRequests": {
+            "type": "boolean"
+          },
+          "tags": {
+            "items": {
+              "type": "number"
+            },
+            "type": "array"
+          },
+          "useSsl": {
+            "type": "boolean"
+          }
+        },
+        "type": "object"
+      },
+      "update": true,
+      "write": {
+        "method": "PUT",
+        "omit": [
+          "id"
+        ],
+        "path": "/settings/sonarr/{sonarrId}"
+      }
+    },
+    "users": {
+      "create": true,
+      "envelope": "results",
+      "identifier": "id",
+      "identifierType": "integer",
+      "identity": "email",
+      "insert": {
+        "method": "POST",
+        "omit": [
+          "general",
+          "notifications",
+          "permissions"
+        ],
+        "path": "/user"
+      },
+      "pagination": {
+        "metadata": "pageInfo",
+        "offset": true,
+        "page": "page",
+        "query": "skip",
+        "total": "results"
+      },
+      "parts": {
+        "general": {
+          "body": "general",
+          "method": "POST",
+          "path": "/user/{userId}/settings/main"
+        },
+        "notifications": {
+          "body": "notifications",
+          "method": "POST",
+          "path": "/user/{userId}/settings/notifications"
+        },
+        "permissions": {
+          "method": "POST",
+          "path": "/user/{userId}/settings/permissions",
+          "project": {
+            "permissions": "permissions"
+          }
+        }
+      },
+      "path": "/user",
+      "pattern": "[^A-Z]+",
+      "readParts": [
+        "general",
+        "notifications"
+      ],
+      "settings": {
+        "additionalProperties": false,
+        "onCreate": {
+          "required": [
+            "passwordFile"
+          ]
+        },
+        "properties": {
+          "general": {
+            "additionalProperties": false,
+            "properties": {
+              "discoverRegion": {
+                "example": "US",
+                "type": "string"
+              },
+              "locale": {
+                "example": "en",
+                "type": "string"
+              },
+              "movieQuotaDays": {
+                "description": "Time period in days for movie quota",
+                "example": 30,
+                "type": "number"
+              },
+              "movieQuotaLimit": {
+                "description": "Maximum number of movie requests allowed",
+                "example": 10,
+                "type": "number"
+              },
+              "originalLanguage": {
+                "example": "en",
+                "type": "string"
+              },
+              "streamingRegion": {
+                "example": "US",
+                "type": "string"
+              },
+              "tvQuotaDays": {
+                "description": "Time period in days for TV quota",
+                "example": 14,
+                "type": "number"
+              },
+              "tvQuotaLimit": {
+                "description": "Maximum number of TV requests allowed",
+                "example": 5,
+                "type": "number"
+              },
+              "username": {
+                "example": "Mr User",
+                "type": "string"
+              },
+              "watchlistSyncMovies": {
+                "description": "Enable watchlist sync for movies",
+                "example": true,
+                "type": "boolean"
+              },
+              "watchlistSyncTv": {
+                "description": "Enable watchlist sync for TV",
+                "example": false,
+                "type": "boolean"
+              }
+            },
+            "type": "object"
+          },
+          "notifications": {
+            "additionalProperties": false,
+            "properties": {
+              "discordIds": {
+                "items": {
+                  "type": "string"
+                },
+                "type": "array"
+              },
+              "notificationTypes": {
+                "additionalProperties": false,
+                "properties": {
+                  "discord": {
+                    "type": "number"
+                  },
+                  "email": {
+                    "type": "number"
+                  },
+                  "gotify": {
+                    "type": "number"
+                  },
+                  "ntfy": {
+                    "type": "number"
+                  },
+                  "pushbullet": {
+                    "type": "number"
+                  },
+                  "pushover": {
+                    "type": "number"
+                  },
+                  "slack": {
+                    "type": "number"
+                  },
+                  "telegram": {
+                    "type": "number"
+                  },
+                  "webhook": {
+                    "type": "number"
+                  },
+                  "webpush": {
+                    "type": "number"
+                  }
+                },
+                "type": "object"
+              },
+              "pgpKeyFile": {
+                "description": "Absolute path to a file containing pgpKey.",
+                "pattern": "^/",
+                "secretFor": "pgpKey",
+                "type": "string"
+              },
+              "pushbulletAccessTokenFile": {
+                "description": "Absolute path to a file containing pushbulletAccessToken.",
+                "pattern": "^/",
+                "secretFor": "pushbulletAccessToken",
+                "type": "string"
+              },
+              "pushoverApplicationTokenFile": {
+                "description": "Absolute path to a file containing pushoverApplicationToken.",
+                "pattern": "^/",
+                "secretFor": "pushoverApplicationToken",
+                "type": "string"
+              },
+              "pushoverSound": {
+                "type": "string"
+              },
+              "pushoverUserKeyFile": {
+                "description": "Absolute path to a file containing pushoverUserKey.",
+                "pattern": "^/",
+                "secretFor": "pushoverUserKey",
+                "type": "string"
+              },
+              "telegramChatIdFile": {
+                "description": "Absolute path to a file containing telegramChatId.",
+                "pattern": "^/",
+                "secretFor": "telegramChatId",
+                "type": "string"
+              },
+              "telegramMessageThreadId": {
+                "type": "string"
+              },
+              "telegramSendSilently": {
+                "type": "boolean"
+              }
+            },
+            "type": "object",
+            "x-apinix-source": {
+              "entryPoint": "server/interfaces/api/userSettingsInterfaces.ts",
+              "kind": "typescript",
+              "symbol": "UserSettingsNotificationsResponse"
+            }
+          },
+          "passwordFile": {
+            "createOnly": true,
+            "description": "Initial local password file. Used only at creation.",
+            "pattern": "^/",
+            "secretFor": "password",
+            "type": "string"
+          },
+          "permissions": {
+            "type": "number"
+          }
+        },
+        "type": "object"
+      },
+      "update": true
+    }
+  },
+  "sections": {
+    "jellyfin": {
+      "partial": true,
+      "path": "/settings/jellyfin",
+      "settings": {
+        "additionalProperties": false,
+        "properties": {
+          "apiKeyFile": {
+            "description": "Absolute path to a file containing apiKey.",
+            "pattern": "^/",
+            "secretFor": "apiKey",
+            "type": "string"
+          },
+          "externalHostname": {
+            "type": "string"
+          },
+          "ip": {
+            "type": "string"
+          },
+          "jellyfinForgotPasswordUrl": {
+            "type": "string"
+          },
+          "port": {
+            "type": "number"
+          },
+          "urlBase": {
+            "type": "string"
+          },
+          "useSsl": {
+            "type": "boolean"
+          }
+        },
+        "type": "object",
+        "x-apinix-source": {
+          "entryPoint": "server/lib/settings/index.ts",
+          "kind": "typescript",
+          "symbol": "JellyfinSettings"
+        }
+      },
+      "write": {
+        "method": "POST",
+        "omit": [
+          "name",
+          "libraries",
+          "serverID"
+        ],
+        "path": "/settings/jellyfin"
+      }
+    },
+    "main": {
+      "partial": true,
+      "path": "/settings/main",
+      "settings": {
+        "additionalProperties": false,
+        "properties": {
+          "applicationTitle": {
+            "type": "string"
+          },
+          "applicationUrl": {
+            "type": "string"
+          },
+          "blocklistLanguage": {
+            "type": "string"
+          },
+          "blocklistRegion": {
+            "type": "string"
+          },
+          "blocklistedTags": {
+            "type": "string"
+          },
+          "blocklistedTagsLimit": {
+            "type": "number"
+          },
+          "cacheImages": {
+            "type": "boolean"
+          },
+          "defaultPermissions": {
+            "type": "number"
+          },
+          "defaultQuotas": {
+            "additionalProperties": false,
+            "properties": {
+              "movie": {
+                "additionalProperties": false,
+                "properties": {
+                  "quotaDays": {
+                    "type": "number"
+                  },
+                  "quotaLimit": {
+                    "type": "number"
+                  }
+                },
+                "type": "object"
+              },
+              "tv": {
+                "additionalProperties": false,
+                "properties": {
+                  "quotaDays": {
+                    "type": "number"
+                  },
+                  "quotaLimit": {
+                    "type": "number"
+                  }
+                },
+                "type": "object"
+              }
+            },
+            "type": "object"
+          },
+          "discoverRegion": {
+            "type": "string"
+          },
+          "enableSpecialEpisodes": {
+            "type": "boolean"
+          },
+          "hideAvailable": {
+            "type": "boolean"
+          },
+          "hideBlocklisted": {
+            "type": "boolean"
+          },
+          "localLogin": {
+            "type": "boolean"
+          },
+          "locale": {
+            "type": "string"
+          },
+          "mediaServerLogin": {
+            "type": "boolean"
+          },
+          "newPlexLogin": {
+            "type": "boolean"
+          },
+          "originalLanguage": {
+            "type": "string"
+          },
+          "partialRequestsEnabled": {
+            "type": "boolean"
+          },
+          "streamingRegion": {
+            "type": "string"
+          },
+          "youtubeUrl": {
+            "type": "string"
+          }
+        },
+        "type": "object",
+        "x-apinix-source": {
+          "entryPoint": "server/lib/settings/index.ts",
+          "kind": "typescript",
+          "symbol": "MainSettings"
+        }
+      },
+      "write": {
+        "method": "POST",
+        "omit": [
+          "apiKey"
+        ],
+        "path": "/settings/main"
+      }
+    },
+    "metadata": {
+      "path": "/settings/metadatas",
+      "settings": {
+        "additionalProperties": false,
+        "properties": {
+          "anime": {
+            "enum": [
+              "tmdb",
+              "tvdb"
+            ],
+            "type": "string",
+            "x-apinix-source": {
+              "entryPoint": "server/lib/settings/index.ts",
+              "kind": "typescript",
+              "symbol": "MetadataProviderType"
+            }
+          },
+          "tv": {
+            "enum": [
+              "tmdb",
+              "tvdb"
+            ],
+            "type": "string",
+            "x-apinix-source": {
+              "entryPoint": "server/lib/settings/index.ts",
+              "kind": "typescript",
+              "symbol": "MetadataProviderType"
+            }
+          }
+        },
+        "type": "object",
+        "x-apinix-source": {
+          "entryPoint": "server/lib/settings/index.ts",
+          "kind": "typescript",
+          "symbol": "MetadataSettings"
+        }
+      },
+      "write": {
+        "method": "PUT",
+        "path": "/settings/metadatas"
+      }
+    },
+    "network": {
+      "partial": true,
+      "path": "/settings/network",
+      "restart": true,
+      "settings": {
+        "additionalProperties": false,
+        "properties": {
+          "apiRequestTimeout": {
+            "type": "number"
+          },
+          "csrfProtection": {
+            "type": "boolean"
+          },
+          "dnsCache": {
+            "additionalProperties": false,
+            "properties": {
+              "enabled": {
+                "type": "boolean"
+              },
+              "forceMaxTtl": {
+                "type": "number"
+              },
+              "forceMinTtl": {
+                "type": "number"
+              }
+            },
+            "type": "object",
+            "x-apinix-source": {
+              "entryPoint": "server/lib/settings/index.ts",
+              "kind": "typescript",
+              "symbol": "DnsCacheSettings"
+            }
+          },
+          "forceIpv4First": {
+            "type": "boolean"
+          },
+          "proxy": {
+            "additionalProperties": false,
+            "properties": {
+              "bypassFilter": {
+                "type": "string"
+              },
+              "bypassLocalAddresses": {
+                "type": "boolean"
+              },
+              "enabled": {
+                "type": "boolean"
+              },
+              "hostname": {
+                "type": "string"
+              },
+              "passwordFile": {
+                "description": "Absolute path to a file containing password.",
+                "pattern": "^/",
+                "secretFor": "password",
+                "type": "string"
+              },
+              "port": {
+                "type": "number"
+              },
+              "useSsl": {
+                "type": "boolean"
+              },
+              "user": {
+                "type": "string"
+              }
+            },
+            "type": "object",
+            "x-apinix-source": {
+              "entryPoint": "server/lib/settings/index.ts",
+              "kind": "typescript",
+              "symbol": "ProxySettings"
+            }
+          },
+          "trustProxy": {
+            "type": "boolean"
+          }
+        },
+        "type": "object",
+        "x-apinix-source": {
+          "entryPoint": "server/lib/settings/index.ts",
+          "kind": "typescript",
+          "symbol": "NetworkSettings"
+        }
+      },
+      "write": {
+        "method": "POST",
+        "path": "/settings/network"
+      }
+    },
+    "notificationsDiscord": {
+      "path": "/settings/notifications/discord",
+      "settings": {
+        "additionalProperties": false,
+        "properties": {
+          "embedPoster": {
+            "type": "boolean"
+          },
+          "enabled": {
+            "type": "boolean"
+          },
+          "options": {
+            "additionalProperties": false,
+            "properties": {
+              "botAvatarUrl": {
+                "type": "string"
+              },
+              "botUsername": {
+                "type": "string"
+              },
+              "enableMentions": {
+                "type": "boolean"
+              },
+              "locale": {
+                "enum": [
+                  "ar",
+                  "bg",
+                  "ca",
+                  "cs",
+                  "da",
+                  "de",
+                  "en",
+                  "el",
+                  "es",
+                  "es-MX",
+                  "et",
+                  "fi",
+                  "fr",
+                  "hr",
+                  "he",
+                  "hi",
+                  "hu",
+                  "it",
+                  "ja",
+                  "ko",
+                  "lb",
+                  "lt",
+                  "nb-NO",
+                  "nl",
+                  "pl",
+                  "pt-BR",
+                  "pt-PT",
+                  "ro",
+                  "ru",
+                  "sq",
+                  "sr",
+                  "sv",
+                  "tr",
+                  "uk",
+                  "zh-CN",
+                  "zh-TW",
+                  "vi"
+                ],
+                "type": "string",
+                "x-apinix-source": {
+                  "entryPoint": "server/lib/settings/index.ts",
+                  "kind": "typescript",
+                  "symbol": "AvailableLocale"
+                }
+              },
+              "useUserLocale": {
+                "type": "boolean"
+              },
+              "webhookRoleId": {
+                "type": "string"
+              },
+              "webhookUrlFile": {
+                "description": "Absolute path to a file containing webhookUrl.",
+                "pattern": "^/",
+                "secretFor": "webhookUrl",
+                "type": "string"
+              }
+            },
+            "type": "object"
+          },
+          "types": {
+            "type": "number"
+          }
+        },
+        "type": "object",
+        "x-apinix-source": {
+          "entryPoint": "server/lib/settings/index.ts",
+          "kind": "typescript",
+          "symbol": "NotificationAgentDiscord"
+        }
+      },
+      "write": {
+        "method": "POST",
+        "path": "/settings/notifications/discord"
+      }
+    },
+    "notificationsEmail": {
+      "path": "/settings/notifications/email",
+      "settings": {
+        "additionalProperties": false,
+        "properties": {
+          "embedPoster": {
+            "type": "boolean"
+          },
+          "enabled": {
+            "type": "boolean"
+          },
+          "options": {
+            "additionalProperties": false,
+            "properties": {
+              "allowSelfSigned": {
+                "type": "boolean"
+              },
+              "authPassFile": {
+                "description": "Absolute path to a file containing authPass.",
+                "pattern": "^/",
+                "secretFor": "authPass",
+                "type": "string"
+              },
+              "authUser": {
+                "type": "string"
+              },
+              "emailFrom": {
+                "type": "string"
+              },
+              "ignoreTls": {
+                "type": "boolean"
+              },
+              "pgpPasswordFile": {
+                "description": "Absolute path to a file containing pgpPassword.",
+                "pattern": "^/",
+                "secretFor": "pgpPassword",
+                "type": "string"
+              },
+              "pgpPrivateKeyFile": {
+                "description": "Absolute path to a file containing pgpPrivateKey.",
+                "pattern": "^/",
+                "secretFor": "pgpPrivateKey",
+                "type": "string"
+              },
+              "requireTls": {
+                "type": "boolean"
+              },
+              "secure": {
+                "type": "boolean"
+              },
+              "senderName": {
+                "type": "string"
+              },
+              "smtpHost": {
+                "type": "string"
+              },
+              "smtpPort": {
+                "type": "number"
+              },
+              "usePublicLogo": {
+                "type": "boolean"
+              },
+              "userEmailRequired": {
+                "type": "boolean"
+              }
+            },
+            "type": "object"
+          },
+          "types": {
+            "type": "number"
+          }
+        },
+        "type": "object",
+        "x-apinix-source": {
+          "entryPoint": "server/lib/settings/index.ts",
+          "kind": "typescript",
+          "symbol": "NotificationAgentEmail"
+        }
+      },
+      "write": {
+        "method": "POST",
+        "path": "/settings/notifications/email"
+      }
+    },
+    "notificationsGotify": {
+      "path": "/settings/notifications/gotify",
+      "settings": {
+        "additionalProperties": false,
+        "properties": {
+          "embedPoster": {
+            "type": "boolean"
+          },
+          "enabled": {
+            "type": "boolean"
+          },
+          "options": {
+            "additionalProperties": false,
+            "properties": {
+              "locale": {
+                "enum": [
+                  "ar",
+                  "bg",
+                  "ca",
+                  "cs",
+                  "da",
+                  "de",
+                  "en",
+                  "el",
+                  "es",
+                  "es-MX",
+                  "et",
+                  "fi",
+                  "fr",
+                  "hr",
+                  "he",
+                  "hi",
+                  "hu",
+                  "it",
+                  "ja",
+                  "ko",
+                  "lb",
+                  "lt",
+                  "nb-NO",
+                  "nl",
+                  "pl",
+                  "pt-BR",
+                  "pt-PT",
+                  "ro",
+                  "ru",
+                  "sq",
+                  "sr",
+                  "sv",
+                  "tr",
+                  "uk",
+                  "zh-CN",
+                  "zh-TW",
+                  "vi"
+                ],
+                "type": "string",
+                "x-apinix-source": {
+                  "entryPoint": "server/lib/settings/index.ts",
+                  "kind": "typescript",
+                  "symbol": "AvailableLocale"
+                }
+              },
+              "priority": {
+                "type": "number"
+              },
+              "tokenFile": {
+                "description": "Absolute path to a file containing token.",
+                "pattern": "^/",
+                "secretFor": "token",
+                "type": "string"
+              },
+              "url": {
+                "type": "string"
+              }
+            },
+            "type": "object"
+          },
+          "types": {
+            "type": "number"
+          }
+        },
+        "type": "object",
+        "x-apinix-source": {
+          "entryPoint": "server/lib/settings/index.ts",
+          "kind": "typescript",
+          "symbol": "NotificationAgentGotify"
+        }
+      },
+      "write": {
+        "method": "POST",
+        "path": "/settings/notifications/gotify"
+      }
+    },
+    "notificationsNtfy": {
+      "path": "/settings/notifications/ntfy",
+      "settings": {
+        "additionalProperties": false,
+        "properties": {
+          "embedPoster": {
+            "type": "boolean"
+          },
+          "enabled": {
+            "type": "boolean"
+          },
+          "options": {
+            "additionalProperties": false,
+            "properties": {
+              "authMethodToken": {
+                "type": "boolean"
+              },
+              "authMethodUsernamePassword": {
+                "type": "boolean"
+              },
+              "locale": {
+                "enum": [
+                  "ar",
+                  "bg",
+                  "ca",
+                  "cs",
+                  "da",
+                  "de",
+                  "en",
+                  "el",
+                  "es",
+                  "es-MX",
+                  "et",
+                  "fi",
+                  "fr",
+                  "hr",
+                  "he",
+                  "hi",
+                  "hu",
+                  "it",
+                  "ja",
+                  "ko",
+                  "lb",
+                  "lt",
+                  "nb-NO",
+                  "nl",
+                  "pl",
+                  "pt-BR",
+                  "pt-PT",
+                  "ro",
+                  "ru",
+                  "sq",
+                  "sr",
+                  "sv",
+                  "tr",
+                  "uk",
+                  "zh-CN",
+                  "zh-TW",
+                  "vi"
+                ],
+                "type": "string",
+                "x-apinix-source": {
+                  "entryPoint": "server/lib/settings/index.ts",
+                  "kind": "typescript",
+                  "symbol": "AvailableLocale"
+                }
+              },
+              "passwordFile": {
+                "description": "Absolute path to a file containing password.",
+                "pattern": "^/",
+                "secretFor": "password",
+                "type": "string"
+              },
+              "priority": {
+                "type": "number"
+              },
+              "tokenFile": {
+                "description": "Absolute path to a file containing token.",
+                "pattern": "^/",
+                "secretFor": "token",
+                "type": "string"
+              },
+              "topic": {
+                "type": "string"
+              },
+              "url": {
+                "type": "string"
+              },
+              "username": {
+                "type": "string"
+              }
+            },
+            "type": "object"
+          },
+          "types": {
+            "type": "number"
+          }
+        },
+        "type": "object",
+        "x-apinix-source": {
+          "entryPoint": "server/lib/settings/index.ts",
+          "kind": "typescript",
+          "symbol": "NotificationAgentNtfy"
+        }
+      },
+      "write": {
+        "method": "POST",
+        "path": "/settings/notifications/ntfy"
+      }
+    },
+    "notificationsPushbullet": {
+      "path": "/settings/notifications/pushbullet",
+      "settings": {
+        "additionalProperties": false,
+        "properties": {
+          "embedPoster": {
+            "type": "boolean"
+          },
+          "enabled": {
+            "type": "boolean"
+          },
+          "options": {
+            "additionalProperties": false,
+            "properties": {
+              "accessTokenFile": {
+                "description": "Absolute path to a file containing accessToken.",
+                "pattern": "^/",
+                "secretFor": "accessToken",
+                "type": "string"
+              },
+              "channelTag": {
+                "type": "string"
+              }
+            },
+            "type": "object"
+          },
+          "types": {
+            "type": "number"
+          }
+        },
+        "type": "object",
+        "x-apinix-source": {
+          "entryPoint": "server/lib/settings/index.ts",
+          "kind": "typescript",
+          "symbol": "NotificationAgentPushbullet"
+        }
+      },
+      "write": {
+        "method": "POST",
+        "path": "/settings/notifications/pushbullet"
+      }
+    },
+    "notificationsPushover": {
+      "path": "/settings/notifications/pushover",
+      "settings": {
+        "additionalProperties": false,
+        "properties": {
+          "embedPoster": {
+            "type": "boolean"
+          },
+          "enabled": {
+            "type": "boolean"
+          },
+          "options": {
+            "additionalProperties": false,
+            "properties": {
+              "accessTokenFile": {
+                "description": "Absolute path to a file containing accessToken.",
+                "pattern": "^/",
+                "secretFor": "accessToken",
+                "type": "string"
+              },
+              "sound": {
+                "type": "string"
+              },
+              "userTokenFile": {
+                "description": "Absolute path to a file containing userToken.",
+                "pattern": "^/",
+                "secretFor": "userToken",
+                "type": "string"
+              }
+            },
+            "type": "object"
+          },
+          "types": {
+            "type": "number"
+          }
+        },
+        "type": "object",
+        "x-apinix-source": {
+          "entryPoint": "server/lib/settings/index.ts",
+          "kind": "typescript",
+          "symbol": "NotificationAgentPushover"
+        }
+      },
+      "write": {
+        "method": "POST",
+        "path": "/settings/notifications/pushover"
+      }
+    },
+    "notificationsSlack": {
+      "path": "/settings/notifications/slack",
+      "settings": {
+        "additionalProperties": false,
+        "properties": {
+          "embedPoster": {
+            "type": "boolean"
+          },
+          "enabled": {
+            "type": "boolean"
+          },
+          "options": {
+            "additionalProperties": false,
+            "properties": {
+              "locale": {
+                "enum": [
+                  "ar",
+                  "bg",
+                  "ca",
+                  "cs",
+                  "da",
+                  "de",
+                  "en",
+                  "el",
+                  "es",
+                  "es-MX",
+                  "et",
+                  "fi",
+                  "fr",
+                  "hr",
+                  "he",
+                  "hi",
+                  "hu",
+                  "it",
+                  "ja",
+                  "ko",
+                  "lb",
+                  "lt",
+                  "nb-NO",
+                  "nl",
+                  "pl",
+                  "pt-BR",
+                  "pt-PT",
+                  "ro",
+                  "ru",
+                  "sq",
+                  "sr",
+                  "sv",
+                  "tr",
+                  "uk",
+                  "zh-CN",
+                  "zh-TW",
+                  "vi"
+                ],
+                "type": "string",
+                "x-apinix-source": {
+                  "entryPoint": "server/lib/settings/index.ts",
+                  "kind": "typescript",
+                  "symbol": "AvailableLocale"
+                }
+              },
+              "webhookUrlFile": {
+                "description": "Absolute path to a file containing webhookUrl.",
+                "pattern": "^/",
+                "secretFor": "webhookUrl",
+                "type": "string"
+              }
+            },
+            "type": "object"
+          },
+          "types": {
+            "type": "number"
+          }
+        },
+        "type": "object",
+        "x-apinix-source": {
+          "entryPoint": "server/lib/settings/index.ts",
+          "kind": "typescript",
+          "symbol": "NotificationAgentSlack"
+        }
+      },
+      "write": {
+        "method": "POST",
+        "path": "/settings/notifications/slack"
+      }
+    },
+    "notificationsTelegram": {
+      "path": "/settings/notifications/telegram",
+      "settings": {
+        "additionalProperties": false,
+        "properties": {
+          "embedPoster": {
+            "type": "boolean"
+          },
+          "enabled": {
+            "type": "boolean"
+          },
+          "options": {
+            "additionalProperties": false,
+            "properties": {
+              "botAPIFile": {
+                "description": "Absolute path to a file containing botAPI.",
+                "pattern": "^/",
+                "secretFor": "botAPI",
+                "type": "string"
+              },
+              "botUsername": {
+                "type": "string"
+              },
+              "chatIdFile": {
+                "description": "Absolute path to a file containing chatId.",
+                "pattern": "^/",
+                "secretFor": "chatId",
+                "type": "string"
+              },
+              "messageThreadId": {
+                "type": "string"
+              },
+              "sendSilently": {
+                "type": "boolean"
+              }
+            },
+            "type": "object"
+          },
+          "types": {
+            "type": "number"
+          }
+        },
+        "type": "object",
+        "x-apinix-source": {
+          "entryPoint": "server/lib/settings/index.ts",
+          "kind": "typescript",
+          "symbol": "NotificationAgentTelegram"
+        }
+      },
+      "write": {
+        "method": "POST",
+        "path": "/settings/notifications/telegram"
+      }
+    },
+    "notificationsWebhook": {
+      "path": "/settings/notifications/webhook",
+      "settings": {
+        "additionalProperties": false,
+        "properties": {
+          "embedPoster": {
+            "type": "boolean"
+          },
+          "enabled": {
+            "type": "boolean"
+          },
+          "options": {
+            "additionalProperties": false,
+            "properties": {
+              "authHeaderFile": {
+                "description": "Absolute path to a file containing authHeader.",
+                "pattern": "^/",
+                "secretFor": "authHeader",
+                "type": "string"
+              },
+              "customHeaders": {
+                "items": {
+                  "additionalProperties": false,
+                  "properties": {
+                    "key": {
+                      "type": "string"
+                    },
+                    "valueFile": {
+                      "description": "Absolute path to a file containing value.",
+                      "pattern": "^/",
+                      "secretFor": "value",
+                      "type": "string"
+                    }
+                  },
+                  "type": "object"
+                },
+                "type": "array"
+              },
+              "jsonPayloadFile": {
+                "description": "Absolute path to a file containing jsonPayload.",
+                "pattern": "^/",
+                "secretFor": "jsonPayload",
+                "type": "string"
+              },
+              "supportVariables": {
+                "type": "boolean"
+              },
+              "webhookUrlFile": {
+                "description": "Absolute path to a file containing webhookUrl.",
+                "pattern": "^/",
+                "secretFor": "webhookUrl",
+                "type": "string"
+              }
+            },
+            "type": "object"
+          },
+          "types": {
+            "type": "number"
+          }
+        },
+        "type": "object",
+        "x-apinix-source": {
+          "entryPoint": "server/lib/settings/index.ts",
+          "kind": "typescript",
+          "symbol": "NotificationAgentWebhook"
+        }
+      },
+      "write": {
+        "method": "POST",
+        "path": "/settings/notifications/webhook"
+      }
+    },
+    "notificationsWebpush": {
+      "path": "/settings/notifications/webpush",
+      "settings": {
+        "additionalProperties": false,
+        "properties": {
+          "embedPoster": {
+            "type": "boolean"
+          },
+          "enabled": {
+            "type": "boolean"
+          },
+          "options": {
+            "type": "object"
+          },
+          "types": {
+            "type": "number"
+          }
+        },
+        "type": "object",
+        "x-apinix-source": {
+          "entryPoint": "server/lib/settings/index.ts",
+          "kind": "typescript",
+          "symbol": "NotificationAgentConfig"
+        }
+      },
+      "write": {
+        "method": "POST",
+        "path": "/settings/notifications/webpush"
+      }
+    },
+    "plex": {
+      "path": "/settings/plex",
+      "settings": {
+        "additionalProperties": false,
+        "properties": {
+          "ip": {
+            "type": "string"
+          },
+          "port": {
+            "type": "number"
+          },
+          "useSsl": {
+            "type": "boolean"
+          },
+          "webAppUrl": {
+            "type": "string"
+          }
+        },
+        "type": "object",
+        "x-apinix-source": {
+          "entryPoint": "server/lib/settings/index.ts",
+          "kind": "typescript",
+          "symbol": "PlexSettings"
+        }
+      },
+      "write": {
+        "method": "POST",
+        "omit": [
+          "name",
+          "machineId",
+          "libraries"
+        ],
+        "path": "/settings/plex"
+      }
+    },
+    "tautulli": {
+      "partial": true,
+      "path": "/settings/tautulli",
+      "settings": {
+        "additionalProperties": false,
+        "properties": {
+          "apiKeyFile": {
+            "description": "Absolute path to a file containing apiKey.",
+            "pattern": "^/",
+            "secretFor": "apiKey",
+            "type": "string"
+          },
+          "externalUrl": {
+            "type": "string"
+          },
+          "hostname": {
+            "type": "string"
+          },
+          "port": {
+            "type": "number"
+          },
+          "urlBase": {
+            "type": "string"
+          },
+          "useSsl": {
+            "type": "boolean"
+          }
+        },
+        "type": "object",
+        "x-apinix-source": {
+          "entryPoint": "server/lib/settings/index.ts",
+          "kind": "typescript",
+          "symbol": "TautulliSettings"
+        }
+      },
+      "write": {
+        "method": "POST",
+        "path": "/settings/tautulli"
+      }
+    }
+  },
+  "version": "3.3.0"
+}
