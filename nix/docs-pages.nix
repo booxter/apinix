@@ -17,9 +17,6 @@ let
     in
     entry true current ++ lib.concatMap (entry false) (builtins.attrValues releases);
 
-  options = lib.mapAttrs (
-    name: describe: forReleases name (api: describe api.packageVersion)
-  ) inventory;
   documents = lib.mapAttrs (
     name: _:
     forReleases name (
@@ -36,18 +33,30 @@ let
           ) (builtins.attrNames files)
         );
       in
-      map (version: {
-        inherit name version;
-        inherit (api)
-          original
-          packageVersion
-          source
-          package
-          ;
-        file = lib.optionalString (version != null) "v${toString version}/" + "openapi.json";
-      }) (if versions == [ ] then [ null ] else versions)
+      map
+        (
+          entry:
+          entry
+          // {
+            inherit name;
+            inherit (api)
+              original
+              packageVersion
+              source
+              package
+              ;
+            file = lib.optionalString (entry.version != null) "v${toString entry.version}/" + "openapi.json";
+          }
+        )
+        (
+          if inventory ? ${name} then
+            inventory.${name} api.packageVersion
+          else
+            map (version: { inherit version; }) (if versions == [ ] then [ null ] else versions)
+        )
     )
   ) apis;
+  options = builtins.intersectAttrs inventory documents;
   allApis = lib.concatLists (builtins.attrValues documents);
   defaults = builtins.filter (api: api.alias) allApis;
   render = import ./reference.nix lib;
@@ -73,10 +82,36 @@ let
     lib.optionalString apis.${api.name}.current.original "${upstreamLink api} · "
     + "[Discovered API](/${discoveredPath api})";
 
+  versionsFor =
+    current: builtins.filter (api: location api == location current) documents.${current.name};
+  recommended =
+    choices:
+    let
+      last = lib.last choices;
+      default = last.defaultVersion or last.version;
+    in
+    lib.findFirst (api: api.version == default) last choices;
+
+  releasesFor =
+    current:
+    let
+      names = builtins.attrNames apis.${current.name}.releases;
+      release =
+        packageVersion:
+        versionsFor (
+          current
+          // {
+            inherit packageVersion;
+            alias = false;
+          }
+        );
+    in
+    map release (lib.reverseList (lib.sort lib.versionOlder names));
+
   versionLinks =
     path: current:
     let
-      versions = builtins.filter (api: location api == location current) documents.${current.name};
+      versions = versionsFor current;
       link =
         api:
         let
@@ -90,25 +125,15 @@ let
   packageLinks =
     path: current:
     let
-      versions = builtins.attrNames apis.${current.name}.releases;
       link =
-        packageVersion:
+        choices:
         let
-          choices = builtins.filter (
-            api: !api.alias && api.packageVersion == packageVersion
-          ) documents.${current.name};
-          optionsForRelease = inventory.${current.name} packageVersion;
-          default =
-            if inventory ? ${current.name} then
-              (builtins.head optionsForRelease).defaultVersion
-            else
-              (lib.last choices).version;
-          target = lib.findFirst (api: api.version == default) (lib.last choices) choices;
+          target = recommended choices;
         in
-        "[${packageVersion}](/${path target})";
+        "[${target.packageVersion}](/${path target})";
     in
     "Package ${
-      lib.concatMapStringsSep " · " link (lib.reverseList (lib.sort lib.versionOlder versions))
+      lib.concatMapStringsSep " · " link (releasesFor current)
     }\n{ .package-versions data-version=\"${current.packageVersion}\" }";
 
   sourceLinks =
