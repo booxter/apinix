@@ -183,7 +183,16 @@ def collection_routes(name: str, properties: dict[str, object]) -> dict[str, obj
                 "responses": {},
             },
         },
-        path + "/schema": {"get": {"responses": {}}},
+        path + "/schema": {
+            "get": {
+                "responses": {
+                    "200": {
+                        "description": "Template",
+                        "content": {"application/json": {}},
+                    }
+                }
+            }
+        },
     }
 
 

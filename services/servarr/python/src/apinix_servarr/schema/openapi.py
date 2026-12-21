@@ -12,7 +12,6 @@ from apinix_servarr.shared import VARIANTS
 
 from .collections import COLLECTIONS
 from .implementations import field_schemas
-from .profiles import profile_choices, protocols
 
 
 def annotate(api: Schema, templates: Schema) -> None:
@@ -26,10 +25,11 @@ def annotate(api: Schema, templates: Schema) -> None:
             # The wire format is a list of name/value pairs. Its value schema
             # depends on both the enclosing implementation and the field name.
             operation["x-apinix-field-schemas"] = field_schemas(data)
-        elif policy.kind == "profile":
-            operation["x-apinix-profile-choices"] = profile_choices(data)
-        elif policy.kind == "delay":
-            operation["x-apinix-protocols"] = protocols(data)
+        elif policy.kind in {"profile", "delay"}:
+            media = child(operation, "responses", "200", "content", "application/json")
+            if "example" in media or "examples" in media:
+                raise ValueError(f"Conflicting template example: {path}")
+            media["example"] = data
         else:
             raise ValueError(f"Unclassified template: {path}")
 

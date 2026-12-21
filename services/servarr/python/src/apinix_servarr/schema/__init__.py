@@ -1,8 +1,7 @@
 from openapi_pydantic.v3.v3_0 import OpenAPI
-from pydantic import TypeAdapter
 
 from apinix_core.model import Collection
-from apinix_schema.openapi import inline_references
+from apinix_schema.openapi import inline_references, response_media
 from apinix_schema.resources import identify
 from apinix_schema.validation import validate
 from apinix_servarr.shared import ADAPTERS, VARIANTS
@@ -11,6 +10,7 @@ from .collections import COLLECTIONS, collections
 from .discovery import discover as discover_sections
 from .implementations import implementations
 from .openapi import discover as discover
+from .profiles import profile_choices, protocols
 
 
 def discover_templates(
@@ -36,13 +36,9 @@ def discover_templates(
                 metadata["x-apinix-field-schemas"]
             )
         elif kind == "profile":
-            resource["choices"] = TypeAdapter(dict[str, list[str]]).validate_python(
-                metadata["x-apinix-profile-choices"], strict=True
-            )
+            resource["choices"] = profile_choices(response_media(route.get).example)
         elif kind == "delay":
-            items = TypeAdapter(list[dict[str, str]]).validate_python(
-                metadata["x-apinix-protocols"], strict=True
-            )
+            items = protocols(response_media(route.get).example)
             resource["examples"] = {"items": items}
         else:
             raise ValueError(f"Unclassified template: {path}")

@@ -3,6 +3,7 @@ from dataclasses import dataclass
 
 from openapi_pydantic.v3.v3_0 import (
     DataType,
+    MediaType,
     OpenAPI,
     Operation,
     PathItem,
@@ -41,13 +42,20 @@ def resolve(api: OpenAPI, model: Schema | Reference) -> Schema:
     return target
 
 
-def response_model(api: OpenAPI, operation: Operation) -> Schema:
+def response_media(operation: Operation) -> MediaType:
     response = operation.responses.get("200")
     if not isinstance(response, Response):
         raise TypeError("Expected an inline collection response")
 
     media = (response.content or {}).get("application/json")
-    if not media or not media.media_type_schema:
+    if not media:
+        raise ValueError("Missing JSON response")
+    return media
+
+
+def response_model(api: OpenAPI, operation: Operation) -> Schema:
+    media = response_media(operation)
+    if not media.media_type_schema:
         raise ValueError("Missing JSON collection schema")
 
     return resolve(api, media.media_type_schema)
