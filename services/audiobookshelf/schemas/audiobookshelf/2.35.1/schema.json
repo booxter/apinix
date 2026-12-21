@@ -1,6 +1,43 @@
 {
   "resources": {
+    "apiKeys": {
+      "create": false,
+      "envelope": "apiKeys",
+      "identifier": "id",
+      "identifierType": "string",
+      "identity": "name",
+      "partial": true,
+      "path": "/api/api-keys",
+      "pattern": ".+",
+      "references": {
+        "userName": {
+          "field": "userId",
+          "many": false,
+          "resource": "users"
+        }
+      },
+      "settings": {
+        "additionalProperties": false,
+        "properties": {
+          "isActive": {},
+          "userId": {},
+          "userName": {
+            "type": "string"
+          }
+        },
+        "type": "object",
+        "x-apinix-source": "server/controllers/ApiKeyController.js"
+      },
+      "update": true,
+      "write": {
+        "method": "PATCH",
+        "path": "/api/api-keys/{id}"
+      }
+    },
     "libraries": {
+      "after": [
+        "metadataProviders"
+      ],
       "create": true,
       "envelope": "libraries",
       "identifier": "id",
@@ -146,6 +183,122 @@
       "write": {
         "method": "PATCH",
         "path": "/api/libraries/{id}"
+      }
+    },
+    "metadataProviders": {
+      "create": true,
+      "envelope": "providers",
+      "identifier": "id",
+      "identifierType": "string",
+      "identity": "name",
+      "insert": {
+        "method": "POST",
+        "path": "/api/custom-metadata-providers"
+      },
+      "path": "/api/custom-metadata-providers",
+      "pattern": ".+",
+      "settings": {
+        "additionalProperties": false,
+        "properties": {
+          "authHeaderValueFile": {
+            "description": "Absolute path to a file containing authHeaderValue.",
+            "pattern": "^/",
+            "secretFor": "authHeaderValue",
+            "type": "string"
+          },
+          "mediaType": {},
+          "url": {}
+        },
+        "type": "object",
+        "x-apinix-source": "server/controllers/CustomMetadataProviderController.js"
+      },
+      "update": false
+    },
+    "notifications": {
+      "create": true,
+      "envelope": "settings.notifications",
+      "identifier": "id",
+      "identifierType": "string",
+      "identity": [
+        "eventName",
+        "libraryId"
+      ],
+      "insert": {
+        "method": "POST",
+        "path": "/api/notifications"
+      },
+      "kind": "notifications",
+      "optionalIdentity": [
+        "libraryId"
+      ],
+      "path": "/api/notifications",
+      "pattern": ".+",
+      "settings": {
+        "additionalProperties": false,
+        "onCreate": {
+          "required": [
+            "eventName",
+            "urlsFile",
+            "titleTemplate",
+            "bodyTemplate"
+          ]
+        },
+        "properties": {
+          "bodyTemplate": {
+            "description": "The template for the notification body.",
+            "example": "{{episodeTitle}} has been added to {{libraryName}} library.",
+            "type": "string"
+          },
+          "enabled": {
+            "default": false,
+            "description": "Whether the notification is enabled.",
+            "type": "boolean"
+          },
+          "eventName": {
+            "description": "The name of the event the notification will fire on.",
+            "enum": [
+              "onPodcastEpisodeDownloaded",
+              "onBackupCompleted",
+              "onBackupFailed",
+              "onTest"
+            ],
+            "type": "string"
+          },
+          "libraryId": {
+            "description": "The ID of the library.",
+            "example": "e4bb1afb-4a4f-4dd6-8be0-e615d233185b",
+            "format": "uuid",
+            "type": "string"
+          },
+          "titleTemplate": {
+            "description": "The template for the notification title.",
+            "example": "New {{podcastTitle}} Episode!",
+            "type": "string"
+          },
+          "type": {
+            "default": "info",
+            "description": "The notification's type.",
+            "enum": [
+              "info",
+              "success",
+              "warning",
+              "failure"
+            ],
+            "type": "string"
+          },
+          "urlsFile": {
+            "description": "Absolute path to a JSON array of private Apprise URLs.",
+            "pattern": "^/",
+            "secretFor": "urls",
+            "type": "string"
+          }
+        },
+        "type": "object"
+      },
+      "update": true,
+      "write": {
+        "method": "PATCH",
+        "path": "/api/notifications/{id}"
       }
     },
     "users": {
@@ -307,6 +460,24 @@
         "path": "/api/auth-settings"
       }
     },
+    "backups": {
+      "path": "/api/backups",
+      "settings": {
+        "additionalProperties": false,
+        "properties": {
+          "backupLocation": {}
+        },
+        "type": "object",
+        "x-apinix-source": "server/controllers/BackupController.js"
+      },
+      "write": {
+        "method": "PATCH",
+        "path": "/api/backups/path",
+        "project": {
+          "path": "backupLocation"
+        }
+      }
+    },
     "email": {
       "envelope": "settings",
       "partial": true,
@@ -320,6 +491,13 @@
             "items": {
               "additionalProperties": false,
               "description": "An e-reader device configured to receive EPUB through e-mail.",
+              "if": {
+                "properties": {
+                  "availabilityOption": {
+                    "const": "specificUsers"
+                  }
+                }
+              },
               "properties": {
                 "availabilityOption": {
                   "description": "The availability option for the device.",
@@ -352,6 +530,16 @@
                 "email",
                 "availabilityOption"
               ],
+              "then": {
+                "properties": {
+                  "users": {
+                    "minItems": 1
+                  }
+                },
+                "required": [
+                  "users"
+                ]
+              },
               "type": "object"
             },
             "type": "array"
@@ -478,6 +666,29 @@
       "write": {
         "method": "PATCH",
         "path": "/api/settings"
+      }
+    },
+    "sorting": {
+      "envelope": "serverSettings",
+      "partial": true,
+      "path": "/api/authorize",
+      "readMethod": "POST",
+      "settings": {
+        "additionalProperties": false,
+        "properties": {
+          "sortingPrefixes": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          }
+        },
+        "type": "object",
+        "x-apinix-source": "server/controllers/MiscController.js"
+      },
+      "write": {
+        "method": "PATCH",
+        "path": "/api/sorting-prefixes"
       }
     }
   },
