@@ -82,7 +82,31 @@ def test_user_policy_can_be_partially_declared() -> None:
             "openapi": "3.0.4",
             "info": {"title": "Test", "version": "1"},
             "paths": {
-                "/Library/VirtualFolders": post,
+                "/Library/VirtualFolders": post
+                | {
+                    "parameters": [
+                        {
+                            "name": "collectionType",
+                            "in": "query",
+                            "schema": {
+                                "$ref": "#/components/schemas/CollectionTypeOptions"
+                            },
+                        }
+                    ]
+                },
+                "/Packages/Installed/{name}": {
+                    "post": {
+                        "parameters": [
+                            {
+                                "name": "name",
+                                "in": "path",
+                                "required": True,
+                                "schema": {"type": "string"},
+                            }
+                        ],
+                        "responses": {},
+                    }
+                },
                 "/Devices/Options": post,
                 "/ScheduledTasks/{taskId}/Triggers": {
                     "post": {

@@ -16,7 +16,9 @@ def libraries(fields: RequestFields) -> Collection:
         "Name",
         object_schema(
             {
-                "collectionType": fields.component("CollectionTypeOptions")
+                "collectionType": fields.parameter(
+                    Write(method="POST", path=path), "query", "collectionType"
+                )
                 | {"wire": "CollectionType", "immutable": True},
                 "libraryOptions": options
                 | {"wire": "LibraryOptions", "lists": {"TypeOptions": "Type"}},
@@ -178,10 +180,11 @@ def plugins(fields: RequestFields) -> Collection:
         update=True,
         settings=object_schema(
             {
-                "name": {
-                    "type": "string",
-                    "description": "Package name for installation.",
-                },
+                "name": fields.parameter(
+                    Write(method="POST", path="/Packages/Installed/{name}"),
+                    "path",
+                    "name",
+                ),
                 "enabled": {"type": "boolean"},
                 "configurationFile": secret(
                     "configuration",
