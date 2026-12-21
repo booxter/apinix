@@ -37,12 +37,14 @@ in
             { nativeBuildInputs = [ (pkgs.callPackage ../../python { }).schema ]; }
             ''
               mkdir "$out"
-              apinix-aurral-openapi ${source} "$out/openapi.json" --version ${packageVersion}
+              apinix-aurral-openapi ${source} "$out/openapi.json" --version ${packageVersion} \
+                --implementation ${base.implementation packageVersion}
             '';
       };
   };
   python = {
     root = ./python;
+    checkEnv.APINIX_RELEASES = "${../../nix/releases.json}";
     checkEnv.AURRAL_UPSTREAM = "${./upstream/aurral}";
   };
   module = { config, lib, ... }: {

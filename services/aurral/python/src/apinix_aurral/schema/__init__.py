@@ -148,8 +148,10 @@ def users(fields: RequestFields, server_settings: Section) -> Collection:
     )
 
 
-def translate(source: Path) -> Iterator[tuple[str, dict[str, object]]]:
-    api = OpenAPI.model_validate(discover(source, source.name))
+def translate(
+    source: Path, *, implementation: str
+) -> Iterator[tuple[str, dict[str, object]]]:
+    api = OpenAPI.model_validate(discover(source, source.name, implementation))
     fields = RequestFields(api)
     registry = read_registry(source)
     sections = {"server": server(fields, registry)}

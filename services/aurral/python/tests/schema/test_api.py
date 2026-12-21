@@ -12,10 +12,15 @@ from apinix_aurral.schema.openapi import discover
 from apinix_schema.coverage import operations
 
 
+def implementation(source: Path) -> str:
+    releases = json.loads(Path(os.environ["APINIX_RELEASES"]).read_bytes())
+    return releases["aurral"][source.name]["implementation"]
+
+
 def test_discovered_operations() -> None:
     known: set[str] = set()
     for source in Path(os.environ["AURRAL_UPSTREAM"]).iterdir():
-        api = discover(source, "1.2.3-test")
+        api = discover(source, "1.2.3-test", implementation(source))
         validate(api)
         known.update(operations(OpenAPI.model_validate(api)))
         info = api["info"]
@@ -58,4 +63,4 @@ def test_new_write_requires_review(tmp_path: Path) -> None:
     (tmp_path / "routes.json").write_text(json.dumps(routes))
     (tmp_path / "models").symlink_to(source / "models")
     with pytest.raises(ValueError, match="POST /new"):
-        list(translate(tmp_path))
+        list(translate(tmp_path, implementation=implementation(source)))

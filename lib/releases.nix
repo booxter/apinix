@@ -57,12 +57,21 @@ in
         };
         translate =
           version: source:
+          let
+            selector =
+              if implementations == [ ] then
+                ""
+              else if pkgs.lib.isDerivation source then
+                ''--implementation "$(cat ${source}/implementation)"''
+              else
+                "--implementation ${pkgs.lib.escapeShellArg (implementation name version)}";
+          in
           pkgs.runCommand "${name}-settings-${version}"
             {
               nativeBuildInputs = [ (pkgs.callPackage ../python { }).schema ];
             }
             ''
-              apinix-schema ${family} "${source}/${version}" --output "$out/${version}"
+              apinix-schema ${family} "${source}/${version}" ${selector} --output "$out/${version}"
             '';
       in
       {

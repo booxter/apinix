@@ -14,7 +14,12 @@ SERVICES = Path(__file__).resolve().parents[2] / "services"
 def test_translate_release(release: Path, tmp_path: Path) -> None:
     application = release.parent
     family = application.parents[1]
-    main([family.name, str(release), "--output", str(tmp_path)])
+    pins = json.loads((SERVICES.parent / "nix/releases.json").read_bytes())
+    pin = pins[application.name][release.name]
+    args = [family.name, str(release), "--output", str(tmp_path)]
+    if "implementation" in pin:
+        args.extend(["--implementation", pin["implementation"]])
+    main(args)
     expected = family / "schemas" / application.name / release.name
     assert {file.name for file in tmp_path.iterdir()} == {
         file.name for file in expected.glob("*.json")

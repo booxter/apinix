@@ -22,7 +22,10 @@ let
       root = ../.;
       fileset = lib.fileset.unions (
         [ (./. + "/${component}/tests") ]
-        ++ lib.optional (component == "schema") ./tests/test_artifacts.py
+        ++ lib.optionals (component == "schema") [
+          ./tests/test_artifacts.py
+          ../nix/releases.json
+        ]
         ++ lib.optionals (component != "runtime") (artifacts component)
         ++ map (name: services.${name}.python.root + "/tests/${component}") python.adapterNames.${component}
       );

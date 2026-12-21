@@ -99,7 +99,7 @@ def parameters(path: str, inputs: dict[str, Schema]) -> list[Schema]:
     ]
 
 
-def discover(source: Path, version: str) -> Schema:
+def discover(source: Path, version: str, implementation: str) -> Schema:
     routes = msgspec.json.decode(
         (source / "routes.json").read_bytes(), type=dict[str, Route]
     )
@@ -108,7 +108,7 @@ def discover(source: Path, version: str) -> Schema:
         "validators. Untyped fields and checks inside handlers may be missing."
     )
     settings = routes["POST /settings"]
-    if "handler" in settings:
+    if implementation == "express":
         read_registry(source).describe(settings["input"]["json"])
         description = (
             "This release uses Express. Apinix reads the settings handler "
@@ -150,6 +150,7 @@ def main() -> None:
     parser.add_argument("source", type=Path)
     parser.add_argument("output", type=Path)
     parser.add_argument("--version", required=True)
+    parser.add_argument("--implementation", required=True, choices=["express", "hono"])
     args = parser.parse_args()
-    api = discover(args.source, args.version)
+    api = discover(args.source, args.version, args.implementation)
     args.output.write_text(json.dumps(api, indent=2) + "\n")
