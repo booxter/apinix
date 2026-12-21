@@ -15,15 +15,28 @@ let
     apinix-discovery = engines.discovery;
   };
   core = build { root = ./core; };
+  selectionEnv.APINIX_SELECTION = "${../lib/tests/version-selection.json}";
   engines = {
-    runtime = build { root = ./runtime; };
+    runtime = build {
+      root = ./runtime;
+      checkEnv = selectionEnv;
+    };
     schema = build { root = ./schema; };
     discovery = build { root = ./discovery; };
   };
   inherit (import ../services) configured;
   families =
     if adapterFamily == null then configured else { ${adapterFamily} = configured.${adapterFamily}; };
-  adapters = lib.mapAttrs (_: family: build family.python) families;
+  catalog = callPackage ./catalog.nix { };
+  adapters = lib.mapAttrs (
+    _: family:
+    build (
+      family.python
+      // {
+        catalog = catalog family;
+      }
+    )
+  ) families;
   plugins = builtins.attrValues adapters;
   forComponent =
     component: lib.filterAttrs (_: plugin: plugin.entryPoints ? "apinix.${component}") adapters;
@@ -100,5 +113,5 @@ in
       ++ builtins.attrValues (forComponent component)
     )
   ) engines;
-  checkEnv = lib.concatMapAttrs (_: family: family.python.checkEnv or { }) families;
+  checkEnv = selectionEnv // lib.concatMapAttrs (_: family: family.python.checkEnv or { }) families;
 }

@@ -8,6 +8,7 @@
   root,
   local,
   checkEnv ? { },
+  catalog ? { },
 }:
 let
   metadata = builtins.fromTOML (builtins.readFile (root + "/pyproject.toml"));
@@ -37,6 +38,14 @@ python3.pkgs.buildPythonPackage {
       ++ lib.optional tests (root + "/tests")
     );
   };
+  postPatch = lib.optionalString (catalog != { }) ''
+    mkdir -p src/${package}/catalog
+    cp ${builtins.toFile "catalog.json" (builtins.toJSON catalog)} src/${package}/catalog/index.json
+    ${lib.concatMapStringsSep "\n" (name: ''
+      cp -R ${root + "/../schemas/${name}"} src/${package}/catalog/${name}
+    '') (builtins.attrNames catalog)}
+    echo 'graft src/${package}/catalog' >> MANIFEST.in
+  '';
   build-system = inputs metadata.build-system.requires;
   passthru = {
     inherit extras testInputs;
