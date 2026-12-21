@@ -124,7 +124,7 @@ against a fresh read and check that a second apply does nothing.
   members and reorder qualities only when given the full list.
 - Jellyfin's named configuration route omits the store-to-model mapping.
   Read it from the packaged factories. Ask upstream for request schemas
-  per store and `format: password` on the three credential properties in
+  per store and `format: password` on the credential properties in
   [the enrichment step](jellyfin/python/src/apinix_jellyfin/schema/openapi.py).
   Keep those properties file-only until the annotations are available.
 - A Jellyfin plugin can have several installed versions. Check the states

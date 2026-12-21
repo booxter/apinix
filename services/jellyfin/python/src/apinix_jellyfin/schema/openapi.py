@@ -43,6 +43,12 @@ def discover(source: Path) -> Schema:
         ("CustomDatabaseOptions", "ConnectionString"),
         ("NetworkConfiguration", "CertificatePassword"),
         ("ListingsProviderInfo", "Password"),
+        ("StartupUserDto", "Password"),
+        ("CreateUserByName", "Password"),
+        ("AuthenticateUserByName", "Pw"),
+        ("UpdateUserPassword", "CurrentPassword"),
+        ("UpdateUserPassword", "CurrentPw"),
+        ("UpdateUserPassword", "NewPw"),
     ):
         credential(child(api, "components", "schemas", component), field)
     info = child(api, "info")

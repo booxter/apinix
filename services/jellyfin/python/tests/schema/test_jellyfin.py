@@ -96,6 +96,26 @@ def test_user_policy_can_be_partially_declared() -> None:
                         "responses": {"204": {"description": "OK"}},
                     }
                 },
+                "/Users/New": {
+                    "post": {
+                        "requestBody": {
+                            "content": {
+                                "application/json": {
+                                    "schema": {
+                                        "type": "object",
+                                        "properties": {
+                                            "Password": {
+                                                "type": "string",
+                                                "format": "password",
+                                            }
+                                        },
+                                    }
+                                }
+                            }
+                        },
+                        "responses": {"200": {"description": "Created"}},
+                    }
+                },
                 "/Users/{userId}/Policy": post,
                 "/Users/Configuration": post,
                 "/DisplayPreferences/{displayPreferencesId}": post,

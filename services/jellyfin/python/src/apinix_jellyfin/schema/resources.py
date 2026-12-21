@@ -65,12 +65,12 @@ def users(fields: RequestFields) -> Collection:
         "policy": fields.posted(policy) | {"wire": "Policy"},
         "configuration": fields.posted(config) | {"wire": "Configuration"},
         "displayPreferences": display_preferences(fields, display),
-        "passwordFile": secret(
-            "Password",
-            "Absolute path to the initial password. "
+        "passwordFile": properties(fields.posted("/Users/New"))["PasswordFile"]
+        | {
+            "createOnly": True,
+            "description": "Absolute path to the initial password. "
             "Only used when creating an account.",
-        )
-        | {"createOnly": True},
+        },
     }
     links = {
         "policy.enabledFolderNames": Reference(
