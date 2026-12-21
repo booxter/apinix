@@ -39,6 +39,16 @@ behavior such as plugin installation in the family. Explain why each
 exception is needed and test it with the packaged service. Extract a shared
 abstraction when a second integration demonstrates the need.
 
+## Adapter dependencies
+
+Each service uses only its family's Python adapter for discovery,
+translation, provisioning and reconciliation. Integration tests use the
+same runtimes as the services they configure. For example, the Seerr
+test also provisions Jellyfin, so it needs both runtimes.
+
+Keep all adapters available in the standalone CLI, development shell
+and aggregate coverage tests.
+
 ## OpenAPI extensions
 
 Prefer standard keywords. Describe variants with `oneOf` and distinct
