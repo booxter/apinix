@@ -1,5 +1,5 @@
 {
-  apinixRuntime,
+  apinixRuntimes,
   config,
   lib,
   utils,
@@ -68,7 +68,7 @@ in
           StateDirectoryMode = "0700";
           LoadCredential = "password:${setup.passwordFile}";
           ExecStart = utils.escapeSystemdExecArgs [
-            "${apinixRuntime}/bin/apinix-seerr-provision"
+            "${apinixRuntimes.seerr}/bin/apinix-seerr-provision"
             setup.administrator
             setup.url
             (toString cfg.apiVersion)

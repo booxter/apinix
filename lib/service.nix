@@ -7,7 +7,7 @@
   untested ? [ ],
 }:
 {
-  apinixRuntime,
+  apinixRuntimes,
   config,
   lib,
   pkgs,
@@ -105,7 +105,7 @@ let
   );
 
   command = [
-    (lib.getExe apinixRuntime)
+    (lib.getExe apinixRuntimes.${adapter})
     adapter
     "--url"
     url

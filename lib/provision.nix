@@ -8,7 +8,7 @@
   workingDirectory ? (server: server.dataDir),
 }:
 {
-  apinixRuntime,
+  apinixRuntimes,
   config,
   lib,
   utils,
@@ -70,7 +70,7 @@ in
           LoadCredential = "password:${admin.passwordFile or "/dev/null"}";
           ExecStart = utils.escapeSystemdExecArgs (
             [
-              "${apinixRuntime}/bin/apinix-${service}-provision"
+              "${apinixRuntimes.${service}}/bin/apinix-${service}-provision"
               name
               (lib.getExe server.package)
             ]
