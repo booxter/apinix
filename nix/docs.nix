@@ -38,7 +38,6 @@ let
             { "Keep keys private" = "guides/secrets.md"; }
           ];
         }
-        { Examples = site.examples; }
         { Services = site.navigation; }
         { Contributing = "contributing.md"; }
       ];
@@ -56,7 +55,7 @@ pkgs.runCommand "apinix-docs" { nativeBuildInputs = [ python ]; } ''
   cp -R ${scalar} docs/assets/scalar
   cp ${../docs}/getting-started.md ${../docs}/standalone.md docs/
   cp ${../CONTRIBUTING.md} docs/contributing.md
-  cp ${../docs}/guides/*.md docs/guides/
+  cp -R ${../docs}/guides docs/
   ln -s ${
     pkgs.linkFarm "apinix-examples" (
       builtins.mapAttrs (_: service: service.docs + "/examples") services

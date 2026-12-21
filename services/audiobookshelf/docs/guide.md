@@ -1,8 +1,5 @@
-# Audiobookshelf
-
 For an existing server, create an API key as an administrator. Copy it
-when Audiobookshelf shows it and save it in the file named in the
-[example](../services/audiobookshelf.md).
+when Audiobookshelf shows it and save it in the file specified by `apiKeyFile`.
 
 ## Start a new server
 

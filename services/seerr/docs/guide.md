@@ -1,7 +1,5 @@
-# Seerr
-
 For an existing server, save the key from **Settings → General** in
-the file named by [the example](../services/seerr.md).
+the file you set with `apiKeyFile`.
 
 ## Set up a new server
 

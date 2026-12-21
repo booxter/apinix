@@ -66,13 +66,11 @@ let
     api:
     "options/${location api}/${if api.version == null then "index" else "v${toString api.version}"}.md";
 
-  apiDirectory =
-    api: "api/${location api}" + lib.optionalString (api.version != null) "/v${toString api.version}";
-
-  declarationDir =
-    api:
-    "declarations/${location api}"
-    + lib.optionalString (api.version != null) "/v${toString api.version}";
+  versionPath =
+    api: location api + lib.optionalString (api.version != null) "/v${toString api.version}";
+  apiDirectory = api: "api/${versionPath api}";
+  examplesPath = api: "examples/${versionPath api}/index.md";
+  declarationDir = api: "declarations/${versionPath api}";
   declarationPath = api: "${declarationDir api}/index.md";
   apiPath = api: "${apiDirectory api}/index.md";
   discoveredPath = api: "${apiDirectory api}/discovered/index.md";
@@ -148,9 +146,7 @@ let
     if api.alias && api.version == (recommended (versionsFor api)).version then
       servicePath api.name
     else
-      "services/${location api}"
-      + lib.optionalString (api.version != null) "/v${toString api.version}"
-      + ".md";
+      "services/${versionPath api}.md";
 
   serviceNav =
     api: active:
@@ -162,6 +158,7 @@ let
       tabs =
         lib.optionals (inventory ? ${api.name}) [
           (tab "Overview" overviewPath)
+          (tab "Examples" examplesPath)
           (tab "NixOS options" optionPath)
           (tab "YAML / JSON" declarationPath)
         ]
@@ -198,20 +195,21 @@ let
       ${sourceLinks api}
     '';
 
-  exampleLinks =
-    family:
+  examplesPage =
+    api:
     let
-      guide = builtins.readFile (services.${family}.docs + "/guide.md");
-      headings = builtins.filter (lib.hasPrefix "## ") (lib.splitString "\n" guide);
-      link =
-        heading:
-        let
-          label = lib.removePrefix "## " heading;
-          anchor = lib.replaceStrings [ " " ] [ "-" ] (lib.toLower label);
-        in
-        "- [${label}](/guides/${family}.md#${anchor})";
+      docs = services.${api.family}.docs;
+      specific = docs + "/${api.name}.md";
     in
-    lib.concatMapStringsSep "\n" link headings;
+    ''
+      # ${pageTitle api "Examples"}
+
+      ${serviceNav api examplesPath}
+
+      ${builtins.readFile (docs + "/guide.md")}
+
+      ${lib.optionalString (builtins.pathExists specific) (builtins.readFile specific)}
+    '';
 
   servicePage =
     current:
@@ -246,10 +244,6 @@ let
       ```
 
       After rebuilding, run `sudo apinix-${name}-preview` to check the result.
-
-      ## Examples
-
-      ${exampleLinks family}
 
       ${lib.optionalString (current.version != null) ''
         ## Supported APIs
@@ -298,6 +292,7 @@ let
     _: entries:
     lib.mergeAttrsList (
       map (api: {
+        "${examplesPath api}" = examplesPage api;
         "${declarationPath api}" = declarationPage api;
         "${overviewPath api}" = servicePage api;
         "${optionPath api}" = render api (pageTitle api "NixOS options") (serviceNav api optionPath);
@@ -351,10 +346,6 @@ in
         }
       ) allApis
     )
-    // lib.mapAttrs' (
-      family: service:
-      lib.nameValuePair "guides/${family}.md" (builtins.readFile (service.docs + "/guide.md"))
-    ) services
     // {
       "index.md" =
         builtins.readFile ../docs/index.md
@@ -363,9 +354,6 @@ in
           lib.mapAttrsToList (name: entries: "- [${title name}](${landingPage name entries})") documents
         );
     };
-  examples = lib.mapAttrsToList (family: _: {
-    "${title family}" = "guides/${family}.md";
-  }) services;
   navigation = lib.mapAttrsToList (name: entries: {
     "${title name}" = landingPage name entries;
   }) documents;

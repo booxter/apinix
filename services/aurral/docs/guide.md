@@ -1,9 +1,4 @@
-# Aurral
-
-For an existing server, save the server API key in the file named in
-[the example](../services/aurral.md).
-
-Select your package on the options page to see which settings are available.
+For an existing server, save the server API key in the file specified by `apiKeyFile`.
 
 ## Set up a new server
 
@@ -28,7 +23,7 @@ The example assumes Lidarr runs on the same machine.
 
 ## Check API coverage
 
-The [discovered API](../api/aurral/discovered/index.md) comes from Aurral's
-typed routes. The [options](../options/aurral/index.md) show what Apinix can
+The **Discovered API** comes from Aurral's
+typed routes. **NixOS options** show what Apinix can
 manage. Playlists, account linking and plugin installation stay under your
 control.

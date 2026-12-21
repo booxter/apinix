@@ -1,5 +1,6 @@
 :root {
-  --scalar-custom-header-height: 100px;
+  --navigation-height: 48px;
+  --scalar-custom-header-height: calc(52px + var(--navigation-height));
 }
 
 body {
@@ -12,7 +13,7 @@ body {
   z-index: 10;
   display: grid;
   grid-template-columns: auto auto minmax(0, 1fr);
-  grid-template-rows: 52px 48px;
+  grid-template-rows: 52px var(--navigation-height);
   align-items: center;
   column-gap: 1em;
   padding: 0 1em;
@@ -66,13 +67,9 @@ body {
   align-self: end;
 }
 
-@media (max-width: 850px) {
+@media (max-width: 1050px) {
   :root {
-    --scalar-custom-header-height: 140px;
-  }
-
-  .apinix {
-    grid-template-rows: 52px 88px;
+    --navigation-height: 88px;
   }
 
   .apinix .service-nav {
@@ -82,6 +79,12 @@ body {
 
   .apinix .service-tabs {
     width: 100%;
+  }
+}
+
+@media (max-width: 760px) {
+  :root {
+    --navigation-height: 132px;
   }
 }
 

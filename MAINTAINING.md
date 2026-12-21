@@ -91,9 +91,10 @@ service list and API options from the same modules and schemas users get.
 
 - Put general guides in `docs/guides/` and link them in `nix/docs.nix`.
 - Put shared advice for a family in `services/<family>/docs/guide.md`.
+  The Examples tab appends `docs/<application>.md` when present.
 - Add a standalone NixOS module in `services/<family>/docs/examples/<application>.nix`.
   The service page includes it automatically.
-  Keep extra examples in that directory too. See the Servarr guide for
+  Keep extra examples in that directory too. See `services/servarr/docs/radarr.md` for
   how to include them.
 
 Add new files to Git so Nix sees them. Run `nix flake check` to check

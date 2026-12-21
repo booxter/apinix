@@ -1,7 +1,5 @@
-# Jellyfin
-
 For an existing server, create an API key in the Jellyfin dashboard.
-Save it in the file named by [the example](../services/jellyfin.md).
+Save it in the file specified by `apiKeyFile`.
 
 ## New server
 

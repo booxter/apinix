@@ -45,6 +45,7 @@ def check_reference(page: Page, spec: Path) -> None:
     relative = base.relative_to(ROOT / "api")
     options = ROOT / "options" / relative / "index.html"
     configured = options.exists()
+    expect(navigation.get_by_text("Examples")).to_have_count(int(configured))
     expect(navigation.get_by_text("Overview")).to_have_count(int(configured))
     expect(navigation.get_by_text("NixOS options")).to_have_count(int(configured))
     if configured:
@@ -63,7 +64,7 @@ def check_reference(page: Page, spec: Path) -> None:
 def check_index(page: Page) -> None:
     page.goto(BASE)
     sidebar = page.get_by_role("navigation", name="Navigation", exact=True)
-    expect(sidebar).to_contain_text("Examples")
+    expect(sidebar).not_to_contain_text("Examples")
     expect(sidebar).to_contain_text("Services")
     links = sidebar.get_by_role("link").evaluate_all("links => links.map(a => a.href)")
     services = [url for url in links if url.startswith(BASE + "services/")]
@@ -80,7 +81,7 @@ def check_index(page: Page) -> None:
 
     index = json.loads((ROOT / "search/search_index.json").read_bytes())
     indexed = {doc["location"] for doc in index["docs"]}
-    for section in ("services", "options", "declarations", "api"):
+    for section in ("services", "examples", "options", "declarations", "api"):
         for path in (ROOT / section).rglob("index.html"):
             assert path.parent.relative_to(ROOT).as_posix() + "/" in indexed
 
@@ -93,6 +94,7 @@ def check_versions(page: Page) -> None:
     api.select_option(label="v3")
     expect(page).to_have_url(BASE + "services/sonarr/v3/")
     for label, target in (
+        ("Examples", "examples/sonarr/v3/"),
         ("NixOS options", "options/sonarr/v3/"),
         ("YAML / JSON", "declarations/sonarr/v3/"),
         ("Upstream API", "api/sonarr/v3/"),
@@ -116,6 +118,8 @@ def check_versions(page: Page) -> None:
     for version in package.locator("option:not(:checked)").all_text_contents():
         package.select_option(label=version)
         expect(page).to_have_url(BASE + f"services/aurral/{version}/")
+        nav.get_by_text("Examples").click()
+        expect(page).to_have_url(BASE + f"examples/aurral/{version}/")
         nav.get_by_text("Discovered API").click()
         expect(page).to_have_url(BASE + f"api/aurral/{version}/discovered/")
         expect(package.locator("option:checked")).to_have_text(version)
@@ -124,14 +128,26 @@ def check_versions(page: Page) -> None:
 
 
 def check_mobile(page: Page) -> None:
-    page.set_viewport_size({"width": 375, "height": 760})
-    for path in ("services/sonarr/", "api/sonarr/v3/discovered/"):
-        page.goto(BASE + path)
-        nav = page.get_by_role("navigation", name="Service", exact=True)
-        expect(nav.get_by_role("link", name="Discovered API")).to_be_in_viewport(
-            ratio=1
-        )
-        expect(nav.get_by_role("link", name="Overview")).to_be_in_viewport(ratio=1)
+    for width in (375, 900):
+        page.set_viewport_size({"width": width, "height": 760})
+        for path in ("services/sonarr/", "api/sonarr/v3/discovered/"):
+            page.goto(BASE + path)
+            nav = page.get_by_role("navigation", name="Service", exact=True)
+            for link in nav.get_by_role("link").all():
+                expect(link).to_be_in_viewport(ratio=1)
+            nav.get_by_role("link", name="Examples").click()
+            expect(
+                page.get_by_role("heading", name="Choose which downloads wait")
+            ).to_be_visible()
+
+
+def check_examples(page: Page) -> None:
+    page.goto(BASE + "services/prowlarr/")
+    page.get_by_role("link", name="Examples", exact=True).click()
+    article = page.locator("article")
+    expect(article).to_contain_text("Cardigann")
+    expect(article).not_to_contain_text("Radarr")
+    expect(article).not_to_contain_text("Sonarr")
 
 
 def check_options(page: Page) -> None:
@@ -149,6 +165,7 @@ def check_palette(page: Page, spec: Path) -> None:
     check_index(docs)
     check_versions(docs)
     check_options(docs)
+    check_examples(docs)
     for mode in ("dark", "light"):
         docs.get_by_title(f"Use {mode} mode").click()
         check_reference(page, spec)
