@@ -8,7 +8,7 @@ from openapi_spec_validator import validate
 
 from apinix_aurral.schema import translate
 from apinix_aurral.schema.coverage import REVIEWED
-from apinix_aurral.schema.openapi import discover
+from apinix_aurral.schema.openapi import ROUTERS, discover
 from apinix_schema.coverage import operations
 
 
@@ -19,8 +19,11 @@ def implementation(source: Path) -> str:
 
 def test_discovered_operations() -> None:
     known: set[str] = set()
+    active: set[str] = set()
     for source in Path(os.environ["AURRAL_UPSTREAM"]).iterdir():
-        api = discover(source, "1.2.3-test", implementation(source))
+        router = implementation(source)
+        active.add(router)
+        api = discover(source, "1.2.3-test", router)
         validate(api)
         known.update(operations(OpenAPI.model_validate(api)))
         info = api["info"]
@@ -36,7 +39,7 @@ def test_discovered_operations() -> None:
         routes = json.loads((source / "routes.json").read_bytes())
         assert sorted(entries) == sorted(routes)
         responses = paths["/settings"]["get"]["responses"]
-        if "200" not in responses:
+        if router == "express":
             body = paths["/settings"]["post"]["requestBody"]
             fields = body["content"]["application/json"]["schema"]["properties"]
             clients = fields["integrations"]["properties"]
@@ -53,6 +56,7 @@ def test_discovered_operations() -> None:
         body = paths["/auth/connect-exchange"]["post"]["requestBody"]
         token = body["content"]["application/json"]["schema"]["properties"]["assertion"]
         assert token["minLength"] > 0
+    assert active == set(ROUTERS)
     assert not REVIEWED - known
 
 

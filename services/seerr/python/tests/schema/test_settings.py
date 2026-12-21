@@ -5,9 +5,10 @@ import pytest
 from jsonschema import Draft7Validator
 from openapi_pydantic.v3.v3_0 import OpenAPI
 
-from apinix_schema.coverage import operations
-from apinix_seerr.schema import extract
-from apinix_seerr.schema.coverage import REVIEWED
+from apinix_schema.coverage import managed_routes, operations
+from apinix_schema.openapi import RequestFields
+from apinix_seerr.schema import SECRETS, extract, resources, settings
+from apinix_seerr.schema.coverage import BULK, REVIEWED
 from apinix_seerr.schema.openapi import child, discover
 
 
@@ -41,10 +42,13 @@ def test_unclassified_route(source: Path) -> None:
 
 def test_reviewed_operations_exist() -> None:
     releases = Path(os.environ["SEERR_UPSTREAM"]).glob("*/v*")
-    known = set().union(
-        *(operations(OpenAPI.model_validate(discover(source))) for source in releases)
-    )
-    assert not REVIEWED - known
+    unmanaged: set[str] = set()
+    for directory in releases:
+        api = OpenAPI.model_validate(discover(directory))
+        fields = RequestFields(api, SECRETS)
+        managed = managed_routes(settings(fields), resources(fields))
+        unmanaged.update(operations(api) - managed)
+    assert not (REVIEWED | BULK) - unmanaged
 
 
 def test_bulk_library_updates_are_never_used(source: Path) -> None:
