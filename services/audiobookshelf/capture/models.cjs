@@ -42,12 +42,9 @@ const registry = settings.statements.flatMap(statement =>
   ts.isVariableStatement(statement) ? [...statement.declarationList.declarations] : []
 ).find(node => node.name.getText() === 'PATCHABLE_SETTINGS_KEYS');
 
-// Older releases assign the submitted properties directly. Keep the serialized
-// keys separate from an explicit write registry, even when both are available.
 models.server = {
   file: server,
-  serialized: names(returned(member(server, 'toJSON'))),
-  writable: registry && strings(registry.initializer.arguments[0]),
+  writable: strings(registry.initializer.arguments[0]),
   authentication: names(returned(member(server, 'authenticationSettings'))
     .filter(property => ts.isPropertyAccessExpression(property.initializer))),
   methods: strings(find(member(server, 'supportedAuthMethods'), ts.isReturnStatement).expression),

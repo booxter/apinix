@@ -8,7 +8,7 @@ from openapi_pydantic.v3.v3_0 import OpenAPI
 from apinix_schema.coverage import managed_routes, operations
 from apinix_schema.openapi import RequestFields
 from apinix_seerr.schema import SECRETS, extract, resources, settings
-from apinix_seerr.schema.coverage import BULK, REVIEWED
+from apinix_seerr.schema.coverage import REVIEWED
 from apinix_seerr.schema.openapi import child, discover
 
 
@@ -48,16 +48,4 @@ def test_reviewed_operations_exist() -> None:
         fields = RequestFields(api, SECRETS)
         managed = managed_routes(settings(fields), resources(fields))
         unmanaged.update(operations(api) - managed)
-    assert not (REVIEWED | BULK) - unmanaged
-
-
-def test_bulk_library_updates_are_never_used(source: Path) -> None:
-    api = OpenAPI.model_validate(discover(source))
-    for server in ("plex", "jellyfin"):
-        path = f"/settings/{server}/library/{{libraryId}}"
-        if path in api.paths:
-            api.paths[path].put = None
-    schema = extract(api, source.parent.name)
-    resources = child(schema, "resources")
-    assert "plexLibraries" not in resources
-    assert "jellyfinLibraries" not in resources
+    assert not REVIEWED - unmanaged

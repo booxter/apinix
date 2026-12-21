@@ -39,12 +39,6 @@ def test_discovered_operations() -> None:
         routes = json.loads((source / "routes.json").read_bytes())
         assert sorted(entries) == sorted(routes)
         responses = paths["/settings"]["get"]["responses"]
-        if router == "express":
-            body = paths["/settings"]["post"]["requestBody"]
-            fields = body["content"]["application/json"]["schema"]["properties"]
-            clients = fields["integrations"]["properties"]
-            assert clients["slskd"]["properties"]["apiKey"]["format"] == "password"
-            continue
         settings = responses["200"]
         fields = settings["content"]["application/json"]["schema"]["properties"]
         security = fields["security"]["properties"]

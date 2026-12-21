@@ -8,10 +8,10 @@ from pathlib import Path
 from apinix_schema.components import Schema, mapping
 from apinix_schema.fields import properties
 
-from . import express, hono
+from . import hono
 from .routes import Response
 
-ROUTERS = {"express": express, "hono": hono}
+ROUTERS = {"hono": hono}
 
 
 def union(items: list[Schema]) -> Schema:

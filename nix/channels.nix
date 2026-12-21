@@ -1,8 +1,7 @@
 {
   stable = [
-    "26.05"
     "26.11"
   ];
-  unstableSince = "2026-05-01";
+  unstableSince = "2026-12-03";
   multiverse = (builtins.getFlake "github:fzakaria/nixpkgs-multiverse").multiverse.x86_64-linux;
 }

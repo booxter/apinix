@@ -1,9 +1,5 @@
 let
   routers = {
-    express = [
-      "backend/routes/settings/handlers/general.js"
-      "backend/routes/settings/handlers/general.ts"
-    ];
     hono = [ "backend/routes/api.ts" ];
   };
   registry = import ../../lib/releases.nix {
@@ -82,8 +78,6 @@ in
   };
   docs = ./docs;
   standaloneExamples = [ ./docs/examples/provision.nix ];
-  # This release's inbox test uses a concert that expired in November 2026.
-  skipPackageChecks.aurral = [ "2.12.0" ];
   checks =
     {
       pkgs,

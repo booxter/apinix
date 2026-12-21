@@ -122,9 +122,6 @@ OUTSIDE = reads("""
 }
 
 
-# Bulk-only endpoints count as reviewed only while a release still needs
-# the exclusion. Newer servers use the same GET with per-library writes.
-BULK = reads("settings/plex/library settings/jellyfin/library")
 REVIEWED = SUPPORT | SETUP | ACTIONS | UNMANAGED | OUTSIDE
 
 
@@ -140,8 +137,6 @@ def check_routes(
         for key in managed
         if key.startswith("POST /settings/notifications/")
     }
-    check_coverage(
-        "Seerr operations", candidates, managed, REVIEWED, tests, BULK - managed
-    )
+    check_coverage("Seerr operations", candidates, managed, REVIEWED, tests)
     if stale := (tests - candidates) | (REVIEWED & managed):
         raise ValueError(f"Invalid Seerr classifications: {sorted(stale)}")

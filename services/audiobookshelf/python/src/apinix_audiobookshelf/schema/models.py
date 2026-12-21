@@ -14,27 +14,10 @@ def body(fields: Schema, source: object) -> Schema:
     return {"content": {"application/json": {"schema": schema}}}
 
 
-def server_fields(server: Schema) -> Schema:
-    if "writable" in server:
-        return {key: {} for key in keys(server["writable"])}
-    # Before PATCHABLE_SETTINGS_KEYS, update assigned payload keys directly.
-    # The stored record also contains fields handled by separate routes (TODO.md).
-    separate = {
-        "id",
-        "tokenSecret",
-        "version",
-        "buildNumber",
-        "sortingPrefixes",
-        "backupPath",
-        *keys(server["authentication"]),
-    }
-    return {key: {} for key in keys(server["serialized"]) if key not in separate}
-
-
 def settings(paths: dict[str, Schema], server: Schema) -> None:
     file = server["file"]
     mapping(paths["/api/settings"]["patch"])["requestBody"] = body(
-        server_fields(server), file
+        {key: {} for key in keys(server["writable"])}, file
     )
     auth: Schema = {key: {} for key in keys(server["authentication"])}
     auth["authActiveAuthMethods"] = {
