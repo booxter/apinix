@@ -1,0 +1,25 @@
+[build-system]
+requires = ["setuptools"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "apinix-audiobookshelf"
+version = "0.1.0"
+requires-python = ">=3.13"
+dependencies = ["apinix-core"]
+
+[project.optional-dependencies]
+schema = ["apinix-schema", "openapi-pydantic"]
+
+[project.entry-points."apinix.schema"]
+audiobookshelf = "apinix_audiobookshelf.schema"
+
+[project.scripts]
+apinix-audiobookshelf-openapi = "apinix_audiobookshelf.schema.openapi:main"
+
+[dependency-groups]
+test = ["pytest", "pytest-httpserver", "openapi-spec-validator"]
+
+[tool.pytest.ini_options]
+addopts = "--import-mode=importlib"
+testpaths = ["tests"]

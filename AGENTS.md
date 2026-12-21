@@ -3,7 +3,7 @@
 - Treat upstream schemas and live metadata as authoritative. Derive fields,
   types and constraints once for Nix and reconciliation. When a contract is
   incomplete, enrich a separate discovered OpenAPI from packaged evidence.
-  Record the source and leave a TODO(upstream) beside each workaround with
+  Record the source and leave a family TODO.md entry or inline TODO with
   the upstream change that would let us remove it. Follow up separately.
   Never guess from names or sample values,
   hide ignored fields, or duplicate server validation to prevent drift.
