@@ -47,7 +47,8 @@ class SettingsResource:
         )
         row = mapping(response.json(), self.section.name)
         if self.section.envelope:
-            row = mapping(row.get(self.section.envelope), self.section.name)
+            for key in self.section.envelope.split("."):
+                row = mapping(row.get(key), self.section.name)
         self.section.write.settings_id(row, self.section.identifier_type)
         return row
 

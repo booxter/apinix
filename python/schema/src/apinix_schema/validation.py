@@ -219,9 +219,7 @@ def validate(
         read = route.post if section.get("readMethod") == "POST" else route.get
         if not read:
             raise ValueError(f"{name}: missing settings read")
-        check_parameters(
-            path, route, read, set(), identifier=path != section["path"]
-        )
+        check_parameters(path, route, read, set(), identifier=path != section["path"])
         check_write(api, section["write"], wire_fields(section))
 
     for name, resource in resources.items():

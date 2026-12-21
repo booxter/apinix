@@ -45,7 +45,7 @@ def settings_section(
 def supplement(fields: RequestFields, target: Section, *names: str) -> None:
     """Fill explicitly selected open request fields from the read model."""
     path = target["path"]
-    readable = properties(fields.field(read_model(fields.api, path)))
+    readable = properties(fields.field(response_fields(fields.api, target)))
     writable = properties(target["settings"])
     for key in names:
         if writable[key] not in ({}, {"type": "object", "additionalProperties": {}}):
@@ -122,6 +122,21 @@ def read_model(api: OpenAPI, path: str) -> Schema:
     return response_model(api, operation)
 
 
+def response_fields(api: OpenAPI, definition: Section) -> Schema:
+    path = definition["path"]
+    if definition.get("readMethod") == "POST":
+        operation = api.paths[path].post
+        if not operation:
+            raise ValueError(f"Missing POST {path}")
+        model = response_model(api, operation)
+    else:
+        model = read_model(api, path)
+    if "envelope" in definition:
+        for key in definition["envelope"].split("."):
+            model = resolve(api, (model.properties or {})[key])
+    return model
+
+
 def identify(
     api: OpenAPI, sections: dict[str, Section], resources: dict[str, Collection]
 ) -> None:
@@ -129,19 +144,16 @@ def identify(
     for section in sections.values():
         parameter = re.search(r"\{(\w+)\}", section["write"]["path"])
         if parameter:
-            model = read_model(api, section["path"])
+            model = response_fields(api, section)
             section["identifierType"] = identifier_type(
                 api, model, parameter[1], section["write"]
             )
 
     for resource in resources.values():
-        model = read_model(api, resource["path"])
+        model = response_fields(api, resource)
         if resource.get("ordered"):
             array_item(api, model)
             continue
-        if "envelope" in resource:
-            for key in resource["envelope"].split("."):
-                model = resolve(api, (model.properties or {})[key])
         if "keyQuery" not in resource:
             model = array_item(api, model)
         if (

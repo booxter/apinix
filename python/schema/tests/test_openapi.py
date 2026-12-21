@@ -1,8 +1,38 @@
 import pytest
 from openapi_pydantic.v3.v3_0 import OpenAPI
 
+from apinix_core.model import Section
 from apinix_schema.fields import properties
 from apinix_schema.openapi import RequestFields, inline_references, writable_fields
+from apinix_schema.resources import identify
+
+
+def test_identifier_from_wrapped_post_response() -> None:
+    record = {"type": "object", "properties": {"id": {"type": "string"}}}
+    wrapper = {"type": "object", "properties": {"settings": record}}
+    response = {
+        "description": "Current settings",
+        "content": {"application/json": {"schema": wrapper}},
+    }
+    api = OpenAPI.model_validate(
+        {
+            "openapi": "3.0.0",
+            "info": {"title": "Example", "version": "1"},
+            "paths": {
+                "/authorize": {"post": {"responses": {"200": response}}},
+                "/settings/{id}": {"patch": {"responses": {}}},
+            },
+        }
+    )
+    section = Section(
+        path="/authorize",
+        readMethod="POST",
+        envelope="settings",
+        settings={},
+        write={"method": "PATCH", "path": "/settings/{id}"},
+    )
+    identify(api, {"server": section}, {})
+    assert section["identifierType"] == "string"
 
 
 def test_writable_request_properties() -> None:
