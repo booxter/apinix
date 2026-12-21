@@ -64,7 +64,7 @@ builder. To consume an extracted API independently, run
 The corresponding `radarr-schema` package reads the committed artifacts.
 
 The `schema` check compares offline translation with the committed schemas.
-The Linux `upstream` check compares two independent captures with each
+Each Linux `upstream-<service>` check compares two independent captures with each
 other and with the committed upstream files. See the
 [Servarr notes](services/servarr/README.md) for Swagger and API checks.
 

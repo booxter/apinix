@@ -122,10 +122,17 @@ assert builtins.all (name: matches name schemas.${name}) (builtins.attrNames sch
         python ${./tests/api.py}
         touch "$out"
       '';
-  upstream = pkgs.runCommand "check-upstream" { } ''
-    ${pkgs.lib.concatMapStringsSep "\n" checkUpstream (builtins.attrValues schemas)}
-    touch "$out"
-  '';
 }
+// pkgs.lib.optionalAttrs pkgs.stdenv.hostPlatform.isLinux (
+  pkgs.lib.mapAttrs' (
+    name: schema:
+    pkgs.lib.nameValuePair "upstream-${name}" (
+      pkgs.runCommand "check-upstream-${name}" { } ''
+        ${checkUpstream schema}
+        touch "$out"
+      ''
+    )
+  ) schemas
+)
 // (import ../python/checks.nix { inherit pkgs services; })
 // familyChecks
