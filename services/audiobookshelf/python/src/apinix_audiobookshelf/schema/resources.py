@@ -93,3 +93,38 @@ def notifications(fields: RequestFields) -> Collection:
         insert=Write(method="POST", path=path),
         write=write,
     )
+
+
+def providers(fields: RequestFields) -> Collection:
+    path = "/api/custom-metadata-providers"
+    model = fields.posted(path)
+    properties(model).pop("name")
+    protect(model, "authHeaderValue")
+    return collection(
+        path,
+        "name",
+        model,
+        identifier="id",
+        envelope="providers",
+        insert=Write(method="POST", path=path),
+    )
+
+
+def api_keys(fields: RequestFields) -> Collection:
+    # The server discloses a token once. Only setup has a private destination
+    # for a new key, so ordinary declarations target existing keys by name.
+    path = "/api/api-keys"
+    write = Write(method="PATCH", path=path + "/{id}")
+    model = fields.request(write)
+    links = {"userName": Reference(resource="users", field="userId", many=False)}
+    add_references(properties(model), links)
+    return collection(
+        path,
+        "name",
+        model,
+        identifier="id",
+        envelope="apiKeys",
+        references=links,
+        partial=True,
+        write=write,
+    )

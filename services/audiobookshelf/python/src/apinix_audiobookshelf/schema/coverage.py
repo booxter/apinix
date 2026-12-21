@@ -11,7 +11,7 @@ def routes(method: str, paths: str) -> set[str]:
     return {f"{method} /api/{path}" for path in paths.split()}
 
 
-SETUP = {"POST /init", "POST /login", "POST /logout"}
+SETUP = {"POST /init", "POST /login", "POST /logout", "POST /api/api-keys"}
 
 # Per-user device registration and library ordering have separate lifecycles.
 PERSONAL = routes(
@@ -65,11 +65,6 @@ MEDIA = routes(
 
 REVIEWED = SETUP | PERSONAL | ACTIONS | MEDIA
 
-PENDING = routes(
-    "PATCH",
-    "api-keys/{id} backups/path sorting-prefixes",
-) | routes("POST", "api-keys custom-metadata-providers")
-
 
 def check_routes(
     api: OpenAPI, sections: dict[str, Section], resources: dict[str, Collection]
@@ -80,5 +75,4 @@ def check_routes(
         writes,
         managed_routes(sections, resources),
         REVIEWED,
-        PENDING,
     )

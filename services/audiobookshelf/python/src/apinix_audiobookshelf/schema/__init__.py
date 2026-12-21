@@ -15,13 +15,33 @@ from apinix_schema.validation import validate
 
 from .coverage import check_routes
 from .openapi import discover
-from .resources import libraries, notifications, users
+from .resources import api_keys, libraries, notifications, providers, users
 
 
 def wrapped(fields: RequestFields, path: str) -> Section:
     result = settings_section(fields, path, write=Write(method="PATCH", path=path))
     result["envelope"] = "settings"
     return result
+
+
+def backup(fields: RequestFields) -> Section:
+    write = Write(
+        method="PATCH", path="/api/backups/path", project={"path": "backupLocation"}
+    )
+    result = settings_section(fields, "/api/backups", write=write)
+    options = properties(result["settings"])
+    options["backupLocation"] = options.pop("path")
+    return result
+
+
+def authorized(fields: RequestFields, path: str) -> Section:
+    server = settings_section(
+        fields, "/api/authorize", write=Write(method="PATCH", path=path)
+    )
+    server["readMethod"] = "POST"
+    server["envelope"] = "serverSettings"
+    server["partial"] = True
+    return server
 
 
 def settings(fields: RequestFields) -> dict[str, Section]:
@@ -39,12 +59,6 @@ def settings(fields: RequestFields) -> dict[str, Section]:
     notifications = wrapped(fields, "/api/notifications")
     options = properties(notifications["settings"])
     notifications["write"]["project"] = {key: key for key in options}
-    server = settings_section(
-        fields, "/api/authorize", write=Write(method="PATCH", path="/api/settings")
-    )
-    server["readMethod"] = "POST"
-    server["envelope"] = "serverSettings"
-    server["partial"] = True
 
     path = "/api/auth-settings"
     auth = settings_section(fields, path, write=Write(method="PATCH", path=path))
@@ -55,7 +69,9 @@ def settings(fields: RequestFields) -> dict[str, Section]:
     return {
         "email": email,
         "notifications": notifications,
-        "server": server,
+        "server": authorized(fields, "/api/settings"),
+        "sorting": authorized(fields, "/api/sorting-prefixes"),
+        "backups": backup(fields),
         "authentication": auth,
     }
 
@@ -68,7 +84,10 @@ def translate(source: Path) -> Iterator[tuple[str, dict[str, object]]]:
         "libraries": libraries(fields),
         "users": users(fields),
         "notifications": notifications(fields),
+        "apiKeys": api_keys(fields),
+        "metadataProviders": providers(fields),
     }
+    resources["libraries"]["after"] = ["metadataProviders"]
     identify(api, sections, resources)
     validate(
         api,
