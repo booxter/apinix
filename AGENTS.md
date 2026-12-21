@@ -13,6 +13,10 @@
   the upstream change that would let us remove it. Follow up separately.
   Never guess from names or sample values,
   hide ignored fields, or duplicate server validation to prevent drift.
+- Translate only the OpenAPI document published on the site. Enrich it
+  before translation with the same release's request and response models,
+  variants, constraints and credential annotations. Never read auxiliary
+  captures in translation or encode reconciliation policy in OpenAPI.
 - Leave unknown types open. Fail clearly on ambiguous operations. Verify
   writes by reading back the managed fields.
 - Keep adapter rules for semantics the API cannot express. Document why

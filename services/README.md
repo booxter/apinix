@@ -53,10 +53,11 @@ Jellyfin stores the factory registrations in `stores.json`.
 
 Use [capture.nix](../lib/capture.nix) for bundled YAML and TypeScript models.
 Keep the original specification and extracted definitions in separate files.
-An optional `openapi` function receives `{ source, packageVersion }` and
-builds a second document from that release's captures.
-The site publishes both documents. Without that function, the OpenAPI package
-contains the original specification.
+The site publishes the original document when supplied and the discovered
+OpenAPI used for translation. Enrichment is the only stage that can read
+auxiliary captures. Put API facts such as field privacy, supported variants
+and request constraints here. Translation gets only the published API and
+version identifiers.
 
 Associate models with operations only where the handler uses them. Record
 their origin in `x-apinix-source`. Storage requirements and writable fields

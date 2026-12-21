@@ -45,10 +45,14 @@ The discovery adapter exposes `discover(executable, source)`. Yield pairs
 of relative filenames and JSON values. Preserve the original OpenAPI
 document, including extensions. Keep auxiliary data in separate files.
 
-The schema adapter exposes `translate(source)`. Read a release directory
-from `upstream/` and yield a filename and an Apinix model for each API.
-Call `validate` against the OpenAPI document before yielding. The schema
-and runtime packages share the contract in `apinix_core`.
+Build the published OpenAPI from that release's captures. Enrich missing
+request and response shapes, variants and credential annotations where
+the handler or public metadata provides evidence. Record the source and
+track missing upstream declarations in the family's TODO.md.
+
+Translate only that published OpenAPI into an Apinix model. Keep ownership,
+references, file handling and reconciliation in Apinix. Call `validate`
+against the document before emitting the model.
 
 - Use a section for a single settings object. For a collection, distinguish
   the key users declare (`identity`) from the server ID (`identifier`).
@@ -81,7 +85,7 @@ Omit the application to update all services.
 These commands use [Multiverse](https://github.com/fzakaria/nixpkgs-multiverse)
 for unstable history and the latest snapshot of each supported stable
 channel. A superseded stable-only version may be missing. Keep the
-supported channels and the start of the oldest release window together
+supported channels and the release date of the oldest supported channel together
 in `nix/channels.nix`. Keep existing pins when a channel moves on.
 
 Pull requests test changed pins. The weekly run checks the Multiverse
