@@ -1,22 +1,50 @@
-"""Require review of each write registered by Audiobookshelf."""
+"""Account for all mounted operations, including commands disguised as GETs."""
 
 from openapi_pydantic.v3.v3_0 import OpenAPI
 
 from apinix_core.model import Collection, Section
 from apinix_schema.coverage import managed_routes, operations
-from apinix_schema.validation import check_coverage
+from apinix_schema.fields import properties
+from apinix_schema.openapi import RequestFields
+from apinix_schema.validation import check_coverage, wire_fields
 
 
 def routes(method: str, paths: str) -> set[str]:
     return {f"{method} /api/{path}" for path in paths.split()}
 
 
-SETUP = {"POST /init", "POST /login", "POST /logout", "POST /api/api-keys"}
+SETUP = {"POST /init", "POST /login", "GET /status", "POST /api/api-keys"}
 
-# Per-user device registration and library ordering have separate lifecycles.
-PERSONAL = routes(
-    "POST", "me/item/{id}/bookmark me/ereader-devices emails/ereader-devices"
-) | routes(
+# Authentication exchanges and liveness probes have no desired state.
+SESSION = {
+    "POST /logout",
+    "POST /auth/refresh",
+    "GET /auth/openid",
+    "GET /auth/openid/mobile-redirect",
+    "GET /auth/openid/callback",
+    "GET /auth/openid/config",
+    "GET /ping",
+    "GET /healthcheck",
+}
+
+STREAMING = {
+    "GET /public/share/{slug}",
+    "GET /public/share/{slug}/track/{index}",
+    "GET /public/share/{slug}/cover",
+    "GET /public/share/{slug}/download",
+    "PATCH /public/share/{slug}/progress",
+    "GET /public/session/{id}/track/{index}",
+    "GET /hls/{stream}/{file}",
+    "GET /feed/{slug}",
+    "GET /feed/{slug}/cover*",
+    "GET /feed/{slug}/item/{episodeId}/*",
+}
+
+# Alternative writes for libraries.displayOrder and email.ereaderDevices.
+EQUIVALENT = routes("POST", "libraries/order me/ereader-devices emails/ereader-devices")
+
+# Playback state and interactive account actions.
+PERSONAL = routes("POST", "me/item/{id}/bookmark") | routes(
     "PATCH",
     """
     me/item/{id}/bookmark me/password me/progress/batch/update
@@ -28,7 +56,7 @@ PERSONAL = routes(
 ACTIONS = routes(
     "POST",
     """
-    libraries/order libraries/{id}/scan libraries/{id}/remove-metadata
+    libraries/{id}/scan libraries/{id}/remove-metadata
     backups backups/upload cache/items/purge cache/purge emails/send-ebook-to-device
     emails/test filesystem/pathexists upload validate-cron watcher/update
     session/local session/local-all session/{id}/close session/{id}/sync
@@ -63,16 +91,107 @@ MEDIA = routes(
     """,
 )
 
-REVIEWED = SETUP | PERSONAL | ACTIONS | MEDIA
+COMMANDS = routes(
+    "GET",
+    """
+    backups/{id}/apply libraries/{id}/matchall notifications/test
+    notifications/{id}/test podcasts/{id}/checknew podcasts/{id}/clear-queue
+    me/progress/{id}/remove-from-continue-listening
+    me/series/{id}/remove-from-continue-listening
+    me/series/{id}/readd-to-continue-listening
+""",
+)
+
+# Content editing, historical records and transient jobs.
+CONTENT = routes(
+    "DELETE",
+    """
+    libraries/{id}/issues libraries/{id}/narrators/{narratorId}
+    items/{id}/cover items/{id}/file/{fileid} me/sessions/{id}
+    me/progress/{id} me/item/{id}/bookmark/{time} backups/{id}
+    authors/{id} authors/{id}/image sessions/{id} podcasts/{id}/episode/{episodeId}
+    tools/item/{id}/encode-m4b tags/{tag} genres/{genre}
+""",
+)
+
+READS = routes(
+    "GET",
+    """
+    libraries/{id} libraries/{id}/episode-downloads
+    libraries/{id}/series libraries/{id}/series/{seriesId}
+    libraries/{id}/collections libraries/{id}/playlists libraries/{id}/personalized
+    libraries/{id}/filterdata libraries/{id}/search libraries/{id}/stats
+    libraries/{id}/authors libraries/{id}/narrators libraries/{id}/recent-episodes
+    libraries/{id}/opml libraries/{id}/podcast-titles libraries/{id}/download
+    items/{id}/download items/{id}/cover items/{id}/metadata-object
+    items/{id}/ffprobe/{fileid} items/{id}/file/{fileid}
+    items/{id}/file/{fileid}/download items/{id}/ebook items/{id}/ebook/{fileid}
+    users/online users/{id} users/{id}/listening-sessions users/{id}/listening-stats
+    collections/{id} playlists/{id} me me/sessions me/progress me/bookmarks
+    me/bookmarks/{libraryItemId} me/listening-sessions
+    me/item/listening-sessions/{libraryItemId}
+    me/item/listening-sessions/{libraryItemId}/{episodeId} me/listening-stats
+    me/progress/{id} me/progress/{id}/{episodeId}
+    me/items-in-progress me/stats/year/{year}
+    backups/{id}/download filesystem authors/{id} authors/{id}/image series/{id}
+    sessions sessions/open session/{id}
+    podcasts/{id}/downloads podcasts/{id}/search-episode
+    podcasts/{id}/episode/{episodeId} notificationdata search/covers search/books
+    search/podcast search/authors search/chapters search/providers stats/year/{year}
+    stats/server tasks tags genres logger-data
+""",
+)
+
+PENDING = routes(
+    "DELETE",
+    """
+    libraries/{id} users/{id} notifications/{id} api-keys/{id}
+    custom-metadata-providers/{id} items/{id} share/mediaitem/{id}
+    collections/{id} collections/{id}/book/{bookId} playlists/{id}
+    playlists/{id}/item/{libraryItemId} playlists/{id}/item/{libraryItemId}/{episodeId}
+""",
+) | routes("GET", "libraries/{id}/items items/{id} collections playlists feeds")
+
+REVIEWED = (
+    SETUP
+    | SESSION
+    | STREAMING
+    | EQUIVALENT
+    | PERSONAL
+    | ACTIONS
+    | MEDIA
+    | READS
+    | COMMANDS
+    | CONTENT
+    | PENDING
+)
 
 
 def check_routes(
     api: OpenAPI, sections: dict[str, Section], resources: dict[str, Collection]
 ) -> None:
-    writes = {key for key in operations(api) if not key.startswith(("GET ", "DELETE "))}
     check_coverage(
-        "Audiobookshelf writes",
-        writes,
+        "Audiobookshelf operations",
+        operations(api),
         managed_routes(sections, resources),
         REVIEWED,
     )
+    fields = RequestFields(api)
+    for name, section in sections.items():
+        write = section["write"]
+        managed = wire_fields(section) | set(write.get("project", {}))
+        # The stored email record includes its server-assigned identifier.
+        ignored = {"id"} if name == "email" else set()
+        check_coverage(name, set(properties(fields.request(write))), managed, ignored)
+    for name, resource in resources.items():
+        managed = wire_fields(resource)
+        identity = resource["identity"]
+        if isinstance(identity, str):
+            managed.add(identity)
+        # Account activity belongs to the signed-in client.
+        ignored = {"lastSeen"} if name == "users" else set()
+        for operation in (resource.get("write"), resource.get("insert")):
+            if operation:
+                check_coverage(
+                    name, set(properties(fields.request(operation))), managed, ignored
+                )

@@ -40,14 +40,15 @@ def schema(tmp_path: Path) -> Path:
     return path
 
 
-def test_new_write_requires_review(tmp_path: Path) -> None:
+@pytest.mark.parametrize("method", ["GET", "POST", "DELETE"])
+def test_new_operation_requires_review(tmp_path: Path, method: str) -> None:
     source = next(Path(os.environ["AUDIOBOOKSHELF_UPSTREAM"]).iterdir())
     for file in ("openapi.json", "models.json"):
         (tmp_path / file).symlink_to(source / file)
     routes = json.loads((source / "routes.json").read_bytes())
-    routes["POST /api/new"] = {"file": "example.js"}
+    routes[f"{method} /api/new"] = {"file": "example.js"}
     (tmp_path / "routes.json").write_text(json.dumps(routes))
-    with pytest.raises(ValueError, match="POST /api/new"):
+    with pytest.raises(ValueError, match=f"{method} /api/new"):
         list(translate(tmp_path))
 
 
