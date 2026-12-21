@@ -7,6 +7,11 @@ type FieldName = Annotated[str, Meta(min_length=1)]
 type IdentifierType = Literal["integer", "string"]
 
 
+class Removal(TypedDict):
+    method: Literal["DELETE", "POST"]
+    path: ApiPath
+
+
 class Write(TypedDict):
     method: Literal["POST", "PUT", "PATCH"]
     path: ApiPath

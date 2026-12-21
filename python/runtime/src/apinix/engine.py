@@ -81,6 +81,10 @@ class Reconciliation:
         updated.extend(self.finalizers)
         created: list[str] = []
         for collection in self.collections:
+            updated.extend(
+                f"{collection.resource.model.name}.{key} (remove)"
+                for key in collection.removals
+            )
             for change in collection.changes:
                 labels = created if change.identifier is None else updated
                 labels.append(f"{collection.resource.model.name}.{change.key}")
@@ -96,6 +100,9 @@ class Reconciliation:
             collection.apply()
         for finish in self.finalizers.values():
             finish(client)
+        # Remove dependents before their targets, after other writes succeeded.
+        for collection in reversed(self.collections):
+            collection.remove()
 
 
 type Adapter = Callable[[httpx.Client, Collection, Credentials | None], HttpCollection]

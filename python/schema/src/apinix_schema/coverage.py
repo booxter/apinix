@@ -14,6 +14,9 @@ def managed_routes(
     }
     writes = [section["write"] for section in sections.values()]
     for resource in resources.values():
+        if "remove" in resource:
+            removal = resource["remove"]
+            managed.add(f"{removal['method']} {removal['path']}")
         if "write" in resource:
             writes.append(resource["write"])
         if "insert" in resource:

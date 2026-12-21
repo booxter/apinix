@@ -5,6 +5,7 @@ from apinix_core.contract import (
     Child,
     IdentifierType,
     Pagination,
+    Removal,
     Variant,
     Write,
 )
@@ -36,6 +37,7 @@ class CollectionOptions(TypedDict, total=False):
     keyed: bool
     identifier: str
     insert: Write
+    remove: Removal
     children: dict[str, Child]
     parts: dict[str, Write]
     readParts: list[str]

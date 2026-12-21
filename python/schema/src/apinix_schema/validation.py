@@ -174,8 +174,19 @@ def check_reads(api: OpenAPI, name: str, resource: Collection) -> None:
     check_parameters(resource["path"], route, route.get, query)
 
 
+def check_removal(api: OpenAPI, name: str, resource: Collection) -> None:
+    if "remove" in resource:
+        removal = resource["remove"]
+        path, endpoint = route_for(api, removal["path"])
+        operation = endpoint.delete if removal["method"] == "DELETE" else endpoint.post
+        if not operation or "{" not in path or path != removal["path"]:
+            raise ValueError(f"{name}: expected a keyed removal operation")
+        check_parameters(path, endpoint, operation, set(), identifier=True)
+
+
 def check_operations(api: OpenAPI, name: str, resource: Collection) -> None:
     check_reads(api, name, resource)
+    check_removal(api, name, resource)
     fields = wire_fields(resource)
     if isinstance(resource["identity"], str):
         fields.add(resource["identity"])

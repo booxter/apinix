@@ -1,4 +1,4 @@
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from typing import override
 
 import pytest
@@ -18,6 +18,10 @@ class Directory(CollectionResource):
     @override
     def read(self) -> object:
         return list(self.records.values())
+
+    @override
+    def remove(self, row: Settings) -> None:
+        del self.records[self.identifier(row)]
 
     @override
     def identifier(self, row: Settings) -> str:
@@ -73,6 +77,20 @@ def directory(
         entries,
     )
     return Directory(model, {})
+
+
+def test_removal_requires_explicit_intent() -> None:
+    people = directory("people", {"old": {"absent": True}})
+    people.model = replace(
+        people.model, remove={"method": "DELETE", "path": "/people/{id}"}
+    )
+    for key in ("old", "other"):
+        people.records[key] = {"uid": key, "slug": key}
+    plan = plan_collections([people])[0]
+    assert set(people.records) == {"old", "other"}
+    plan.remove()
+    assert set(people.records) == {"other"}
+    assert not plan_collections([people])[0].removals
 
 
 def test_created_and_unmanaged_references() -> None:

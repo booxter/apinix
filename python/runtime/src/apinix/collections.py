@@ -1,6 +1,7 @@
 from collections.abc import Callable, Iterable
 from copy import deepcopy
 from dataclasses import dataclass
+from dataclasses import field as data_field
 from graphlib import TopologicalSorter
 from typing import Protocol
 
@@ -27,6 +28,7 @@ class CollectionResource(Protocol):
     def read(self) -> object: ...
     def identifier(self, row: Settings) -> Identifier: ...
     def write(self, current: Settings | None, fields: Settings) -> None: ...
+    def remove(self, row: Settings) -> None: ...
     def prepare(
         self,
         key: str,
@@ -46,6 +48,8 @@ class Catalog:
     rows: dict[str, dict[str, Settings]]
 
     def lookup(self, target: str, key: str) -> Identifier:
+        if self.resources[target].model.absent(key):
+            raise ValueError(f"Reference to removed {target}.{key}")
         row = self.rows[target].get(key)
         if row is None:
             raise MissingResourceError(f"Unknown {target}: {key}")
@@ -54,6 +58,8 @@ class Catalog:
     def preview(self, target: str, key: str) -> Identifier | PendingReference:
         # Only planning can refer to a row before the server assigns its ID.
         model = self.resources[target].model
+        if model.absent(key):
+            raise ValueError(f"Reference to removed {target}.{key}")
         if key not in self.rows[target] and model.create and key in model.entries:
             return PendingReference(target, key)
         return self.lookup(target, key)
@@ -151,6 +157,7 @@ class Plan:
     resource: CollectionResource
     catalog: Catalog
     changes: list[Change]
+    removals: list[str] = data_field(default_factory=list)
 
     @property
     def current(self) -> dict[str, Settings]:
@@ -161,6 +168,8 @@ class Plan:
     ) -> Settings:
         model = self.resource.model
         desired = resolve_references(model, model.entries[key], lookup)
+        if model.remove:
+            desired.pop("absent", None)
         # Re-resolve after dependencies have been created. Preview placeholders
         # must never replace the names in the original declaration.
         for ref in model.nested.get(key, []):
@@ -172,6 +181,19 @@ class Plan:
             for field in model.identity:
                 desired.pop(field, None)
         return self.resource.prepare(key, row, desired, lookup, verify=verify)
+
+    def remove(self) -> None:
+        if not self.removals:
+            return
+        model = self.resource.model
+        for key in self.removals:
+            self.resource.remove(self.current[key])
+        actual = retry_read(lambda: snapshot(self.resource, self.catalog.lookup))
+        self.catalog.rows[model.name] = actual
+        if remaining := actual.keys() & set(self.removals):
+            raise ValueError(
+                f"{model.name}: still present after removal: {sorted(remaining)}"
+            )
 
     def apply(self) -> None:
         if not self.changes:
@@ -186,6 +208,8 @@ class Plan:
         actual = retry_read(lambda: snapshot(self.resource, self.catalog.lookup))
         self.catalog.rows[model.name] = actual
         for key in model.entries:
+            if model.absent(key):
+                continue
             label = f"{model.name}.{key}"
             if key not in actual:
                 raise ValueError(f"{label}: missing after creation or update")
@@ -203,6 +227,13 @@ def plan_collection(resource: CollectionResource, catalog: Catalog) -> Plan:
     for key in model.entries:
         label = f"{model.name}.{key}"
         row = plan.current.get(key)
+        if model.absent(key):
+            identity = model.identity if isinstance(model.identity, list) else []
+            if model.entries[key].keys() - {"absent", *identity}:
+                raise ValueError(f"{label}: removal takes only identity fields")
+            if row is not None:
+                plan.removals.append(key)
+            continue
         if row is None and not model.create:
             raise MissingResourceError(f"{label}: missing and cannot be created")
 

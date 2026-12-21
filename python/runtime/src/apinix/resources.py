@@ -228,6 +228,14 @@ class HttpCollection(CollectionResource):
                 fields[wire] = declared
         return resolve_secrets(schema, fields)
 
+    @override
+    def remove(self, row: Settings) -> None:
+        operation = self.model.remove
+        if not operation:
+            raise ValueError(f"{self.model.name}: removal unsupported")
+        path = bind_path(operation["path"], self.identifier(row))
+        self.client.request(operation["method"], path).raise_for_status()
+
     def finish_insert(self, row: Settings, response: httpx.Response) -> None:
         """Apply update-only fields without resending initial credentials."""
         model = self.model

@@ -3,7 +3,7 @@ from typing import Unpack
 
 from openapi_pydantic.v3.v3_0 import DataType, OpenAPI, Parameter, Schema
 
-from apinix_core.contract import IdentifierType, Write
+from apinix_core.contract import IdentifierType, Removal, Write
 from apinix_core.model import Collection, CollectionOptions, FieldSchema, Section
 
 from .fields import properties
@@ -77,6 +77,17 @@ def collection(
     if write is not None:
         result["write"] = write
     return result
+
+
+def allow_removal(resource: Collection, operation: Removal) -> None:
+    fields = properties(resource["settings"])
+    if "absent" in fields:
+        raise ValueError("Resource already defines absent")
+    fields["absent"] = {
+        "type": "boolean",
+        "description": "Remove this entry. Omitted entries are preserved.",
+    }
+    resource["remove"] = operation
 
 
 def path_type(api: OpenAPI, write: Write | None) -> DataType | None:

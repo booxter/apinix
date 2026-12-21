@@ -6,7 +6,7 @@ from pathlib import Path
 from jsonschema import Draft7Validator
 
 from apinix_core import validation
-from apinix_core.contract import Child, IdentifierType, Pagination, Variant
+from apinix_core.contract import Child, IdentifierType, Pagination, Removal, Variant
 from apinix_core.model import Collection as CollectionSpec
 from apinix_core.model import Reference
 
@@ -77,7 +77,11 @@ class Collection:
     keyed: bool
     partial: bool
     pagination: Pagination | None
+    remove: Removal | None = None
     identifier_type: IdentifierType | None = None
+
+    def absent(self, key: str) -> bool:
+        return bool(self.remove and self.entries.get(key, {}).get("absent"))
 
     def entry_schema(self, key: str) -> Settings:
         if self.keyed:
@@ -192,6 +196,7 @@ def load_collection(name: str, raw: object, value: object) -> Collection:
         nested=nested_references(definition, entries, variant),
         requires=definition.get("requires", {}),
         after=set(definition.get("after", [])),
+        remove=definition.get("remove"),
         kind=definition.get("kind"),
         settings=definition["settings"],
         identifier=str(definition.get("identifier", identity)),
