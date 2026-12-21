@@ -1,38 +1,78 @@
 import argparse
+import json
 import sys
 from pathlib import Path
 
 import httpx
 
+from .catalog import select
+from .inventory import inventory
 from .manifest import load_manifest
-from .runner import ADAPTERS, Target
+from .report import Report
+from .runner import Target
+
+
+def parser() -> argparse.ArgumentParser:
+    root = argparse.ArgumentParser(description="Reconcile application settings")
+    commands = root.add_subparsers(dest="command", required=True)
+    for name in ("list-services", "list-versions", "validate", "preview", "apply"):
+        command = commands.add_parser(name)
+        command.add_argument("--json", action="store_true")
+        if name != "list-services":
+            command.add_argument("service")
+        if name.startswith("list-"):
+            continue
+        command.add_argument("--config", type=Path, required=True)
+        command.add_argument("--package-version")
+        command.add_argument("--api-version", type=int)
+        command.add_argument("--strict", action="store_true")
+        command.add_argument("--quiet-fallback", action="store_true")
+        command.add_argument("--schema", type=Path, help=argparse.SUPPRESS)
+        if name in {"preview", "apply"}:
+            command.add_argument("--url", required=True)
+            command.add_argument("--api-key-file", type=Path, required=True)
+            command.add_argument("--state", type=Path, help=argparse.SUPPRESS)
+        if name == "preview":
+            command.add_argument("--check", action="store_true", help="Exit 3 on drift")
+    return root
+
+
+def resolve(args: argparse.Namespace) -> tuple[str, Path]:
+    # The NixOS module has already selected and checked its exact schema.
+    if args.schema:
+        return args.service, args.schema
+    choice = select(
+        args.service, args.package_version, args.api_version, strict=args.strict
+    )
+    for warning in choice.warnings:
+        if not args.quiet_fallback or warning.startswith("Untested"):
+            print(f"apinix: {warning}", file=sys.stderr)
+    return choice.family, choice.schema
+
+
+def execute(args: argparse.Namespace) -> int:
+    if args.command.startswith("list-"):
+        print(inventory(getattr(args, "service", None), machine=args.json))
+        return 0
+    family, schema = resolve(args)
+    offline = args.command == "validate"
+    declaration = load_manifest(schema, args.config, offline=offline)
+    if offline:
+        print(json.dumps({"valid": True}) if args.json else "Valid")
+        return 0
+    preview = args.command == "preview"
+    target = Target(family, args.url, args.api_key_file, args.state)
+    report = Report(*target.reconcile(declaration, preview=preview))
+    print(report.render(preview=preview, machine=args.json))
+    if preview and args.check and (report.updated or report.created):
+        return 3
+    return 0
 
 
 def main(argv: list[str] | None = None) -> int:
-    parser = argparse.ArgumentParser(description="Reconcile application settings")
-    parser.add_argument("adapter", choices=sorted(ADAPTERS.names))
-    parser.add_argument("--url", required=True)
-    parser.add_argument("--schema", required=True, type=Path)
-    parser.add_argument("--manifest", required=True, type=Path)
-    parser.add_argument("--api-key-file", required=True, type=Path)
-    parser.add_argument("--state", type=Path)
-    parser.add_argument("--preview", action="store_true")
-    args = parser.parse_args(argv)
-
+    args = parser().parse_args(argv)
     try:
-        declaration = load_manifest(args.schema, args.manifest)
-        target = Target(args.adapter, args.url, args.api_key_file, args.state)
-        changes, created = target.reconcile(declaration, preview=args.preview)
+        return execute(args)
     except (OSError, TypeError, ValueError, httpx.HTTPError) as error:
         print(f"apinix: {error}", file=sys.stderr)
         return 1
-
-    report = []
-    if changes:
-        action = "Would update" if args.preview else "Updated"
-        report.append(f"{action} {', '.join(changes)}")
-    if created:
-        action = "Would create" if args.preview else "Created"
-        report.append(f"{action} {', '.join(created)}")
-    print("\n".join(report) or "No changes")
-    return 0

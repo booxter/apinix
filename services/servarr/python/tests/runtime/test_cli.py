@@ -59,7 +59,7 @@ def run(httpserver: HTTPServer, tmp_path: Path) -> Run:
         httpserver.url_for("/"),
         "--schema",
         str(schema),
-        "--manifest",
+        "--config",
         str(manifest),
         "--api-key-file",
         str(key),
@@ -67,7 +67,7 @@ def run(httpserver: HTTPServer, tmp_path: Path) -> Run:
 
     def invoke(declaration: object, *, preview: bool) -> int:
         manifest.write_text(json.dumps(declaration))
-        return main([*args, "--preview"] if preview else args)
+        return main(["preview" if preview else "apply", *args])
 
     return invoke
 
