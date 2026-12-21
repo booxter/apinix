@@ -32,7 +32,17 @@ let
   };
   schemaFile = versions.schemaFile (cfg.apiVersion or null);
   schema = builtins.fromJSON (builtins.readFile schemaFile);
-  sectionOption = import ./options.nix { inherit lib; };
+  sectionOption =
+    key: section:
+    import ./options.nix {
+      inherit lib;
+      path = [
+        "apinix"
+        name
+        "settings"
+        key
+      ];
+    } section.settings;
   mayRestart = lib.any (key: schema.sections.${key}.restart or false) (
     builtins.attrNames (nonempty cfg.settings)
   );
@@ -44,7 +54,14 @@ let
       ${pkgs.coreutils}/bin/rm -f "$marker"
     fi
   '';
-  collectionOption = import ./collection-option.nix { inherit lib; };
+  collectionOption = import ./collection-option.nix {
+    inherit lib;
+    prefix = [
+      "apinix"
+      name
+      "resources"
+    ];
+  };
 
   # An empty entry declares existence. Only omit empty collections.
   nonempty = lib.filterAttrs (_: values: values != { } && values != [ ]);
@@ -115,7 +132,7 @@ in
     # Defer section options until the package and API version are known.
     settings = lib.mkOption {
       type = lib.types.submodule {
-        options = lib.mapAttrs (_: section: sectionOption section.settings) schema.sections;
+        options = lib.mapAttrs sectionOption schema.sections;
       };
       default = { };
     };

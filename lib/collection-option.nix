@@ -1,4 +1,7 @@
-{ lib }:
+{
+  lib,
+  prefix ? [ ],
+}:
 resource: definition:
 let
   identity = lib.concatStringsSep " and " (lib.toList definition.identity);
@@ -9,8 +12,15 @@ let
   sensitive = lib.concatMapAttrs (
     _: fields: lib.filterAttrs (_: field: field.type == "secret") fields
   ) implementations;
+  path = prefix ++ [ resource ];
+  validate = import ./validate.nix { inherit lib; };
   entry = import ./options.nix {
-    inherit lib variant implementations;
+    inherit
+      lib
+      path
+      variant
+      implementations
+      ;
   } definition.settings;
 in
 if definition.keyed or false then
@@ -20,7 +30,7 @@ else if definition.ordered or false then
     type = lib.types.listOf entry.type;
     default = [ ];
     description = "Manage ${resource} in order, matching by ${identity}.";
-    apply = map entry.apply;
+    apply = lib.imap0 (i: validate (path ++ [ (toString i) ]) definition.settings);
   }
 else
   lib.mkOption {
@@ -30,7 +40,7 @@ else
     apply = lib.mapAttrs (
       key: fields:
       let
-        values = entry.apply fields;
+        values = validate (path ++ [ key ]) definition.settings fields;
         selected = values.${variant.discriminator} or null;
         inline = values.${variant.fields} or { };
         unsafe =

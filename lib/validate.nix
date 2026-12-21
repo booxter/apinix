@@ -1,0 +1,39 @@
+{ lib }:
+let
+  # Check the merged declaration. An individual module may supply only
+  # part of a record, and submodule defaults can occur inside lists.
+  declared =
+    value:
+    if builtins.isList value then
+      map declared value
+    else if builtins.isAttrs value then
+      lib.mapAttrs (_: declared) (lib.filterAttrs (_: item: item != null) value)
+    else
+      value;
+
+  firstError = lib.findFirst (error: error != null) null;
+
+  check =
+    path: schema: value:
+    let
+      missing = builtins.filter (key: !(value ? ${key})) (schema.required or [ ]);
+      child = key: schema.properties.${key} or (schema.additionalProperties or { });
+    in
+    if !builtins.isAttrs schema then
+      null
+    else if builtins.isAttrs value then
+      if missing != [ ] then
+        "${lib.showOption path}: missing ${lib.concatStringsSep ", " missing}"
+      else
+        firstError (lib.mapAttrsToList (key: check (path ++ [ key ]) (child key)) value)
+    else if builtins.isList value && schema ? items then
+      firstError (lib.imap0 (i: check (path ++ [ (toString i) ]) schema.items) value)
+    else
+      null;
+in
+path: schema: raw:
+let
+  value = declared raw;
+  error = check path schema value;
+in
+if error == null then value else throw error

@@ -1,5 +1,6 @@
 {
   lib,
+  path ? [ "settings" ],
   variant ? { },
   implementations ? { },
 }:
@@ -68,16 +69,6 @@ let
     else
       throw "Unsupported Apinix field: ${builtins.toJSON field}";
 
-  # Submodule defaults inside arrays also mean "leave unmanaged".
-  declared =
-    value:
-    if builtins.isList value then
-      map declared value
-    else if builtins.isAttrs value then
-      lib.mapAttrs (_: declared) (lib.filterAttrs (_: item: item != null) value)
-    else
-      value;
-
   option =
     scope: name: field:
     let
@@ -121,5 +112,5 @@ lib.mkOption {
   type = objectType variant schema.properties;
   default = { };
   # Only null means unmanaged. Empty strings, zero and false are explicit.
-  apply = declared;
+  apply = import ./validate.nix { inherit lib; } path schema;
 }

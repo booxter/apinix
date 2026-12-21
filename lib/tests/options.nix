@@ -5,6 +5,28 @@
 let
   evaluateOption = import ./evaluate.nix { inherit lib; };
   evaluateSection = section: evaluateOption (import ../options.nix { inherit lib; } section.settings);
+  merged =
+    (lib.evalModules {
+      modules = [
+        {
+          options.settings = import ../options.nix { inherit lib; } {
+            properties.account = {
+              type = "object";
+              required = [
+                "name"
+                "enabled"
+              ];
+              properties = {
+                name.type = "string";
+                enabled.type = "boolean";
+              };
+            };
+          };
+        }
+        { settings.account.name = "reader"; }
+        { settings.account.enabled = false; }
+      ];
+    }).config.settings;
   evaluateLabels = evaluateOption (
     import ../collection-option.nix { inherit lib; } "labels" {
       identity = "label";
@@ -107,6 +129,7 @@ let
       type = "array";
       items = {
         type = "object";
+        required = [ "allowed" ];
         properties = {
           name.type = "string";
           allowed.type = "boolean";
@@ -156,6 +179,11 @@ let
     mode = "auto";
   };
 in
+assert
+  merged.account == {
+    name = "reader";
+    enabled = false;
+  };
 assert rejects evaluateProvider { local.fields.password = "inline"; };
 assert rejects evaluateProvider {
   local = {
@@ -236,6 +264,9 @@ assert rejects evaluateRules {
 };
 assert nested { items = [ { allowed = false; } ]; } == { items = [ { allowed = false; } ]; };
 assert rejects nested { items = [ { allowed = "yes"; } ]; };
+assert rejects nested { items = [ { allowed = null; } ]; };
+assert rejects nested { items = [ { name = "missing"; } ]; };
+assert nested { } == { };
 assert evaluateLabels { work-1 = { }; } == { work-1 = { }; };
 assert rejects evaluateLabels { Mixed = { }; };
 assert rejects evaluateLabels { work.label = "another"; };
