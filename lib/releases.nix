@@ -57,7 +57,7 @@ in
           capture = servicePkgs: discover discoveryPkgs servicePkgs name;
           package = upstream.capture discoveryPkgs;
         };
-        tools = [ (pkgs.callPackage ../python { }).schema ];
+        tools = [ (pkgs.callPackage ../python { adapterFamily = family; }).schema ];
         openapi =
           version: source:
           pkgs.runCommand "${name}-openapi-${version}" { nativeBuildInputs = tools; } ''
