@@ -20,7 +20,7 @@ let
     (!(rule ? pattern) || builtins.match rule.pattern key != null)
     && !(builtins.elem key (rule.not.enum or [ ]));
 
-  check =
+  checkObject =
     path: schema: value:
     let
       missing = builtins.filter (key: !(value ? ${key})) (schema.required or [ ]);
@@ -35,22 +35,50 @@ let
         else
           check location field item;
     in
-    if !builtins.isAttrs schema then
+    if missing != [ ] then
+      "${lib.showOption path}: missing ${lib.concatStringsSep ", " missing}"
+    else
+      firstError (lib.mapAttrsToList child value);
+
+  checkList =
+    path: schema: value:
+    if builtins.length value < schema.minItems or 0 then
+      "${lib.showOption path}: expected at least ${toString schema.minItems} items"
+    else if schema.uniqueItems or false && lib.unique value != value then
+      "${lib.showOption path}: duplicate items"
+    else if schema ? items then
+      firstError (lib.imap0 (i: check (path ++ [ (toString i) ]) schema.items) value)
+    else
+      null;
+
+  check =
+    path: schema: value:
+    let
+      matches = rule: check path rule value == null;
+      condition =
+        if !(schema ? "if") then
+          null
+        else if matches schema."if" then
+          check path schema."then" value
+        else
+          check path schema."else" value;
+      choices = map (branch: lib.concatStringsSep ", " branch.required) schema.oneOf;
+    in
+    if !builtins.isAttrs schema || schema == { } then
       null
+    else if schema ? const && value != schema.const then
+      "${lib.showOption path}: expected constant"
+    else if schema ? not && matches schema.not then
+      "${lib.showOption path}: cannot set ${lib.concatStringsSep ", " schema.not.required} here"
+    else if schema ? oneOf && lib.count matches schema.oneOf != 1 then
+      "${lib.showOption path}: choose exactly one of ${lib.concatStringsSep " or " choices}"
     else if builtins.isAttrs value then
-      if missing != [ ] then
-        "${lib.showOption path}: missing ${lib.concatStringsSep ", " missing}"
-      else
-        firstError (lib.mapAttrsToList child value)
+      firstError [
+        (checkObject path schema value)
+        condition
+      ]
     else if builtins.isList value then
-      if builtins.length value < schema.minItems or 0 then
-        "${lib.showOption path}: expected at least ${toString schema.minItems} items"
-      else if schema.uniqueItems or false && lib.unique value != value then
-        "${lib.showOption path}: duplicate items"
-      else if schema ? items then
-        firstError (lib.imap0 (i: check (path ++ [ (toString i) ]) schema.items) value)
-      else
-        null
+      checkList path schema value
     else
       null;
 in
