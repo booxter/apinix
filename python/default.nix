@@ -3,6 +3,7 @@
   linkFarm,
   callPackage,
   python3,
+  adapterFamily ? null,
 }:
 let
   py = python3.pkgs;
@@ -19,7 +20,12 @@ let
     schema = build { root = ./schema; };
     discovery = build { root = ./discovery; };
   };
-  families = (import ../services).configured;
+  inherit (import ../services) configured;
+  families =
+    if adapterFamily == null then
+      configured
+    else
+      { ${adapterFamily} = configured.${adapterFamily}; };
   adapters = lib.mapAttrs (_: family: build family.python) families;
   plugins = builtins.attrValues adapters;
   forComponent =
@@ -66,7 +72,7 @@ let
     };
 in
 {
-  inherit build environments;
+  inherit build environments adapters;
   adapterNames = lib.mapAttrs (component: _: builtins.attrNames (forComponent component)) engines;
   runtime = commands "runtime" [
     engines.schema
