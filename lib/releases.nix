@@ -81,7 +81,7 @@ in
           upstream
           translate
           ;
-        inherit implementations;
+        inherit implementations family;
         implementation = implementation name;
         versions = import ./package-versions.nix { inherit (pkgs) lib; } (../. + "/${upstream.directory}");
         directory = directory name;

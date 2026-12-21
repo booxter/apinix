@@ -22,6 +22,11 @@ let
       "${name}-schema" = schema.package;
     }
   ) schemas;
+  inventory = import ./compatibility.nix {
+    inherit lib schemas;
+    services = catalog.configured;
+    inherit (import ./release-pins.nix { inherit pkgs; }) pins;
+  };
   updater = import ./update-command.nix { inherit pkgs; };
 in
 {
@@ -34,6 +39,10 @@ in
     })
     // {
       inherit docs;
+      list-compatibility = pkgs.writeShellApplication {
+        name = "list-compatibility";
+        text = ''printf "%s\\n" ${lib.escapeShellArg inventory.report}'';
+      };
       docs-serve = pkgs.writeShellApplication {
         name = "docs-serve";
         text = ''
