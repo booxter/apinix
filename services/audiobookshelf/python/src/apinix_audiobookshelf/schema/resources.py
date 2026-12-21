@@ -3,16 +3,15 @@ from apinix_core.model import Collection, Reference
 from apinix_schema.components import mapping
 from apinix_schema.fields import add_references, object_schema, properties
 from apinix_schema.openapi import RequestFields
-from apinix_schema.resources import collection
+from apinix_schema.resources import collection, paired_settings
 
 
 def libraries(fields: RequestFields) -> Collection:
     path = "/api/libraries"
+    insert = Write(method="POST", path=path)
     write = Write(method="PATCH", path=path + "/{id}")
-    model = fields.request(write)
+    model = paired_settings(fields, insert, write, identity="name")
     options = properties(model)
-    options.pop("name")
-    model.pop("required", None)
 
     # IDs for existing folders come from the server.
     folders = options["folders"]
@@ -29,7 +28,6 @@ def libraries(fields: RequestFields) -> Collection:
         "description": "Explicitly remove these folders and their indexed items.",
     }
     options["mediaType"]["immutable"] = True
-    model["onCreate"] = {"required": ["folders"]}
     return collection(
         path,
         "name",
@@ -38,19 +36,20 @@ def libraries(fields: RequestFields) -> Collection:
         envelope="libraries",
         kind="libraries",
         partial=True,
-        insert=Write(method="POST", path=path, omit=["displayOrder"]),
+        insert=insert,
         write=write,
     )
 
 
 def users(fields: RequestFields) -> Collection:
     path = "/api/users"
+    insert = Write(method="POST", path=path)
     write = Write(method="PATCH", path=path + "/{id}")
-    model = fields.request(write)
+    # Account activity belongs to the signed-in client.
+    model = paired_settings(
+        fields, insert, write, identity="username", exclude=("lastSeen",)
+    )
     options = properties(model)
-    options.pop("username")
-    # The handler accepts activity timestamps, but clients own that state.
-    options.pop("lastSeen", None)
     options["passwordFile"]["createOnly"] = True
     options["managePassword"] = {
         "type": "boolean",
@@ -60,7 +59,6 @@ def users(fields: RequestFields) -> Collection:
         "type": "boolean",
         "description": "Keep this account detached from its OpenID identity.",
     }
-    model["onCreate"] = {"required": fields.creation_fields(path, "username")}
     links = {
         "libraryNames": Reference(
             resource="libraries", field="librariesAccessible", many=True
@@ -76,20 +74,19 @@ def users(fields: RequestFields) -> Collection:
         references=links,
         partial=True,
         kind="users",
-        insert=Write(method="POST", path=path),
+        insert=insert,
         write=write,
     )
 
 
 def notifications(fields: RequestFields) -> Collection:
     path = "/api/notifications"
+    insert = Write(method="POST", path=path)
     write = Write(method="PATCH", path=path + "/{id}")
-    model = fields.request(write)
-    required = fields.creation_fields(path)
+    model = paired_settings(fields, insert, write)
     properties(model)["urlsFile"]["description"] = (
         "Absolute path to a JSON array of private Apprise URLs."
     )
-    model["onCreate"] = {"required": required}
     # NotificationSettings.updateNotification reads the ID from the body too.
     return collection(
         path,
@@ -99,7 +96,7 @@ def notifications(fields: RequestFields) -> Collection:
         envelope="settings.notifications",
         optionalIdentity=["libraryId"],
         kind="notifications",
-        insert=Write(method="POST", path=path),
+        insert=insert,
         write=write,
     )
 
@@ -127,19 +124,18 @@ def providers(fields: RequestFields) -> Collection:
 
 def api_keys(fields: RequestFields) -> Collection:
     path = "/api/api-keys"
+    insert = Write(method="POST", path=path)
     write = Write(method="PATCH", path=path + "/{id}")
-    model = fields.request(write)
+    model = paired_settings(fields, insert, write, identity="name")
     options = properties(model)
-    options["expiresIn"] = properties(fields.posted(path))["expiresIn"]
-    options["expiresIn"]["createOnly"] = True
     options["issue"] = {
         "type": "boolean",
         "description": "Issue a key and save its token in private Apinix state.",
     }
     # Require an explicit activation choice when issuing a key.
-    model["onCreate"] = {
-        "required": [*fields.creation_fields(path, "name"), "isActive"]
-    }
+    required = mapping(model["onCreate"])["required"]
+    if isinstance(required, list) and "isActive" not in required:
+        required.append("isActive")
     links = {"userName": Reference(resource="users", field="userId", many=False)}
     add_references(properties(model), links)
     return collection(
@@ -149,7 +145,7 @@ def api_keys(fields: RequestFields) -> Collection:
         identifier="id",
         envelope="apiKeys",
         kind="apiKeys",
-        insert=Write(method="POST", path=path),
+        insert=insert,
         references=links,
         partial=True,
         write=write,
