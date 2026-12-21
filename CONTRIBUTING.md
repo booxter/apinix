@@ -107,9 +107,8 @@ reads the checkout offline.
 
 Use the captured HTTP methods and paths to decide which resources to
 offer. Reserve a separate implementation for a change in architecture,
-such as Aurral's move from Express to Hono. Discovery records the router
-in the release pin. Translation, API pages and test fixtures use that
-selection. Keep reconciliation shared.
+such as a router change. Resolve the differences during enrichment so
+translation and reconciliation can stay shared.
 
 If an old package cannot build because its own tests have expired, list
 the affected version in the family's `skipPackageChecks` and explain why.
