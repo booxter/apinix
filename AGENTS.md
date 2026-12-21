@@ -1,5 +1,11 @@
 # Working on Apinix
 
+- Cover all declaratively manageable configuration and provisioning for
+  every supported release. Review all routes and writable fields, including
+  deletion and operations whose HTTP method hides a state change. Account
+  for each in coverage checks. Explain exclusions such as playback state,
+  one-shot commands and equivalent routes. Track missing support as a gap.
+  Test each managed area against the packaged service.
 - Treat upstream schemas and live metadata as authoritative. Derive fields,
   types and constraints once for Nix and reconciliation. When a contract is
   incomplete, enrich a separate discovered OpenAPI from packaged evidence.

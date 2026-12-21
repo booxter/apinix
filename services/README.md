@@ -71,6 +71,22 @@ could publish or fix so we can retire it. Track follow-up separately.
 Keep behavior such as credential storage and safe update ordering in the
 adapter.
 
+## Coverage
+
+For each supported release, inventory the mounted routes and writable
+fields. Cover all persistent configuration, including provisioning,
+user-scoped settings and resource lifecycles. Check what each handler does.
+An action can use GET and a read can use POST.
+
+Make CI flag unreviewed operations. Link equivalent routes to the option
+that covers them. Explain exclusions beside the classification, for example
+statistics, playback history or a one-time scan. Record missing support
+and upstream blockers in the family TODO. A route in the published API
+alone does not mean users can manage it.
+
+Test creation, changes and repeat application where applicable. Preserve
+undeclared resources. Require explicit intent for removal.
+
 ## Offline translation
 
 Read the captured files without starting a process or contacting a server.
