@@ -12,12 +12,13 @@ let
       base =
         if field.type == "number" then
           lib.types.number
-        else if field.format or null == "int32" then
+        else if field.format or null == "int32" && !(field ? minimum && field ? maximum) then
           lib.types.ints.s32
         else
           lib.types.int;
-      minimum = lib.optionalString (field ? minimum) " >= ${toString field.minimum}";
-      maximum = lib.optionalString (field ? maximum) " <= ${toString field.maximum}";
+      bound = value: lib.removeSuffix ".0" (builtins.toJSON value);
+      minimum = lib.optionalString (field ? minimum) " >= ${bound field.minimum}";
+      maximum = lib.optionalString (field ? maximum) " <= ${bound field.maximum}";
     in
     if !(field ? minimum || field ? maximum) then
       base
