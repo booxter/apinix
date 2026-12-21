@@ -71,7 +71,12 @@ class Selection:
 
 
 def select(
-    service: str, package: str | None, api: int | None, *, strict: bool
+    service: str,
+    package: str | None,
+    api: int | None,
+    *,
+    strict: bool,
+    warn_fallback: bool = True,
 ) -> Selection:
     info = catalog().get(service)
     if info is None:
@@ -85,7 +90,7 @@ def select(
             f"No matching API for {service} {version}: {release.available}"
         )
     warnings = []
-    if version != requested:
+    if version != requested and warn_fallback:
         warnings.append(
             f"No schema for {service} {requested}. Using {version} (unverified)."
         )

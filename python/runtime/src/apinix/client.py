@@ -6,11 +6,17 @@ import httpx
 
 def connect(url: str, headers: dict[str, str]) -> httpx.Client:
     endpoint = httpx.URL(url)
-    if endpoint.scheme != "https" and endpoint.host not in {
-        "127.0.0.1",
-        "::1",
-        "localhost",
-    }:
+    if not endpoint.host or endpoint.userinfo or endpoint.query or endpoint.fragment:
+        raise ValueError("Expected a server URL without credentials, query or fragment")
+    if endpoint.scheme != "https" and (
+        endpoint.scheme != "http"
+        or endpoint.host
+        not in {
+            "127.0.0.1",
+            "::1",
+            "localhost",
+        }
+    ):
         raise ValueError("Plain HTTP requires a loopback endpoint")
 
     return httpx.Client(

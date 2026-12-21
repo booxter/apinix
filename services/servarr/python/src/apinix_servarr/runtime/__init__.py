@@ -29,6 +29,10 @@ class Servarr(Service):
         return plan_order(plans)
 
 
+def version_probe(api: int | None, key: str) -> tuple[str, str, dict[str, str]]:
+    return f"/api/v{api}/system/status", "version", {"X-Api-Key": key}
+
+
 def run(
     url: str, declaration: Manifest, key: str, state: Path | None, *, preview: bool
 ) -> tuple[list[str], list[str]]:

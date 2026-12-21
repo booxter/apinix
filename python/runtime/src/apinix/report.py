@@ -6,6 +6,7 @@ from dataclasses import asdict, dataclass
 class Report:
     updated: list[str]
     created: list[str]
+    restart_required: bool = False
 
     def render(self, *, preview: bool, machine: bool) -> str:
         if machine:
@@ -17,4 +18,8 @@ class Report:
         if self.created:
             action = "Would create" if preview else "Created"
             lines.append(f"{action} {', '.join(self.created)}")
-        return "\n".join(lines) or "No changes"
+        if not lines:
+            lines.append("No changes")
+        if self.restart_required:
+            lines.append("Restart required")
+        return "\n".join(lines)

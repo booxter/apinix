@@ -26,6 +26,12 @@ def test_standalone(tmp_path: Path, httpserver: HTTPServer) -> None:
     key = tmp_path / "key"
     key.write_text("test-key")
     args.extend(["--url", httpserver.url_for("/"), "--api-key-file", str(key)])
+    state = tmp_path / "state"
+    args.extend(["--state-dir", str(state), "--detect-version"])
+    httpserver.expect_request("/api/v3/system/status").respond_with_json(
+        {"version": "999.0"}
+    )
+    assert main(["preview", *args, "--strict"]) == 1
     path = "/api/v3/config/ui"
     for command in ("preview", "apply"):
         httpserver.expect_oneshot_request(path, method="GET").respond_with_json(
@@ -33,6 +39,7 @@ def test_standalone(tmp_path: Path, httpserver: HTTPServer) -> None:
         )
         if command == "preview":
             assert main([command, *args, "--check"]) == 3
+            assert not state.exists()
         else:
             httpserver.expect_oneshot_request(
                 path + "/1", method="PUT"

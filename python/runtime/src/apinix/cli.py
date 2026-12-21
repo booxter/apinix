@@ -10,7 +10,7 @@ from .inventory import inventory
 from .json_schema import declaration_schema
 from .manifest import load_manifest
 from .report import Report
-from .runner import Target
+from .runner import Target, state_directory
 
 
 def parser() -> argparse.ArgumentParser:
@@ -32,7 +32,8 @@ def parser() -> argparse.ArgumentParser:
             continue
         if name != "schema":
             command.add_argument("--config", type=Path, required=True)
-        command.add_argument("--package-version")
+        version = command.add_mutually_exclusive_group()
+        version.add_argument("--package-version")
         command.add_argument("--api-version", type=int)
         command.add_argument("--strict", action="store_true")
         command.add_argument("--quiet-fallback", action="store_true")
@@ -40,7 +41,10 @@ def parser() -> argparse.ArgumentParser:
         if name in {"preview", "apply"}:
             command.add_argument("--url", required=True)
             command.add_argument("--api-key-file", type=Path, required=True)
-            command.add_argument("--state", type=Path, help=argparse.SUPPRESS)
+            version.add_argument("--detect-version", action="store_true")
+            state = command.add_mutually_exclusive_group()
+            state.add_argument("--state", type=Path, help=argparse.SUPPRESS)
+            state.add_argument("--state-dir", type=Path)
         if name == "preview":
             command.add_argument("--check", action="store_true", help="Exit 3 on drift")
     return root
@@ -50,12 +54,19 @@ def resolve(args: argparse.Namespace) -> tuple[str, Path]:
     # The NixOS module has already selected and checked its exact schema.
     if args.schema:
         return args.service, args.schema
+    if getattr(args, "detect_version", False):
+        default = select(args.service, None, args.api_version, strict=True)
+        target = Target(default.family, args.url, args.api_key_file, None)
+        args.package_version = target.detect_version(default.api)
     choice = select(
-        args.service, args.package_version, args.api_version, strict=args.strict
+        args.service,
+        args.package_version,
+        args.api_version,
+        strict=args.strict,
+        warn_fallback=not args.quiet_fallback,
     )
     for warning in choice.warnings:
-        if not args.quiet_fallback or warning.startswith("Untested"):
-            print(f"apinix: {warning}", file=sys.stderr)
+        print(f"apinix: {warning}", file=sys.stderr)
     return choice.family, choice.schema
 
 
@@ -73,8 +84,16 @@ def execute(args: argparse.Namespace) -> int:
         print(json.dumps({"valid": True}) if args.json else "Valid")
         return 0
     preview = args.command == "preview"
-    target = Target(family, args.url, args.api_key_file, args.state)
-    report = Report(*target.reconcile(declaration, preview=preview))
+    state = args.state
+    if not args.schema:
+        directory = args.state_dir or state_directory(args.service, args.url)
+        if not preview:
+            directory.mkdir(mode=0o700, parents=True, exist_ok=True)
+        state = directory / "credentials.json"
+    target = Target(family, args.url, args.api_key_file, state)
+    changes = target.reconcile(declaration, preview=preview)
+    restart = bool(state and state.with_name("restart-required").exists())
+    report = Report(*changes, restart_required=restart)
     print(report.render(preview=preview, machine=args.json))
     if preview and args.check and (report.updated or report.created):
         return 3

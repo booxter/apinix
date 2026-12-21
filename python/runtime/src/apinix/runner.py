@@ -1,12 +1,23 @@
 """Shared reconciliation entry point for installed adapters."""
 
+import os
 from dataclasses import dataclass
+from hashlib import sha256
 from importlib.metadata import entry_points
 from pathlib import Path
 
+import httpx
+
+from .client import connect
 from .manifest import Manifest
 
 ADAPTERS = entry_points(group="apinix.runtime")
+
+
+def state_directory(service: str, url: str) -> Path:
+    root = Path(os.environ.get("XDG_STATE_HOME") or Path.home() / ".local/state")
+    instance = sha256(str(httpx.URL(url)).rstrip("/").encode()).hexdigest()[:16]
+    return root / "apinix" / service / instance
 
 
 @dataclass(frozen=True)
@@ -21,6 +32,18 @@ class Target:
         if not key or not key.isprintable() or not key.isascii():
             raise ValueError("Invalid API key file")
         return key
+
+    def detect_version(self, api: int | None) -> str:
+        probe = getattr(ADAPTERS[self.adapter].load(), "version_probe", None)
+        if probe is None:
+            raise ValueError("Version detection unavailable. Use --package-version.")
+        path, field, headers = probe(api, self.api_key())
+        with connect(self.url, headers) as client:
+            data = client.get(path).raise_for_status().json()
+        version = data.get(field) if isinstance(data, dict) else None
+        if not isinstance(version, str) or not version.strip():
+            raise ValueError("Server did not report a version")
+        return version
 
     def reconcile(
         self, declaration: Manifest, *, preview: bool
