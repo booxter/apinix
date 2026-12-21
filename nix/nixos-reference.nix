@@ -69,6 +69,12 @@ let
   render = groups {
     prefix = "${prefix}.";
     fields = optionFields;
+    syntax = rec {
+      heading = "Option";
+      key = lib.strings.escapeNixIdentifier;
+      assignment = name: value: "${key name} = ${lib.strings.escapeNixString value};";
+      example = values: "{ ${lib.concatStringsSep " " (lib.mapAttrsToList assignment values)} }";
+    };
   };
 in
 assert lib.assertMsg (

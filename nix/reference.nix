@@ -38,7 +38,7 @@ let
     + lib.optionalString (description != null && description != "") "<br>${text description}";
 
   resourceInfo =
-    resource:
+    syntax: resource:
     let
       keys = lib.toList resource.identity;
       identity = lib.concatMapStringsSep " and " (key: "`${key}`") keys;
@@ -59,8 +59,7 @@ let
       examplesFor =
         field: examples:
         let
-          assignment = key: value: "${key} = ${lib.strings.escapeNixString value};";
-          example = values: "`{ ${lib.concatStringsSep " " (lib.mapAttrsToList assignment values)} }`";
+          example = values: "`${syntax.example values}`";
         in
         "Examples for `${field}` include " + lib.concatMapStringsSep ", " example examples + ".";
       dependency = field: target: "`${field}` uses names from [`${target}`](#resources-${target}).";
@@ -92,7 +91,11 @@ let
     );
 
   groups =
-    { prefix, fields }:
+    {
+      prefix,
+      fields,
+      syntax,
+    }:
     kind: definitions:
     let
       group =
@@ -106,18 +109,23 @@ let
 
           `${path}`
 
-          ${lib.optionalString (kind == "resources") (resourceInfo definition)}
+          ${lib.optionalString (kind == "resources") (resourceInfo syntax definition)}
 
           ${fields parent path definition}
           ${lib.optionalString (kind == "resources" && definition ? implementations) ''
             **Implementation fields**
+
+            ${lib.optionalString (definition.variant ? secrets) ''
+              Use an absolute file path under `${definition.variant.secrets}`. When two paths
+              are shown, choose one. A quoted key includes the dots inside its quotes.
+            ''}
 
             ${lib.optionalString (
               definition.variant ? group
             ) "Set these options under `${definition.variant.group}.<name>`."}
 
             ${lib.concatStringsSep "\n" (
-              lib.mapAttrsToList (implementation definition.variant) definition.implementations
+              lib.mapAttrsToList (implementation syntax definition.variant) definition.implementations
             )}
           ''}
         '';

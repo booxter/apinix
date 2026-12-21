@@ -114,6 +114,12 @@ let
   render = groups {
     prefix = "";
     inherit fields;
+    syntax = rec {
+      heading = "Field";
+      key = name: if lib.hasInfix "." name then builtins.toJSON name else name;
+      assignment = name: value: "${key name}: ${builtins.toJSON value}";
+      example = values: "{${lib.concatStringsSep ", " (lib.mapAttrsToList assignment values)}}";
+    };
   };
 in
 ''

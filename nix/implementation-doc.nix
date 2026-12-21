@@ -1,6 +1,7 @@
 { lib, text }:
-variant:
+syntax: variant:
 let
+  optionsFor = import ../lib/implementation-options.nix { inherit lib; };
   choices =
     options: lib.concatMapStringsSep ", " (item: "`${toString item.value}` ${text item.name}") options;
 
@@ -20,22 +21,28 @@ let
       field.type;
 
   row =
-    name: field:
+    files: name: field:
     let
-      key = lib.strings.escapeNixIdentifier name;
-      option = if field.type == "secret" then "${variant.secrets}.${key}" else "${variant.fields}.${key}";
+      key = syntax.key name;
+      file = "${variant.secrets}.${key}";
+      alternative = lib.optionalString (field.type != "secret" && files ? ${name}) "<br>or `${file}`";
+      option = if field.type == "secret" then file else "${variant.fields}.${key}";
       help = text (field.description or "");
       link = lib.optionalString (field ? helpLink) " [Help](<${field.helpLink}>)";
     in
-    "    | `${option}` | ${label field} | ${help}${link} |";
+    "    | `${option}`${alternative} | ${label field} | ${help}${link} |";
 in
-implementation: fields: ''
+implementation: fields:
+let
+  files = lib.optionalAttrs (variant ? secrets) (optionsFor fields).secretFiles.properties;
+in
+''
   ??? example "${implementation}"
-      `${variant.discriminator} = ${lib.strings.escapeNixString implementation};`
+      `${syntax.assignment variant.discriminator implementation}`
 
   ${lib.optionalString (fields != { }) ''
-        | Option | Type or choices | Description |
+        | ${syntax.heading} | Type or choices | Description |
         | --- | --- | --- |
-    ${lib.concatStringsSep "\n" (lib.mapAttrsToList row fields)}
+    ${lib.concatStringsSep "\n" (lib.mapAttrsToList (row files) fields)}
   ''}
 ''
