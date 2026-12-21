@@ -22,6 +22,11 @@ pkgs.testers.runNixOSTest {
       ];
       resources = {
         apiKeys.Apinix.isActive = true;
+        apiKeys.reader = {
+          issue = true;
+          userName = "listener";
+          isActive = true;
+        };
         libraries.Audio.folders = [ { fullPath = "/srv/audio"; } ];
         users = {
           owner.passwordFile = "/run/password";
@@ -50,7 +55,8 @@ pkgs.testers.runNixOSTest {
     machine.succeed(
         f"{api}/users | jq -e " +
         """'any(.users[]; .username == "listener" and (.permissions.accessAllLibraries | not) and (.librariesAccessible | length) == 1)'""",
-        f"{api}/api-keys | jq -e '.apiKeys | length == 1'",
+        f"{api}/api-keys | jq -e '.apiKeys | length == 2'",
+        "test $(stat -c %a /var/lib/apinix-audiobookshelf/keys/reader) = 600",
     )
     assert "No changes" in machine.succeed("apinix-audiobookshelf-preview")
   '';

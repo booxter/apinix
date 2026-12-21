@@ -13,7 +13,7 @@ def routes(method: str, paths: str) -> set[str]:
     return {f"{method} /api/{path}" for path in paths.split()}
 
 
-SETUP = {"POST /init", "POST /login", "GET /status", "POST /api/api-keys"}
+SETUP = {"POST /init", "POST /login", "GET /status"}
 
 # Authentication exchanges and liveness probes have no desired state.
 SESSION = {
@@ -145,8 +145,7 @@ READS = routes(
 PENDING = routes(
     "DELETE",
     """
-    libraries/{id} users/{id} notifications/{id} api-keys/{id}
-    custom-metadata-providers/{id} items/{id} share/mediaitem/{id}
+    items/{id} share/mediaitem/{id}
     collections/{id} collections/{id}/book/{bookId} playlists/{id}
     playlists/{id}/item/{libraryItemId} playlists/{id}/item/{libraryItemId}/{episodeId}
 """,

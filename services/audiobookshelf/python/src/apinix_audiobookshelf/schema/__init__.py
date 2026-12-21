@@ -5,12 +5,12 @@ from pathlib import Path
 
 from openapi_pydantic.v3.v3_0 import OpenAPI
 
-from apinix_core.contract import Write
+from apinix_core.contract import Removal, Write
 from apinix_core.model import Section
 from apinix_schema.components import mapping
 from apinix_schema.fields import properties
 from apinix_schema.openapi import RequestFields, protect
-from apinix_schema.resources import identify, settings_section
+from apinix_schema.resources import allow_removal, identify, settings_section
 from apinix_schema.validation import validate
 
 from .coverage import check_routes
@@ -97,12 +97,18 @@ def translate(source: Path) -> Iterator[tuple[str, dict[str, object]]]:
         "metadataProviders": providers(fields),
     }
     resources["libraries"]["after"] = ["metadataProviders"]
+    for resource in resources.values():
+        allow_removal(
+            resource, Removal(method="DELETE", path=resource["path"] + "/{id}")
+        )
     identify(api, sections, resources)
     validate(
         api,
         sections,
         resources,
-        adapters=frozenset({"libraries", "users", "notifications"}),
+        adapters=frozenset(
+            {"libraries", "users", "notifications", "apiKeys", "providers"}
+        ),
     )
     check_routes(api, sections, resources)
     yield (

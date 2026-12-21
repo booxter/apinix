@@ -112,22 +112,35 @@ def providers(fields: RequestFields) -> Collection:
     model = fields.posted(path)
     properties(model).pop("name")
     protect(model, "authHeaderValue")
+    model["onCreate"] = {"required": ["url", "mediaType"]}
+    properties(model)["replace"] = {
+        "type": "boolean",
+        "description": "Allow replacement of an unused provider.",
+    }
     return collection(
         path,
         "name",
         model,
         identifier="id",
         envelope="providers",
+        kind="providers",
         insert=Write(method="POST", path=path),
+        write=Write(method="POST", path=path),
     )
 
 
 def api_keys(fields: RequestFields) -> Collection:
-    # The server discloses a token once. Only setup has a private destination
-    # for a new key, so ordinary declarations target existing keys by name.
     path = "/api/api-keys"
     write = Write(method="PATCH", path=path + "/{id}")
     model = fields.request(write)
+    options = properties(model)
+    options["expiresIn"] = properties(fields.posted(path))["expiresIn"]
+    options["expiresIn"]["createOnly"] = True
+    options["issue"] = {
+        "type": "boolean",
+        "description": "Issue a key and save its token in private Apinix state.",
+    }
+    model["onCreate"] = {"required": ["userId", "isActive"]}
     links = {"userName": Reference(resource="users", field="userId", many=False)}
     add_references(properties(model), links)
     return collection(
@@ -136,6 +149,8 @@ def api_keys(fields: RequestFields) -> Collection:
         model,
         identifier="id",
         envelope="apiKeys",
+        kind="apiKeys",
+        insert=Write(method="POST", path=path),
         references=links,
         partial=True,
         write=write,

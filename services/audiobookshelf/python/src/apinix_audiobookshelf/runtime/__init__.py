@@ -15,9 +15,16 @@ from apinix.records import indexed, rows
 from apinix.resources import HttpCollection
 
 from .libraries import Libraries
+from .lifecycle import ApiKeys, Providers
 
 
 class Users(HttpCollection):
+    @override
+    def remove(self, row: Settings) -> None:
+        if row["type"] == "root":
+            raise ValueError("Cannot remove the root account")
+        super().remove(row)
+
     @override
     def fields(self, key: str, current: Settings | None, desired: Settings) -> Settings:
         result = super().fields(key, current, desired)
@@ -142,6 +149,8 @@ class Audiobookshelf(Service):
         "libraries": Libraries,
         "users": Users,
         "notifications": Notifications,
+        "apiKeys": ApiKeys,
+        "providers": Providers,
     }
 
 
