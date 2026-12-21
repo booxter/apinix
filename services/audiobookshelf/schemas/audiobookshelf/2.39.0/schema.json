@@ -62,8 +62,7 @@
             "type": "string"
           }
         },
-        "type": "object",
-        "x-apinix-source": "server/controllers/ApiKeyController.js"
+        "type": "object"
       },
       "update": true,
       "write": {
@@ -255,13 +254,11 @@
             "type": "integer"
           },
           "folders": {
-            "description": "The folders of the library. Only specify the fullPath.",
             "items": {
               "additionalProperties": false,
               "properties": {
                 "fullPath": {
-                  "description": "The path on the server for the folder. (Read Only)",
-                  "example": "/podcasts",
+                  "minLength": 1,
                   "type": "string"
                 }
               },
@@ -292,8 +289,7 @@
           "removeFolders": {
             "description": "Explicitly remove these folders and their indexed items.",
             "items": {
-              "description": "The path on the server for the folder. (Read Only)",
-              "example": "/podcasts",
+              "minLength": 1,
               "type": "string"
             },
             "type": "array"
@@ -954,8 +950,7 @@
             "type": "boolean"
           }
         },
-        "type": "object",
-        "x-apinix-source": "server/controllers/UserController.js"
+        "type": "object"
       },
       "update": true,
       "write": {

@@ -87,7 +87,7 @@
         },
         "properties": {
           "collectionType": {
-            "description": "The collection type options.",
+            "description": "The type of the collection.",
             "enum": [
               "movies",
               "tvshows",
@@ -421,7 +421,7 @@
             "type": "boolean"
           },
           "name": {
-            "description": "Package name for installation.",
+            "description": "Package name.",
             "type": "string"
           }
         },
