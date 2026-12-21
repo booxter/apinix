@@ -69,6 +69,7 @@ def routes(api: Schema, source: Path) -> None:
     )
 
     slider = types("DiscoverSliderType", "constants/discover")
+    child(schemas, "DiscoverSlider", "properties", "isBuiltIn")["readOnly"] = True
     child(schemas, "DiscoverSlider", "properties")["type"] = slider.reference(
         "DiscoverSliderType"
     )

@@ -51,7 +51,6 @@ def sliders(fields: RequestFields) -> Collection:
     item = array_item(fields.api, fields.request_model(write))
     options = properties(fields.field(item))
     options.pop("id")
-    options.pop("isBuiltIn")
     return collection(
         path,
         ["type", "title"],

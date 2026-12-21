@@ -49,6 +49,7 @@ def users(fields: RequestFields) -> Collection:
     model = fields.request(write)
     options = properties(model)
     options.pop("username")
+    # The handler accepts activity timestamps, but clients own that state.
     options.pop("lastSeen", None)
     options["passwordFile"]["createOnly"] = True
     options["managePassword"] = {
