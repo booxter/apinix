@@ -23,6 +23,35 @@ let
     };
 
   releases = lib.concatLists (lib.mapAttrsToList (name: lib.mapAttrsToList (describe name)) pins);
+  # A shared CLI can outlive any one application using it.
+  validate =
+    family: service:
+    let
+      definitions = lib.concatLists (
+        lib.mapAttrsToList (
+          tool: directory:
+          map (version: "${tool}/${version}") (import ../lib/package-versions.nix { inherit lib; } directory)
+        ) (service.compatibility or { })
+      );
+      declared = definitions ++ map (id: "implementation/${id}") (service.implementations or [ ]);
+      selected = builtins.filter (release: release.family == family) releases;
+      used = lib.unique (lib.concatMap (release: release.labels) selected);
+      stale = lib.subtractLists used declared;
+      unknown = lib.subtractLists (declared ++ [ "skip-package-checks" ]) used;
+      exceptions = lib.concatLists (
+        lib.mapAttrsToList (
+          name: versions:
+          map (version: "${name} ${version}") (
+            builtins.filter (
+              version: !(builtins.hasAttr version (pins.${name} or { })) || schemas.${name}.family != family
+            ) versions
+          )
+        ) (service.skipPackageChecks or { })
+      );
+    in
+    map (label: "${family}: unused ${label}") stale
+    ++ map (label: "${family}: unknown ${label}") unknown
+    ++ map (label: "${family}: stale package check exception for ${label}") exceptions;
   lines =
     release:
     map (label: {
@@ -38,5 +67,6 @@ let
     "${key}  ${lib.concatStringsSep " " versions}";
 in
 {
+  errors = lib.concatLists (lib.mapAttrsToList validate services);
   report = lib.concatStringsSep "\n" (lib.mapAttrsToList line groups);
 }

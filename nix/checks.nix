@@ -62,6 +62,10 @@ let
       implementation = schema.implementation schema.packageVersion;
     };
   inherit (import ./release-pins.nix { inherit pkgs; }) pins;
+  inventory = import ./compatibility.nix {
+    inherit (pkgs) lib;
+    inherit services schemas pins;
+  };
   matches =
     name: schema:
     let
@@ -77,6 +81,11 @@ assert pkgs.lib.assertMsg (
 assert builtins.all (name: matches name schemas.${name}) (builtins.attrNames schemas);
 {
   inherit lint;
+  compatibility =
+    assert pkgs.lib.assertMsg (inventory.errors == [ ]) (
+      pkgs.lib.concatStringsSep "\n" inventory.errors
+    );
+    import ./tests/compatibility.nix { inherit pkgs; };
   releases = import ./tests/releases.nix { inherit pkgs; };
   update = import ./tests/update.nix { inherit pkgs schemas; };
   runtime = packages.apinix;
