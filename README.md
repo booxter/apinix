@@ -31,3 +31,5 @@ For example, `nix build .#seerr-openapi` writes Seerr's discovered API to
 
 To read the documentation locally, run `nix run .#docs-serve` from this
 checkout and open [the local site](http://127.0.0.1:8000/).
+
+See [Contributing](CONTRIBUTING.md) to develop and test a patch.
