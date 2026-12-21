@@ -130,7 +130,99 @@
       "type"
     ]
   },
+  "records": {
+    "User": {
+      "file": "server/models/User.js",
+      "fields": [
+        "id",
+        "username",
+        "email",
+        "type",
+        "token",
+        "isOldToken",
+        "seriesHideFromContinueListening",
+        "isActive",
+        "isLocked",
+        "lastSeen",
+        "createdAt",
+        "permissions",
+        "librariesAccessible",
+        "itemTagsSelected",
+        "hasOpenIDLink"
+      ]
+    },
+    "Feed": {
+      "file": "server/models/Feed.js",
+      "fields": [
+        "id",
+        "slug",
+        "userId",
+        "entityType",
+        "entityId",
+        "entityUpdatedAt",
+        "coverPath",
+        "meta",
+        "serverAddress",
+        "feedUrl",
+        "episodes",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "Collection": {
+      "file": "server/models/Collection.js",
+      "fields": [
+        "id",
+        "libraryId",
+        "name",
+        "description",
+        "books",
+        "lastUpdate",
+        "createdAt"
+      ]
+    },
+    "Playlist": {
+      "file": "server/models/Playlist.js",
+      "fields": [
+        "id",
+        "name",
+        "libraryId",
+        "userId",
+        "description",
+        "lastUpdate",
+        "createdAt"
+      ]
+    },
+    "ApiKey": {
+      "file": "server/models/ApiKey.js",
+      "fields": [
+        "id",
+        "name",
+        "description",
+        "expiresAt",
+        "lastUsedAt",
+        "isActive",
+        "permissions"
+      ]
+    },
+    "CustomMetadataProvider": {
+      "file": "server/models/CustomMetadataProvider.js",
+      "fields": [
+        "id",
+        "name",
+        "mediaType",
+        "url",
+        "authHeaderValue",
+        "extraData"
+      ]
+    }
+  },
   "feed": {
+    "kinds": [
+      "libraryItem",
+      "collection",
+      "series"
+    ],
     "file": "server/managers/RssFeedManager.js",
     "options": [
       "metadataDetails",

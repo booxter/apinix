@@ -6,6 +6,8 @@ const library = 'server/models/Library.js';
 const user = 'server/models/User.js';
 const podcast = 'server/models/Podcast.js';
 const feeds = 'server/managers/RssFeedManager.js';
+const records = ['Feed', 'Collection', 'Playlist', 'ApiKey', 'CustomMetadataProvider'];
+const modelFile = name => 'server/models/' + name + '.js';
 const controllers = [
   'User', 'ApiKey', 'Backup', 'CustomMetadataProvider', 'Share',
   'RSSFeed', 'Podcast', 'Playlist', 'Collection',
@@ -13,7 +15,7 @@ const controllers = [
   .map(name => 'server/controllers/' + name + 'Controller.js')
   .filter(file => fs.existsSync(file));
 const {program, find} = require(javascript)(ts, [
-  server, library, user, podcast, feeds, ...controllers,
+  server, library, user, podcast, feeds, ...controllers, ...records.map(modelFile),
 ]);
 
 function member(file, name) {
@@ -96,7 +98,35 @@ models.podcast = {
   numbers: strings(numberKeys.initializer),
   metadata: inputs(member(podcast, 'createFromRequest'), 'payload.metadata'),
 };
+// The three open handlers build different records through these factories.
+const kinds = ['LibraryItem', 'Collection', 'Series'].map(kind => {
+  const factory = member(modelFile('Feed'), 'getFeedObjFor' + kind);
+  const value = find(factory, node =>
+    ts.isPropertyAssignment(node) && node.name.getText() === 'entityType').initializer;
+  if (!ts.isStringLiteral(value)) throw new Error('Unknown feed entity type');
+  return value.text;
+});
+
+const browser = member(user, 'toOldJSONForBrowser');
+const account = find(browser, node =>
+  ts.isVariableDeclaration(node) && node.name.getText() === 'json');
+const minimal = find(browser, node =>
+  ts.isIfStatement(node) && node.expression.getText() === 'minimal');
+const omitted = new Set(inputs(minimal, 'json'));
+models.records = {
+  User: {file: user, fields: names(account.initializer.properties).filter(key => !omitted.has(key))},
+};
+for (const name of records) {
+  const file = modelFile(name);
+  const fields = ['ApiKey', 'CustomMetadataProvider'].includes(name)
+    ? find(member(file, 'init'), node =>
+      ts.isCallExpression(node) && node.expression.getText() === 'super.init').arguments[0].properties
+    : returned(member(file, 'toOldJSON'));
+  models.records[name] = {file, fields: names(fields)};
+}
+
 models.feed = {
+  kinds,
   file: feeds,
   options: inputs(program.getSourceFile(feeds), 'options'),
   metadata: inputs(program.getSourceFile(feeds), 'metadataDetails'),
