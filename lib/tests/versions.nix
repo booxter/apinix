@@ -26,6 +26,7 @@ let
   system =
     {
       version,
+      sonarrVersion ? "3",
       policy ? { },
       untested ? [ ],
       extra ? { },
@@ -43,7 +44,7 @@ let
             package = pkgs.emptyDirectory // lib.optionalAttrs (version != null) { inherit version; };
           };
           services.sonarr.package = pkgs.emptyDirectory // {
-            version = "3";
+            version = sonarrVersion;
           };
           apinix = policy // {
             sonarr.settings.ui.renamed = true;
@@ -63,6 +64,21 @@ let
     policy.warnOnVersionFallback = false;
   };
   quiet = system silent;
+  localFallback = system {
+    version = "1.5";
+    sonarrVersion = "3.5";
+    policy.strictVersions = true;
+    extra = {
+      strictVersions = false;
+      warnOnVersionFallback = false;
+    };
+  };
+  localStrict = system {
+    version = "1.5";
+    sonarrVersion = "3.5";
+    extra.strictVersions = true;
+  };
+  localWarning = system (silent // { extra.warnOnVersionFallback = true; });
   explicitUntested = system (
     silent
     // {
@@ -107,6 +123,14 @@ assert lib.any (
 assert fallbackWarnings exact == [ ];
 assert quiet.apinix.radarr.apiVersion == fallback.apinix.radarr.apiVersion;
 assert fallbackWarnings quiet == [ ];
+assert localFallback.apinix.radarr.apiVersion == fallback.apinix.radarr.apiVersion;
+assert fallbackWarnings localFallback == [ ];
+assert localFallback.apinix.sonarr.warnOnVersionFallback;
+assert !(builtins.tryEval localFallback.apinix.sonarr.apiVersion).success;
+assert !(builtins.tryEval localStrict.apinix.radarr.apiVersion).success;
+assert localStrict.apinix.sonarr.settings.ui.renamed;
+assert fallbackWarnings localWarning == fallbackWarnings fallback;
+assert !localWarning.apinix.sonarr.warnOnVersionFallback;
 assert fallbackWarnings explicitUntested == [ ];
 assert lib.any (lib.hasInfix "no integration test for Radarr 1 API v2") explicitUntested.warnings;
 assert exact.apinix.radarr.apiVersion == 10;
