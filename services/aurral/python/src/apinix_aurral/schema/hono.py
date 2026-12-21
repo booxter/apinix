@@ -17,6 +17,19 @@ from apinix_schema.validation import check_coverage
 
 from .plugins import plugins
 from .registry import Registry, read_registry
+from .routes import Route, read_routes
+
+DESCRIPTION = (
+    "Apinix reads Aurral's Hono routes, TypeScript types and Valibot "
+    "validators. Untyped fields and checks inside handlers may be missing."
+)
+
+
+def routes(source: Path) -> dict[str, Route]:
+    captured = read_routes(source)
+    for route in captured.values():
+        route["handler"] = "backend/routes/api.ts"
+    return captured
 
 
 def integrations(model: FieldSchema, registry: Registry) -> None:

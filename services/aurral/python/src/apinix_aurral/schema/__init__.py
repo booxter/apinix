@@ -9,11 +9,8 @@ from apinix_schema.openapi import RequestFields
 from apinix_schema.resources import identify
 from apinix_schema.validation import validate
 
-from . import express, hono
 from .coverage import check_routes
-from .openapi import discover
-
-ROUTERS = {"express": express, "hono": hono}
+from .openapi import ROUTERS, discover
 
 
 def translate(

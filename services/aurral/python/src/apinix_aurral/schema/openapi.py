@@ -4,25 +4,14 @@ import argparse
 import json
 import re
 from pathlib import Path
-from typing import NotRequired, TypedDict
-
-import msgspec
 
 from apinix_schema.components import Schema, mapping
 from apinix_schema.fields import properties
 
-from .registry import read_registry
+from . import express, hono
+from .routes import Response
 
-
-class Response(TypedDict, total=False):
-    status: int | str
-    output: Schema
-
-
-class Route(TypedDict):
-    handler: NotRequired[str]
-    input: dict[str, Schema]
-    responses: list[Response]
+ROUTERS = {"express": express, "hono": hono}
 
 
 def union(items: list[Schema]) -> Schema:
@@ -100,20 +89,8 @@ def parameters(path: str, inputs: dict[str, Schema]) -> list[Schema]:
 
 
 def discover(source: Path, version: str, implementation: str) -> Schema:
-    routes = msgspec.json.decode(
-        (source / "routes.json").read_bytes(), type=dict[str, Route]
-    )
-    description = (
-        "Apinix reads Aurral's Hono routes, TypeScript types and Valibot "
-        "validators. Untyped fields and checks inside handlers may be missing."
-    )
-    settings = routes["POST /settings"]
-    if implementation == "express":
-        read_registry(source).describe(settings["input"]["json"])
-        description = (
-            "This release uses Express. Apinix reads the settings handler "
-            "and download client registry. Other routes are not included."
-        )
+    router = ROUTERS[implementation]
+    routes = router.routes(source)
     paths: dict[str, Schema] = {}
     for key, route in routes.items():
         method, raw = key.split(" ")
@@ -124,7 +101,7 @@ def discover(source: Path, version: str, implementation: str) -> Schema:
         inputs = route["input"]
         operation: Schema = {
             "x-apinix-source": {
-                "router": route.get("handler", "backend/routes/api.ts"),
+                "router": route["handler"],
                 "operation": key,
             },
             "parameters": parameters(path, inputs),
@@ -138,7 +115,7 @@ def discover(source: Path, version: str, implementation: str) -> Schema:
         "info": {
             "title": "Aurral (discovered)",
             "version": version,
-            "description": description,
+            "description": router.DESCRIPTION,
         },
         "servers": [{"url": "/api"}],
         "paths": paths,
@@ -150,7 +127,7 @@ def main() -> None:
     parser.add_argument("source", type=Path)
     parser.add_argument("output", type=Path)
     parser.add_argument("--version", required=True)
-    parser.add_argument("--implementation", required=True, choices=["express", "hono"])
+    parser.add_argument("--implementation", required=True, choices=sorted(ROUTERS))
     args = parser.parse_args()
     api = discover(args.source, args.version, args.implementation)
     args.output.write_text(json.dumps(api, indent=2) + "\n")
