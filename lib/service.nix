@@ -158,7 +158,7 @@ in
 
   config = lib.mkIf cfg.enable {
     warnings =
-      lib.optional (packageVersion != schemaVersion)
+      lib.optional (config.apinix.warnOnVersionFallback && packageVersion != schemaVersion)
         "Apinix has no schema for ${title} ${packageVersion}. Using the schema for ${schemaVersion}. Compatibility is unverified."
       ++ lib.optional (
         versioned && builtins.elem cfg.apiVersion untested
