@@ -45,3 +45,15 @@ def test_reviewed_operations_exist() -> None:
         *(operations(OpenAPI.model_validate(discover(source))) for source in releases)
     )
     assert not REVIEWED - known
+
+
+def test_bulk_library_updates_are_never_used(source: Path) -> None:
+    api = OpenAPI.model_validate(discover(source))
+    for server in ("plex", "jellyfin"):
+        path = f"/settings/{server}/library/{{libraryId}}"
+        if path in api.paths:
+            api.paths[path].put = None
+    schema = extract(api, source.parent.name)
+    resources = child(schema, "resources")
+    assert "plexLibraries" not in resources
+    assert "jellyfinLibraries" not in resources

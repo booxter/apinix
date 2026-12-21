@@ -126,7 +126,10 @@ REVIEWED = SUPPORT | SETUP | ACTIONS | UNMANAGED | OUTSIDE
 
 
 def check_routes(
-    api: OpenAPI, sections: dict[str, Section], resources: dict[str, Collection]
+    api: OpenAPI,
+    sections: dict[str, Section],
+    resources: dict[str, Collection],
+    bulk: set[str],
 ) -> None:
     candidates = operations(api)
     managed = managed_routes(sections, resources)
@@ -134,12 +137,6 @@ def check_routes(
         f"{key}/test"
         for key in managed
         if key.startswith("POST /settings/notifications/")
-    }
-    # Before the per-library PUT, GET also accepted a bulk enable list.
-    bulk = {
-        f"GET /settings/{server}/library"
-        for server in ("plex", "jellyfin")
-        if f"{server}Libraries" not in resources
     }
     check_coverage("Seerr operations", candidates, managed, REVIEWED, tests, bulk)
     if stale := (tests - candidates) | (REVIEWED & managed):

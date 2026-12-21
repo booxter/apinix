@@ -107,7 +107,7 @@ def connection(fields: RequestFields, name: str) -> Collection:
     )
 
 
-def resources(fields: RequestFields) -> dict[str, Collection]:
+def resources(fields: RequestFields) -> tuple[dict[str, Collection], set[str]]:
     result: dict[str, Collection] = {
         name.lower(): connection(fields, name) for name in ("Radarr", "Sonarr")
     }
@@ -123,6 +123,8 @@ def resources(fields: RequestFields) -> dict[str, Collection]:
     job = fields.request(schedule)
     properties(job)["schedule"]["wire"] = "cronSchedule"
     result["jobs"] = collection("/settings/jobs", "id", job, write=schedule)
+
+    bulk = set()
     for server in ("plex", "jellyfin"):
         path = f"/settings/{server}/library"
         write = Write(
@@ -130,21 +132,22 @@ def resources(fields: RequestFields) -> dict[str, Collection]:
         )
         # Earlier GET endpoints replace the entire enabled set, including
         # libraries the user never declared. Only offer individual writes.
-        if write["path"] not in fields.api.paths:
+        if not fields.supports(path, write):
+            bulk.add(f"GET {path}")
             continue
         result[f"{server}Libraries"] = collection(
             path, "id", fields.request(write), write=write
         )
-    return result
+    return result, bulk
 
 
 def extract(api: OpenAPI, release: str) -> dict[str, object]:
     fields = RequestFields(api, SECRETS)
     sections = settings(fields)
-    collections = resources(fields)
+    collections, bulk = resources(fields)
     identify(api, sections, collections)
     validate(api, sections, collections)
-    check_routes(api, sections, collections)
+    check_routes(api, sections, collections, bulk)
     return {"version": release, "sections": sections, "resources": collections}
 
 
