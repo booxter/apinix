@@ -176,6 +176,23 @@ def response_fields(api: OpenAPI, definition: Section) -> Schema:
     return model
 
 
+def collection_item(api: OpenAPI, model: Schema) -> tuple[str | None, Schema]:
+    """Only unwrap a response when a single array identifies its records."""
+    if model.type == DataType.ARRAY:
+        return None, array_item(api, model)
+    arrays = {
+        name: field
+        for name, definition in (model.properties or {}).items()
+        if (field := resolve(api, definition)).type == DataType.ARRAY
+    }
+    if not arrays:
+        raise ValueError("Expected an array of resources or a collection envelope")
+    if len(arrays) > 1:
+        raise ValueError(f"Select a collection envelope explicitly: {sorted(arrays)}")
+    name, array = arrays.popitem()
+    return name, array_item(api, array)
+
+
 def identify(
     api: OpenAPI, sections: dict[str, Section], resources: dict[str, Collection]
 ) -> None:
@@ -190,11 +207,12 @@ def identify(
 
     for resource in resources.values():
         model = response_fields(api, resource)
-        if resource.get("ordered"):
-            array_item(api, model)
-            continue
         if "keyQuery" not in resource:
-            model = array_item(api, model)
+            envelope, model = collection_item(api, model)
+            if envelope:
+                resource["envelope"] = envelope
+        if resource.get("ordered"):
+            continue
         if (
             not resource["update"]
             and isinstance(resource["identity"], list)

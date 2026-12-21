@@ -5,7 +5,7 @@ from apinix_core.contract import Write
 from apinix_core.model import Section
 from apinix_schema.fields import properties
 from apinix_schema.openapi import RequestFields, inline_references, writable_fields
-from apinix_schema.resources import identify, paired_settings
+from apinix_schema.resources import collection, identify, paired_settings
 
 
 def test_paired_settings_use_wire_keys_for_insert() -> None:
@@ -71,6 +71,29 @@ def test_operation_parameters_override_path_defaults() -> None:
     assert fields.parameter(write, "query", "mode")["enum"] == ["auto"]
     with pytest.raises(ValueError, match="Missing path parameter"):
         fields.parameter(write, "path", "mode")
+
+
+def test_ambiguous_envelope_requires_explicit_selection() -> None:
+    row = {"type": "object", "properties": {"id": {"type": "string"}}}
+    array = {"type": "array", "items": row}
+    schema = {"type": "object", "properties": {"records": array, "other": array}}
+    response = {
+        "description": "List",
+        "content": {"application/json": {"schema": schema}},
+    }
+    api = OpenAPI.model_validate(
+        {
+            "openapi": "3.0.3",
+            "info": {"title": "Example", "version": "1"},
+            "paths": {"/list": {"get": {"responses": {"200": response}}}},
+        }
+    )
+    resource = collection("/list", "id", {})
+    with pytest.raises(ValueError, match="envelope"):
+        identify(api, {}, {"items": resource})
+    resource["envelope"] = "other"
+    identify(api, {}, {"items": resource})
+    assert resource["identifierType"] == "string"
 
 
 def test_identifier_from_wrapped_post_response() -> None:
