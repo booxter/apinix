@@ -41,7 +41,9 @@ class SettingsResource:
 
     def read(self) -> Settings:
         response = retry_read(
-            lambda: self.client.get(self.section.path).raise_for_status()
+            lambda: self.client.request(
+                self.section.read_method, self.section.path
+            ).raise_for_status()
         )
         row = mapping(response.json(), self.section.name)
         self.section.write.settings_id(row, self.section.identifier_type)

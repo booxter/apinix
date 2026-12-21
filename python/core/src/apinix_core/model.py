@@ -1,4 +1,4 @@
-from typing import NotRequired, TypedDict
+from typing import Literal, NotRequired, TypedDict
 
 from apinix_core.contract import (
     ApiPath,
@@ -15,6 +15,7 @@ type Implementations = dict[str, dict[str, FieldSchema]]
 
 class Section(TypedDict):
     path: ApiPath
+    readMethod: NotRequired[Literal["GET", "POST"]]
     identifierType: NotRequired[IdentifierType]
     settings: FieldSchema
     write: NotRequired[Write]

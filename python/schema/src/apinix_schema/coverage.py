@@ -9,7 +9,8 @@ def managed_routes(
     sections: dict[str, Section], resources: dict[str, Collection]
 ) -> set[str]:
     managed = {
-        f"GET {item['path']}" for item in [*sections.values(), *resources.values()]
+        f"{item.get('readMethod', 'GET')} {item['path']}"
+        for item in [*sections.values(), *resources.values()]
     }
     writes = [section["write"] for section in sections.values()]
     for resource in resources.values():

@@ -27,6 +27,7 @@ class Section:
     partial: bool = False
     replace_fields: frozenset[str] = frozenset()
     restart: bool = False
+    read_method: str = "GET"
 
 
 @dataclass(frozen=True)
@@ -235,6 +236,7 @@ def load_manifest(schema: Path, manifest: Path) -> Manifest:
                     partial=definition.get("partial", False),
                     replace_fields=frozenset(definition.get("replaceFields", [])),
                     restart=definition.get("restart", False),
+                    read_method=definition.get("readMethod", "GET"),
                 )
             )
 

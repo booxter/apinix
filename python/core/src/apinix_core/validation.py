@@ -65,6 +65,8 @@ def check_identity(name: str, result: Collection) -> None:
 
 
 def check_read_mode(name: str, result: Collection) -> None:
+    if result.get("readMethod", "GET") != "GET":
+        raise ValueError(f"{name}: collections require GET")
     if result.get("keyed") and (
         result.get("ordered") or not isinstance(result["identity"], str)
     ):

@@ -216,10 +216,11 @@ def validate(
     for name, section in sections.items():
         validation.section(name, section)
         path, route = route_for(api, section["path"])
-        if not route.get:
+        read = route.post if section.get("readMethod") == "POST" else route.get
+        if not read:
             raise ValueError(f"{name}: missing settings read")
         check_parameters(
-            path, route, route.get, set(), identifier=path != section["path"]
+            path, route, read, set(), identifier=path != section["path"]
         )
         check_write(api, section["write"], wire_fields(section))
 
