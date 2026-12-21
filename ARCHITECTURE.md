@@ -72,8 +72,10 @@ it uses the nearest older schema in Nix version order and warns by default.
 a newer schema or infer compatibility from version numbers.
 Select the API version and validate settings within that schema.
 
-Use `apinix.strictVersions` in CI to require exact matches for integration
-tests, historical releases, channel checks and documentation examples.
+Each service inherits `strictVersions` and `warnOnVersionFallback` from
+`apinix` and can override either independently. CI forces strict matching
+on each service for integration tests, historical releases, channel checks
+and documentation examples.
 Discovery and schema generation always use exact versions.
 
 A routine release should require

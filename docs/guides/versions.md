@@ -55,3 +55,19 @@ apinix.strictVersions = true;
 
 Evaluation always fails if the package has no version or predates every
 available schema. Changing `apiVersion` won't change the package selection.
+
+## Make an exception for one service
+
+Each service inherits both settings. You can override either one.
+For example, to require exact matches everywhere except Aurral and
+silence its fallback warning, use
+
+```nix
+apinix = {
+  strictVersions = true;
+  aurral = {
+    strictVersions = false;
+    warnOnVersionFallback = false;
+  };
+};
+```
