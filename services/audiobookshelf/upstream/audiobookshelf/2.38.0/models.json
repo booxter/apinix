@@ -163,6 +163,10 @@
       "metadata",
       "tags"
     ],
+    "numbers": [
+      "maxEpisodesToKeep",
+      "maxNewEpisodesToDownload"
+    ],
     "metadata": [
       "author",
       "description",
