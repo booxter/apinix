@@ -1,0 +1,106 @@
+# How Apinix works
+
+Apinix turns a packaged service's API into NixOS options. Users can
+evaluate their configuration without starting the server or running
+discovery. When the Apinix systemd unit runs, it compares the declaration
+with live state and applies the changes.
+
+## From a package to options
+
+1. **Capture** the original OpenAPI, if available, and any additional
+   evidence from that release. Keep the documents separate in `upstream/`.
+2. **Enrich** a copy or build a discovered OpenAPI from the captures.
+   This is the only stage that reads auxiliary files such as provider
+   templates. The website publishes the discovered API alongside the
+   original when available.
+3. **Translate** that same published API offline into the settings model
+   under `schemas/`. The NixOS module and reconciler share this model so
+   both use the same field definitions.
+4. **Reconcile** the declared settings through the running service's API.
+   Keep credentials out of captures, the Nix store, command lines and logs.
+   Pass file paths through Nix and read credentials at runtime.
+
+## Where a rule belongs
+
+Ask whether another API client would need the same fact. If so, express it
+once in the discovered API. For example, when a server requires a password
+on creation, use `required` on the creation request. If Apinix requires a
+password to avoid sending an invitation, keep that decision in the adapter.
+
+Use the packaged release's registered routes, handlers, types and public
+metadata as evidence. A stored field need not be writable. A sample value
+doesn't establish a type or a complete list of choices. Leave unknown types
+open and fail clearly if an operation is ambiguous. Record the source of
+each correction and what would let us remove it in the family's `TODO.md`
+or an inline TODO. Follow up with upstream separately.
+
+Use the shared engine for ordinary reads and writes. Keep service-specific
+behavior such as plugin installation in the family. Explain why each
+exception is needed and test it with the packaged service. Extract a shared
+abstraction when a second integration demonstrates the need.
+
+## OpenAPI extensions
+
+Prefer standard keywords. Describe variants with `oneOf` and distinct
+property values. Put examples on the corresponding response or field.
+Preserve upstream extensions at their original locations with their names
+and values intact.
+
+For each new `x-apinix-*` extension, document the upstream fact here,
+explain why standard OpenAPI cannot express it and name its consumer.
+Register it in the [artifact check](python/tests/test_artifacts.py).
+
+- `x-apinix-source` identifies the route, declaration or registry behind
+  a discovered model. OpenAPI has no structured provenance field. Reviewers
+  use it to trace definitions and enrichment checks for conflicting sources.
+
+## Versions
+
+The module selects a committed schema using the service package version
+and, where applicable, the API version. A routine release should require
+only a pin, a capture and a translated schema. Maintainers use Multiverse
+to find packages. Consumers supply their own packages.
+
+Use the available read and write operations to decide which resources a
+release supports. Resolve contract differences during enrichment. For a
+change in architecture, such as a different router, select a named
+implementation once during discovery and reuse it for translation,
+documentation and NixOS fixtures. Keep dependency fixes in the affected
+family and scope them to the dependency version.
+
+## When validation runs
+
+Nix checks the generated option types as values are evaluated. These
+include known field names, enums and some path and integer constraints.
+An omitted option or a null value leaves a setting unmanaged. Empty
+strings, zero and false are explicit values.
+
+Preview and apply both load the manifest and validate it against the
+translated settings model before contacting the server. This catches
+constraints such as minimum lengths and numeric bounds that the Nix types
+do not enforce. For example, Audiobookshelf's library `displayOrder`
+accepts integers in Nix, but the manifest requires a value of at least 1.
+
+Planning reads live state to resolve references and determine which
+resources need creation. Creation requirements apply only to new entries.
+Preview stops after planning. Apply skips unchanged values, preserves
+unmanaged fields and requires explicit intent for removal. Verify managed
+fields by reading them back. Report ignored writes instead of hiding drift
+or trying to reproduce every server-side validation rule.
+
+## Coverage
+
+Cover all declaratively manageable configuration and provisioning for
+every supported release. Review mounted routes and writable fields,
+including user settings, deletion and operations whose HTTP method hides
+a state change. Publishing a route alone does not make it manageable.
+
+Make CI flag unreviewed operations. Link equivalent routes to their options,
+explain exclusions such as playback history or one-time scans, and track
+missing support separately. Exercise each managed area against the packaged
+server. Check that a second apply makes no changes and that correcting
+drift preserves undeclared state. Use a NixOS container unless the test
+needs its own kernel.
+
+See the [integration guide](services/README.md) for implementation steps
+and [maintenance guide](MAINTAINING.md) for release procedures.

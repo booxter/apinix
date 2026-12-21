@@ -11,7 +11,7 @@ from apinix_schema.cli import main
 
 SERVICES = Path(__file__).resolve().parents[2] / "services"
 
-# Each exception needs a rationale and consumer in services/README.md.
+# Each exception needs a rationale and consumer in ARCHITECTURE.md.
 APINIX_EXTENSIONS = {"x-apinix-source"}
 
 

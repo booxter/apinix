@@ -1,5 +1,8 @@
 # Adding a service
 
+Read the [architecture guide](../ARCHITECTURE.md) first. Start with a
+small resource you can exercise against the packaged service.
+
 Register the family in [default.nix](default.nix). Use
 [lib/releases.nix](../lib/releases.nix) for package versions and schema builds.
 Families in `configured` supply a NixOS module, checks, guide and examples.
@@ -49,65 +52,11 @@ numbered APIs their own `v<number>/` directory. Servarr stores GET
 responses keyed by route in `templates.json`, omitting private values.
 Jellyfin stores the factory registrations in `stores.json`.
 
-## Discovered OpenAPI
-
 Use [capture.nix](../lib/capture.nix) for bundled YAML and TypeScript models.
-Keep the original specification and extracted definitions in separate files.
-The site publishes the original document when supplied and the discovered
-OpenAPI used for translation. Enrichment is the only stage that can read
-auxiliary captures. Put API facts such as field privacy, supported variants
-and request constraints here. Translation gets only the published API and
-version identifiers.
+For a Python discovery adapter, implement `discover(executable, source)`
+and yield pairs of relative filenames and JSON values.
 
-Associate models with operations only where the handler uses them. Record
-their origin in `x-apinix-source`. Storage requirements and writable fields
-need separate evidence. Keep Nix options and reconciliation rules out of
-both documents.
-
-Keep the supplied specification intact even when it is incomplete. Use
-registered routes, declarations and public metadata from the same release
-to fill gaps in the discovered document. Leave unknown types open.
-Put a note in the family's `TODO.md` or by the workaround explaining what upstream
-could publish or fix so we can retire it. Track follow-up separately.
-Keep behavior such as credential storage and safe update ordering in the
-adapter.
-
-If another client needs the same fact, put it in the contract. For example,
-describe inputs for creation and updates separately when the handlers differ.
-Derive options from those operations. A password required by Apinix alone
-must remain optional in the published API.
-
-## OpenAPI extensions
-
-Use standard OpenAPI first. Describe variants with `oneOf` and distinct
-property values. Put examples on the corresponding response or field.
-Keep upstream extensions such as `x-jellyfin-version` unchanged in place.
-
-For each new extension, explain the upstream fact, why standard OpenAPI
-cannot express it and who consumes it. Use the `x-apinix-` prefix and
-update the [artifact check](../python/tests/test_artifacts.py).
-
-- `x-apinix-source` identifies the route, declaration or registry behind
-  a discovered model. OpenAPI has no structured provenance field. Reviewers
-  use it to trace definitions and enrichment checks it for conflicting sources.
-
-## Coverage
-
-For each supported release, inventory the mounted routes and writable
-fields. Cover all persistent configuration, including provisioning,
-user-scoped settings and resource lifecycles. Check what each handler does.
-An action can use GET and a read can use POST.
-
-Make CI flag unreviewed operations. Link equivalent routes to the option
-that covers them. Explain exclusions beside the classification, for example
-statistics, playback history or a one-time scan. Record missing support
-and upstream blockers in the family TODO. A route in the published API
-alone does not mean users can manage it.
-
-Test creation, changes and repeat application where applicable. Preserve
-undeclared resources. Require explicit intent for removal.
-
-## Offline translation
+## Enrichment and translation
 
 Implement `discover(source)` to produce the OpenAPI document. The shared
 CLI validates and serializes it before calling `extract(api, release)`
@@ -120,38 +69,37 @@ Choose stable identities, describe writes and references, then call `validate`
 before emitting each schema. Classify newly discovered endpoints explicitly.
 Keep credentials out of generated files.
 
+- Use a section for a single settings object. For a collection, distinguish
+  the key users declare (`identity`) from the server ID (`identifier`).
+  Read its type from the GET response schema.
+- Specify pagination and select an envelope if several arrays are present.
+  Set `insert` and `write` only for supported operations.
+- Use a variant when a discriminator selects a template. Declare the field
+  names used to store each option and its value. Grouped variants also
+  need a member identity.
+- Use `parts` for fields read with the parent but written separately. Use
+  `children` for individually addressed objects. The last key selects the
+  path, and the parent ID and optional outer key become query parameters.
+- Use `paired_settings` for resources with separate create and update
+  requests. Use `RequestFields.parameter` for path and query inputs.
+
 ## Reconciliation
 
-In `runtime/`, supply authentication and let `Service` handle ordinary resources.
-Use a collection adapter for behavior that needs application logic, such as
-installing a plugin. Select it by the declared `kind`. Keep policy needed by
-both adapters in the package's `shared.py`.
+The runtime adapter exposes `run(url, declaration, key, state, *, preview)`.
+Supply authentication and delegate to `Service.run`. Check custom
+capabilities before reading. Planning and preview must be safe to retry.
+Read children of new parents once their IDs exist. Reserve finalizers for
+work that needs the applied state, such as ordering newly created profiles.
 
-Preview must plan without writing. Preserve omitted settings, verify writes
-against a fresh read and check that a second apply does nothing.
-
-## Where the schema stops
-
-- Servarr templates describe widgets. A text box can hold a string, an
-  integer or a list. Ask upstream for value types and selector cardinality.
-  Until then, keep those values open and retain published choices.
-- Servarr request models include fields the server may ignore. Seek
-  `readOnly` annotations or separate request models upstream. Report a
-  mismatch after writing. A recursive option stays open at the cycle.
-- An untagged delay profile is the default. Its tag IDs form a set. Apply
-  priority after creation, when IDs exist. Preserve undeclared profile
-  members and reorder qualities only when given the full list.
-- Jellyfin's named configuration route omits the store-to-model mapping.
-  Read it from the packaged factories. Ask upstream for request schemas
-  per store and `format: password` on the credential properties in
-  [the enrichment step](jellyfin/python/src/apinix_jellyfin/schema/openapi.py).
-  Keep those properties file-only until the annotations are available.
-- A Jellyfin plugin can have several installed versions. Check the states
-  used by the adapter against the published enum. Installation and
-  activation can require a restart between commands.
+Select collection adapters by `kind`. Put policy shared by translation
+and runtime in the family's `shared.py`. See the [Servarr](servarr/README.md)
+and [Jellyfin](jellyfin/README.md) examples.
 
 ## Checks
 
-Run `nix run .#update` and review both diffs. Exercise the packaged
-service in a NixOS container. Run `nix fmt` and `nix flake check`. On macOS,
-also build the relevant Linux checks on a configured builder.
+Run `nix run .#update` and review both diffs. Add a route inventory check
+for the [coverage requirements](../ARCHITECTURE.md#coverage). Test shared
+behavior with a synthetic API in [the engine tests](../python/runtime/tests/test_engine.py).
+Add NixOS tests for the packaged service, including a repeat apply and
+drift correction. Follow the [release test instructions](../MAINTAINING.md#package-releases)
+to exercise each supported package.
