@@ -1,0 +1,58 @@
+{ pkgs, module }:
+pkgs.testers.runNixOSTest {
+  name = "apinix-audiobookshelf";
+  containers.machine = {
+    imports = [ module ];
+    environment.systemPackages = [ pkgs.jq ];
+    systemd.tmpfiles.rules = [
+      "d /srv/books 0755 audiobookshelf audiobookshelf -"
+      "C /run/password 0600 root root - /etc/machine-id"
+    ];
+    services.audiobookshelf.enable = true;
+    apinix.audiobookshelf = {
+      enable = true;
+      apiKeyFile = "/run/key";
+      settings = {
+        email = {
+          host = "mail.example.org";
+          passFile = "/run/password";
+        };
+        notifications.maxNotificationQueue = 25;
+      };
+      resources.libraries.Books = {
+        folders = [ { fullPath = "/srv/books"; } ];
+        settings.audiobooksOnly = true;
+      };
+    };
+    systemd.services.apinix-audiobookshelf.unitConfig.ConditionPathExists = "/run/key";
+  };
+  testScript = ''
+    start_all()
+    machine.wait_for_unit("multi-user.target")
+    machine.wait_for_open_port(8000)
+    url = "http://127.0.0.1:8000"
+    key = "/run/key"
+    machine.succeed(
+        f"""curl -fsS --json '{{"newRoot":{{"username":"owner","password":"example"}}}}' {url}/init""",
+        f"""umask 077; curl -fsS --json '{{"username":"owner","password":"example"}}' {url}/login | jq -er .user.accessToken > {key}""",
+    )
+    apply = "systemctl start apinix-audiobookshelf"
+    preview = "apinix-audiobookshelf-preview"
+    machine.succeed(apply)
+    assert "No changes" in machine.succeed(preview)
+    machine.succeed(f"umask 077; sed 's/^/Authorization: Bearer /' {key} > /run/header")
+    api = f"curl -fsS -H @/run/header {url}/api"
+    folder_id = f"{api}/libraries | jq -er '.libraries[0].folders[0].id'"
+    original = machine.succeed(folder_id)
+    machine.succeed(
+        f"""{api}/emails/settings -X PATCH --json '{{"host":"changed","port":2525}}'""",
+        f"{api}/emails/settings | jq -e '.settings.pass != null'",
+        f"{api}/notifications | jq -e '.settings.maxNotificationQueue == 25'",
+    )
+    assert "email.host" in machine.succeed(preview)
+    machine.succeed(apply)
+    machine.succeed(f"{api}/emails/settings | jq -e '.settings.port == 2525'")
+    assert original == machine.succeed(folder_id)
+    assert "No changes" in machine.succeed(preview)
+  '';
+}

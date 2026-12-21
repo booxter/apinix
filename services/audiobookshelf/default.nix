@@ -36,5 +36,9 @@ in
     ];
   };
   docs = ./docs;
-  checks = _: { };
+  checks =
+    { pkgs, module, ... }:
+    pkgs.lib.optionalAttrs pkgs.stdenv.hostPlatform.isLinux {
+      audiobookshelf = import ./tests { inherit pkgs module; };
+    };
 }
