@@ -40,7 +40,14 @@ older schema. It still checks your settings against that schema, but the
 server may have changed. Update Apinix or pin the service to a listed
 package version to get an exact match.
 
-To require an exact match for every service, set
+To keep using older schemas without the fallback warning, set
+
+```nix
+apinix.warnOnVersionFallback = false;
+```
+
+Other warnings, including those for untested APIs, still appear.
+To require an exact match for every service regardless of warning settings, set
 
 ```nix
 apinix.strictVersions = true;

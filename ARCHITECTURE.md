@@ -67,8 +67,9 @@ Register it in the [artifact check](python/tests/test_artifacts.py).
 ## Versions
 
 The module selects an exact package version when available. Otherwise
-it warns and uses the newest older schema in Nix version order. Never
-select a newer schema or infer compatibility from version numbers.
+it uses the nearest older schema in Nix version order and warns by default.
+`apinix.warnOnVersionFallback` controls only that warning. Never select
+a newer schema or infer compatibility from version numbers.
 Select the API version and validate settings within that schema.
 
 Use `apinix.strictVersions` in CI to require exact matches for integration
