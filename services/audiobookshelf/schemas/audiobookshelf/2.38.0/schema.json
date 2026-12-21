@@ -60,6 +60,71 @@
         "path": "/api/api-keys/{id}"
       }
     },
+    "collections": {
+      "create": true,
+      "envelope": "collections",
+      "identifier": "id",
+      "identifierType": "string",
+      "identity": "name",
+      "insert": {
+        "method": "POST",
+        "path": "/api/collections"
+      },
+      "kind": "membership",
+      "partial": true,
+      "path": "/api/collections",
+      "pattern": ".+",
+      "references": {
+        "libraryName": {
+          "field": "libraryId",
+          "many": false,
+          "resource": "libraries"
+        }
+      },
+      "remove": {
+        "method": "DELETE",
+        "path": "/api/collections/{id}"
+      },
+      "settings": {
+        "additionalProperties": false,
+        "onCreate": {
+          "required": [
+            "libraryId"
+          ]
+        },
+        "properties": {
+          "absent": {
+            "description": "Remove this entry. Omitted entries are preserved.",
+            "type": "boolean"
+          },
+          "books": {
+            "items": {
+              "minLength": 1,
+              "type": "string"
+            },
+            "type": "array",
+            "uniqueItems": true
+          },
+          "description": {},
+          "libraryId": {
+            "immutable": true
+          },
+          "libraryName": {
+            "type": "string"
+          }
+        },
+        "type": "object",
+        "x-apinix-source": "server/controllers/CollectionController.js"
+      },
+      "update": true,
+      "write": {
+        "method": "PATCH",
+        "omit": [
+          "libraryId"
+        ],
+        "path": "/api/collections/{id}"
+      }
+    },
     "feeds": {
       "create": true,
       "envelope": "feeds",
@@ -435,6 +500,85 @@
         "path": "/api/notifications/{id}"
       }
     },
+    "playlists": {
+      "create": true,
+      "envelope": "playlists",
+      "identifier": "id",
+      "identifierType": "string",
+      "identity": "name",
+      "insert": {
+        "method": "POST",
+        "path": "/api/playlists"
+      },
+      "kind": "membership",
+      "partial": true,
+      "path": "/api/playlists",
+      "pattern": ".+",
+      "references": {
+        "libraryName": {
+          "field": "libraryId",
+          "many": false,
+          "resource": "libraries"
+        }
+      },
+      "remove": {
+        "method": "DELETE",
+        "path": "/api/playlists/{id}"
+      },
+      "settings": {
+        "additionalProperties": false,
+        "onCreate": {
+          "required": [
+            "libraryId"
+          ]
+        },
+        "properties": {
+          "absent": {
+            "description": "Remove this entry. Omitted entries are preserved.",
+            "type": "boolean"
+          },
+          "description": {},
+          "items": {
+            "items": {
+              "additionalProperties": false,
+              "properties": {
+                "episodeId": {
+                  "minLength": 1,
+                  "type": "string"
+                },
+                "libraryItemId": {
+                  "minLength": 1,
+                  "type": "string"
+                }
+              },
+              "required": [
+                "libraryItemId"
+              ],
+              "type": "object"
+            },
+            "minItems": 1,
+            "type": "array",
+            "uniqueItems": true
+          },
+          "libraryId": {
+            "immutable": true
+          },
+          "libraryName": {
+            "type": "string"
+          }
+        },
+        "type": "object",
+        "x-apinix-source": "server/controllers/PlaylistController.js"
+      },
+      "update": true,
+      "write": {
+        "method": "PATCH",
+        "omit": [
+          "libraryId"
+        ],
+        "path": "/api/playlists/{id}"
+      }
+    },
     "podcasts": {
       "create": true,
       "envelope": "libraries",
@@ -590,6 +734,46 @@
         "method": "PATCH",
         "path": "/api/items/{id}/media"
       }
+    },
+    "shares": {
+      "create": true,
+      "identifier": "id",
+      "identity": "libraryItemId",
+      "kind": "shares",
+      "path": "/api/items/{id}",
+      "pattern": ".+",
+      "remove": {
+        "method": "DELETE",
+        "path": "/api/share/mediaitem/{id}"
+      },
+      "settings": {
+        "additionalProperties": false,
+        "onCreate": {
+          "required": [
+            "slugFile"
+          ]
+        },
+        "properties": {
+          "absent": {
+            "description": "Remove this entry. Omitted entries are preserved.",
+            "type": "boolean"
+          },
+          "expiresAt": {},
+          "isDownloadable": {},
+          "replace": {
+            "type": "boolean"
+          },
+          "slugFile": {
+            "description": "Absolute path to a file containing slug.",
+            "pattern": "^/",
+            "secretFor": "slug",
+            "type": "string"
+          }
+        },
+        "type": "object",
+        "x-apinix-source": "server/controllers/ShareController.js"
+      },
+      "update": true
     },
     "users": {
       "create": true,
