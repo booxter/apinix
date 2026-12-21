@@ -28,7 +28,7 @@ class MissingResourceError(ValueError):
 def retry_read[T](read: Callable[[], T]) -> T:
     # An API can accept requests before it has populated its collections.
     # Only retry reads and planning, never replay an ambiguous write.
-    for delay in (0.25, 0.5, 1, 2, 4):
+    for delay in (0.25, 0.5, 1, 2, 4, 8, 16):
         try:
             return read()
         except httpx.HTTPStatusError as error:
