@@ -24,13 +24,20 @@ def test_discovered_operations() -> None:
         assert info["version"] == source.name
         paths = api["paths"]
         assert isinstance(paths, dict)
-        entries = [
+        entries = {
             operation["x-apinix-source"]["operation"]
             for methods in paths.values()
             for operation in methods.values()
-        ]
+        }
         routes = json.loads((source / "routes.json").read_bytes())
-        assert sorted(entries) == sorted(routes)
+        assert entries == set(routes)
+        manifests = json.loads((source / "models/plugins.json").read_bytes())
+        for plugin in manifests:
+            operation = paths[f"/plugins/{plugin['id']}"]["put"]
+            assert not operation["parameters"]
+            body = operation["requestBody"]["content"]["application/json"]["schema"]
+            settings = body["properties"]["settings"]
+            assert settings["$ref"] == f"#/components/schemas/Plugin.{plugin['id']}"
         responses = paths["/settings"]["get"]["responses"]
         settings = responses["200"]
         fields = settings["content"]["application/json"]["schema"]["properties"]

@@ -4,6 +4,7 @@ from openapi_pydantic.v3.v3_0 import OpenAPI
 
 from apinix_core.model import Collection, Section
 from apinix_schema.coverage import managed_routes, operations
+from apinix_schema.fields import properties
 from apinix_schema.validation import check_coverage
 
 
@@ -147,6 +148,9 @@ def check_routes(
 ) -> None:
     # Reads and deletes are documented. Neither can introduce a managed write.
     managed = managed_routes(sections, resources)
+    if "plugins" in resources:
+        names = properties(resources["plugins"]["settings"])
+        managed.update(f"PUT /plugins/{name}" for name in names)
     remaining = {
         route
         for route in operations(api) - managed

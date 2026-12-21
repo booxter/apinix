@@ -1,9 +1,11 @@
 """Build an OpenAPI document from Aurral's captured routes."""
 
 import re
+from copy import deepcopy
 from pathlib import Path
 
 from apinix_schema.components import Schema, mapping
+from apinix_schema.enrich import request
 from apinix_schema.fields import properties
 
 from .plugins import plugin_schemas
@@ -90,6 +92,23 @@ def parameters(path: str, inputs: dict[str, Schema]) -> list[Schema]:
     ]
 
 
+def plugin_routes(paths: dict[str, Schema], plugins: dict[str, Schema]) -> None:
+    for name in plugins:
+        path = f"/plugins/{name}"
+        if path in paths or not re.fullmatch(r"[\w-]+", name):
+            raise ValueError(f"Invalid or conflicting plugin path: {path}")
+        route = deepcopy(paths["/plugins/{id}"])
+        for method in route.values():
+            operation = mapping(method)
+            params = operation["parameters"]
+            if not isinstance(params, list):
+                raise TypeError("Expected plugin route parameters")
+            operation["parameters"] = [p for p in params if p["in"] != "path"]
+        paths[path] = route
+        model = request(paths, path, "put")
+        properties(model)["settings"] = {"$ref": f"#/components/schemas/Plugin.{name}"}
+
+
 def discover(source: Path) -> Schema:
     routes = read_routes(source)
     paths: dict[str, Schema] = {}
@@ -113,6 +132,7 @@ def discover(source: Path) -> Schema:
         methods[method.lower()] = operation
     enrich(paths, source)
     plugins = plugin_schemas(source)
+    plugin_routes(paths, plugins)
     mapping(paths["/plugins/{id}"]["put"])["x-apinix-plugin-settings"] = {
         name: {"$ref": f"#/components/schemas/Plugin.{name}"} for name in plugins
     }
