@@ -9,7 +9,11 @@ requires-python = ">=3.13"
 dependencies = ["apinix-core"]
 
 [project.optional-dependencies]
+runtime = ["apinix", "httpx"]
 schema = ["apinix-schema", "openapi-pydantic"]
+
+[project.entry-points."apinix.runtime"]
+audiobookshelf = "apinix_audiobookshelf.runtime"
 
 [project.entry-points."apinix.schema"]
 audiobookshelf = "apinix_audiobookshelf.schema"

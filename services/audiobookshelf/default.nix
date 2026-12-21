@@ -1,7 +1,39 @@
-import ../../lib/releases.nix {
+let
+  registry = import ../../lib/releases.nix {
   family = "audiobookshelf";
   applications.audiobookshelf = { };
   discover =
     pkgs: servicePkgs: _:
     pkgs.callPackage ./discovery.nix { inherit (servicePkgs) audiobookshelf; };
+  };
+in
+{
+  inherit (registry) releases;
+  schemas = pkgs: discoveryPkgs: {
+    audiobookshelf = (registry.schemas pkgs discoveryPkgs).audiobookshelf // {
+      openapi = { source, packageVersion }:
+        pkgs.runCommand "audiobookshelf-openapi-${packageVersion}"
+          { nativeBuildInputs = [ (pkgs.callPackage ../../python { }).schema ]; }
+          ''
+            mkdir "$out"
+            apinix-audiobookshelf-openapi ${source} "$out/openapi.json"
+          '';
+    };
+  };
+  python = {
+    root = ./python;
+    checkEnv.AUDIOBOOKSHELF_UPSTREAM = "${./upstream/audiobookshelf}";
+  };
+  module = { config, ... }: {
+    imports = [
+      (import ../../lib/service.nix {
+        name = "audiobookshelf";
+        adapter = "audiobookshelf";
+        directory = ./schemas/audiobookshelf;
+        url = "http://127.0.0.1:${toString config.services.audiobookshelf.port}";
+      })
+    ];
+  };
+  docs = ./docs;
+  checks = _: { };
 }
