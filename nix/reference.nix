@@ -1,7 +1,5 @@
-lib: api: title: navigation:
+lib:
 let
-  inherit (api) name version options;
-  prefix = "apinix.${name}";
   cell = text: lib.replaceStrings [ "|" "\n" ] [ "\\|" " " ] text;
 
   # Upstream descriptions are plain text, including literal brackets and pipes.
@@ -38,42 +36,6 @@ let
     name: description:
     "`${name}`"
     + lib.optionalString (description != null && description != "") "<br>${text description}";
-
-  # Group by the evaluated option path. Keep list items (*) and dynamic
-  # attribute names (<name>) visible in nested fields.
-  optionTable =
-    parent: entries:
-    let
-      row =
-        path: option:
-        let
-          field = lib.removePrefix "${parent}." path;
-          description = option.description or null;
-          help =
-            if lib.hasPrefix "Manage the ``" (if description == null then "" else description) then
-              null
-            else
-              description;
-          default =
-            if path == "${prefix}.apiVersion" then
-              if api.defaultVersion == null then "Required" else "`${toString api.defaultVersion}`"
-            else if option ? default then
-              "`${cell option.default.text}`"
-            else
-              "Required";
-        in
-        "| ${fieldLabel field help} | ${cell option.type} | ${default} |";
-    in
-    table "Option | Type | Default" (lib.mapAttrsToList row entries);
-
-  basics = lib.filterAttrs (
-    _: option:
-    builtins.length option.loc >= 3
-    && !(builtins.elem (builtins.elemAt option.loc 2) [
-      "settings"
-      "resources"
-    ])
-  ) options;
 
   resourceInfo =
     resource:
@@ -123,103 +85,52 @@ let
 
   implementation = import ./implementation-doc.nix { inherit lib text; };
 
-  # Fail the build if NixOS drops a section or one of its schema fields.
   itemPath =
     kind: definition:
     lib.optionalString (kind == "resources" && !(definition.keyed or false)) (
       if definition.ordered or false then ".*" else ".<name>"
     );
-  expected =
-    kind: definitions:
-    lib.concatLists (
-      lib.mapAttrsToList (
-        key: definition:
-        let
-          parent = "${prefix}.${kind}.${key}";
-          path = parent + itemPath kind definition;
-        in
-        [ parent ] ++ map (field: "${path}.${field}") (builtins.attrNames definition.settings.properties)
-      ) definitions
-    );
-  missing = lib.filter (path: !(builtins.hasAttr path options)) (
-    expected "settings" api.schema.sections ++ expected "resources" api.schema.resources
-  );
-
-  optionFields =
-    parent: path: _:
-    let
-      fields = lib.filterAttrs (key: _: lib.hasPrefix "${parent}." key) options;
-    in
-    if fields == { } then "Use `{ }` to declare an entry." else optionTable path fields;
-
-  group =
-    fields: kind: key:
-    let
-      definition =
-        if kind == "resources" then api.schema.resources.${key} else api.schema.sections.${key};
-      parent = "${prefix}.${kind}.${key}";
-      path = parent + itemPath kind definition;
-    in
-    ''
-      ### `${key}` {#${kind}-${key}}
-
-      `${path}`
-
-      ${lib.optionalString (kind == "resources") (resourceInfo definition)}
-
-      ${fields parent path definition}
-      ${lib.optionalString (kind == "resources" && definition ? implementations) ''
-        **Implementation fields**
-
-        ${lib.optionalString (
-          definition.variant ? group
-        ) "Set these options under `${definition.variant.group}.<name>`."}
-
-        ${lib.concatStringsSep "\n" (
-          lib.mapAttrsToList (implementation definition.variant) definition.implementations
-        )}
-      ''}
-    '';
 
   groups =
-    kind:
+    { prefix, fields }:
+    kind: definitions:
     let
-      parents = lib.filterAttrs (
-        _: option: builtins.length option.loc == 4 && builtins.elemAt option.loc 2 == kind
-      ) options;
+      group =
+        key: definition:
+        let
+          parent = "${prefix}${kind}.${key}";
+          path = parent + itemPath kind definition;
+        in
+        ''
+          ### `${key}` {#${kind}-${key}}
+
+          `${path}`
+
+          ${lib.optionalString (kind == "resources") (resourceInfo definition)}
+
+          ${fields parent path definition}
+          ${lib.optionalString (kind == "resources" && definition ? implementations) ''
+            **Implementation fields**
+
+            ${lib.optionalString (
+              definition.variant ? group
+            ) "Set these options under `${definition.variant.group}.<name>`."}
+
+            ${lib.concatStringsSep "\n" (
+              lib.mapAttrsToList (implementation definition.variant) definition.implementations
+            )}
+          ''}
+        '';
     in
-    lib.concatMapStringsSep "\n" (option: group optionFields kind (lib.last option.loc)) (
-      builtins.attrValues parents
-    );
+    lib.concatStringsSep "\n" (lib.mapAttrsToList group definitions);
 in
-assert lib.assertMsg (
-  missing == [ ]
-) "Missing ${name} options: ${lib.concatStringsSep ", " missing}";
-''
-  # ${title}
-
-  ${navigation}
-
-  ${if api.tested then "Covered by NixOS tests" else "Untested"}${
-    lib.optionalString (version != null && version == api.defaultVersion) " · Default API"
-  }
-
-  ## Setup
-
-  `${prefix}`
-
-  ${optionTable prefix basics}
-
-  A default of `null` leaves the current value alone. Replace `<name>` with
-  your entry's key. A `*` stands for one item in a list.
-
-  ## Settings
-
-  ${groups "settings"}
-
-  ${lib.optionalString (api.schema.resources != { }) ''
-    ## Resources
-
-    ${groups "resources"}
-  ''}
-''
+{
+  inherit
+    cell
+    text
+    table
+    fieldLabel
+    itemPath
+    groups
+    ;
+}

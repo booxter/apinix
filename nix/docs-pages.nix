@@ -58,7 +58,7 @@ let
   ) apis;
   options = builtins.intersectAttrs inventory documents;
   allApis = lib.concatLists (builtins.attrValues documents);
-  render = import ./reference.nix lib;
+  render = import ./nixos-reference.nix lib;
   title = lib.strings.toSentenceCase;
   servicePath = name: "services/${name}.md";
   location = api: api.name + lib.optionalString (!api.alias) "/${api.packageVersion}";
