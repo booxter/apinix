@@ -4,6 +4,7 @@ from pathlib import Path
 
 from apinix_core.contract import Write
 from apinix_core.model import Collection, FieldSchema, Section
+from apinix_schema.coverage import operations
 from apinix_schema.fields import object_schema, properties
 from apinix_schema.openapi import RequestFields, protect
 from apinix_schema.resources import (
@@ -156,20 +157,22 @@ def configuration(
     registry = read_registry(source)
     sections = {"server": server(fields, registry)}
     resources: dict[str, Collection] = {}
-    if "/playlists/worker/settings" in fields.api.paths:
+    available = operations(fields.api)
+    if {"GET /playlists/worker/settings", "PUT /playlists/worker/settings"} <= available:
         sections["playlistWorker"] = worker_settings(fields)
         sections["playlistWorker"]["partial"] = True
-    if "/plugins/{id}" in fields.api.paths:
+    if {"GET /plugins", "PUT /plugins/{id}"} <= available:
         resources["plugins"] = plugins(fields, source)
-    if "/users" in fields.api.paths:
+    if {"GET /users", "POST /users", "PATCH /users/{id}"} <= available:
         resources["users"] = users(fields, sections["server"])
-    if "/library/files/read-only-folders" in fields.api.paths:
+    folders = "/library/files/read-only-folders"
+    if {f"GET {folders}", f"POST {folders}"} <= available:
         resources["libraryFolders"] = collection(
-            "/library/files/read-only-folders",
+            folders,
             "path",
             object_schema({}),
             envelope="folders",
             identityOnly=True,
-            insert=Write(method="POST", path="/library/files/read-only-folders"),
+            insert=Write(method="POST", path=folders),
         )
     return sections, resources
