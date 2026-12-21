@@ -20,7 +20,6 @@ seerr = "apinix_seerr.schema"
 
 [project.scripts]
 apinix-seerr-provision = "apinix_seerr.runtime.provision:main"
-apinix-seerr-openapi = "apinix_seerr.schema.openapi:main"
 
 [dependency-groups]
 test = ["pytest", "pytest-httpserver", "jsonschema", "openapi-spec-validator"]

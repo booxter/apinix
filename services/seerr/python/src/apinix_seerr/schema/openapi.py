@@ -1,17 +1,13 @@
 """Bind API operations to the settings models returned by Seerr's handlers."""
 
-import argparse
 import json
 from collections.abc import Mapping
 from pathlib import Path
 
 from apinix_schema.components import Components, Schema, mapping
+from apinix_schema.enrich import child
 
-
-def child(model: Schema, *keys: str) -> Schema:
-    for key in keys:
-        model = mapping(model[key])
-    return model
+from .inputs import inputs as enrich_inputs
 
 
 def bind(body: Schema, model: Mapping[str, object]) -> None:
@@ -134,6 +130,7 @@ def discover(source: Path) -> Schema:
     bind(child(metadata, "put", "responses", "200"), model)
 
     routes(api, source)
+    enrich_inputs(paths, child(api, "components", "schemas"))
     info = child(api, "info")
     info["title"] = f"{info['title']} (discovered)"
     info["description"] = (
@@ -143,12 +140,3 @@ def discover(source: Path) -> Schema:
         "published definitions.\n\n" + str(info.get("description", ""))
     )
     return api
-
-
-def main() -> None:
-    parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("source", type=Path)
-    parser.add_argument("output", type=Path)
-    args = parser.parse_args()
-    document = discover(args.source)
-    args.output.write_text(json.dumps(document, indent=2, ensure_ascii=False) + "\n")

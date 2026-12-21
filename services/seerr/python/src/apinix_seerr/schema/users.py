@@ -1,7 +1,7 @@
 from apinix_core.contract import Pagination, Write
 from apinix_core.model import Collection
-from apinix_schema.fields import object_schema, properties, secret
-from apinix_schema.openapi import RequestFields, protect
+from apinix_schema.fields import object_schema, properties
+from apinix_schema.openapi import RequestFields
 from apinix_schema.resources import collection
 
 PAGES = Pagination(
@@ -14,33 +14,8 @@ def users(fields: RequestFields) -> Collection:
     general = fields.posted(f"{BASE}/main")
     notifications = fields.posted(f"{BASE}/notifications")
 
-    # The server returns the account identity and global defaults alongside
-    # personal settings. Neither belongs to the user's editable preferences.
-    for name in (
-        "email",
-        "globalMovieQuotaDays",
-        "globalMovieQuotaLimit",
-        "globalTvQuotaDays",
-        "globalTvQuotaLimit",
-    ):
-        properties(general).pop(name)
-    for name in (
-        "emailEnabled",
-        "discordEnabled",
-        "discordEnabledTypes",
-        "telegramEnabled",
-        "telegramBotUsername",
-        "webPushEnabled",
-    ):
-        properties(notifications).pop(name)
-    for field in (
-        "pushbulletAccessToken",
-        "pushoverApplicationToken",
-        "pushoverUserKey",
-        "telegramChatId",
-        "pgpKey",
-    ):
-        protect(notifications, field)
+    password = properties(fields.posted("/user"))["passwordFile"]
+    password["description"] = "Initial local password file. Used only at creation."
     permissions = properties(fields.posted(f"{BASE}/permissions"))["permissions"]
     settings = object_schema(
         {
@@ -49,10 +24,7 @@ def users(fields: RequestFields) -> Collection:
             "permissions": permissions,
             # POST /user accepts an initial password or sends an invitation.
             # Require an explicit credential to avoid sending mail on creation.
-            "passwordFile": secret(
-                "password", "Initial local password file. Used only at creation."
-            )
-            | {"createOnly": True},
+            "passwordFile": password | {"createOnly": True},
         },
         on_create={"required": ["passwordFile"]},
     )

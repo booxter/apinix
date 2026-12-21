@@ -17,10 +17,10 @@ def test_discovered_api(source: Path) -> None:
     upstream = json.loads((source / "openapi.json").read_bytes())
     paths = child(api, "paths")
     assert paths.keys() == upstream["paths"].keys()
-    assert (
-        child(paths, "/settings/main", "post")
-        == upstream["paths"]["/settings/main"]["post"]
-    )
+    main = child(paths, "/settings/main", "post", "requestBody")
+    fields = child(main, "content", "application/json", "schema", "properties")
+    assert "defaultQuotas" in fields
+    assert child(fields, "apiKey")["readOnly"]
     assert paths["/status"] == upstream["paths"]["/status"]
     assert "requestBody" in child(paths, "/overrideRule", "post")
     assert "requestBody" not in upstream["paths"]["/overrideRule"]["post"]

@@ -1,5 +1,6 @@
 let
   registry = import ../../lib/releases.nix {
+    enrich = true;
     family = "seerr";
     applications.seerr = { };
     discover =
@@ -8,23 +9,7 @@ let
   };
 in
 {
-  inherit (registry) releases;
-  schemas = pkgs: discoveryPkgs: {
-    seerr = (registry.schemas pkgs discoveryPkgs).seerr // {
-      openapi =
-        { source, packageVersion }:
-        pkgs.runCommand "seerr-openapi-${packageVersion}"
-          { nativeBuildInputs = [ (pkgs.callPackage ../../python { }).schema ]; }
-          ''
-            mkdir -p "$out"
-            for api in ${source}/v*; do
-              version=$(basename "$api")
-              mkdir "$out/$version"
-              apinix-seerr-openapi "$api" "$out/$version/openapi.json"
-            done
-          '';
-    };
-  };
+  inherit (registry) releases schemas;
   python = {
     root = ./python;
     checkEnv.SEERR_UPSTREAM = "${./upstream/seerr}";

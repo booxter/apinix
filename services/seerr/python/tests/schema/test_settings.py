@@ -7,7 +7,7 @@ from openapi_pydantic.v3.v3_0 import OpenAPI
 
 from apinix_schema.coverage import managed_routes, operations
 from apinix_schema.openapi import RequestFields
-from apinix_seerr.schema import SECRETS, extract, resources, settings
+from apinix_seerr.schema import extract, resources, settings
 from apinix_seerr.schema.coverage import REVIEWED
 from apinix_seerr.schema.openapi import child, discover
 
@@ -45,7 +45,7 @@ def test_reviewed_operations_exist() -> None:
     unmanaged: set[str] = set()
     for directory in releases:
         api = OpenAPI.model_validate(discover(directory))
-        fields = RequestFields(api, SECRETS)
+        fields = RequestFields(api)
         managed = managed_routes(settings(fields), resources(fields))
         unmanaged.update(operations(api) - managed)
     assert not REVIEWED - unmanaged

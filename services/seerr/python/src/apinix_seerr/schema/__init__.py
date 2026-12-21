@@ -1,56 +1,21 @@
 """Translate Seerr's discovered API into settings and collections."""
 
-from collections.abc import Iterator
-from pathlib import Path
-
 from openapi_pydantic.v3.v3_0 import OpenAPI
 
 from apinix_core.contract import Write
 from apinix_core.model import Collection, Section
-from apinix_schema.documents import versioned
 from apinix_schema.fields import object_schema, properties
 from apinix_schema.openapi import RequestFields
 from apinix_schema.resources import collection, identify, settings_section
 from apinix_schema.validation import validate
 
 from .coverage import check_routes
-from .openapi import discover
+from .openapi import discover as discover
 from .policies import blocklist, rules, sliders
 from .users import users
 
-# Seerr's settings types do not mark credentials as passwords.
-AGENTS = {
-    "Discord": ("webhookUrl",),
-    "Email": ("authPass", "pgpPrivateKey", "pgpPassword"),
-    "Gotify": ("token",),
-    "Ntfy": ("password", "token"),
-    "Pushbullet": ("accessToken",),
-    "Pushover": ("accessToken", "userToken"),
-    "Slack": ("webhookUrl",),
-    "Telegram": ("botAPI", "chatId"),
-    "Webhook": ("webhookUrl", "authHeader", "customHeaders.value", "jsonPayload"),
-    "Webpush": (),
-}
-SECRETS = frozenset(
-    {
-        ("DiscoveredProxySettings", "password"),
-        *(
-            (f"Discovered{name}Settings", "apiKey")
-            for name in ("Jellyfin", "Tautulli", "Radarr", "Sonarr")
-        ),
-        *(
-            (f"DiscoveredNotificationAgent{name}", f"options.{field}")
-            for name, fields in AGENTS.items()
-            for field in fields
-        ),
-    }
-)
-
 
 def settings(fields: RequestFields) -> dict[str, Section]:
-    # Setup selects the server type. Jellyfin's server ID is read-only
-    # under a different spelling in the request schema (serverID).
-    excluded = {"Main": ("mediaServerType",), "Jellyfin": ("serverId",)}
     sections: dict[str, Section] = {}
     for name in ("Main", "Network", "Jellyfin", "Plex", "Tautulli"):
         path = f"/settings/{name.lower()}"
@@ -58,8 +23,7 @@ def settings(fields: RequestFields) -> dict[str, Section]:
             fields,
             path,
             write=fields.replacement(Write(method="POST", path=path)),
-            component=f"Discovered{name}Settings",
-            exclude=excluded.get(name, ()),
+            exclude=("mediaServerType",) if name == "Main" else (),
         )
     # Plex requires a complete connection. Notification agents replace the
     # whole object. The other handlers merge supplied properties.
@@ -71,23 +35,20 @@ def settings(fields: RequestFields) -> dict[str, Section]:
     sections["metadata"] = settings_section(
         fields, path, write=Write(method="PUT", path=path)
     )
-    for name in AGENTS:
-        component = "Config" if name == "Webpush" else name
-        sections[f"notifications{name}"] = settings_section(
-            fields,
-            f"/settings/notifications/{name.lower()}",
-            component=f"DiscoveredNotificationAgent{component}",
-        )
+    prefix = "/settings/notifications/"
+    for route, item in fields.api.paths.items():
+        if route.startswith(prefix) and item.post and item.get:
+            name = route.removeprefix(prefix).capitalize()
+            sections[f"notifications{name}"] = settings_section(fields, route)
     return sections
 
 
 def connection(fields: RequestFields, name: str) -> Collection:
     key = name.lower()
     path = f"/settings/{key}"
-    model = fields.component(f"Discovered{name}Settings")
+    model = fields.posted(path)
     options = properties(model)
     options.pop("name")
-    options.pop("id")
     insert = Write(method="POST", path=path)
     required = set(fields.request_model(insert).required or []) - {"name"}
     # Creation requirements come from the validator. A later update can
@@ -135,16 +96,11 @@ def resources(fields: RequestFields) -> dict[str, Collection]:
     return result
 
 
-def extract(api: OpenAPI, release: str) -> dict[str, object]:
-    fields = RequestFields(api, SECRETS)
+def extract(api: OpenAPI, release: str, _version: int = 1) -> dict[str, object]:
+    fields = RequestFields(api)
     sections = settings(fields)
     collections = resources(fields)
     identify(api, sections, collections)
     validate(api, sections, collections)
     check_routes(api, sections, collections)
     return {"version": release, "sections": sections, "resources": collections}
-
-
-def translate(source: Path) -> Iterator[tuple[str, dict[str, object]]]:
-    for _, directory, api in versioned(source, discover):
-        yield f"{directory.name}.json", extract(api, source.name)

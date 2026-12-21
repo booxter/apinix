@@ -345,13 +345,13 @@
             "activeDirectory",
             "activeProfileId",
             "activeProfileName",
+            "apiKeyFile",
             "hostname",
             "is4k",
             "isDefault",
             "minimumAvailability",
             "port",
-            "useSsl",
-            "apiKeyFile"
+            "useSsl"
           ]
         },
         "properties": {
@@ -445,13 +445,13 @@
             "activeDirectory",
             "activeProfileId",
             "activeProfileName",
+            "apiKeyFile",
             "enableSeasonFolders",
             "hostname",
             "is4k",
             "isDefault",
             "port",
-            "useSsl",
-            "apiKeyFile"
+            "useSsl"
           ]
         },
         "properties": {
@@ -832,9 +832,9 @@
       "write": {
         "method": "POST",
         "omit": [
-          "name",
           "libraries",
-          "serverID"
+          "name",
+          "serverId"
         ],
         "path": "/settings/jellyfin"
       }
@@ -1842,9 +1842,9 @@
       "write": {
         "method": "POST",
         "omit": [
-          "name",
+          "libraries",
           "machineId",
-          "libraries"
+          "name"
         ],
         "path": "/settings/plex"
       }
