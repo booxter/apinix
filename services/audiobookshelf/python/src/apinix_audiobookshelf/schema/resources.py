@@ -52,6 +52,14 @@ def users(fields: RequestFields) -> Collection:
     options.pop("lastSeen", None)
     protect(model, "password")
     options["passwordFile"]["createOnly"] = True
+    options["managePassword"] = {
+        "type": "boolean",
+        "description": "Apply changes to passwordFile to an existing account.",
+    }
+    options["unlinkOpenID"] = {
+        "type": "boolean",
+        "description": "Keep this account detached from its OpenID identity.",
+    }
     model["onCreate"] = {"required": ["passwordFile"]}
     links = {
         "libraryNames": Reference(

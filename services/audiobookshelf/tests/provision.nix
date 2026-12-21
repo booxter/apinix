@@ -12,12 +12,22 @@ pkgs.testers.runNixOSTest {
     apinix.audiobookshelf = {
       enable = true;
       provision.administrator = "owner";
+      settings.email.ereaderDevices = [
+        {
+          name = "Reader";
+          email = "reader@example.org";
+          availabilityOption = "specificUsers";
+          userNames = [ "listener" ];
+        }
+      ];
       resources = {
         apiKeys.Apinix.isActive = true;
         libraries.Audio.folders = [ { fullPath = "/srv/audio"; } ];
         users = {
           owner.passwordFile = "/run/password";
           listener = {
+            managePassword = true;
+            unlinkOpenID = true;
             passwordFile = "/run/password";
             isActive = true;
             libraryNames = [ "Audio" ];

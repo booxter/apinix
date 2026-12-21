@@ -1,10 +1,17 @@
 import json
+from dataclasses import replace
 from pathlib import Path
 from typing import ClassVar, override
 
-from apinix.engine import Adapter, Service
-from apinix.manifest import Manifest
-from apinix.reconcile import Settings
+import httpx
+
+from apinix.collections import Lookup
+from apinix.engine import Adapter, Reconciliation, Service, SettingsResource
+from apinix.manifest import Manifest, Section
+from apinix.masked import Credentials
+from apinix.operations import bind_path
+from apinix.reconcile import Settings, SettingsPlan, plan_settings
+from apinix.records import indexed, rows
 from apinix.resources import HttpCollection
 
 from .libraries import Libraries
@@ -12,7 +19,45 @@ from .libraries import Libraries
 
 class Users(HttpCollection):
     @override
+    def fields(self, key: str, current: Settings | None, desired: Settings) -> Settings:
+        result = super().fields(key, current, desired)
+        if result.pop("unlinkOpenID", False) and current:
+            result["hasOpenIDLink"] = False
+        if result.pop("managePassword", False):
+            if not self.credentials or "passwordFile" not in desired:
+                raise ValueError(f"{key}: managePassword requires passwordFile")
+            value = self.credentials.read(str(desired["passwordFile"]))
+            if current and self.credentials.changed(
+                "users", self.identifier(current), "password", value
+            ):
+                result["password"] = value
+        return result
+
+    @override
+    def prepare(
+        self,
+        key: str,
+        current: Settings | None,
+        desired: Settings,
+        lookup: Lookup,
+        *,
+        verify: bool,
+    ) -> Settings:
+        result = super().prepare(key, current, desired, lookup, verify=verify)
+        if verify:
+            # The server invalidates sessions and never returns password hashes.
+            result.pop("password", None)
+        return result
+
+    @override
     def write(self, current: Settings | None, fields: Settings) -> None:
+        if (
+            current
+            and fields.pop("hasOpenIDLink", None) is False
+            and current["hasOpenIDLink"]
+        ):
+            path = bind_path("/api/users/{id}/openid-unlink", self.identifier(current))
+            self.client.patch(path).raise_for_status()
         # UserController processes list changes only inside its permissions block.
         if current and {"librariesAccessible", "itemTagsSelected"} & fields.keys():
             fields = {"permissions": {}, **fields}
@@ -36,7 +81,63 @@ class Notifications(HttpCollection):
         return fields
 
 
+def device_plan(
+    client: httpx.Client, section: Section, pending: set[str]
+) -> SettingsPlan:
+    users = indexed(
+        client.get("/api/users").raise_for_status().json()["users"], "username"
+    )
+    devices = []
+    for row in rows(section.desired["ereaderDevices"], "ereaderDevices"):
+        device = row.copy()
+        names = device.pop("userNames", None)
+        if isinstance(names, list):
+            if unknown := set(names) - users.keys() - pending:
+                raise ValueError(f"Unknown device users: {sorted(unknown)}")
+            device["users"] = [
+                users[name]["id"] if name in users else None for name in names
+            ]
+        devices.append(device)
+    return plan_settings(
+        SettingsResource(client, section), {"ereaderDevices": devices}, partial=True
+    )
+
+
+def plan_devices(plan: Reconciliation, client: httpx.Client, section: Section) -> None:
+    pending = {
+        key
+        for item in plan.collections
+        if item.resource.model.name == "users"
+        for key in item.resource.model.entries
+    }
+    if device_plan(client, section, pending).changes:
+        # Resolve newly assigned IDs after user creation, never during preview.
+        def apply_devices(connection: httpx.Client) -> None:
+            device_plan(connection, section, set()).apply()
+
+        plan.finalizers["email.ereaderDevices"] = apply_devices
+
+
 class Audiobookshelf(Service):
+    @override
+    def plan(self, client: httpx.Client, declaration: Manifest) -> Reconciliation:
+        sections = []
+        deferred = None
+        for section in declaration.sections:
+            devices = rows(section.desired.get("ereaderDevices", []), "devices")
+            if any("userNames" in device for device in devices):
+                deferred = section
+                other = section.desired.copy()
+                del other["ereaderDevices"]
+                if other:
+                    sections.append(replace(section, desired=other))
+            else:
+                sections.append(section)
+        result = super().plan(client, replace(declaration, sections=sections))
+        if deferred:
+            plan_devices(result, client, deferred)
+        return result
+
     adapters: ClassVar[dict[str, Adapter]] = {
         "libraries": Libraries,
         "users": Users,
@@ -48,7 +149,9 @@ def run(
     url: str, declaration: Manifest, key: str, state: Path | None, *, preview: bool
 ) -> tuple[list[str], list[str]]:
     marker = state.with_name("restart-required") if state else None
-    service = Audiobookshelf(restart_marker=marker)
+    service = Audiobookshelf(
+        restart_marker=marker, credentials=Credentials(state, key.encode())
+    )
     return service.run(
         url, {"Authorization": f"Bearer {key}"}, declaration, preview=preview
     )

@@ -53,7 +53,16 @@ def settings(fields: RequestFields) -> dict[str, Section]:
     devices = properties(email["settings"])["ereaderDevices"]
     device = mapping(devices["items"])
     device["if"] = {"properties": {"availabilityOption": {"const": "specificUsers"}}}
-    device["then"] = {"required": ["users"], "properties": {"users": {"minItems": 1}}}
+    properties(device)["userNames"] = {
+        "type": "array",
+        "items": {"type": "string"},
+        "minItems": 1,
+    }
+    device["then"] = {
+        "oneOf": [{"required": ["users"]}, {"required": ["userNames"]}],
+        "properties": {"users": {"minItems": 1}},
+    }
+    device["else"] = {"not": {"required": ["userNames"]}}
 
     # NotificationSettings resets omitted properties to defaults on PATCH.
     notifications = wrapped(fields, "/api/notifications")
