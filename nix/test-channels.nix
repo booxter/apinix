@@ -13,7 +13,7 @@ let
         system = "x86_64-linux";
         modules = [
           flake.nixosModules.default
-          { apinix.strictVersions = true; }
+          ./strict-versions.nix
           {
             boot.isContainer = true;
             system.stateVersion = lib.trivial.release;

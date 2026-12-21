@@ -8,8 +8,10 @@
 }:
 let
   strictModule = {
-    imports = [ module ];
-    apinix.strictVersions = true;
+    imports = [
+      module
+      ./strict-versions.nix
+    ];
   };
   familyChecks = pkgs.lib.concatMapAttrs (
     _: family:

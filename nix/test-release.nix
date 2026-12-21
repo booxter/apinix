@@ -29,8 +29,10 @@ let
   checks = family.checks {
     inherit pkgs service servicePkgs;
     module = {
-      imports = [ flake.nixosModules.default ];
-      apinix.strictVersions = true;
+      imports = [
+        flake.nixosModules.default
+        ./strict-versions.nix
+      ];
       services.${service}.package =
         if skipChecks then package.overrideAttrs { doCheck = false; } else package;
     };
