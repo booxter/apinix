@@ -133,9 +133,6 @@ def discover(source: Path) -> Schema:
     enrich(paths, source)
     plugins = plugin_schemas(source)
     plugin_routes(paths, plugins)
-    mapping(paths["/plugins/{id}"]["put"])["x-apinix-plugin-settings"] = {
-        name: {"$ref": f"#/components/schemas/Plugin.{name}"} for name in plugins
-    }
     return {
         "components": {
             "schemas": {f"Plugin.{name}": model for name, model in plugins.items()}

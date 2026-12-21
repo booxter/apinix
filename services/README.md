@@ -90,10 +90,6 @@ update the [artifact check](../python/tests/test_artifacts.py).
 - `x-apinix-source` identifies the route, declaration or registry behind
   a discovered model. OpenAPI has no structured provenance field. Reviewers
   use it to trace definitions and enrichment checks it for conflicting sources.
-- `x-apinix-plugin-settings` maps Aurral plugin IDs to settings schema
-  references. The ID is in the URL. A body discriminator cannot select a
-  schema from a path parameter. The Aurral translator uses this mapping to
-  generate options for each packaged plugin.
 
 ## Coverage
 

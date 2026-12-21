@@ -12,7 +12,7 @@ from apinix_schema.cli import main
 SERVICES = Path(__file__).resolve().parents[2] / "services"
 
 # Each exception needs a rationale and consumer in services/README.md.
-APINIX_EXTENSIONS = {f"x-apinix-{name}" for name in ("source", "plugin-settings")}
+APINIX_EXTENSIONS = {"x-apinix-source"}
 
 
 def extensions(

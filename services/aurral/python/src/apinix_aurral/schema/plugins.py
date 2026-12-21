@@ -5,9 +5,8 @@ from openapi_pydantic.v3.v3_0 import Reference
 
 from apinix_core.contract import Write
 from apinix_core.model import Collection, FieldSchema
-from apinix_schema.components import mapping
 from apinix_schema.fields import object_schema, properties
-from apinix_schema.openapi import RequestFields, write_operation
+from apinix_schema.openapi import RequestFields, request_model
 from apinix_schema.resources import collection
 
 
@@ -50,15 +49,20 @@ def plugin_schemas(source: Path) -> dict[str, FieldSchema]:
 
 
 def plugins(fields: RequestFields, write: Write) -> Collection:
-    common = properties(fields.request(write))
-    common.pop("settings")
-    operation = write_operation(fields.api.paths[write["path"]], write)
-    variants = mapping((operation.model_extra or {}).get("x-apinix-plugin-settings"))
     entries = {}
-    for name, ref in variants.items():
-        model = fields.field(Reference.model_validate(ref))
-        settings = object_schema(properties(model))
-        entries[name] = object_schema(common | {"settings": settings})
+    for path, route in fields.api.paths.items():
+        parent, _, name = path.rpartition("/")
+        if parent != "/plugins" or not route.put or "{" in name:
+            continue
+        model = request_model(fields.api, route.put)
+        settings = (model.properties or {}).get("settings")
+        if (
+            isinstance(settings, Reference)
+            and settings.ref == f"#/components/schemas/Plugin.{name}"
+        ):
+            options = properties(fields.field(model))
+            options["settings"] = object_schema(properties(options["settings"]))
+            entries[name] = object_schema(options)
     return collection(
         "/plugins",
         "id",
