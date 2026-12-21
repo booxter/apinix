@@ -66,8 +66,16 @@ Register it in the [artifact check](python/tests/test_artifacts.py).
 
 ## Versions
 
-The module selects a committed schema using the service package version
-and, where applicable, the API version. A routine release should require
+The module selects an exact package version when available. Otherwise
+it warns and uses the newest older schema in Nix version order. Never
+select a newer schema or infer compatibility from version numbers.
+Select the API version and validate settings within that schema.
+
+Use `apinix.strictVersions` in CI to require exact matches for integration
+tests, historical releases, channel checks and documentation examples.
+Discovery and schema generation always use exact versions.
+
+A routine release should require
 only a pin, a capture and a translated schema. Maintainers use Multiverse
 to find packages. Consumers supply their own packages.
 

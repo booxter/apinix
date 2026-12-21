@@ -35,6 +35,16 @@ It doesn't change the installed version of Sonarr. A version marked
 
 ## If your package doesn't match
 
-Apinix needs an exact match. If your package is missing, update Apinix
-or select one of the versions listed in the error. Changing `apiVersion`
-alone won't fix a package mismatch.
+If your package version is missing, Apinix warns and uses the closest
+older schema. It still checks your settings against that schema, but the
+server may have changed. Update Apinix or pin the service to a listed
+package version to get an exact match.
+
+To require an exact match for every service, set
+
+```nix
+apinix.strictVersions = true;
+```
+
+Evaluation always fails if the package has no version or predates every
+available schema. Changing `apiVersion` won't change the package selection.
