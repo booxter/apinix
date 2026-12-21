@@ -73,13 +73,6 @@ let
   discoveredPath = api: "${apiDirectory api}/discovered/index.md";
   apiTitle =
     api: title api.name + lib.optionalString (api.version != null) " v${toString api.version}";
-  optionsLink = api: "[NixOS options](/${optionPath api})";
-  upstreamLink = api: "[Upstream API](/${apiPath api})";
-  referenceLink =
-    api:
-    lib.optionalString apis.${api.name}.current.original "${upstreamLink api} · "
-    + "[Discovered API](/${discoveredPath api})";
-
   versionsFor =
     current: builtins.filter (api: location api == location current) documents.${current.name};
   recommended =
@@ -194,6 +187,19 @@ let
       ${sourceLinks api}
     '';
 
+  exampleLinks = family:
+    let
+      guide = builtins.readFile (services.${family}.docs + "/guide.md");
+      headings = builtins.filter (lib.hasPrefix "## ") (lib.splitString "\n" guide);
+      link = heading:
+        let
+          label = lib.removePrefix "## " heading;
+          anchor = lib.replaceStrings [ " " ] [ "-" ] (lib.toLower label);
+        in
+        "- [${label}](/guides/${family}.md#${anchor})";
+    in
+    lib.concatMapStringsSep "\n" link headings;
+
   servicePage =
     current:
     let
@@ -210,12 +216,14 @@ let
             else
               "Untested";
         in
-        "| ${version} | ${status} | ${optionsLink api} · ${referenceLink api} |";
+        "| [${version}](/${optionPath api}) | ${status} |";
     in
     ''
       # ${title name}
 
       ${serviceNav current overviewPath}
+
+      ## Get started
 
       [Import Apinix](/getting-started.md) first. Save this module as
       `${name}.nix` and change the key file path to match your machine.
@@ -226,20 +234,19 @@ let
 
       After rebuilding, run `sudo apinix-${name}-preview` to check the result.
 
-      [More ${title family} examples](/guides/${family}.md)
+      ## Examples
 
-      ## Reference
+      ${exampleLinks family}
 
-      ${
-        if current.version == null then
-          "${optionsLink current} · ${referenceLink current}"
-        else
-          ''
-            | API | Status | Reference |
-            | --- | --- | --- |
-            ${lib.concatMapStringsSep "\n" row (versionsFor current)}
-          ''
-      }
+      ${lib.optionalString (current.version != null) ''
+        ## Supported APIs
+
+        Choose an API to see its NixOS options.
+
+        | API | Status |
+        | --- | --- |
+        ${lib.concatMapStringsSep "\n" row (versionsFor current)}
+      ''}
     '';
 
   pagesFor =
