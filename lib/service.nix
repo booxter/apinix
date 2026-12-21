@@ -20,6 +20,7 @@ let
   server = config.services.${name};
   versions = import ./versions.nix { inherit lib; } {
     inherit directory;
+    strict = config.apinix.strictVersions;
     packageVersion =
       let
         version = server.package.version or null;
@@ -30,6 +31,7 @@ let
         throw "Apinix needs a version on services.${name}.package to choose its schema.";
     inherit untested;
   };
+  inherit (versions) packageVersion schemaVersion;
   schemaFile = versions.schemaFile (cfg.apiVersion or null);
   schema = builtins.fromJSON (builtins.readFile schemaFile);
   sectionOption =
@@ -123,6 +125,8 @@ let
   ];
 in
 {
+  imports = [ ./version-policy.nix ];
+
   options.apinix.${name} = {
     enable = lib.mkEnableOption "declarative ${title} settings";
     apiKeyFile = lib.mkOption {
@@ -154,8 +158,10 @@ in
 
   config = lib.mkIf cfg.enable {
     warnings =
-      lib.optional (versioned && builtins.elem cfg.apiVersion untested)
-        "Apinix has no integration test for ${title} ${versions.packageVersion} API v${toString cfg.apiVersion}.";
+      lib.optional (packageVersion != schemaVersion)
+        "Apinix has no schema for ${title} ${packageVersion}. Using the schema for ${schemaVersion}. Compatibility is unverified."
+      ++ lib.optional (versioned && builtins.elem cfg.apiVersion untested)
+        "Apinix has no integration test for ${title} ${schemaVersion} API v${toString cfg.apiVersion}.";
 
     assertions = [
       {
@@ -163,8 +169,8 @@ in
         message = "Apinix requires services.${name}.enable.";
       }
       {
-        assertion = versions.packageVersion == schema.version;
-        message = "Apinix expects ${title} ${schema.version}, got ${versions.packageVersion}.";
+        assertion = schemaVersion == schema.version;
+        message = "Apinix expected the ${title} ${schemaVersion} schema, got ${schema.version}.";
       }
     ];
 
