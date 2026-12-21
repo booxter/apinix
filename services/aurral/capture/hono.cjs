@@ -54,5 +54,10 @@ if (!Object.keys(routes).length) {
 }
 
 fs.writeFileSync(output, JSON.stringify(routes, null, 2) + '\n');
-const registry = require('./registry.cjs')(ts, program, checker);
+const {controls, declaration} = require('./registry.cjs')(ts, program, checker);
+const tiers = program.getSourceFile('lib/qualityTiers.ts')
+  ? 'lib/qualityTiers.ts'
+  : 'backend/services/qualityProfileModel.ts';
+const registry = controls('ts', 'backend/services/appSettings.ts');
+registry.tiers = declaration(tiers, 'QUALITY_TIERS');
 fs.writeFileSync(registryFile, JSON.stringify(registry, null, 2) + '\n');

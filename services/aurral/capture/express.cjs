@@ -43,5 +43,6 @@ for (const method of ['get', 'post']) {
 }
 
 fs.writeFileSync(output, JSON.stringify(routes, null, 2) + '\n');
-const registry = require('./registry.cjs')(ts, program, checker, handler);
+const {controls} = require('./registry.cjs')(ts, program, checker);
+const registry = controls(ext, handler);
 fs.writeFileSync(registryFile, JSON.stringify(registry, null, 2) + '\n');
