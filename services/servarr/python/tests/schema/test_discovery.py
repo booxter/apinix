@@ -7,6 +7,7 @@ from apinix_servarr.schema.discovery import (
     discover,
     writable_collections,
 )
+from apinix_servarr.schema.openapi import annotate
 
 
 def routes(path: str, model: str = "Settings") -> dict[str, object]:
@@ -125,15 +126,13 @@ def test_conflicting_routes() -> None:
 def test_versioned_settings() -> None:
     result = extract(
         OpenAPI.model_validate(document(routes("/api/v1/config/ui"))),
-        1,
         "7",
-        {},
+        1,
     )
     newer = extract(
         OpenAPI.model_validate(document(routes("/api/v2/settings/ui"))),
-        2,
         "7",
-        {},
+        2,
     )
     assert isinstance(result["sections"], dict)
     assert isinstance(newer["sections"], dict)
@@ -252,12 +251,9 @@ def test_profiles_use_named_choices() -> None:
             {"name": "HD", "items": [{"quality": {"name": "Bluray"}}]},
         ]
     }
-    discover_templates(
-        OpenAPI.model_validate(document(paths)),
-        1,
-        {"qualityprofile": model},
-        {"/api/v1/qualityprofile/schema": template},
-    )
+    api = document(paths)
+    annotate(api, {"/api/v1/qualityprofile/schema": template})
+    discover_templates(OpenAPI.model_validate(api), 1, {"qualityprofile": model})
     assert model["choices"] == {"items": ["Standard", "HD"]}
 
 
@@ -269,7 +265,7 @@ def test_classify_every_template() -> None:
     }
     api = OpenAPI.model_validate(document(paths))
     with pytest.raises(ValueError, match="/api/v1/new/schema"):
-        discover_templates(api, 1, {}, {})
+        discover_templates(api, 1, {})
 
 
 def test_delay_template_keeps_order_and_omits_defaults() -> None:
@@ -286,16 +282,16 @@ def test_delay_template_keeps_order_and_omits_defaults() -> None:
         {"name": "One", "protocol": "First"},
         {"name": "Two", "protocol": "Second"},
     ]
-    discover_templates(
-        api,
-        1,
-        resources,
+    contract = document(paths)
+    annotate(
+        contract,
         {
             "/api/v1/delayprofile/schema": {
                 "items": [item | {"delay": 7} for item in items]
             }
         },
     )
+    discover_templates(OpenAPI.model_validate(contract), 1, resources)
     assert resources["delayprofile"]["examples"]["items"] == items
 
 

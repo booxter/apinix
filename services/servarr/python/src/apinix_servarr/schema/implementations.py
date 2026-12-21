@@ -1,6 +1,7 @@
 from pydantic import BaseModel, Field, TypeAdapter
 
 from apinix_core.model import FieldSchema, Implementations
+from apinix_schema.components import mapping
 from apinix_servarr.shared import is_secret
 
 
@@ -30,17 +31,19 @@ class ImplementationField(BaseModel):
 
     def describe(self) -> FieldSchema:
         result = self.value_schema()
+        result["x-widget"] = self.type
+        result["x-privacy"] = self.privacy
         if self.help_text:
             result["description"] = self.help_text
         if self.help_link and self.help_link.startswith(("https://", "http://")):
-            result["helpLink"] = self.help_link
+            result["x-help-link"] = self.help_link
         return result
 
     def value_schema(self) -> FieldSchema:
         if is_secret(self.type, self.privacy):
-            return {"type": "secret"}
+            return {"format": "password"}
         if self.type in REFERENCES:
-            return {"type": "integer", "reference": REFERENCES[self.type]}
+            return {"type": "integer"}
         if self.type == "checkbox":
             return {"type": "boolean"}
         if self.type == "number":
@@ -48,8 +51,7 @@ class ImplementationField(BaseModel):
         if self.choices:
             # Servarr gives the same widget to single and multiple selections.
             return {
-                "type": "any",
-                "selectOptions": [item.model_dump() for item in self.choices],
+                "x-select-options": [item.model_dump() for item in self.choices],
             }
         return self.widget_schema()
 
@@ -57,10 +59,10 @@ class ImplementationField(BaseModel):
         if self.type == "tag":
             return {"type": "array", "items": {"type": "string"}}
         if self.type == "keyValueList":
-            return {"type": "array", "items": {"type": "any"}}
+            return {"type": "array", "items": {}}
         if self.type in {"url", "path", "filePath", "rootFolder", "oAuth"}:
             return {"type": "string"}
-        return {"type": "any"}
+        return {}
 
 
 class Template(BaseModel):
@@ -71,7 +73,7 @@ class Template(BaseModel):
 templates = TypeAdapter(list[Template])
 
 
-def implementations(data: object) -> Implementations:
+def field_schemas(data: object) -> Implementations:
     result: Implementations = {}
     for template in templates.validate_python(data, strict=True):
         name = template.implementation
@@ -84,3 +86,28 @@ def implementations(data: object) -> Implementations:
     if not result:
         raise ValueError("No implementation templates found")
     return result
+
+
+def option(schema: FieldSchema) -> FieldSchema:
+    value = schema.copy()
+    widget = value.pop("x-widget")
+    value.pop("x-privacy")
+    if value.pop("format", None) == "password":
+        value["type"] = "secret"
+    elif isinstance(widget, str) and widget in REFERENCES:
+        value["reference"] = REFERENCES[widget]
+    value.setdefault("type", "any")
+    if value.get("items") == {}:
+        value["items"] = {"type": "any"}
+    if "x-help-link" in value:
+        value["helpLink"] = value.pop("x-help-link")
+    if "x-select-options" in value:
+        value["selectOptions"] = value.pop("x-select-options")
+    return value
+
+
+def implementations(data: object) -> Implementations:
+    return {
+        name: {key: option(mapping(value)) for key, value in mapping(fields).items()}
+        for name, fields in mapping(data).items()
+    }

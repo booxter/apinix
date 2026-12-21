@@ -1,0 +1,45 @@
+"""Describe the value of each field by implementation and field name."""
+
+import json
+from pathlib import Path
+
+from apinix_schema.components import Schema, mapping
+from apinix_schema.documents import original
+from apinix_schema.enrich import child
+from apinix_servarr.shared import VARIANTS
+
+from .collections import COLLECTIONS
+from .implementations import field_schemas
+from .profiles import profile_choices, protocols
+
+
+def annotate(api: Schema, templates: Schema) -> None:
+    for path, data in templates.items():
+        operation = child(api, "paths", path, "get")
+        policy = COLLECTIONS[path.split("/")[-2]]
+        if policy.defaults_only:
+            continue
+        operation["x-apinix-source"] = path
+        if policy.kind in VARIANTS:
+            # The wire format is a list of name/value pairs. Its value schema
+            # depends on both the enclosing implementation and the field name.
+            operation["x-field-schemas"] = field_schemas(data)
+        elif policy.kind == "profile":
+            operation["x-profile-choices"] = profile_choices(data)
+        elif policy.kind == "delay":
+            operation["x-protocols"] = protocols(data)
+        else:
+            raise ValueError(f"Unclassified template: {path}")
+
+
+def discover(source: Path) -> Schema:
+    api = original(source)
+    annotate(api, mapping(json.loads((source / "templates.json").read_bytes())))
+    info = child(api, "info")
+    info["title"] = f"{info['title']} (discovered)"
+    info["description"] = (
+        "GET schema operations include field value schemas by implementation "
+        "and name in x-field-schemas, profile choices and delay protocols. "
+        "Selector cardinality may be unknown.\n\n" + str(info.get("description", ""))
+    )
+    return api

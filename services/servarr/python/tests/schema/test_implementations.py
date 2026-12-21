@@ -1,6 +1,11 @@
 import pytest
 
-from apinix_servarr.schema.implementations import implementations
+from apinix_core.model import Implementations
+from apinix_servarr.schema.implementations import field_schemas, implementations
+
+
+def project(data: object) -> Implementations:
+    return implementations(field_schemas(data))
 
 
 def test_implementation_fields() -> None:
@@ -16,7 +21,7 @@ def test_implementation_fields() -> None:
         {"name": "password", "type": "password"},
         {"name": "key", "type": "textbox", "privacy": "apiKey", "value": "private"},
     ]
-    assert implementations([{"implementation": "Test", "fields": fields}]) == {
+    assert project([{"implementation": "Test", "fields": fields}]) == {
         "Test": {
             "url": {"type": "string"},
             "port": {"type": "any"},
@@ -36,11 +41,11 @@ def test_presets_share_one_contract() -> None:
     field = {"name": "url", "type": "url"}
     first = {"implementation": "Tracker", "fields": [field]}
     second = first | {"fields": [field | {"value": "https://example.org"}]}
-    assert implementations([first, second]) == {"Tracker": {"url": {"type": "string"}}}
+    assert project([first, second]) == {"Tracker": {"url": {"type": "string"}}}
     with pytest.raises(ValueError, match="disagree"):
-        implementations([first, second | {"fields": []}])
+        project([first, second | {"fields": []}])
     with pytest.raises(ValueError, match="duplicate"):
-        implementations([first | {"fields": [field, field]}])
+        project([first | {"fields": [field, field]}])
 
 
 def test_choices_do_not_infer_cardinality_from_defaults() -> None:
@@ -53,7 +58,7 @@ def test_choices_do_not_infer_cardinality_from_defaults() -> None:
         {"name": "ids", "type": "textbox", "value": [20, 21]},
         {"name": "server", "type": "select", "selectOptionsProviderAction": "lookup"},
     ]
-    result = implementations([{"implementation": "Test", "fields": fields}])["Test"]
+    result = project([{"implementation": "Test", "fields": fields}])["Test"]
     item = {"type": "any", "selectOptions": choices}
     assert result["mode"] == item | {"description": "Choose one."}
     assert result["modes"] == item
@@ -63,9 +68,7 @@ def test_choices_do_not_infer_cardinality_from_defaults() -> None:
 
 
 def test_condition_without_fields() -> None:
-    assert implementations([{"implementation": "Monitored", "fields": []}]) == {
-        "Monitored": {}
-    }
+    assert project([{"implementation": "Monitored", "fields": []}]) == {"Monitored": {}}
 
 
 def test_tag_picker_is_distinct_from_a_list_of_tags() -> None:
@@ -73,6 +76,6 @@ def test_tag_picker_is_distinct_from_a_list_of_tags() -> None:
         {"name": "tag", "type": "seriesTag", "value": 0},
         {"name": "names", "type": "tag"},
     ]
-    result = implementations([{"implementation": "Test", "fields": fields}])["Test"]
+    result = project([{"implementation": "Test", "fields": fields}])["Test"]
     assert result["tag"] == {"type": "integer", "reference": "tag"}
     assert result["names"] == {"type": "array", "items": {"type": "string"}}
