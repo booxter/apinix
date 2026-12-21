@@ -150,6 +150,55 @@
     }
   },
   "sections": {
+    "authentication": {
+      "partial": true,
+      "path": "/api/auth-settings",
+      "restart": true,
+      "settings": {
+        "additionalProperties": false,
+        "properties": {
+          "authActiveAuthMethods": {
+            "items": {
+              "enum": [
+                "local",
+                "openid"
+              ],
+              "type": "string"
+            },
+            "type": "array"
+          },
+          "authLoginCustomMessage": {},
+          "authOpenIDAdvancedPermsClaim": {},
+          "authOpenIDAuthorizationURL": {},
+          "authOpenIDAutoLaunch": {},
+          "authOpenIDAutoRegister": {},
+          "authOpenIDButtonText": {},
+          "authOpenIDClientID": {},
+          "authOpenIDClientSecretFile": {
+            "description": "Absolute path to a file containing authOpenIDClientSecret.",
+            "pattern": "^/",
+            "secretFor": "authOpenIDClientSecret",
+            "type": "string"
+          },
+          "authOpenIDGroupClaim": {},
+          "authOpenIDIssuerURL": {},
+          "authOpenIDJwksURL": {},
+          "authOpenIDLogoutURL": {},
+          "authOpenIDMatchExistingBy": {},
+          "authOpenIDMobileRedirectURIs": {},
+          "authOpenIDSubfolderForRedirectURLs": {},
+          "authOpenIDTokenSigningAlgorithm": {},
+          "authOpenIDTokenURL": {},
+          "authOpenIDUserInfoURL": {}
+        },
+        "type": "object",
+        "x-apinix-source": "server/objects/settings/ServerSettings.js"
+      },
+      "write": {
+        "method": "PATCH",
+        "path": "/api/auth-settings"
+      }
+    },
     "email": {
       "envelope": "settings",
       "partial": true,
@@ -278,6 +327,49 @@
           "maxFailedAttempts": "maxFailedAttempts",
           "maxNotificationQueue": "maxNotificationQueue"
         }
+      }
+    },
+    "server": {
+      "envelope": "serverSettings",
+      "partial": true,
+      "path": "/api/authorize",
+      "readMethod": "POST",
+      "settings": {
+        "additionalProperties": false,
+        "properties": {
+          "allowIframe": {},
+          "allowedOrigins": {},
+          "backupSchedule": {},
+          "backupsToKeep": {},
+          "bookshelfView": {},
+          "chromecastEnabled": {},
+          "dateFormat": {},
+          "homeBookshelfView": {},
+          "language": {},
+          "logLevel": {},
+          "loggerDailyLogsToKeep": {},
+          "loggerScannerLogsToKeep": {},
+          "maxBackupSize": {},
+          "metadataFileFormat": {},
+          "podcastEpisodeSchedule": {},
+          "rateLimitLoginRequests": {},
+          "rateLimitLoginWindow": {},
+          "scannerCoverProvider": {},
+          "scannerDisableWatcher": {},
+          "scannerFindCovers": {},
+          "scannerParseSubtitle": {},
+          "scannerPreferMatchedMetadata": {},
+          "sortingIgnorePrefix": {},
+          "storeCoverWithItem": {},
+          "storeMetadataWithItem": {},
+          "timeFormat": {}
+        },
+        "type": "object",
+        "x-apinix-source": "server/objects/settings/ServerSettings.js"
+      },
+      "write": {
+        "method": "PATCH",
+        "path": "/api/settings"
       }
     }
   },
