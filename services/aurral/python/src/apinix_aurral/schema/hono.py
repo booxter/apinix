@@ -6,6 +6,7 @@ from apinix_schema.fields import object_schema, properties
 from apinix_schema.openapi import RequestFields
 from apinix_schema.resources import (
     collection,
+    paired_settings,
     read_model,
     section,
     settings_section,
@@ -41,12 +42,11 @@ def worker_settings(fields: RequestFields, write: Write) -> Section:
 
 
 def users(fields: RequestFields, insert: Write, update: Write) -> Collection:
-    model = fields.request(update)
-    options = properties(model)
-    options.pop("currentPasswordFile")
-    options["passwordFile"] = properties(fields.posted("/users"))["passwordFile"]
-    options["passwordFile"]["createOnly"] = True
-    model["onCreate"] = {"required": ["passwordFile"]}
+    model = paired_settings(
+        fields, insert, update, identity="username", exclude=("currentPasswordFile",)
+    )
+    # Changing an existing password requires the current credential.
+    properties(model)["passwordFile"]["createOnly"] = True
     return collection(
         "/users",
         "username",
@@ -72,7 +72,7 @@ def configuration(
     if fields.supports("/plugins", plugin):
         resources["plugins"] = plugins(fields, plugin)
 
-    insert = Write(method="POST", path="/users", omit=["status"])
+    insert = Write(method="POST", path="/users")
     update = Write(method="PATCH", path="/users/{id}")
     if fields.supports("/users", insert, update):
         resources["users"] = users(fields, insert, update)
