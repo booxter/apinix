@@ -196,11 +196,11 @@ pkgs.testers.runNixOSTest {
             """'select(length == 1) | {resources:{($name):{(.[0].id):{enabled:true}}}}' > /run/library.json"""
         )
         command = (
-            f"apinix seerr --url {api} --api-key-file {key} "
-            "--schema /etc/seerr-schema.json --manifest /run/library.json"
+            f"apinix {{action}} seerr --url {api} --api-key-file {key} "
+            "--schema /etc/seerr-schema.json --config /run/library.json"
         )
-        assert "Updated" in machine.succeed(command)
-        assert "No changes" in machine.succeed(command + " --preview")
+        assert "Updated" in machine.succeed(command.format(action="apply"))
+        assert "No changes" in machine.succeed(command.format(action="preview"))
 
     # Change a managed action and an unmanaged one on the same rule.
     curl = "curl -fsS -H @/run/header"

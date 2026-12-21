@@ -106,23 +106,21 @@ let
     ) cfg.resources
   );
 
-  command = [
+  command = action: [
     (lib.getExe apinixRuntimes.${adapter})
+    action
     adapter
     "--url"
     url
     "--schema"
     "${schemaFile}"
-    "--manifest"
+    "--config"
     manifest
     "--state"
     "/var/lib/apinix-${name}/credentials.json"
     "--api-key-file"
   ];
-  preview = command ++ [
-    cfg.apiKeyFile
-    "--preview"
-  ];
+  preview = command "preview" ++ [ cfg.apiKeyFile ];
 in
 {
   imports = [ ./version-policy.nix ];
@@ -203,7 +201,7 @@ in
         ++ map (path: "${builtins.hashString "sha256" path}:${path}") (
           lib.unique (settingsCredentials ++ resourceCredentials)
         );
-        ExecStart = utils.escapeSystemdExecArgs command + " %d/api-key";
+        ExecStart = utils.escapeSystemdExecArgs (command "apply") + " %d/api-key";
         ExecStartPost = lib.optional mayRestart "+${restart}";
       };
     };

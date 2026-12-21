@@ -141,18 +141,18 @@ pkgs.testers.runNixOSTest {
 
     # Media IDs come from the server after scanning the two local tracks.
     command = (
-        f"apinix audiobookshelf --url {url} --api-key-file {key} "
-        "--schema /etc/schema.json --manifest /run/media.json --state /run/state.json"
+        f"apinix {{action}} audiobookshelf --url {url} --api-key-file {key} "
+        "--schema /etc/schema.json --config /run/media.json --state /run/state.json"
     )
 
     def reconcile(resources: dict) -> None:
         manifest = shlex.quote(json.dumps({"resources": resources}))
         machine.succeed(f"printf %s {manifest} > /run/media.json")
-        expected = machine.succeed(command + " --preview")
+        expected = machine.succeed(command.format(action="preview"))
         assert "Would" in expected, expected
-        assert expected == machine.succeed(command + " --preview")
-        machine.succeed(command)
-        assert "No changes" in machine.succeed(command + " --preview")
+        assert expected == machine.succeed(command.format(action="preview"))
+        machine.succeed(command.format(action="apply"))
+        assert "No changes" in machine.succeed(command.format(action="preview"))
 
     library = machine.succeed(f"""{api}/libraries | jq -er '.libraries[] | select(.name == "Books") | .id'""").strip()
     machine.succeed(f"{api}/libraries/{library}/scan -X POST")
