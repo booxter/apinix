@@ -85,6 +85,13 @@ body {
   }
 }
 
+@media (max-width: 500px) {
+  .apinix > p:last-child {
+    font-size: 13px;
+    white-space: normal;
+  }
+}
+
 /* Scalar also puts a mode directly on individual request and response cards. */
 :root :is(.light-mode, .dark-mode) {
   --scalar-background-1: var(--md-default-bg-color);

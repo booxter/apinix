@@ -33,34 +33,99 @@ def check_reference(page: Page, spec: Path) -> None:
     title = json.loads(spec.read_bytes())["info"]["title"]
     expect(page.get_by_role("main").first).to_contain_text(title, timeout=20000)
     expect(page.get_by_text("Test Request", exact=True)).to_have_count(0)
-    navigation = page.get_by_role("navigation").first
-    targets = {
-        link.evaluate("link => link.href")
-        for link in navigation.get_by_role("link").all()
-    }
-    service, *version = spec.parent.relative_to(ROOT / "api").parts
-    discovered = spec.parent.name == "discovered"
-    if discovered:
-        version.pop()
-    options = "/".join(["options", service, *version]) + "/"
-    configured = (ROOT / options / "index.html").exists()
-    assert (BASE + f"services/{service}/" in targets) == configured
-    assert (BASE + options in targets) == configured
-    assert url + "openapi.json" in targets
+    navigation = page.get_by_role("navigation", name="Service", exact=True)
+    active = "Discovered API" if spec.parent.name == "discovered" else "Upstream API"
+    expect(navigation.get_by_role("link", name=active)).to_have_attribute(
+        "aria-current", "page"
+    )
+    download = page.get_by_role("link", name="Download OpenAPI", exact=True)
+    assert download.evaluate("link => link.href") == url + "openapi.json"
 
-    base = spec.parent.parent if discovered else spec.parent
-    if (base / "openapi.json").exists() and (base / "discovered").exists():
-        other = base if discovered else base / "discovered"
-        assert BASE + other.relative_to(ROOT).as_posix() + "/" in targets
-    pattern = "v*/discovered/openapi.json" if discovered else "v*/openapi.json"
-    package = navigation.get_by_role("combobox", name="Package version")
-    folder = ROOT / "api" / service
-    if version and not version[0].startswith("v"):
-        folder /= version[0]
-        expect(package.locator("option:checked")).to_have_text(version[0])
-    for sibling in folder.glob(pattern):
-        if sibling != spec:
-            assert BASE + sibling.parent.relative_to(ROOT).as_posix() + "/" in targets
+    base = spec.parent.parent if active == "Discovered API" else spec.parent
+    relative = base.relative_to(ROOT / "api")
+    options = ROOT / "options" / relative / "index.html"
+    configured = options.exists()
+    expect(navigation.get_by_text("Overview")).to_have_count(int(configured))
+    expect(navigation.get_by_text("NixOS options")).to_have_count(int(configured))
+    if configured:
+        link = navigation.get_by_text("NixOS options")
+        assert link.evaluate("link => link.href") == BASE + f"options/{relative}/"
+    upstream = (base / "openapi.json").exists()
+    expect(navigation.get_by_text("Upstream API")).to_have_count(int(upstream))
+    expect(navigation.get_by_text("Discovered API")).to_have_count(1)
+
+
+def check_index(page: Page) -> None:
+    page.goto(BASE)
+    sidebar = page.get_by_role("navigation", name="Navigation", exact=True)
+    expect(sidebar).to_contain_text("Examples")
+    expect(sidebar).to_contain_text("Services")
+    links = sidebar.get_by_role("link").evaluate_all("links => links.map(a => a.href)")
+    services = [url for url in links if url.startswith(BASE + "services/")]
+    assert sorted(services) == sorted(
+        BASE + f"services/{folder.name}/"
+        for folder in (ROOT / "services").iterdir()
+        if folder.is_dir()
+    )
+    assert not any(url.startswith(BASE + "options/") for url in links)
+    for url in links:
+        if url.startswith(BASE + "api/"):
+            service = url.removeprefix(BASE + "api/").split("/")[0]
+            assert not (ROOT / "services" / service).exists()
+
+    index = json.loads((ROOT / "search/search_index.json").read_bytes())
+    indexed = {doc["location"] for doc in index["docs"]}
+    for section in ("services", "options", "api"):
+        for path in (ROOT / section).rglob("index.html"):
+            assert path.parent.relative_to(ROOT).as_posix() + "/" in indexed
+
+
+def check_versions(page: Page) -> None:
+    page.goto(BASE + "services/sonarr/")
+    nav = page.get_by_role("navigation", name="Service", exact=True)
+    api = nav.get_by_role("combobox", name="API version")
+    expect(api.locator("option:checked")).to_have_text("v5")
+    api.select_option(label="v3")
+    expect(page).to_have_url(BASE + "services/sonarr/v3/")
+    for label, target in (
+        ("NixOS options", "options/sonarr/v3/"),
+        ("Upstream API", "api/sonarr/v3/"),
+        ("Discovered API", "api/sonarr/v3/discovered/"),
+        ("Overview", "services/sonarr/v3/"),
+    ):
+        nav.get_by_role("link", name=label, exact=True).click()
+        expect(page).to_have_url(BASE + target)
+        expect(api.locator("option:checked")).to_have_text("v3")
+
+    page.goto(BASE + "services/aurral/")
+    expect(api).to_have_count(0)
+    package = nav.get_by_role("combobox", name="Package version")
+    releases = sorted(
+        path.name for path in (ROOT / "options/aurral").iterdir() if path.is_dir()
+    )
+    if len(releases) == 1:
+        expect(package).to_have_count(0)
+        return
+    assert sorted(package.locator("option").all_text_contents()) == releases
+    for version in package.locator("option:not(:checked)").all_text_contents():
+        package.select_option(label=version)
+        expect(page).to_have_url(BASE + f"services/aurral/{version}/")
+        nav.get_by_text("Discovered API").click()
+        expect(page).to_have_url(BASE + f"api/aurral/{version}/discovered/")
+        expect(package.locator("option:checked")).to_have_text(version)
+        nav.get_by_text("Overview").click()
+        expect(page).to_have_url(BASE + f"services/aurral/{version}/")
+
+
+def check_mobile(page: Page) -> None:
+    page.set_viewport_size({"width": 375, "height": 760})
+    for path in ("services/sonarr/", "api/sonarr/v3/discovered/"):
+        page.goto(BASE + path)
+        nav = page.get_by_role("navigation", name="Service", exact=True)
+        expect(nav.get_by_role("link", name="Discovered API")).to_be_in_viewport(
+            ratio=1
+        )
+        expect(nav.get_by_role("link", name="Overview")).to_be_in_viewport(ratio=1)
 
 
 def check_options(page: Page) -> None:
@@ -70,18 +135,13 @@ def check_options(page: Page) -> None:
     expect(row).to_have_count(1)
     expect(row).to_contain_text("Absolute path")
     expect(page.get_by_text(plugin_key, exact=True)).to_have_count(1)
-    page.goto(BASE + "options/radarr/v3/")
-    selector = page.get_by_role("combobox", name="Package version")
-    versions = selector.locator("option").all_text_contents()
-    for version in versions:
-        selector.select_option(label=version)
-        expect(page).to_have_url(BASE + f"options/radarr/{version}/v3/")
-        expect(selector.locator("option:checked")).to_have_text(version)
 
 
 def check_palette(page: Page, spec: Path) -> None:
     docs = page.context.new_page()
     docs.route("**/*", serve)
+    check_index(docs)
+    check_versions(docs)
     check_options(docs)
     for mode in ("dark", "light"):
         docs.get_by_title(f"Use {mode} mode").click()
@@ -90,6 +150,7 @@ def check_palette(page: Page, spec: Path) -> None:
             "body => getComputedStyle(body).backgroundColor"
         )
         expect(page.locator("body")).to_have_css("background-color", background)
+    check_mobile(docs)
     docs.close()
 
 
