@@ -1,17 +1,18 @@
 let
   registry = import ../../lib/releases.nix {
-  family = "audiobookshelf";
-  applications.audiobookshelf = { };
-  discover =
-    pkgs: servicePkgs: _:
-    pkgs.callPackage ./discovery.nix { inherit (servicePkgs) audiobookshelf; };
+    family = "audiobookshelf";
+    applications.audiobookshelf = { };
+    discover =
+      pkgs: servicePkgs: _:
+      pkgs.callPackage ./discovery.nix { inherit (servicePkgs) audiobookshelf; };
   };
 in
 {
   inherit (registry) releases;
   schemas = pkgs: discoveryPkgs: {
     audiobookshelf = (registry.schemas pkgs discoveryPkgs).audiobookshelf // {
-      openapi = { source, packageVersion }:
+      openapi =
+        { source, packageVersion }:
         pkgs.runCommand "audiobookshelf-openapi-${packageVersion}"
           { nativeBuildInputs = [ (pkgs.callPackage ../../python { }).schema ]; }
           ''
