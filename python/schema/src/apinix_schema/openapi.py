@@ -187,9 +187,11 @@ class RequestFields:
         required = []
         for name, child in writable_properties(self.api, model):
             field = self.field(child, parents)
-            private = (
-                field.get("format") == "password"
-                or field.get("x-apinix-sensitive") is True
+            # Keep a list of credentials in one file. A list of records can
+            # still have individual password fields inside each record.
+            items = field.get("items")
+            private = field.get("format") == "password" or (
+                isinstance(items, dict) and items.get("format") == "password"
             )
             key = name + "File" if private else name
             if key in properties:
