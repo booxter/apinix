@@ -142,7 +142,12 @@ jobs:
 
   pages:
     needs: checks
-    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    # Release jobs are skipped on pushes. Use the aggregate result explicitly.
+    if: >-
+      !cancelled() &&
+      github.event_name == 'push' &&
+      github.ref == 'refs/heads/main' &&
+      needs.checks.result == 'success'
     runs-on: ubuntu-latest
     permissions:
       pages: write
