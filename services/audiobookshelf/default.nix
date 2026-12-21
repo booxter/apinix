@@ -45,9 +45,17 @@ in
   docs = ./docs;
   standaloneExamples = [ ./docs/examples/provision.nix ];
   checks =
-    { pkgs, module, ... }:
+    {
+      pkgs,
+      module,
+      servicePkgs ? pkgs,
+      ...
+    }:
     pkgs.lib.optionalAttrs pkgs.stdenv.hostPlatform.isLinux {
-      audiobookshelf = import ./tests { inherit pkgs module; };
+      audiobookshelf = import ./tests {
+        inherit pkgs module;
+        release = (registry.releases servicePkgs).audiobookshelf;
+      };
       audiobookshelf-provision = import ./tests/provision.nix { inherit pkgs module; };
     };
 }

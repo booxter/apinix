@@ -1,12 +1,32 @@
-{ pkgs, module }:
+{
+  pkgs,
+  module,
+  release,
+}:
+let
+  audio = pkgs.runCommand "track.mp3" { } ''
+    ${pkgs.ffmpeg-headless}/bin/ffmpeg -loglevel error -f lavfi -i sine=duration=5 -f mp3 "$out"
+  '';
+in
 pkgs.testers.runNixOSTest {
   name = "apinix-audiobookshelf";
   containers.machine = {
     imports = [ module ];
-    environment.systemPackages = [ pkgs.jq ];
-    environment.etc."apprise.json".text = builtins.toJSON [ "json://127.0.0.1/notify" ];
+    environment = {
+      systemPackages = [
+        pkgs.jq
+        (pkgs.callPackage ../../../python { }).runtime
+      ];
+      etc."schema.json".source = release.schemaFile release.default;
+      etc."apprise.json".text = builtins.toJSON [ "json://127.0.0.1/notify" ];
+    };
     systemd.tmpfiles.rules = [
       "d /srv/books 0755 audiobookshelf audiobookshelf -"
+      "d /srv/books/First 0755 audiobookshelf audiobookshelf -"
+      "d /srv/books/Second 0755 audiobookshelf audiobookshelf -"
+      "C /srv/books/First/first.mp3 0644 audiobookshelf audiobookshelf - ${audio}"
+      "C /srv/books/Second/second.mp3 0644 audiobookshelf audiobookshelf - ${audio}"
+      "d /srv/extra 0755 audiobookshelf audiobookshelf -"
       "d /srv/podcasts 0755 audiobookshelf audiobookshelf -"
       "C /run/password 0600 root root - /etc/machine-id"
     ];
@@ -79,6 +99,9 @@ pkgs.testers.runNixOSTest {
     systemd.services.apinix-audiobookshelf.unitConfig.ConditionPathExists = "/run/key";
   };
   testScript = ''
+    import json
+    import shlex
+
     start_all()
     machine.wait_for_unit("multi-user.target")
     machine.wait_for_open_port(8000)
@@ -99,7 +122,7 @@ pkgs.testers.runNixOSTest {
     assert "No changes" in machine.succeed(preview)
     machine.succeed(f"umask 077; sed 's/^/Authorization: Bearer /' {key} > /run/header")
     api = f"curl -fsS -H @/run/header {url}/api"
-    folder_id = f"""{api}/libraries | jq -er '.libraries[] | select(.name == "Books") | .folders[0].id'"""
+    folder_id = f"""{api}/libraries | jq -er '.libraries[].folders[] | select(.fullPath == "/srv/books") | .id'"""
     original = machine.succeed(folder_id)
     rule = machine.succeed(f"{api}/notifications | jq -er '.settings.notifications[0].id'").strip()
     machine.succeed(
@@ -115,5 +138,63 @@ pkgs.testers.runNixOSTest {
     assert original == machine.succeed(folder_id)
     assert after == machine.succeed(pid)
     assert "No changes" in machine.succeed(preview)
+
+    # Media IDs come from the server after scanning the two local tracks.
+    command = (
+        f"apinix audiobookshelf --url {url} --api-key-file {key} "
+        "--schema /etc/schema.json --manifest /run/media.json --state /run/state.json"
+    )
+
+    def reconcile(resources: dict) -> None:
+        manifest = shlex.quote(json.dumps({"resources": resources}))
+        machine.succeed(f"printf %s {manifest} > /run/media.json")
+        expected = machine.succeed(command + " --preview")
+        assert "Would" in expected, expected
+        assert expected == machine.succeed(command + " --preview")
+        machine.succeed(command)
+        assert "No changes" in machine.succeed(command + " --preview")
+
+    library = machine.succeed(f"""{api}/libraries | jq -er '.libraries[] | select(.name == "Books") | .id'""").strip()
+    machine.succeed(f"{api}/libraries/{library}/scan -X POST")
+    items = f"{api}/libraries/{library}/items"
+    machine.wait_until_succeeds(f"{items} | jq -e '.total == 2'")
+    first, second = [item["id"] for item in json.loads(machine.succeed(items))["results"]]
+    reconcile({
+        "libraries": {"Books": {"folders": [{"fullPath": "/srv/extra"}]}},
+        "collections": {"Stories": {"libraryName": "Books", "books": [first]}},
+        "playlists": {"Drive": {"libraryName": "Books", "items": [{"libraryItemId": first}]}},
+        "feeds": {"local": {"entityType": "libraryItem", "entityId": first, "serverAddress": url}},
+        "shares": {first: {"slugFile": "/run/password", "expiresAt": 0, "isDownloadable": False}},
+    })
+    assert original == machine.succeed(folder_id)
+    reconcile({
+        "libraries": {"Books": {"removeFolders": ["/srv/extra"]}},
+        "collections": {"Stories": {"books": [second, first]}},
+        "playlists": {"Drive": {"items": [{"libraryItemId": second}]}},
+        "shares": {first: {"isDownloadable": True, "replace": True}},
+    })
+    reconcile({
+        "collections": {"Stories": {"absent": True}},
+        "playlists": {"Drive": {"absent": True}},
+        "feeds": {"local": {"absent": True}},
+        "shares": {first: {"absent": True}},
+    })
+    machine.succeed(f"{items} | jq -e '.total == 2'")
+
+    issue = {"userName": "owner", "issue": True, "isActive": True}
+    reconcile({"apiKeys": {"first": issue}})
+    reconcile({"apiKeys": {"first": {"absent": True}, "second": issue}})
+    machine.succeed(
+        "test $(stat -c %a /run/keys/second) = 600",
+        f"""{api}/api-keys | jq -e '[.apiKeys[].name] == ["second"]'""",
+    )
+    reconcile({"metadataProviders": {"Local": {
+        "url": "http://127.0.0.1:9100", "mediaType": "book", "replace": True,
+    }}})
+    reconcile({
+        "metadataProviders": {"Local": {"absent": True}},
+        "apiKeys": {"second": {"absent": True}},
+        "podcasts": {"/srv/podcasts/Local": {"absent": True}},
+    })
   '';
 }
