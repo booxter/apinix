@@ -13,6 +13,7 @@ pkgs.testers.runNixOSTest {
       enable = true;
       provision.administrator = "owner";
       resources = {
+        apiKeys.Apinix.isActive = true;
         libraries.Audio.folders = [ { fullPath = "/srv/audio"; } ];
         users = {
           owner.passwordFile = "/run/password";

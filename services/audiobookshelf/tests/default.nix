@@ -4,6 +4,7 @@ pkgs.testers.runNixOSTest {
   containers.machine = {
     imports = [ module ];
     environment.systemPackages = [ pkgs.jq ];
+    environment.etc."apprise.json".text = builtins.toJSON [ "json://127.0.0.1/notify" ];
     systemd.tmpfiles.rules = [
       "d /srv/books 0755 audiobookshelf audiobookshelf -"
       "C /run/password 0600 root root - /etc/machine-id"
@@ -13,6 +14,12 @@ pkgs.testers.runNixOSTest {
       enable = true;
       apiKeyFile = "/run/key";
       settings = {
+        backups.backupLocation = "/var/lib/audiobookshelf/snapshots";
+        sorting.sortingPrefixes = [
+          "a"
+          "the"
+          "le"
+        ];
         server.backupsToKeep = 4;
         authentication = {
           authOpenIDButtonText = "My login";
@@ -21,12 +28,34 @@ pkgs.testers.runNixOSTest {
         email = {
           host = "mail.example.org";
           passFile = "/run/password";
+          ereaderDevices = [
+            {
+              name = "Reader";
+              email = "reader@example.org";
+              availabilityOption = "adminOrUp";
+              users = [ ];
+            }
+          ];
         };
         notifications.maxNotificationQueue = 25;
       };
-      resources.libraries.Books = {
-        folders = [ { fullPath = "/srv/books"; } ];
-        settings.audiobooksOnly = true;
+      resources = {
+        libraries.Books = {
+          folders = [ { fullPath = "/srv/books"; } ];
+          settings.audiobooksOnly = true;
+        };
+        metadataProviders.Local = {
+          url = "http://127.0.0.1:9000";
+          mediaType = "book";
+        };
+        notifications.backup = {
+          eventName = "onBackupFailed";
+          urlsFile = "/etc/apprise.json";
+          titleTemplate = "Backup";
+          bodyTemplate = "Failed";
+          enabled = false;
+          type = "failure";
+        };
       };
     };
     systemd.services.apinix-audiobookshelf.unitConfig.ConditionPathExists = "/run/key";
@@ -54,12 +83,15 @@ pkgs.testers.runNixOSTest {
     api = f"curl -fsS -H @/run/header {url}/api"
     folder_id = f"{api}/libraries | jq -er '.libraries[0].folders[0].id'"
     original = machine.succeed(folder_id)
+    rule = machine.succeed(f"{api}/notifications | jq -er '.settings.notifications[0].id'").strip()
     machine.succeed(
         f"""{api}/emails/settings -X PATCH --json '{{"host":"changed","port":2525}}'""",
         f"{api}/emails/settings | jq -e '.settings.pass != null'",
         f"{api}/notifications | jq -e '.settings.maxNotificationQueue == 25'",
+        f"""{api}/notifications/{rule} -X PATCH --json '{{"id":"{rule}","titleTemplate":"changed"}}'""",
     )
-    assert "email.host" in machine.succeed(preview)
+    drift = machine.succeed(preview)
+    assert "email.host" in drift and "notifications.backup" in drift
     machine.succeed(apply)
     machine.succeed(f"{api}/emails/settings | jq -e '.settings.port == 2525'")
     assert original == machine.succeed(folder_id)
