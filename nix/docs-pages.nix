@@ -71,8 +71,13 @@ let
 
   apiPath = api: "${apiDirectory api}/index.md";
   discoveredPath = api: "${apiDirectory api}/discovered/index.md";
-  apiTitle =
-    api: title api.name + lib.optionalString (api.version != null) " v${toString api.version}";
+  pageTitle =
+    api: view:
+    title api.name
+    + lib.optionalString (!api.alias) " ${api.packageVersion}"
+    + lib.optionalString (api.version != null) " · API v${toString api.version}"
+    + " · ${view}";
+
   versionsFor =
     current: builtins.filter (api: location api == location current) documents.${current.name};
   recommended =
@@ -177,7 +182,7 @@ let
     ''
       ---
       template: api.html
-      title: ${apiTitle api} ${label}
+      title: ${pageTitle api label}
       ---
 
       **${title api.name}**
@@ -187,11 +192,13 @@ let
       ${sourceLinks api}
     '';
 
-  exampleLinks = family:
+  exampleLinks =
+    family:
     let
       guide = builtins.readFile (services.${family}.docs + "/guide.md");
       headings = builtins.filter (lib.hasPrefix "## ") (lib.splitString "\n" guide);
-      link = heading:
+      link =
+        heading:
         let
           label = lib.removePrefix "## " heading;
           anchor = lib.replaceStrings [ " " ] [ "-" ] (lib.toLower label);
@@ -219,7 +226,7 @@ let
         "| [${version}](/${optionPath api}) | ${status} |";
     in
     ''
-      # ${title name}
+      # ${if overviewPath current == servicePath name then title name else pageTitle current "Overview"}
 
       ${serviceNav current overviewPath}
 
@@ -254,7 +261,7 @@ let
     lib.mergeAttrsList (
       map (api: {
         "${overviewPath api}" = servicePage api;
-        "${optionPath api}" = render api (serviceNav api optionPath);
+        "${optionPath api}" = render api (pageTitle api "NixOS options") (serviceNav api optionPath);
       }) entries
     );
 

@@ -1,8 +1,7 @@
-lib: api: navigation:
+lib: api: title: navigation:
 let
   inherit (api) name version options;
   prefix = "apinix.${name}";
-  title = lib.strings.toSentenceCase name;
   cell = text: lib.replaceStrings [ "|" "\n" ] [ "\\|" " " ] text;
 
   # Upstream descriptions are plain text, including literal brackets and pipes.
@@ -182,7 +181,7 @@ assert lib.assertMsg (
   missing == [ ]
 ) "Missing ${name} options: ${lib.concatStringsSep ", " missing}";
 ''
-  # ${title}${lib.optionalString (version != null) " · API v${toString version}"}
+  # ${title}
 
   ${navigation}
 
