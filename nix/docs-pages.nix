@@ -73,7 +73,6 @@ let
   discoveredPath = api: "${apiDirectory api}/discovered/index.md";
   apiTitle =
     api: title api.name + lib.optionalString (api.version != null) " v${toString api.version}";
-  guideLink = api: "[Guide](/${servicePath api.name})";
   optionsLink = api: "[NixOS options](/${optionPath api})";
   upstreamLink = api: "[Upstream API](/${apiPath api})";
   referenceLink =
@@ -148,18 +147,46 @@ let
       ++ lib.optional (docs != null) "[Documentation](${docs})"
     );
 
+  overviewPath =
+    api:
+    if api.alias && api.version == (recommended (versionsFor api)).version then
+      servicePath api.name
+    else
+      "services/${location api}"
+      + lib.optionalString (api.version != null) "/v${toString api.version}"
+      + ".md";
+
+  serviceNav =
+    api: active:
+    let
+      tab =
+        label: path:
+        "[${label}](/${path api})"
+        + lib.optionalString (path api == active api) ''{ aria-current="page" }'';
+      tabs =
+        lib.optionals (inventory ? ${api.name}) [
+          (tab "Overview" overviewPath)
+          (tab "NixOS options" optionPath)
+        ]
+        ++ lib.optional api.original (tab "Upstream API" apiPath)
+        ++ [ (tab "Discovered API" discoveredPath) ];
+    in
+    ''
+      <nav class="service-nav" aria-label="Service" markdown="1">
+
+      ${packageLinks active api}${versionLinks active api}
+
+      ${lib.concatStringsSep " " tabs}
+      { .service-tabs }
+
+      </nav>
+    '';
+
   apiPage =
     api: discovered:
     let
       label = if discovered then "Discovered API" else "Upstream API";
       path = if discovered then discoveredPath else apiPath;
-      links =
-        lib.optionals (inventory ? ${api.name}) [
-          (guideLink api)
-          (optionsLink api)
-        ]
-        ++ lib.optional api.original (if discovered then upstreamLink api else "**Upstream API**")
-        ++ [ (if discovered then "**Discovered API**" else "[Discovered API](/${discoveredPath api})") ];
     in
     ''
       ---
@@ -167,18 +194,17 @@ let
       title: ${apiTitle api} ${label}
       ---
 
-      **${apiTitle api}** · ${lib.concatStringsSep " · " links}${versionLinks path api}
+      **${title api.name}**
 
-      ${packageLinks path api}
+      ${serviceNav api path}
 
       ${sourceLinks api}
     '';
 
   servicePage =
-    name: apis:
+    current:
     let
-      first = builtins.head apis;
-      inherit (first) family;
+      inherit (current) family name;
       row =
         api:
         let
@@ -196,7 +222,9 @@ let
     ''
       # ${title name}
 
-      [Import Apinix](../getting-started.md) first. Save this module as
+      ${serviceNav current overviewPath}
+
+      [Import Apinix](/getting-started.md) first. Save this module as
       `${name}.nix` and change the key file path to match your machine.
 
       ```nix
@@ -205,37 +233,37 @@ let
 
       After rebuilding, run `sudo apinix-${name}-preview` to check the result.
 
-      [More ${title family} examples](../guides/${family}.md)
+      [More ${title family} examples](/guides/${family}.md)
 
       ## Reference
 
       ${
-        if first.version == null then
-          "${optionsLink first} · ${referenceLink first}"
+        if current.version == null then
+          "${optionsLink current} · ${referenceLink current}"
         else
           ''
             | API | Status | Reference |
             | --- | --- | --- |
-            ${lib.concatMapStringsSep "\n" row apis}
+            ${lib.concatMapStringsSep "\n" row (versionsFor current)}
           ''
       }
     '';
 
   pagesFor =
-    name: apis:
-    {
-      "${servicePath name}" = servicePage name (builtins.filter (api: api.alias) apis);
-    }
-    // lib.mergeAttrsList (
+    _: entries:
+    lib.mergeAttrsList (
       map (api: {
-        "${optionPath api}" =
-          render api "${guideLink api} · **NixOS options** · ${referenceLink api}${versionLinks optionPath api}\n\n${packageLinks optionPath api}";
-      }) apis
+        "${overviewPath api}" = servicePage api;
+        "${optionPath api}" = render api (serviceNav api optionPath);
+      }) entries
     );
 
-  landingPage = name: entries:
-    if inventory ? ${name} then servicePath name
-    else discoveredPath (recommended (builtins.filter (api: api.alias) entries));
+  landingPage =
+    name: entries:
+    if inventory ? ${name} then
+      servicePath name
+    else
+      discoveredPath (recommended (builtins.filter (api: api.alias) entries));
 in
 {
   specs = lib.mergeAttrsList (

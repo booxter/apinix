@@ -49,6 +49,7 @@ plugins:
   - search
 markdown_extensions:
   - attr_list
+  - md_in_html
   - tables
   - pymdownx.snippets:
       check_paths: true

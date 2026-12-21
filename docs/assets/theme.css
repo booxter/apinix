@@ -54,3 +54,30 @@
   color: var(--md-default-fg-color);
   background-color: var(--md-default-bg-color);
 }
+
+.service-nav {
+  font: 500 15px/1.5 system-ui, sans-serif;
+  color: var(--md-default-fg-color, inherit);
+}
+
+.service-nav .service-tabs {
+  display: flex;
+  gap: 1.25em;
+  margin: 0;
+  overflow-x: auto;
+  border-bottom: 1px solid color-mix(in srgb, currentColor 18%, transparent);
+}
+
+.service-tabs a {
+  padding: .55em 0;
+  color: inherit;
+  white-space: nowrap;
+  text-decoration: none;
+  border-bottom: 3px solid transparent;
+}
+
+.service-tabs a[aria-current],
+.service-tabs a:hover {
+  color: var(--md-primary-fg-color);
+  border-bottom-color: currentColor;
+}
