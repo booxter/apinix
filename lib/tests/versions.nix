@@ -9,6 +9,21 @@ let
     directory = ./fixtures/example;
     packageVersion = "1";
   };
+  matches =
+    pair:
+    let
+      packageVersion = builtins.head pair;
+      result =
+        builtins.tryEval
+          (versions (
+            release
+            // {
+              inherit packageVersion;
+              strict = false;
+            }
+          )).schemaVersion;
+    in
+    (if result.success then result.value else null) == builtins.elemAt pair 1;
   all = versions release;
   partial = versions (release // { untested = [ all.default ]; });
   none = versions (release // { untested = all.available; });
@@ -110,6 +125,7 @@ let
     version: extra:
     (builtins.tryEval (builtins.deepSeq (evaluate version extra).radarr.settings true)).success;
 in
+assert builtins.all matches (builtins.fromJSON (builtins.readFile ./version-selection.json));
 assert mixed.radarr.settings.ui.modern && mixed.radarr.apiVersion == 10;
 assert mixed.sonarr.settings.ui.renamed && mixed.sonarr.apiVersion == 2;
 assert explicit.radarr.settings.ui.legacy;
