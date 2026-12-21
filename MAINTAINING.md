@@ -1,5 +1,16 @@
 # Maintaining Apinix
 
+## Standalone releases
+
+Keep the runtime, core and adapter versions in sync in their
+`pyproject.toml` files. Build `nix build .#wheels` for the runtime wheels
+with their installed catalogs. On Linux, `nix build .#image` produces a
+Docker archive. Check both with the `wheels` and `image` flake checks.
+
+A pushed tag matching `v<version>` publishes the Linux amd64 image to GHCR
+and attaches the wheels to a GitHub release. The workflow uses the repository
+token. Check package visibility before announcing the first release.
+
 ## Package releases
 
 Run `nix run .#list-releases` to see local pins. Use
