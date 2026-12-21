@@ -67,9 +67,9 @@ REVIEWED = SETUP | PERSONAL | ACTIONS | MEDIA
 
 PENDING = routes(
     "PATCH",
-    "api-keys/{id} auth-settings backups/path notifications/{id} settings "
+    "api-keys/{id} auth-settings backups/path notifications/{id} "
     "sorting-prefixes users/{id}",
-) | routes("POST", "api-keys authorize custom-metadata-providers notifications users")
+) | routes("POST", "api-keys custom-metadata-providers notifications users")
 
 
 def check_routes(
@@ -77,5 +77,9 @@ def check_routes(
 ) -> None:
     writes = {key for key in operations(api) if not key.startswith(("GET ", "DELETE "))}
     check_coverage(
-        "Audiobookshelf writes", writes, managed_routes(sections, resources), REVIEWED, PENDING
+        "Audiobookshelf writes",
+        writes,
+        managed_routes(sections, resources),
+        REVIEWED,
+        PENDING,
     )

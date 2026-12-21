@@ -33,7 +33,13 @@ def settings(fields: RequestFields) -> dict[str, Section]:
     notifications = wrapped(fields, "/api/notifications")
     options = properties(notifications["settings"])
     notifications["write"]["project"] = {key: key for key in options}
-    return {"email": email, "notifications": notifications}
+    server = settings_section(
+        fields, "/api/authorize", write=Write(method="PATCH", path="/api/settings")
+    )
+    server["readMethod"] = "POST"
+    server["envelope"] = "serverSettings"
+    server["partial"] = True
+    return {"email": email, "notifications": notifications, "server": server}
 
 
 def translate(source: Path) -> Iterator[tuple[str, dict[str, object]]]:
