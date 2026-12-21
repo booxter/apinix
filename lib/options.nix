@@ -5,6 +5,30 @@
 }:
 schema:
 let
+  numericType =
+    field:
+    let
+      base =
+        if field.type == "number" then
+          lib.types.number
+        else if field.format or null == "int32" then
+          lib.types.ints.s32
+        else
+          lib.types.int;
+      minimum = lib.optionalString (field ? minimum) " >= ${toString field.minimum}";
+      maximum = lib.optionalString (field ? maximum) " <= ${toString field.maximum}";
+    in
+    if !(field ? minimum || field ? maximum) then
+      base
+    else
+      (lib.types.addCheck base (
+        value:
+        (!(field ? minimum) || value >= field.minimum) && (!(field ? maximum) || value <= field.maximum)
+      ))
+      // {
+        description = base.description + minimum + maximum;
+      };
+
   fieldType =
     field:
     if field ? reference then
@@ -20,10 +44,8 @@ let
       lib.types.anything
     else if field.type == "boolean" then
       lib.types.bool
-    else if field.type == "integer" && field.format or null == "int32" then
-      lib.types.ints.s32
-    else if field.type == "integer" then
-      lib.types.int
+    else if field.type == "integer" || field.type == "number" then
+      numericType field
     else if field.type == "any" then
       lib.types.anything
     else if field.type == "object" && field ? properties then
@@ -37,8 +59,6 @@ let
       lib.types.attrsOf (fieldType field.additionalProperties)
     else if field.type == "array" then
       lib.types.listOf (fieldType field.items)
-    else if field.type == "number" then
-      lib.types.number
     else if field.type == "string" && field.pattern or null == "^/" then
       lib.types.strMatching "/.*"
     else if field.type == "string" then

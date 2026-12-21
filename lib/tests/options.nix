@@ -118,6 +118,15 @@ let
     settings.properties = {
       enabled.type = "boolean";
       path.type = "string";
+      priority = {
+        type = "integer";
+        minimum = 1;
+        maximum = 1000;
+      };
+      ratio = {
+        type = "number";
+        minimum = 0.5;
+      };
       count = {
         type = "integer";
         format = "int32";
@@ -232,5 +241,13 @@ assert evaluate (declared // { mode = null; }) == builtins.removeAttrs declared 
 assert rejected { mode = "never"; };
 assert rejected { enabled = 1; };
 assert rejected { count = 2147483648; };
+assert rejected { priority = 0; };
+assert rejected { priority = 1001; };
+assert rejected { ratio = 0.4; };
+assert
+  (evaluate {
+    priority = 1000;
+    ratio = 0.5;
+  }).ratio == 0.5;
 assert rejected { id = 1; };
 runCommand "check-settings-options" { } "touch $out"
