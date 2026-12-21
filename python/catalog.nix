@@ -18,7 +18,8 @@ let
         };
     in
     {
-      inherit (release) family packageVersion;
+      inherit (release) family;
+      packageVersion = lib.last packages;
       releases = lib.genAttrs packages version;
     };
 in

@@ -134,7 +134,7 @@ version during preview or apply.
 If the exact package is missing, Apinix warns and uses the nearest older
 schema. Pass `--strict` to reject that fallback or `--quiet-fallback` to
 silence its warning. Without an explicit version or detection, Apinix uses
-the bundled default.
+the newest server version it supports.
 
 ## Automation
 

@@ -7,11 +7,15 @@ from pathlib import Path
 
 
 def check_catalog(families: list[str]) -> None:
-    from apinix.catalog import catalog, select  # noqa: PLC0415
+    from apinix.catalog import catalog, select, version_key  # noqa: PLC0415
 
     services = catalog()
     assert {info.family for info in services.values()} == set(families)
     for name, info in services.items():
+        newest = max(info.releases, key=version_key)
+        assert info.package_version == newest
+        if info.releases[newest].tested:
+            assert select(name, None, None, strict=True).version == newest
         for version, release in info.releases.items():
             for api in release.available:
                 choice = select(name, version, api, strict=True)
