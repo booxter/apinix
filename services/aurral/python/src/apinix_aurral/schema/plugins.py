@@ -38,7 +38,6 @@ class Plugin(msgspec.Struct):
         return {
             "type": "object",
             "properties": fields,
-            "x-apinix-plugin-id": self.id,
             "x-apinix-source": "models/plugins.json",
         }
 
@@ -47,7 +46,7 @@ def plugin_schemas(source: Path) -> dict[str, FieldSchema]:
     manifests = msgspec.json.decode(
         (source / "models/plugins.json").read_bytes(), type=list[Plugin]
     )
-    return {f"Plugin.{item.id}": item.options() for item in manifests}
+    return {item.id: item.options() for item in manifests}
 
 
 def plugins(fields: RequestFields, write: Write) -> Collection:

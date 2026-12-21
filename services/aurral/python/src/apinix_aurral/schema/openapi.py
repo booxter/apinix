@@ -114,11 +114,12 @@ def discover(source: Path) -> Schema:
     enrich(paths, source)
     plugins = plugin_schemas(source)
     mapping(paths["/plugins/{id}"]["put"])["x-apinix-plugin-settings"] = {
-        str(model["x-apinix-plugin-id"]): {"$ref": f"#/components/schemas/{key}"}
-        for key, model in plugins.items()
+        name: {"$ref": f"#/components/schemas/Plugin.{name}"} for name in plugins
     }
     return {
-        "components": {"schemas": plugins},
+        "components": {
+            "schemas": {f"Plugin.{name}": model for name, model in plugins.items()}
+        },
         "openapi": "3.0.3",
         "info": {
             "title": "Aurral (discovered)",
