@@ -6,6 +6,7 @@ from pathlib import Path
 
 import pytest
 from openapi_pydantic.v3.v3_0 import OpenAPI
+from openapi_schema_validator import OAS30WriteValidator
 from openapi_spec_validator import validate
 from pytest_httpserver import HTTPServer
 
@@ -15,6 +16,29 @@ from apinix_audiobookshelf.schema import extract
 from apinix_audiobookshelf.schema.coverage import REVIEWED
 from apinix_audiobookshelf.schema.openapi import discover
 from apinix_schema.coverage import operations
+from apinix_schema.enrich import child, request
+
+
+@pytest.mark.parametrize(
+    "source", sorted(Path(os.environ["AUDIOBOOKSHELF_UPSTREAM"]).iterdir())
+)
+def test_library_folder_inputs(source: Path) -> None:
+    api = discover(source)
+    paths = child(api, "paths")
+    components = {"components": api["components"]}
+    create = OAS30WriteValidator(components | request(paths, "/api/libraries"))
+    update = OAS30WriteValidator(
+        components | request(paths, "/api/libraries/{id}", "patch")
+    )
+    for key in ("path", "fullPath"):
+        folders = [{key: "/books"}]
+        create.validate({"name": "Books", "folders": folders})
+        update.validate({"folders": folders})
+    existing = {"folders": [{"id": "e4bb1afb-4a4f-4dd6-8be0-e615d233185b"}]}
+    update.validate(existing)
+    assert not create.is_valid({"name": "Books", **existing})
+    assert not create.is_valid({"name": "Books"})
+    assert not update.is_valid({"folders": [{}]})
 
 
 def test_discovered_api() -> None:
