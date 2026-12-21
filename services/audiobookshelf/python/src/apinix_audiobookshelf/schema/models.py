@@ -90,12 +90,15 @@ def podcast_inputs(paths: dict[str, Schema], schemas: Schema, models: Schema) ->
             "properties": media,
             "x-apinix-source": origin,
         }
+    mapping(schemas["PodcastCreate"])["required"] = ["metadata"]
     source = mapping(mapping(models["inputs"])["PodcastController.create.bind"])
     fields: Schema = {name: {} for name in keys(source["fields"])}
     fields["media"] = {"$ref": "#/components/schemas/PodcastCreate"}
     mapping(paths["/api/podcasts"]["post"])["requestBody"] = body(
         fields, source["file"]
     )
+    create = request(paths, "/api/podcasts")
+    create["required"] = ["libraryId", "folderId", "path", "media"]
     # The item endpoint also accepts book metadata.
     update = mapping(paths["/api/items/{id}/media"]["patch"])
     update["requestBody"] = {

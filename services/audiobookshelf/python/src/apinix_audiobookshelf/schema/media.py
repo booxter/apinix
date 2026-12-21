@@ -20,12 +20,13 @@ def podcasts(fields: RequestFields) -> Collection:
     options = properties(model)
     options.pop("path")
     options["folderId"]["immutable"] = True
+    required = options["media"]["required"]
     media = fields.component("PodcastUpdate")
     properties(media).pop("lastEpisodeCheck", None)
     options["media"] = media
     model["onCreate"] = {
-        "required": ["libraryId", "media"],
-        "properties": {"media": {"required": ["metadata"]}},
+        "required": fields.creation_fields(path, "path", "folderId"),
+        "properties": {"media": {"required": required}},
     }
     resource = collection(
         "/api/libraries",
