@@ -8,8 +8,9 @@ with their installed catalogs. On Linux, `nix build .#image` produces a
 Docker archive. Check both with the `wheels` and `image` flake checks.
 
 A pushed tag matching `v<version>` publishes the Linux amd64 image to GHCR
-and attaches the wheels to a GitHub release. The workflow uses the repository
-token. Check package visibility before announcing the first release.
+and attaches the wheels to a GitHub release. Stable versions such as
+`1.2.3` also update the image's `latest` tag. Prereleases keep only their
+version tag. The workflow uses the repository token.
 
 ## Package releases
 
