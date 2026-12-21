@@ -1,5 +1,6 @@
 let
   all = {
+    audiobookshelf = import ./audiobookshelf;
     aurral = import ./aurral;
     jellyfin = import ./jellyfin;
     seerr = import ./seerr;

@@ -1,4 +1,5 @@
 {
+  "audiobookshelf": {},
   "aurral": {
     "2.10.0": {
       "implementation": "express",
