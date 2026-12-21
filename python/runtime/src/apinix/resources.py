@@ -27,7 +27,9 @@ def read_collection(
     if not envelope:
         return rows(data, path)
     if not pagination:
-        return rows(mapping(data, path).get(envelope), path)
+        for key in envelope.split("."):
+            data = mapping(data, path).get(key)
+        return rows(data, path)
 
     return paged_rows(client, path, envelope, pagination, mapping(data, path))
 

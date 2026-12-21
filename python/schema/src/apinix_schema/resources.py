@@ -140,7 +140,8 @@ def identify(
             array_item(api, model)
             continue
         if "envelope" in resource:
-            model = resolve(api, (model.properties or {})[resource["envelope"]])
+            for key in resource["envelope"].split("."):
+                model = resolve(api, (model.properties or {})[key])
         if "keyQuery" not in resource:
             model = array_item(api, model)
         if (
