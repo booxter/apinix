@@ -67,3 +67,29 @@ def users(fields: RequestFields) -> Collection:
         insert=Write(method="POST", path=path),
         write=write,
     )
+
+
+def notifications(fields: RequestFields) -> Collection:
+    path = "/api/notifications"
+    write = Write(method="PATCH", path=path + "/{id}")
+    model = fields.request(write)
+    required = fields.request_model(Write(method="POST", path=path)).required or []
+    protect(model, "urls")
+    properties(model)["urlsFile"]["description"] = (
+        "Absolute path to a JSON array of private Apprise URLs."
+    )
+    model["onCreate"] = {
+        "required": ["urlsFile" if key == "urls" else key for key in required]
+    }
+    # NotificationSettings.updateNotification reads the ID from the body too.
+    return collection(
+        path,
+        ["eventName", "libraryId"],
+        model,
+        identifier="id",
+        envelope="settings.notifications",
+        optionalIdentity=["libraryId"],
+        kind="notifications",
+        insert=Write(method="POST", path=path),
+        write=write,
+    )

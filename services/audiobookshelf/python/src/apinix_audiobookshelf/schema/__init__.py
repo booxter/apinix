@@ -7,6 +7,7 @@ from openapi_pydantic.v3.v3_0 import OpenAPI
 
 from apinix_core.contract import Write
 from apinix_core.model import Section
+from apinix_schema.components import mapping
 from apinix_schema.fields import properties
 from apinix_schema.openapi import RequestFields, protect
 from apinix_schema.resources import identify, settings_section
@@ -14,7 +15,7 @@ from apinix_schema.validation import validate
 
 from .coverage import check_routes
 from .openapi import discover
-from .resources import libraries, users
+from .resources import libraries, notifications, users
 
 
 def wrapped(fields: RequestFields, path: str) -> Section:
@@ -28,6 +29,11 @@ def settings(fields: RequestFields) -> dict[str, Section]:
     email["partial"] = True
     properties(email["settings"]).pop("id")
     protect(email["settings"], "pass")
+    # An empty specific-user grant broadens access to every administrator.
+    devices = properties(email["settings"])["ereaderDevices"]
+    device = mapping(devices["items"])
+    device["if"] = {"properties": {"availabilityOption": {"const": "specificUsers"}}}
+    device["then"] = {"required": ["users"], "properties": {"users": {"minItems": 1}}}
 
     # NotificationSettings resets omitted properties to defaults on PATCH.
     notifications = wrapped(fields, "/api/notifications")
@@ -58,9 +64,18 @@ def translate(source: Path) -> Iterator[tuple[str, dict[str, object]]]:
     api = OpenAPI.model_validate(discover(source))
     fields = RequestFields(api)
     sections = settings(fields)
-    resources = {"libraries": libraries(fields), "users": users(fields)}
+    resources = {
+        "libraries": libraries(fields),
+        "users": users(fields),
+        "notifications": notifications(fields),
+    }
     identify(api, sections, resources)
-    validate(api, sections, resources, adapters=frozenset({"libraries", "users"}))
+    validate(
+        api,
+        sections,
+        resources,
+        adapters=frozenset({"libraries", "users", "notifications"}),
+    )
     check_routes(api, sections, resources)
     yield (
         "schema.json",

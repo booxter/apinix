@@ -1,3 +1,4 @@
+import json
 from pathlib import Path
 from typing import ClassVar, override
 
@@ -18,8 +19,29 @@ class Users(HttpCollection):
         super().write(current, fields)
 
 
+class Notifications(HttpCollection):
+    @override
+    def fields(self, key: str, current: Settings | None, desired: Settings) -> Settings:
+        fields = super().fields(key, current, desired)
+        value = fields.get("urls")
+        if isinstance(value, str):
+            urls = json.loads(value)
+            if (
+                not isinstance(urls, list)
+                or not urls
+                or not all(isinstance(url, str) and url for url in urls)
+            ):
+                raise ValueError(f"{key}: expected a nonempty JSON array of URLs")
+            fields["urls"] = urls
+        return fields
+
+
 class Audiobookshelf(Service):
-    adapters: ClassVar[dict[str, Adapter]] = {"libraries": Libraries, "users": Users}
+    adapters: ClassVar[dict[str, Adapter]] = {
+        "libraries": Libraries,
+        "users": Users,
+        "notifications": Notifications,
+    }
 
 
 def run(
