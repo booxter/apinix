@@ -2,12 +2,26 @@
   family,
   applications,
   discover,
+  implementations ? [ ],
 }:
 let
+  pins = builtins.fromJSON (builtins.readFile ../nix/releases.json);
+  implementation =
+    name: version:
+    let
+      choice = pins.${name}.${version}.implementation or null;
+    in
+    if implementations == [ ] && choice == null then
+      null
+    else if builtins.elem choice implementations then
+      choice
+    else
+      throw "Unknown or missing implementation for ${name} ${version}";
   upstreamDirectory = name: "services/${family}/upstream/${name}";
   directory = name: "services/${family}/schemas/${name}";
 in
 {
+  inherit implementations;
   releases =
     pkgs:
     builtins.mapAttrs (
@@ -26,6 +40,7 @@ in
       select pkgs.${name}.version
       // {
         inherit family select;
+        implementation = implementation name pkgs.${name}.version;
       }
     ) applications;
 
@@ -57,6 +72,8 @@ in
           upstream
           translate
           ;
+        inherit implementations;
+        implementation = implementation name;
         versions = import ./package-versions.nix { inherit (pkgs) lib; } (../. + "/${upstream.directory}");
         directory = directory name;
         package = translate packageVersion (../. + "/${upstream.directory}");
