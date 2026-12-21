@@ -26,7 +26,6 @@ pkgs.testers.runNixOSTest {
       enable = true;
       provision.administrator = "owner";
       resources = {
-        libraryFolders."/srv/music" = { };
         users = {
           owner = {
             role = "admin";
@@ -39,6 +38,9 @@ pkgs.testers.runNixOSTest {
             permissions.addAlbum = false;
           };
         };
+      }
+      // pkgs.lib.optionalAttrs (resources ? libraryFolders) {
+        libraryFolders."/srv/music" = { };
       }
       // pkgs.lib.optionalAttrs plugins {
         plugins.lidarr = {
