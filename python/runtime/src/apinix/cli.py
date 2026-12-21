@@ -1,20 +1,11 @@
 import argparse
 import sys
-from importlib.metadata import entry_points
 from pathlib import Path
 
 import httpx
 
 from .manifest import load_manifest
-
-ADAPTERS = entry_points(group="apinix.runtime")
-
-
-def read_api_key(path: Path) -> str:
-    key = path.read_text().strip()
-    if not key or not key.isprintable() or not key.isascii():
-        raise ValueError("Invalid API key file")
-    return key
+from .runner import ADAPTERS, Target
 
 
 def main(argv: list[str] | None = None) -> int:
@@ -30,14 +21,8 @@ def main(argv: list[str] | None = None) -> int:
 
     try:
         declaration = load_manifest(args.schema, args.manifest)
-        if declaration.sections or declaration.collections:
-            key = read_api_key(args.api_key_file)
-            adapter = ADAPTERS[args.adapter].load()
-            changes, created = adapter.run(
-                args.url, declaration, key, args.state, preview=args.preview
-            )
-        else:
-            changes, created = [], []
+        target = Target(args.adapter, args.url, args.api_key_file, args.state)
+        changes, created = target.reconcile(declaration, preview=args.preview)
     except (OSError, TypeError, ValueError, httpx.HTTPError) as error:
         print(f"apinix: {error}", file=sys.stderr)
         return 1
