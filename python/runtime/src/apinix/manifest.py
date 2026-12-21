@@ -11,6 +11,7 @@ from apinix_core.model import Collection as CollectionSpec
 from apinix_core.model import Reference
 
 from .credentials import resolve_secrets
+from .declaration import read_config
 from .operations import Write
 from .reconcile import Settings
 from .records import mapping, rows
@@ -217,10 +218,10 @@ def load_collection(name: str, raw: object, value: object) -> Collection:
     )
 
 
-def load_manifest(schema: Path, manifest: Path) -> Manifest:
+def load_manifest(schema: Path, manifest: Path, *, offline: bool = False) -> Manifest:
     """Validate the entire declaration before allowing any writes."""
     model = mapping(json.loads(schema.read_bytes()), "schema")
-    declared = mapping(json.loads(manifest.read_bytes()), "manifest")
+    declared = read_config(manifest)
     if declared.keys() - {"settings", "resources"}:
         raise ValueError("Expected settings and resources in manifest")
 
@@ -230,7 +231,8 @@ def load_manifest(schema: Path, manifest: Path) -> Manifest:
         definition = validation.section(name, definitions.get(name))
         desired = validate(definition.get("settings"), value, name)
         if desired:
-            desired = resolve_secrets(definition["settings"], desired)
+            if not offline:
+                desired = resolve_secrets(definition["settings"], desired)
             sections.append(
                 Section(
                     name,
