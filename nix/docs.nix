@@ -20,6 +20,7 @@ let
   declarations = pkgs.writeText "declarations.json" (builtins.toJSON site.declarations);
   scalar = pkgs.callPackage ./scalar.nix { };
   python = pkgs.python3.withPackages (p: [
+    p.lxml
     p.mkdocs
     p.mkdocs-material
   ]);
@@ -64,4 +65,5 @@ pkgs.runCommand "apinix-docs" { nativeBuildInputs = [ python ]; } ''
   } examples
   ${runtime}/bin/python ${./declarations.py} ${declarations}
   mkdocs build --strict --site-dir "$out"
+  python ${./tests/cli_reference.py} ${declarations} "$out"
 ''

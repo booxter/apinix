@@ -80,7 +80,9 @@ def check_index(page: Page) -> None:
             assert not (ROOT / "services" / service).exists()
 
     index = json.loads((ROOT / "search/search_index.json").read_bytes())
-    indexed = {doc["location"] for doc in index["docs"]}
+    indexed = {doc["location"]: doc["text"] for doc in index["docs"]}
+    libraries = indexed["declarations/audiobookshelf/#resources-libraries"]
+    assert "folders.*.fullPath" in libraries
     for section in ("services", "examples", "options", "declarations", "api"):
         for path in (ROOT / section).rglob("index.html"):
             assert path.parent.relative_to(ROOT).as_posix() + "/" in indexed
@@ -176,6 +178,30 @@ def check_examples(page: Page) -> None:
     expect(article).not_to_contain_text("Sonarr")
 
 
+def check_cli_reference(page: Page) -> None:
+    page.goto(BASE + "declarations/audiobookshelf/")
+    article = page.locator("article")
+    article.get_by_role("link", name="libraries", exact=True).first.click()
+    expect(page).to_have_url(BASE + "declarations/audiobookshelf/#resources-libraries")
+    folder = article.get_by_role("row").filter(has_text="folders.*.fullPath")
+    expect(folder).to_contain_text("Required")
+    expect(folder).to_contain_text("Minimum length 1")
+    folders = article.get_by_role("row").filter(
+        has=page.get_by_text("folders", exact=True)
+    )
+    expect(folders).to_contain_text("Required on creation")
+
+    page.goto(BASE + "declarations/radarr/v3/")
+    provider = (
+        article.locator("details")
+        .filter(has_text='implementation: "QBittorrent"')
+        .first
+    )
+    provider.locator("summary").click()
+    expect(provider.get_by_text("secretFiles.password", exact=True)).to_be_visible()
+    expect(provider.get_by_text("fields.password", exact=True)).to_have_count(0)
+
+
 def check_options(page: Page) -> None:
     page.goto(BASE + "options/aurral/")
     plugin_key = "lidarr.settings.apiKeyFile"
@@ -190,6 +216,7 @@ def check_palette(page: Page, spec: Path) -> None:
     docs.route("**/*", serve)
     check_index(docs)
     check_versions(docs)
+    check_cli_reference(docs)
     check_options(docs)
     check_examples(docs)
     check_standalone(docs)
