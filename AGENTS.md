@@ -1,8 +1,11 @@
 # Working on Apinix
 
 - Treat upstream schemas and live metadata as authoritative. Derive fields,
-  types and constraints once for Nix and reconciliation. Fix missing or
-  incorrect annotations upstream. Never guess from names or sample values,
+  types and constraints once for Nix and reconciliation. When a contract is
+  incomplete, enrich a separate discovered OpenAPI from packaged evidence.
+  Record the source and leave a TODO(upstream) beside each workaround with
+  the upstream change that would let us remove it. Follow up separately.
+  Never guess from names or sample values,
   hide ignored fields, or duplicate server validation to prevent drift.
 - Leave unknown types open. Fail clearly on ambiguous operations. Verify
   writes by reading back the managed fields.

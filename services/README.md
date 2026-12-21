@@ -63,6 +63,14 @@ their origin in `x-apinix-source`. Storage requirements and writable fields
 need separate evidence. Keep Nix options and reconciliation rules out of
 both documents.
 
+Keep the supplied specification intact even when it is incomplete. Use
+registered routes, declarations and public metadata from the same release
+to fill gaps in the discovered document. Leave unknown types open.
+Put a `TODO(upstream)` next to each workaround explaining what upstream
+could publish or fix so we can retire it. Track follow-up separately.
+Keep behavior such as credential storage and safe update ordering in the
+adapter.
+
 ## Offline translation
 
 Read the captured files without starting a process or contacting a server.
