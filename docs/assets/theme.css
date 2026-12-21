@@ -40,17 +40,17 @@
   height: 2rem;
 }
 
-.package-versions select {
+.version-choice select {
   font: inherit;
   border: 1px solid currentColor;
   border-radius: .3em;
   padding: .2em .5em;
   color: inherit;
-  background-color: transparent;
+  background-color: var(--md-default-bg-color);
   cursor: pointer;
 }
 
-.package-versions option {
+.version-choice option {
   color: var(--md-default-fg-color);
   background-color: var(--md-default-bg-color);
 }
@@ -58,6 +58,11 @@
 .service-nav {
   font: 500 15px/1.5 system-ui, sans-serif;
   color: var(--md-default-fg-color, inherit);
+}
+
+.service-nav .version-choice {
+  display: inline-block;
+  margin: 0 1.25em .5em 0;
 }
 
 .service-nav .service-tabs {

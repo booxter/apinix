@@ -106,33 +106,26 @@ let
     in
     map release (lib.reverseList (lib.sort lib.versionOlder names));
 
-  versionLinks =
+  versionControls =
     path: current:
     let
+      selector =
+        label: value: choices: format:
+        let
+          link = api: "[${format api}](/${path api})";
+        in
+        "${label} ${lib.concatMapStringsSep " · " link choices}\n"
+        + ''{ .version-choice data-label="${label}" data-version="${format value}" }'';
+      target = choices: lib.findFirst (api: api.version == current.version) (recommended choices) choices;
+      packages = map target (releasesFor current);
       versions = versionsFor current;
-      link =
-        api:
-        let
-          label = "v${toString api.version}";
-        in
-        if api.version == current.version then "**${label}**" else "[${label}](/${path api})";
     in
-    lib.optionalString (builtins.length versions > 1)
-      " · API ${lib.concatMapStringsSep " / " link versions}";
-
-  packageLinks =
-    path: current:
-    let
-      link =
-        choices:
-        let
-          target = recommended choices;
-        in
-        "[${target.packageVersion}](/${path target})";
-    in
-    "Package ${
-      lib.concatMapStringsSep " · " link (releasesFor current)
-    }\n{ .package-versions data-version=\"${current.packageVersion}\" }";
+    lib.concatStringsSep "\n\n" (
+      [ (selector "Package" current packages (api: api.packageVersion)) ]
+      ++ lib.optional (current.version != null) (
+        selector "API" current versions (api: "v${toString api.version}")
+      )
+    );
 
   sourceLinks =
     api:
@@ -174,7 +167,7 @@ let
     ''
       <nav class="service-nav" aria-label="Service" markdown="1">
 
-      ${packageLinks active api}${versionLinks active api}
+      ${versionControls active api}
 
       ${lib.concatStringsSep " " tabs}
       { .service-tabs }
