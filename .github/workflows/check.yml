@@ -28,7 +28,7 @@ jobs:
           groups=$(nix eval --impure --json -f nix/ci.nix --apply builtins.attrNames)
           echo "groups=$groups" >> "$GITHUB_OUTPUT"
 
-  checks:
+  build:
     needs: evaluate
     runs-on: ubuntu-latest
     strategy:
@@ -118,6 +118,27 @@ jobs:
         run: |
           nix build -L --no-link --impure -f nix/test-release.nix \
             --argstr service "$SERVICE" --argstr version "$VERSION"
+
+  checks:
+    needs: [evaluate, build, matrix, release]
+    if: always() && github.event_name != 'schedule'
+    runs-on: ubuntu-latest
+    steps:
+      - name: Require all selected checks
+        env:
+          EVALUATE: ${{ needs.evaluate.result }}
+          BUILD: ${{ needs.build.result }}
+          MATRIX: ${{ needs.matrix.result }}
+          RELEASE: ${{ needs.release.result }}
+          HAS_RELEASES: ${{ needs.matrix.outputs.releases != '[]' }}
+        run: |
+          [[ "$EVALUATE" == success && "$BUILD" == success ]]
+          if [[ "$GITHUB_EVENT_NAME" == pull_request ]]; then
+            [[ "$MATRIX" == success ]]
+            if [[ "$HAS_RELEASES" == true ]]; then
+              [[ "$RELEASE" == success ]]
+            fi
+          fi
 
   pages:
     needs: checks
