@@ -7,7 +7,17 @@
   lint,
 }:
 let
-  familyChecks = pkgs.lib.concatMapAttrs (_: family: family.checks { inherit pkgs module; }) services;
+  strictModule = {
+    imports = [ module ];
+    apinix.strictVersions = true;
+  };
+  familyChecks = pkgs.lib.concatMapAttrs (
+    _: family:
+    family.checks {
+      inherit pkgs;
+      module = strictModule;
+    }
+  ) services;
   configured = pkgs.lib.filterAttrs (_: schema: schema ? translate) schemas;
   checkOptions = import ../lib/tests/schema.nix { inherit (pkgs) lib; };
   checkSchema =
@@ -93,7 +103,10 @@ assert builtins.all (name: matches name schemas.${name}) (builtins.attrNames sch
     ${pkgs.lib.concatStringsSep "\n" (pkgs.lib.mapAttrsToList checkPublished schemas)}
     touch "$out"
   '';
-  docs-examples = import ./docs-examples.nix { inherit pkgs module services; };
+  docs-examples = import ./docs-examples.nix {
+    inherit pkgs services;
+    module = strictModule;
+  };
   options = pkgs.callPackage ../lib/tests/options.nix { };
   versions = pkgs.callPackage ../lib/tests/versions.nix { };
 

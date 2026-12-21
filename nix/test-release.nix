@@ -30,6 +30,7 @@ let
     inherit pkgs service servicePkgs;
     module = {
       imports = [ flake.nixosModules.default ];
+      apinix.strictVersions = true;
       services.${service}.package =
         if skipChecks then package.overrideAttrs { doCheck = false; } else package;
     };
