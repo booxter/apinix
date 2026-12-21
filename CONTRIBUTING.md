@@ -54,11 +54,10 @@ extensions unchanged. Justify any new `x-apinix-*` extension in the
 [service guide](https://github.com/booxter/apinix/blob/main/services/README.md#openapi-extensions) and add it
 to the artifact check.
 
-Translate only that published OpenAPI into an Apinix model. Keep ownership,
-replacement safeguards and initial password policy in Apinix. Derive
-creation requirements from the operation that creates the resource. Keep
-references, file handling and reconciliation in Apinix. Call `validate`
-against the document before emitting the model.
+Translate only the published OpenAPI. Derive creation requirements from
+the operation that creates the resource. Keep ownership, references, file
+handling and reconciliation safeguards in Apinix. Call `validate` against
+the document before emitting the model.
 
 - Use a section for a single settings object. For a collection, distinguish
   the key users declare (`identity`) from the server ID (`identifier`).

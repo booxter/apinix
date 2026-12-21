@@ -2,6 +2,11 @@ Ask Servarr to publish implementation-specific value schemas for provider
 and specification fields. Include privacy, selector cardinality and value
 types. Publish profile choices and delay protocols without instance defaults.
 
+Describe which provider fields are accepted on POST and PUT separately.
+The write schemas allow a missing or null implementation. Template variants
+require one, and Prowlarr application templates contain an extra enable field.
+Reusing those variants as write constraints would narrow the published API.
+
 The static resource controller declares a path parameter on `GET /`.
 Omit that parameter on the literal root in the Swagger generator.
 
