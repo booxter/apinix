@@ -6,6 +6,18 @@ from importlib.util import find_spec
 from pathlib import Path
 
 
+def check_catalog(families: list[str]) -> None:
+    from apinix.catalog import catalog, select  # noqa: PLC0415
+
+    services = catalog()
+    assert {info.family for info in services.values()} == set(families)
+    for name, info in services.items():
+        for version, release in info.releases.items():
+            for api in release.available:
+                choice = select(name, version, api, strict=True)
+                assert choice.schema.is_file()
+
+
 def check(commands: Path, component: str, families: list[str]) -> None:
     adapters = entry_points(group=f"apinix.{component}")
     assert sorted(entry.name for entry in adapters) == sorted(families)
@@ -28,6 +40,8 @@ def check(commands: Path, component: str, families: list[str]) -> None:
 
     assert {path.name for path in commands.iterdir()} == expected
 
+    if component == "runtime":
+        check_catalog(families)
     if component != "schema":
         for name in ("apinix_schema", "openapi_pydantic", "pydantic"):
             assert find_spec(name) is None, name
