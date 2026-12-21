@@ -141,6 +141,19 @@ def check_mobile(page: Page) -> None:
             ).to_be_visible()
 
 
+def check_standalone(page: Page) -> None:
+    page.goto(BASE + "standalone/")
+    article = page.locator("article")
+    for label, command in (
+        ("Docker", "docker run"),
+        ("Docker Compose", "docker compose run"),
+        ("Python", "pip install"),
+        ("Nix", "nix run"),
+    ):
+        article.get_by_text(label, exact=True).click()
+        expect(article.locator("pre").filter(has_text=command)).to_be_visible()
+
+
 def check_examples(page: Page) -> None:
     page.goto(BASE + "services/prowlarr/")
     page.get_by_role("link", name="Examples", exact=True).click()
@@ -166,6 +179,7 @@ def check_palette(page: Page, spec: Path) -> None:
     check_versions(docs)
     check_options(docs)
     check_examples(docs)
+    check_standalone(docs)
     for mode in ("dark", "light"):
         docs.get_by_title(f"Use {mode} mode").click()
         check_reference(page, spec)

@@ -1,6 +1,6 @@
 # Get started on NixOS
 
-For Python or Docker, see [Use Apinix without Nix](standalone.md).
+For Docker, Python or Nix, see [Run the standalone CLI](standalone.md).
 
 Start with one application that's already running on NixOS. You'll need
 its API key and a NixOS configuration that uses flakes.

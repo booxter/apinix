@@ -1,26 +1,111 @@
-# Use Apinix without Nix
+# Run Apinix from the command line
 
-Start with a running service and its API key. Apinix runs once each time
-you call it. You choose when to apply changes.
+Apinix runs once each time you call it. Start with a running service and
+its API key. The examples below use Radarr.
 
-## Install
+## Choose how to run Apinix
 
-With Python 3.13 or newer, download the wheels from one
-[release](https://github.com/booxter/apinix/releases) into an empty
-`wheels` directory. Install them in a virtual environment.
+=== "Docker"
+
+    With Radarr running in a container named `radarr`, use a private
+    directory for your configuration and key. Run these commands there.
+    The shell function shares Radarr's network so you can use loopback.
+
+    ```sh
+    apinix() {
+      docker run --rm --network container:radarr \
+        -v "$PWD:/config:ro" -w /config \
+        -v apinix-state:/state \
+        ghcr.io/booxter/apinix:0.1.1 "$@"
+    }
+    apinix list-services
+    ```
+
+    The image runs as UID 10001. Give that user read access to the
+    directory and files. The named volume keeps state between runs.
+
+=== "Docker Compose"
+
+    Add this service and volume to the Compose project that runs
+    `radarr`. Put your configuration and key in an `apinix` directory
+    beside the Compose file. Make both readable by UID 10001.
+
+    ```yaml
+    services:
+      apinix:
+        image: ghcr.io/booxter/apinix:0.1.1
+        profiles: [tools]
+        network_mode: service:radarr
+        working_dir: /config
+        volumes:
+          - ./apinix:/config:ro
+          - apinix-state:/state
+    volumes:
+      apinix-state:
+    ```
+
+    Run these commands from the project directory.
+
+    ```sh
+    mkdir -p apinix
+    apinix() {
+      docker compose run --rm apinix "$@"
+    }
+    apinix list-services
+    ```
+
+=== "Python"
+
+    Use Python 3.13 or newer and the GitHub CLI. Start with an empty
+    `wheels` directory so all packages come from the same release.
+
+    ```sh
+    gh release download v0.1.1 --repo booxter/apinix --pattern '*.whl' --dir wheels
+    python3 -m venv .venv
+    . .venv/bin/activate
+    python -m pip install wheels/*.whl
+    apinix list-services
+    ```
+
+    Without the GitHub CLI, download all the wheels from one
+    [release](https://github.com/booxter/apinix/releases) into `wheels`
+    and start at the second command.
+
+=== "Nix"
+
+    With flakes enabled, run the CLI directly.
+
+    ```sh
+    nix run github:booxter/apinix#apinix -- list-services
+    ```
+
+    For the commands below, open a shell with Apinix on your path.
+
+    ```sh
+    nix shell github:booxter/apinix#apinix
+    ```
+
+    To apply settings at boot, use the [NixOS module](getting-started.md).
+
+## Container tags
+
+The published image targets Linux amd64. Pin a [release](https://github.com/booxter/apinix/releases)
+such as `ghcr.io/booxter/apinix:0.1.1` for automation. Omit the leading
+`v` from the Git tag.
+
+`ghcr.io/booxter/apinix:latest` tracks the newest stable release.
+Prereleases only get their version tag. To follow stable releases,
+replace `0.1.1` with `latest` in the Docker or Compose example and
+pull the image whenever you want to update.
 
 ```sh
-python3 -m venv .venv
-. .venv/bin/activate
-python -m pip install wheels/*.whl
-apinix list-services
+docker pull ghcr.io/booxter/apinix:latest
 ```
-
-You can also [run the container](#docker-compose).
 
 ## Try Radarr
 
-Save this as `radarr.yaml`. It shows dates instead of “yesterday”.
+Save this as `radarr.yaml` (under `apinix/` for Compose).
+It shows dates instead of “yesterday”.
 
 ```yaml
 settings:
@@ -37,8 +122,8 @@ apinix validate radarr --config radarr.yaml
 apinix schema radarr > radarr.schema.json
 ```
 
-Save the API key in a private file called `radarr.key`. Preview the
-changes, then apply them when you're ready.
+Save the API key in a private file called `radarr.key` beside the YAML file.
+Preview the changes, then apply them when you're ready.
 
 ```sh
 apinix preview radarr --config radarr.yaml --url http://127.0.0.1:7878 --api-key-file radarr.key
@@ -50,7 +135,7 @@ settings alone. Use HTTPS for remote servers. Plain HTTP works on loopback.
 Include `/api` in the URL for Aurral and `/api/v1` for Seerr.
 For other services use the server base URL.
 
-## Choose a version
+## Choose the server version
 
 `apinix list-versions radarr` shows the default package and API.
 Use `--package-version` and `--api-version` to select another release.
@@ -74,35 +159,9 @@ Keep it between runs so Apinix can recognize unchanged secrets that the
 server hides. If Apinix reports a required restart, restart the service
 and remove the `restart-required` file in that directory.
 
-## Docker Compose
-
-Add this service to a Compose project with a running service named
-`radarr`. Sharing its network lets Apinix reach Radarr on loopback.
-Make the key readable by UID 10001. Set `APINIX_VERSION` to a released
-version without the leading `v`.
-
-```yaml
-services:
-  apinix:
-    image: ghcr.io/booxter/apinix:${APINIX_VERSION}
-    network_mode: service:radarr
-    volumes:
-      - ./radarr.yaml:/config.yaml:ro
-      - ./radarr.key:/run/secrets/key:ro
-      - apinix-state:/state
-volumes:
-  apinix-state:
-```
-
-```sh
-docker compose run --rm apinix preview radarr --config /config.yaml --url http://127.0.0.1:7878 --api-key-file /run/secrets/key
-```
-
-Replace `preview` with `apply` to save the changes.
-
 ## First-time setup
 
-For a fresh server, keep the setup wizard private until setup finishes.
+Run this example with Python or Nix on the server. For a fresh server, keep the setup wizard private until setup finishes.
 Supply the administrator password in a private file.
 
 ```sh

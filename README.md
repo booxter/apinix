@@ -4,18 +4,31 @@ Manage application settings with NixOS, YAML or JSON. Apinix applies your
 choices through each application's API and leaves other settings alone.
 
 [NixOS](https://booxter.github.io/apinix/getting-started/) ·
-[Python and Docker](https://booxter.github.io/apinix/standalone/) ·
+[Standalone CLI](https://booxter.github.io/apinix/standalone/) ·
 [Service examples, schemas and APIs](https://booxter.github.io/apinix/#find-a-setting)
 
 ## Standalone
 
-Save this as `radarr.yaml` to show dates instead of “yesterday”.
+[Choose Docker, Docker Compose, Python or Nix](https://booxter.github.io/apinix/standalone/#choose-how-to-run-apinix).
+To try the CLI with Docker, run
+
+```sh
+docker run --rm ghcr.io/booxter/apinix:0.1.1 list-services
+```
+
+Pin a version for automation. Use `:latest` to try the newest stable
+release. Prereleases leave that tag unchanged.
+
+Once you have the `apinix` command, save this as `radarr.yaml` to show
+dates instead of “yesterday”.
 
 ```yaml
 settings:
   ui:
     showRelativeDates: false
 ```
+
+Save Radarr's API key in a private file called `radarr.key`.
 
 ```sh
 apinix validate radarr --config radarr.yaml
