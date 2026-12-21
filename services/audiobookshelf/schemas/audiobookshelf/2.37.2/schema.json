@@ -147,6 +147,114 @@
         "method": "PATCH",
         "path": "/api/libraries/{id}"
       }
+    },
+    "users": {
+      "create": true,
+      "envelope": "users",
+      "identifier": "id",
+      "identifierType": "string",
+      "identity": "username",
+      "insert": {
+        "method": "POST",
+        "path": "/api/users"
+      },
+      "kind": "users",
+      "partial": true,
+      "path": "/api/users",
+      "pattern": ".+",
+      "references": {
+        "libraryNames": {
+          "field": "librariesAccessible",
+          "many": true,
+          "resource": "libraries"
+        }
+      },
+      "settings": {
+        "additionalProperties": false,
+        "onCreate": {
+          "required": [
+            "passwordFile"
+          ]
+        },
+        "properties": {
+          "email": {},
+          "isActive": {},
+          "itemTagsSelected": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          },
+          "librariesAccessible": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          },
+          "libraryNames": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          },
+          "passwordFile": {
+            "createOnly": true,
+            "description": "Absolute path to a file containing password.",
+            "pattern": "^/",
+            "secretFor": "password",
+            "type": "string"
+          },
+          "permissions": {
+            "additionalProperties": false,
+            "properties": {
+              "accessAllLibraries": {
+                "type": "boolean"
+              },
+              "accessAllTags": {
+                "type": "boolean"
+              },
+              "accessExplicitContent": {
+                "type": "boolean"
+              },
+              "createEreader": {
+                "type": "boolean"
+              },
+              "delete": {
+                "type": "boolean"
+              },
+              "download": {
+                "type": "boolean"
+              },
+              "selectedTagsNotAccessible": {
+                "type": "boolean"
+              },
+              "update": {
+                "type": "boolean"
+              },
+              "upload": {
+                "type": "boolean"
+              }
+            },
+            "type": "object",
+            "x-apinix-source": "server/models/User.js"
+          },
+          "type": {
+            "enum": [
+              "admin",
+              "user",
+              "guest"
+            ],
+            "type": "string"
+          }
+        },
+        "type": "object",
+        "x-apinix-source": "server/controllers/UserController.js"
+      },
+      "update": true,
+      "write": {
+        "method": "PATCH",
+        "path": "/api/users/{id}"
+      }
     }
   },
   "sections": {
