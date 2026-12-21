@@ -1,0 +1,58 @@
+{
+  "$ref": "#/definitions/OverrideRuleResultsResponse",
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "definitions": {
+    "OverrideRuleResultsResponse": {
+      "items": {
+        "additionalProperties": false,
+        "properties": {
+          "createdAt": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "genre": {
+            "type": "string"
+          },
+          "id": {
+            "type": "number"
+          },
+          "keywords": {
+            "type": "string"
+          },
+          "language": {
+            "type": "string"
+          },
+          "profileId": {
+            "type": "number"
+          },
+          "radarrServiceId": {
+            "type": "number"
+          },
+          "rootFolder": {
+            "type": "string"
+          },
+          "sonarrServiceId": {
+            "type": "number"
+          },
+          "tags": {
+            "type": "string"
+          },
+          "updatedAt": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "users": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "createdAt",
+          "updatedAt"
+        ],
+        "type": "object"
+      },
+      "type": "array"
+    }
+  }
+}

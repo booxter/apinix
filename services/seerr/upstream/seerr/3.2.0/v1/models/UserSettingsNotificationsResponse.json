@@ -1,0 +1,96 @@
+{
+  "$ref": "#/definitions/UserSettingsNotificationsResponse",
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "definitions": {
+    "UserSettingsNotificationsResponse": {
+      "additionalProperties": false,
+      "properties": {
+        "discordEnabled": {
+          "type": "boolean"
+        },
+        "discordEnabledTypes": {
+          "type": "number"
+        },
+        "discordId": {
+          "type": "string"
+        },
+        "emailEnabled": {
+          "type": "boolean"
+        },
+        "notificationTypes": {
+          "additionalProperties": false,
+          "properties": {
+            "discord": {
+              "type": "number"
+            },
+            "email": {
+              "type": "number"
+            },
+            "gotify": {
+              "type": "number"
+            },
+            "ntfy": {
+              "type": "number"
+            },
+            "pushbullet": {
+              "type": "number"
+            },
+            "pushover": {
+              "type": "number"
+            },
+            "slack": {
+              "type": "number"
+            },
+            "telegram": {
+              "type": "number"
+            },
+            "webhook": {
+              "type": "number"
+            },
+            "webpush": {
+              "type": "number"
+            }
+          },
+          "type": "object"
+        },
+        "pgpKey": {
+          "type": "string"
+        },
+        "pushbulletAccessToken": {
+          "type": "string"
+        },
+        "pushoverApplicationToken": {
+          "type": "string"
+        },
+        "pushoverSound": {
+          "type": "string"
+        },
+        "pushoverUserKey": {
+          "type": "string"
+        },
+        "telegramBotUsername": {
+          "type": "string"
+        },
+        "telegramChatId": {
+          "type": "string"
+        },
+        "telegramEnabled": {
+          "type": "boolean"
+        },
+        "telegramMessageThreadId": {
+          "type": "string"
+        },
+        "telegramSendSilently": {
+          "type": "boolean"
+        },
+        "webPushEnabled": {
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "notificationTypes"
+      ],
+      "type": "object"
+    }
+  }
+}
