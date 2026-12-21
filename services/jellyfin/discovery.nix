@@ -13,7 +13,7 @@ runCommand "jellyfin-upstream-${jellyfin.version}"
     passthru.compatibility = selection.compatibility or { };
     nativeBuildInputs = [
       dotnetCorePackages.sdk_10_0
-      (callPackage ../../python { }).discovery
+      (callPackage ../../python { adapterFamily = "jellyfin"; }).discovery
     ];
   }
   ''
