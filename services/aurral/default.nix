@@ -99,6 +99,7 @@ in
       {
         aurral = import ./tests {
           inherit pkgs module;
+          inherit (release) implementation;
           inherit (schema) sections;
         };
       }

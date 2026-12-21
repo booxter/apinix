@@ -1,10 +1,11 @@
 {
   pkgs,
   module,
+  implementation,
   sections,
 }:
 let
-  express = !(sections ? playlistWorker);
+  express = implementation == "express";
 in
 pkgs.testers.runNixOSTest {
   name = "apinix-aurral";
