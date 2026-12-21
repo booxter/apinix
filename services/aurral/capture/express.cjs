@@ -1,27 +1,16 @@
 // Before Hono the settings handler destructures an untyped Express body.
 // Record only its declared keys. The registry supplies the client fields.
 const fs = require('node:fs');
-const [, , compiler, , output, registryFile] = process.argv;
+const [, , compiler, , output, registryFile, javascript] = process.argv;
 const ts = require(compiler);
 const ext = fs.existsSync('backend/server.ts') ? 'ts' : 'js';
 const server = 'backend/server.' + ext;
 const handler = 'backend/routes/settings/handlers/general.' + ext;
-const program = ts.createProgram([server, handler,
+const {program, find} = require(javascript)(ts, [server, handler,
   'backend/services/download/downloadClientSettings.' + ext,
   'backend/config/encryption.' + ext,
-], {allowJs: true, noLib: true});
+]);
 const checker = program.getTypeChecker();
-
-function find(root, predicate) {
-  function visit(node) {
-    return predicate(node) ? node : ts.forEachChild(node, visit);
-  }
-  const node = visit(root);
-  if (!node) {
-    throw new Error('Missing Express settings contract in ' + root.getSourceFile().fileName);
-  }
-  return node;
-}
 
 const mount = find(program.getSourceFile(server), node =>
   ts.isCallExpression(node) && node.expression.getText() === 'app.use'

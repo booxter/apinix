@@ -7,6 +7,7 @@ let
   generator = callPackage ../nix/ts-json-schema-generator.nix { };
 in
 {
+  javascript = ./javascript.cjs;
   compiler = "${generator}/lib/node_modules/ts-json-schema-generator/node_modules/typescript";
   # Read a bundled specification without starting the application.
   yaml = file: ''

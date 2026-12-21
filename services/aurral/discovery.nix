@@ -42,7 +42,7 @@ stdenvNoCC.mkDerivation {
     router="''${matches[0]}"
     echo "$router" > "$out/implementation"
     node ${./capture}/"$router".cjs ${capture.compiler} "$PWD/tsconfig.json" \
-      "$dest/routes.json" "$dest/models/registry.json"
+      "$dest/routes.json" "$dest/models/registry.json" ${capture.javascript}
     ${lib.optionalString (aurralPlugins ? lidarr) ''
       ${jq}/bin/jq -sS . ${aurralPlugins.lidarr.src}/*/manifest.json > "$dest/models/plugins.json"
     ''}
