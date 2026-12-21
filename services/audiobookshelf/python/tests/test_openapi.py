@@ -1,18 +1,82 @@
+import json
 import os
 from pathlib import Path
 
+import pytest
+from openapi_pydantic.v3.v3_0 import OpenAPI
 from openapi_spec_validator import validate
+from pytest_httpserver import HTTPServer
 
+from apinix.manifest import load_manifest
+from apinix_audiobookshelf.runtime import run
+from apinix_audiobookshelf.schema import translate
+from apinix_audiobookshelf.schema.coverage import REVIEWED
 from apinix_audiobookshelf.schema.openapi import discover
+from apinix_schema.coverage import operations
 
 
 def test_discovered_api() -> None:
+    known: set[str] = set()
     for source in Path(os.environ["AUDIOBOOKSHELF_UPSTREAM"]).iterdir():
         api = discover(source)
         validate(api)
+        known.update(operations(OpenAPI.model_validate(api)))
         paths = api["paths"]
         assert isinstance(paths, dict)
         assert "post" in paths["/api/authorize"]
         assert "patch" in paths["/api/settings"]
         assert "get" in paths["/api/items/{id}/ebook"]
         assert "get" in paths["/api/items/{id}/ebook/{fileid}"]
+    assert not REVIEWED - known
+
+
+@pytest.fixture
+def schema(tmp_path: Path) -> Path:
+    source = next(Path(os.environ["AUDIOBOOKSHELF_UPSTREAM"]).iterdir())
+    path = tmp_path / "schema.json"
+    path.write_text(json.dumps(next(translate(source))[1]))
+    return path
+
+
+def test_new_write_requires_review(tmp_path: Path) -> None:
+    source = next(Path(os.environ["AUDIOBOOKSHELF_UPSTREAM"]).iterdir())
+    for file in ("openapi.json", "models.json"):
+        (tmp_path / file).symlink_to(source / file)
+    routes = json.loads((source / "routes.json").read_bytes())
+    routes["POST /api/new"] = {"file": "example.js"}
+    (tmp_path / "routes.json").write_text(json.dumps(routes))
+    with pytest.raises(ValueError, match="POST /api/new"):
+        list(translate(tmp_path))
+
+
+def test_empty_grant_cannot_expand_access(schema: Path, tmp_path: Path) -> None:
+    device = {
+        "name": "Reader",
+        "email": "test@example.org",
+        "availabilityOption": "specificUsers",
+        "users": [],
+    }
+    path = tmp_path / "manifest.json"
+    path.write_text(json.dumps({"settings": {"email": {"ereaderDevices": [device]}}}))
+    with pytest.raises(ValueError, match="minItems"):
+        load_manifest(schema, path)
+
+
+def test_folder_conflict_stops_apply(
+    schema: Path, tmp_path: Path, httpserver: HTTPServer
+) -> None:
+    path = tmp_path / "manifest.json"
+    library = {"folders": [{"fullPath": "/srv/new"}]}
+    path.write_text(json.dumps({"resources": {"libraries": {"Books": library}}}))
+    old = {"id": "one", "name": "Books", "folders": [{"fullPath": "/srv/old"}]}
+    httpserver.expect_request("/api/libraries", method="GET").respond_with_json(
+        {"libraries": [old]}
+    )
+    with pytest.raises(ValueError, match="cannot replace"):
+        run(
+            httpserver.url_for("/"),
+            load_manifest(schema, path),
+            "key",
+            None,
+            preview=False,
+        )
