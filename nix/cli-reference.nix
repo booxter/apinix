@@ -1,0 +1,133 @@
+lib: schema:
+let
+  inherit (import ./reference.nix lib)
+    cell
+    text
+    fieldLabel
+    table
+    groups
+    ;
+  code = value: "`${cell (builtins.toJSON value)}`";
+  choices = lib.concatMapStringsSep ", " code;
+  typeLabel =
+    field:
+    if field.type or null == "array" then
+      "list of ${typeLabel (field.items or { })}"
+    else if builtins.isAttrs (field.additionalProperties or null) then
+      "map"
+    else
+      field.type or "unspecified";
+
+  constraints =
+    field:
+    lib.optional (field ? enum) "One of ${choices field.enum}"
+    ++ lib.optional (field ? const) "Must equal ${code field.const}"
+    ++ lib.optional (field ? minimum) "Minimum ${code field.minimum}"
+    ++ lib.optional (field ? maximum) "Maximum ${code field.maximum}"
+    ++ lib.optional (field ? minLength) "Minimum length ${toString field.minLength}"
+    ++ lib.optional (field ? minItems) "Minimum items ${toString field.minItems}"
+    ++ lib.optional (field.uniqueItems or false) "Unique items"
+    ++ lib.optional (field ? pattern) "Pattern `${cell field.pattern}`"
+    ++ lib.optional (field ? format) "Format `${cell field.format}`"
+    ++ lib.optional (field ? propertyNames) "Key rules ${code field.propertyNames}"
+    ++
+      lib.optional (field ? "if")
+        "Conditional rules ${
+          code (
+            builtins.intersectAttrs {
+              "if" = null;
+              "then" = null;
+              "else" = null;
+            } field
+          )
+        }"
+    ++ lib.optional (field.createOnly or false) "Used only on creation"
+    ++ lib.optional (field.immutable or false) "Cannot be changed"
+    ++ lib.optional (field.deprecated or false) "Deprecated";
+
+  # A required ID may also come from a name resolved before creation.
+  requirement =
+    references: parent: creation: name:
+    let
+      alternatives = builtins.attrNames (lib.filterAttrs (_: ref: ref.field == name) references);
+      other = lib.optionalString (alternatives != [ ]) (
+        " or supply " + lib.concatMapStringsSep " or " (key: "`${key}`") alternatives
+      );
+    in
+    if builtins.elem name (parent.required or [ ]) then
+      [ "Required" ]
+    else if builtins.elem name (creation.required or [ ]) then
+      [ "Required on creation${other}" ]
+    else
+      [ ];
+
+  # Keep creation rules separate as we descend through optional objects.
+  rows =
+    prefix: field: creation: references:
+    let
+      child =
+        name: spec: onCreate:
+        let
+          path = prefix + name;
+          notes =
+            requirement references field creation name
+            ++ constraints spec
+            ++ map (rule: "On creation · ${rule}") (constraints onCreate);
+          label = fieldLabel path (spec.description or null);
+        in
+        [ "| ${label} | ${typeLabel spec} | ${lib.concatStringsSep "<br>" notes} |" ]
+        ++ rows "${path}." spec onCreate { };
+    in
+    lib.concatLists (
+      lib.mapAttrsToList (name: spec: child name spec (creation.properties.${name} or { })) (
+        field.properties or { }
+      )
+    )
+    ++ lib.optionals (field ? items) (
+      if constraints field.items != [ ] || field.items ? description then
+        child "*" field.items (creation.items or { })
+      else
+        rows "${prefix}*." field.items (creation.items or { }) { }
+    )
+    ++ lib.optionals (builtins.isAttrs (field.additionalProperties or null)) (
+      child "<name>" field.additionalProperties (creation.additionalProperties or { })
+    );
+
+  fields =
+    _: _: definition:
+    let
+      model = definition.settings;
+      entries = rows "" model (model.onCreate or { }) (definition.references or { });
+      pattern = definition.pattern or ".+";
+    in
+    lib.optionalString (
+      pattern != ".+" && !(definition.ordered or false)
+    ) "Key pattern `${cell pattern}`\n\n"
+    + lib.optionalString (model ? description) "${text model.description}\n\n"
+    + (
+      if entries == [ ] then
+        "Use `{}` to declare an entry."
+      else
+        table "Field | Type | Constraints" entries
+    );
+
+  render = groups {
+    prefix = "";
+    inherit fields;
+  };
+in
+''
+  Omit fields you want to leave unchanged. Replace `<name>` with an entry's key.
+  A `*` stands for one list item. Required fields apply within their containing object.
+
+  ${lib.optionalString (schema.sections != { }) ''
+    ## Settings
+
+    ${render "settings" schema.sections}
+  ''}
+  ${lib.optionalString (schema.resources != { }) ''
+    ## Resources
+
+    ${render "resources" schema.resources}
+  ''}
+''
