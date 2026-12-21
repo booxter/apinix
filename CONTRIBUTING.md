@@ -31,6 +31,14 @@ For service changes, test against the packaged application. On macOS
 use a Linux builder for the relevant check. For example, to test Radarr,
 run `nix build --no-link .#checks.x86_64-linux.radarr-v3`.
 
+To reproduce a CI job, list the Linux check groups and build the one
+you need. For example, to run the documentation checks, use
+
+```sh
+nix eval --impure --json -f nix/ci.nix --apply builtins.attrNames
+nix build -L --no-link --impure -f nix/ci.nix docs
+```
+
 For website changes, run `nix run .#docs-serve` and open
 [the local site](http://127.0.0.1:8000/).
 
