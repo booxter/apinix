@@ -5,7 +5,7 @@
   sections,
 }:
 let
-  express = implementation == "express";
+  fixture = import (./. + "/${implementation}.nix");
 in
 pkgs.testers.runNixOSTest {
   name = "apinix-aurral";
@@ -22,25 +22,19 @@ pkgs.testers.runNixOSTest {
     apinix.aurral = {
       enable = true;
       apiKeyFile = "/run/key";
-      settings = {
-        server = {
-          dateTimeFormat = "day-first";
-          integrations = {
-            ytdlp.priority = 42;
-            slskd.apiKeyFile = "/run/connection";
-          }
-          // lib.optionalAttrs (!express) {
-            prowlarr.indexers."1".priority = 27;
+      settings =
+        lib.recursiveUpdate {
+          server = {
+            dateTimeFormat = "day-first";
+            integrations = {
+              ytdlp.priority = 42;
+              slskd.apiKeyFile = "/run/connection";
+            };
           };
-        }
-        // lib.optionalAttrs (!express) {
-          qualityProfile.intervalDays = 6;
-          inbox.news = false;
+        } fixture.settings
+        // lib.optionalAttrs (sections ? playlistWorker) {
+          playlistWorker.concurrency = 2;
         };
-      }
-      // lib.optionalAttrs (!express) {
-        playlistWorker.concurrency = 2;
-      };
     };
   };
   testScript = ''
@@ -69,29 +63,7 @@ pkgs.testers.runNixOSTest {
         assert "No changes" in machine.succeed("apinix-aurral-preview")
 
     owner = {"authUser": "owner", "authPassword": "test-password"}
-    ${
-      if express then
-        ''
-          # The Express wizard requires a Lidarr connection and issues the
-          # server key through an authenticated session.
-          owner["lidarr"] = {
-              "url": "http://127.0.0.1:8686", "apiKey": "test",
-              "qualityProfileId": 1, "metadataProfileId": 1,
-          }
-          post("onboarding/complete", owner)
-          login = shlex.quote(json.dumps({"username": "owner", "password": "test-password"}))
-          machine.succeed(
-              f"umask 077; curl -fsS --json {login} {api}/auth/login | "
-              """jq -er '"Authorization: Bearer " + .token' > /run/session""",
-              f"curl -fsS -H @/run/session {api}/auth/api-key | jq -er .apiKey > /run/key",
-              "sed 's/^/X-Api-Key: /' /run/key > /run/header",
-          )
-        ''
-      else
-        ''
-          post("onboarding/complete", owner)
-        ''
-    }
+    ${fixture.onboard}
     post("settings", {
         "inbox": {"shows": False},
         "integrations": {"prowlarr": {"indexers": {"2": {"priority": 31}}}},
@@ -105,7 +77,7 @@ pkgs.testers.runNixOSTest {
     apply()
     machine.succeed(
         f"{curl} {api}/settings | jq -e --rawfile key /run/connection " +
-        r"""'.inbox.shows == false ${pkgs.lib.optionalString (!express) "and .inbox.news == false"}
+        r"""'.inbox.shows == false ${fixture.verify or ""}
         and .integrations.prowlarr.indexers["2"].priority == 31
         and .integrations.slskd.apiKey == ($key|rtrimstr("\n"))'"""
     )
