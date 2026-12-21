@@ -26,8 +26,15 @@ let
         "${lib.showOption path}: missing ${lib.concatStringsSep ", " missing}"
       else
         firstError (lib.mapAttrsToList (key: check (path ++ [ key ]) (child key)) value)
-    else if builtins.isList value && schema ? items then
-      firstError (lib.imap0 (i: check (path ++ [ (toString i) ]) schema.items) value)
+    else if builtins.isList value then
+      if builtins.length value < schema.minItems or 0 then
+        "${lib.showOption path}: expected at least ${toString schema.minItems} items"
+      else if schema.uniqueItems or false && lib.unique value != value then
+        "${lib.showOption path}: duplicate items"
+      else if schema ? items then
+        firstError (lib.imap0 (i: check (path ++ [ (toString i) ]) schema.items) value)
+      else
+        null
     else
       null;
 in

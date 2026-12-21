@@ -127,6 +127,8 @@ let
   nested = evaluateSection {
     settings.properties.items = {
       type = "array";
+      minItems = 1;
+      uniqueItems = true;
       items = {
         type = "object";
         required = [ "allowed" ];
@@ -267,6 +269,16 @@ assert rejects nested { items = [ { allowed = "yes"; } ]; };
 assert rejects nested { items = [ { allowed = null; } ]; };
 assert rejects nested { items = [ { name = "missing"; } ]; };
 assert nested { } == { };
+assert rejects nested { items = [ ]; };
+assert rejects nested {
+  items = [
+    { allowed = true; }
+    {
+      allowed = true;
+      name = null;
+    }
+  ];
+};
 assert evaluateLabels { work-1 = { }; } == { work-1 = { }; };
 assert rejects evaluateLabels { Mixed = { }; };
 assert rejects evaluateLabels { work.label = "another"; };
