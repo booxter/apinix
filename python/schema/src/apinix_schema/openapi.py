@@ -185,11 +185,11 @@ class RequestFields:
         result = normalize(model)
         if model.properties:
             result.update(self.object_fields(definition, parents))
-        if model.anyOf:
-            keys = set(properties(result))
-            for branch in model.anyOf:
-                if isinstance(branch, Schema) and not keys.issuperset(branch.required or []):
-                    raise ValueError("Unknown or renamed field in anyOf")
+        for branch in model.anyOf or []:
+            if isinstance(branch, Schema) and not properties(result).keys() >= set(
+                branch.required or []
+            ):
+                raise ValueError("Unknown or renamed field in anyOf")
         if isinstance(model.items, (Schema, Reference)):
             result["items"] = self.field(model.items, parents)
         return result

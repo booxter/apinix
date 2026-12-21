@@ -6,7 +6,7 @@ from openapi_pydantic.v3.v3_0 import DataType, OpenAPI, Parameter, Schema
 from apinix_core.contract import IdentifierType, Removal, Write
 from apinix_core.model import Collection, CollectionOptions, FieldSchema, Section
 
-from .fields import properties
+from .fields import object_schema, properties
 from .openapi import RequestFields, array_item, resolve, response_model, write_operation
 
 
@@ -39,6 +39,44 @@ def settings_section(
     for name in operation.get("omit", []):
         properties(model).pop(name, None)
     return section(path, model, operation)
+
+
+def paired_settings(
+    fields: RequestFields,
+    insert: Write,
+    write: Write,
+    *,
+    identity: str | None = None,
+    exclude: tuple[str, ...] = (),
+) -> FieldSchema:
+    """Combine two object writes and limit the insert to supported wire keys."""
+    create = fields.request(insert)
+    initial = properties(create)
+    options = properties(fields.request(write))
+    keys = create.get("required", [])
+    if not isinstance(keys, list):
+        raise TypeError("Invalid creation requirements")
+    required = [key for key in keys if key != identity]
+    for key in exclude:
+        if key in required:
+            raise ValueError(f"Cannot exclude required input {key}")
+        initial.pop(key, None)
+        options.pop(key, None)
+
+    omitted = sorted(
+        str(field.get("secretFor", key))
+        for key, field in options.items()
+        if key not in initial
+    )
+    if omitted:
+        insert["omit"] = omitted
+    for key in initial.keys() - options.keys():
+        options[key] = initial[key] | {"createOnly": True}
+    if identity:
+        options.pop(identity)
+    return object_schema(
+        options, on_create={"required": required} if required else None
+    )
 
 
 def collection(

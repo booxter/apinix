@@ -1,10 +1,47 @@
 import pytest
 from openapi_pydantic.v3.v3_0 import OpenAPI
 
+from apinix_core.contract import Write
 from apinix_core.model import Section
 from apinix_schema.fields import properties
 from apinix_schema.openapi import RequestFields, inline_references, writable_fields
-from apinix_schema.resources import identify
+from apinix_schema.resources import identify, paired_settings
+
+
+def test_paired_settings_use_wire_keys_for_insert() -> None:
+    def operation(*keys: str) -> dict[str, object]:
+        schema = {
+            "type": "object",
+            "properties": {
+                key: {"type": "string", "format": "password"}
+                if key == "token"
+                else {"type": "string"}
+                for key in keys
+            },
+            "required": list(keys),
+        }
+        body = {"content": {"application/json": {"schema": schema}}}
+        return {"requestBody": body, "responses": {}}
+
+    api = OpenAPI.model_validate(
+        {
+            "openapi": "3.0.3",
+            "info": {"title": "Example", "version": "1"},
+            "paths": {
+                "/accounts": {"post": operation("name", "initial", "shared")},
+                "/accounts/{id}": {"patch": operation("shared", "token")},
+            },
+        }
+    )
+    insert = Write(method="POST", path="/accounts")
+    update = Write(method="PATCH", path="/accounts/{id}")
+    result = paired_settings(RequestFields(api), insert, update, identity="name")
+    assert insert["omit"] == ["token"]
+    assert result["onCreate"] == {"required": ["initial", "shared"]}
+    options = properties(result)
+    assert set(options) == {"initial", "shared", "tokenFile"}
+    assert options["initial"]["createOnly"]
+    assert "createOnly" not in options["shared"]
 
 
 def test_identifier_from_wrapped_post_response() -> None:
