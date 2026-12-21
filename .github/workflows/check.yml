@@ -31,6 +31,10 @@ jobs:
   checks:
     needs: evaluate
     runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        group: ${{ fromJSON(needs.evaluate.outputs.groups) }}
     steps:
       - uses: actions/checkout@v4.4.0
         with:
@@ -41,12 +45,15 @@ jobs:
           extra_nix_config: |
             extra-experimental-features = auto-allocate-uids cgroups
             auto-allocate-uids = true
-      - run: nix flake check -L
+      - name: Build check group
+        env:
+          GROUP: ${{ matrix.group }}
+        run: nix build -L --no-link --impure -f nix/ci.nix "$GROUP"
       - name: Build the checked site
-        if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+        if: matrix.group == 'docs' && github.event_name == 'push' && github.ref == 'refs/heads/main'
         run: nix build .#docs
       - uses: actions/upload-pages-artifact@v5.0.1
-        if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+        if: matrix.group == 'docs' && github.event_name == 'push' && github.ref == 'refs/heads/main'
         with:
           path: result
 
