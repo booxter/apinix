@@ -52,6 +52,17 @@ def test_new_operation_requires_review(tmp_path: Path, method: str) -> None:
         list(translate(tmp_path))
 
 
+def test_missing_adapter_endpoint_stops_translation(tmp_path: Path) -> None:
+    source = next(Path(os.environ["AUDIOBOOKSHELF_UPSTREAM"]).iterdir())
+    for file in ("openapi.json", "models.json"):
+        (tmp_path / file).symlink_to(source / file)
+    routes = json.loads((source / "routes.json").read_bytes())
+    del routes["POST /api/collections/:id/batch/add"]
+    (tmp_path / "routes.json").write_text(json.dumps(routes))
+    with pytest.raises(ValueError, match="batch/add"):
+        list(translate(tmp_path))
+
+
 def test_empty_grant_cannot_expand_access(schema: Path, tmp_path: Path) -> None:
     device = {
         "name": "Reader",

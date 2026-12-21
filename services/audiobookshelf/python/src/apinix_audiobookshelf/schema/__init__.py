@@ -108,6 +108,16 @@ def translate(source: Path) -> Iterator[tuple[str, dict[str, object]]]:
     resources["feeds"] = feeds(fields)
     identify(api, sections, resources)
     resources["shares"] = shares(fields)
+    # Raw IDs and removal declarations carry no name references. Close links
+    # and remove dependents before deleting the entities they refer to.
+    resources["apiKeys"]["after"] = ["users"]
+    resources["users"]["after"] = ["libraries"]
+    resources["notifications"]["after"] = ["libraries"]
+    resources["podcasts"]["after"] = ["libraries"]
+    resources["collections"]["after"] = ["libraries"]
+    resources["playlists"]["after"] = ["libraries", "podcasts"]
+    resources["shares"]["after"] = ["libraries"]
+    resources["feeds"]["after"] = ["collections", "libraries", "podcasts"]
     validate(
         api,
         sections,

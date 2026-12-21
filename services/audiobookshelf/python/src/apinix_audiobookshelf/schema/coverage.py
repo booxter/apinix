@@ -112,7 +112,7 @@ CONTENT = routes(
 READS = routes(
     "GET",
     """
-    libraries/{id} libraries/{id}/episode-downloads
+    libraries/{id}/episode-downloads
     libraries/{id}/series libraries/{id}/series/{seriesId}
     libraries/{id}/collections libraries/{id}/playlists libraries/{id}/personalized
     libraries/{id}/filterdata libraries/{id}/search libraries/{id}/stats
@@ -150,6 +150,7 @@ MEMBERSHIP = routes(
 )
 
 ADAPTERS = {
+    "GET /api/libraries/{id}",
     "POST /api/share/mediaitem",
     "POST /api/collections/{id}/batch/add",
     "POST /api/collections/{id}/batch/remove",
@@ -181,13 +182,30 @@ REVIEWED = (
 def check_routes(
     api: OpenAPI, sections: dict[str, Section], resources: dict[str, Collection]
 ) -> None:
+    available = operations(api)
+    check_coverage("missing adapter routes", ADAPTERS | SETUP, available)
     check_coverage(
         "Audiobookshelf operations",
-        operations(api),
+        available,
         managed_routes(sections, resources),
         REVIEWED,
     )
     fields = RequestFields(api)
+    shares = fields.posted("/api/share/mediaitem")
+    check_coverage(
+        "share inputs",
+        set(properties(shares)),
+        wire_fields(resources["shares"]),
+        {"mediaItemType", "mediaItemId"},
+    )
+    for kind in ("item", "collection", "series"):
+        feed = fields.posted(f"/api/feeds/{kind}/{{{kind}Id}}/open")
+        check_coverage(
+            "feed inputs",
+            set(properties(feed)),
+            wire_fields(resources["feeds"]),
+            {"slug"},
+        )
     for name, section in sections.items():
         write = section["write"]
         managed = wire_fields(section) | set(write.get("project", {}))
