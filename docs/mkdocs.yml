@@ -11,6 +11,7 @@ copyright: >-
   (<a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>).
 not_in_nav: |
   /options/**
+  /declarations/**
   /api/**
   /services/*/**
 extra_javascript:

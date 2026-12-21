@@ -48,6 +48,11 @@ def check_reference(page: Page, spec: Path) -> None:
     expect(navigation.get_by_text("Overview")).to_have_count(int(configured))
     expect(navigation.get_by_text("NixOS options")).to_have_count(int(configured))
     if configured:
+        declaration = navigation.get_by_text("YAML / JSON")
+        assert (
+            declaration.evaluate("link => link.href")
+            == BASE + f"declarations/{relative}/"
+        )
         link = navigation.get_by_text("NixOS options")
         assert link.evaluate("link => link.href") == BASE + f"options/{relative}/"
     upstream = (base / "openapi.json").exists()
@@ -75,7 +80,7 @@ def check_index(page: Page) -> None:
 
     index = json.loads((ROOT / "search/search_index.json").read_bytes())
     indexed = {doc["location"] for doc in index["docs"]}
-    for section in ("services", "options", "api"):
+    for section in ("services", "options", "declarations", "api"):
         for path in (ROOT / section).rglob("index.html"):
             assert path.parent.relative_to(ROOT).as_posix() + "/" in indexed
 
@@ -89,6 +94,7 @@ def check_versions(page: Page) -> None:
     expect(page).to_have_url(BASE + "services/sonarr/v3/")
     for label, target in (
         ("NixOS options", "options/sonarr/v3/"),
+        ("YAML / JSON", "declarations/sonarr/v3/"),
         ("Upstream API", "api/sonarr/v3/"),
         ("Discovered API", "api/sonarr/v3/discovered/"),
         ("Overview", "services/sonarr/v3/"),

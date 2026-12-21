@@ -88,9 +88,9 @@
 
 @media (max-width: 500px) {
   .service-nav .service-tabs {
-    gap: .65em;
+    gap: .4em;
     justify-content: space-between;
-    font-size: 13px;
+    font-size: 12px;
     line-height: 1.25;
   }
 

@@ -16,6 +16,8 @@ let
   generated = pkgs.linkFarm "apinix-reference" (
     builtins.mapAttrs (path: text: pkgs.writeText (baseNameOf path) text) site.pages // site.specs
   );
+  runtime = (pkgs.callPackage ../python { }).environments.runtime;
+  declarations = pkgs.writeText "declarations.json" (builtins.toJSON site.declarations);
   scalar = pkgs.callPackage ./scalar.nix { };
   python = pkgs.python3.withPackages (p: [
     p.mkdocs
@@ -59,5 +61,6 @@ pkgs.runCommand "apinix-docs" { nativeBuildInputs = [ python ]; } ''
       builtins.mapAttrs (_: service: service.docs + "/examples") services
     )
   } examples
+  ${runtime}/bin/python ${./declarations.py} ${declarations}
   mkdocs build --strict --site-dir "$out"
 ''

@@ -69,6 +69,11 @@ let
   apiDirectory =
     api: "api/${location api}" + lib.optionalString (api.version != null) "/v${toString api.version}";
 
+  declarationDir =
+    api:
+    "declarations/${location api}"
+    + lib.optionalString (api.version != null) "/v${toString api.version}";
+  declarationPath = api: "${declarationDir api}/index.md";
   apiPath = api: "${apiDirectory api}/index.md";
   discoveredPath = api: "${apiDirectory api}/discovered/index.md";
   pageTitle =
@@ -158,6 +163,7 @@ let
         lib.optionals (inventory ? ${api.name}) [
           (tab "Overview" overviewPath)
           (tab "NixOS options" optionPath)
+          (tab "YAML / JSON" declarationPath)
         ]
         ++ lib.optional api.original (tab "Upstream API" apiPath)
         ++ [ (tab "Discovered API" discoveredPath) ];
@@ -256,10 +262,42 @@ let
       ''}
     '';
 
+  declarationPage =
+    api:
+    let
+      keys = fields: lib.concatMapStringsSep ", " (name: "`${name}`") (builtins.attrNames fields);
+    in
+    ''
+      # ${pageTitle api "YAML / JSON"}
+
+      ${serviceNav api declarationPath}
+
+      [Download YAML](example.yaml) · [Download JSON Schema](schema.json)
+
+      Save this as `${api.name}.yaml` and check it offline.
+
+      ```yaml
+      --8<-- "docs/${declarationDir api}/example.yaml"
+      ```
+
+      ```sh
+      apinix validate ${api.name} --config ${api.name}.yaml --package-version ${api.packageVersion}${
+        lib.optionalString (api.version != null) " --api-version ${toString api.version}"
+      } --strict
+      ```
+
+      Use the JSON Schema in your editor for field names and accepted values.
+
+      ${lib.optionalString (api.schema.sections != { }) "**Settings** · ${keys api.schema.sections}"}
+
+      ${lib.optionalString (api.schema.resources != { }) "**Resources** · ${keys api.schema.resources}"}
+    '';
+
   pagesFor =
     _: entries:
     lib.mergeAttrsList (
       map (api: {
+        "${declarationPath api}" = declarationPage api;
         "${overviewPath api}" = servicePage api;
         "${optionPath api}" = render api (pageTitle api "NixOS options") (serviceNav api optionPath);
       }) entries
@@ -273,6 +311,21 @@ let
       discoveredPath (recommended (builtins.filter (api: api.alias) entries));
 in
 {
+  declarations = builtins.listToAttrs (
+    map (
+      api:
+      let
+        example = import (services.${api.family}.docs + "/examples/${api.name}.nix");
+      in
+      lib.nameValuePair (declarationDir api) {
+        inherit (api) name version packageVersion;
+        config = builtins.intersectAttrs {
+          settings = null;
+          resources = null;
+        } example.apinix.${api.name};
+      }
+    ) (lib.concatLists (builtins.attrValues options))
+  );
   specs = lib.mergeAttrsList (
     map (
       api:
