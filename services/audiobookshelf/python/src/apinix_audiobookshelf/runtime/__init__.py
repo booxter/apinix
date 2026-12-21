@@ -16,7 +16,7 @@ from apinix.resources import HttpCollection
 
 from .libraries import Libraries
 from .lifecycle import ApiKeys, Providers
-from .media import Feeds, Podcasts
+from .media import Feeds, Podcasts, Shares
 from .membership import Membership
 
 
@@ -155,6 +155,7 @@ class Audiobookshelf(Service):
         "providers": Providers,
         "podcasts": Podcasts,
         "feeds": Feeds,
+        "shares": Shares,
         "membership": Membership,
     }
 

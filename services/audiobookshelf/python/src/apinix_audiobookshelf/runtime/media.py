@@ -1,3 +1,4 @@
+from datetime import datetime
 from pathlib import PurePosixPath
 from typing import override
 
@@ -52,26 +53,68 @@ class Podcasts(HttpCollection):
             super().write(created, {"media": row["media"]})
 
 
-class Feeds(HttpCollection):
+class Replaceable(HttpCollection):
     @override
     def validate(self) -> None:
         if not self.model.remove:
-            raise ValueError("Missing feed close operation")
-
-    @override
-    def read(self) -> list[Settings]:
-        feeds = super().read()
-        for feed in feeds:
-            feed["metadataDetails"] = feed["meta"]
-        return feeds
+            raise ValueError(f"{self.model.name}: missing removal operation")
 
     @override
     def fields(self, key: str, current: Settings | None, desired: Settings) -> Settings:
         result = super().fields(key, current, desired)
         replace = result.pop("replace", False)
         if current and differences(current, result) and not replace:
-            raise ValueError(f"{key}: feed changes require replace")
+            raise ValueError(f"{key}: changes require replace")
         return result
+
+
+class Shares(Replaceable):
+    def book(self, key: str) -> Settings:
+        path = bind_path(self.model.path, key)
+        params = {"expanded": "1", "include": "share"}
+        item = self.client.get(path, params=params).raise_for_status().json()
+        if item["mediaType"] != "book" or "mediaItemShare" not in item:
+            raise ValueError(f"{key}: authenticated book share readback required")
+        return mapping(item, key)
+
+    @override
+    def read(self) -> list[Settings]:
+        result = []
+        for key in self.model.entries:
+            share = self.book(key)["mediaItemShare"]
+            if share:
+                row = mapping(share, key)
+                expires = row.get("expiresAt")
+                if isinstance(expires, str):
+                    row["expiresAt"] = round(
+                        datetime.fromisoformat(expires).timestamp() * 1000
+                    )
+                result.append({"libraryItemId": key, **row})
+        return result
+
+    @override
+    def write(self, current: Settings | None, fields: Settings) -> None:
+        row = overlay(current or {}, fields)
+        key = str(row["libraryItemId"])
+        media = mapping(self.book(key)["media"], key)
+        payload = {
+            name: row[name]
+            for name in ("slug", "expiresAt", "isDownloadable")
+            if row.get(name) is not None
+        }
+        payload.update(mediaItemId=media["id"], mediaItemType="book")
+        if current:
+            self.remove(current)
+        self.client.post("/api/share/mediaitem", json=payload).raise_for_status()
+
+
+class Feeds(Replaceable):
+    @override
+    def read(self) -> list[Settings]:
+        feeds = super().read()
+        for feed in feeds:
+            feed["metadataDetails"] = feed["meta"]
+        return feeds
 
     @override
     def write(self, current: Settings | None, fields: Settings) -> None:

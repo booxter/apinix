@@ -158,7 +158,7 @@ def check_collection(name: str, resource: Collection, *, custom: bool) -> None:
             raise ValueError(f"{name}: invalid reference {alias}")
 
 
-def check_reads(api: OpenAPI, name: str, resource: Collection) -> None:
+def check_reads(api: OpenAPI, name: str, resource: Collection, *, custom: bool) -> None:
     if "template" in resource:
         path = resource["template"]
         template = api.paths.get(path)
@@ -171,7 +171,7 @@ def check_reads(api: OpenAPI, name: str, resource: Collection) -> None:
     query = {resource["keyQuery"]} if "keyQuery" in resource else set()
     if "pagination" in resource:
         query.add(resource["pagination"]["query"])
-    check_parameters(resource["path"], route, route.get, query)
+    check_parameters(resource["path"], route, route.get, query, identifier=custom)
 
 
 def check_removal(api: OpenAPI, name: str, resource: Collection) -> None:
@@ -184,8 +184,10 @@ def check_removal(api: OpenAPI, name: str, resource: Collection) -> None:
         check_parameters(path, endpoint, operation, set(), identifier=True)
 
 
-def check_operations(api: OpenAPI, name: str, resource: Collection) -> None:
-    check_reads(api, name, resource)
+def check_operations(
+    api: OpenAPI, name: str, resource: Collection, *, custom: bool
+) -> None:
+    check_reads(api, name, resource, custom=custom)
     check_removal(api, name, resource)
     fields = wire_fields(resource)
     if isinstance(resource["identity"], str):
@@ -238,7 +240,7 @@ def validate(
         kind = resource.get("kind")
         if kind is not None and kind not in adapters and kind not in custom_writes:
             raise ValueError(f"{name}: unsupported adapter {kind}")
-        check_operations(api, name, resource)
+        check_operations(api, name, resource, custom=kind in custom_writes)
         targets = {ref["resource"] for ref in resource.get("references", {}).values()}
         check_variant(name, resource)
         targets.update(

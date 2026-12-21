@@ -1,7 +1,7 @@
 from apinix_core.contract import Removal, Write
 from apinix_core.model import Collection, Reference
 from apinix_schema.fields import add_references, object_schema, properties
-from apinix_schema.openapi import RequestFields
+from apinix_schema.openapi import RequestFields, protect
 from apinix_schema.resources import allow_removal, collection
 
 
@@ -66,6 +66,29 @@ def feeds(fields: RequestFields) -> Collection:
     resource["create"] = True
     resource["update"] = True
     allow_removal(resource, Removal(method="POST", path="/api/feeds/{id}/close"))
+    return resource
+
+
+def shares(fields: RequestFields) -> Collection:
+    model = fields.posted("/api/share/mediaitem")
+    options = properties(model)
+    # Resolve the book ID from the library item. The public episode endpoint
+    # opens a playback session, so it cannot be used for readback.
+    options.pop("mediaItemType")
+    options.pop("mediaItemId")
+    protect(model, "slug")
+    options["replace"] = {"type": "boolean"}
+    model["onCreate"] = {"required": ["slugFile"]}
+    resource = collection(
+        "/api/items/{id}",
+        "libraryItemId",
+        model,
+        identifier="id",
+        kind="shares",
+    )
+    resource["create"] = True
+    resource["update"] = True
+    allow_removal(resource, Removal(method="DELETE", path="/api/share/mediaitem/{id}"))
     return resource
 
 

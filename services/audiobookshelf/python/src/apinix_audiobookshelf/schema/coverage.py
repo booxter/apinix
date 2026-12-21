@@ -82,7 +82,7 @@ MEDIA = routes(
     podcasts/opml/create podcasts/opml/parse podcasts/{id}/download-episodes
     podcasts/{id}/match-episodes podcasts/episodes/batch/delete
     podcasts/episodes/batch/download podcasts/episodes/batch/get
-    podcasts/episodes/batch/update share/mediaitem tags/rename
+    podcasts/episodes/batch/update tags/rename
     """,
 )
 
@@ -149,9 +149,8 @@ MEMBERSHIP = routes(
     "collections/{id}/book playlists/{id}/item playlists/collection/{collectionId}",
 )
 
-PENDING = {"GET /api/items/{id}", "DELETE /api/share/mediaitem/{id}"}
-
 ADAPTERS = {
+    "POST /api/share/mediaitem",
     "POST /api/collections/{id}/batch/add",
     "POST /api/collections/{id}/batch/remove",
     "POST /api/playlists/{id}/batch/add",
@@ -174,7 +173,6 @@ REVIEWED = (
     | READS
     | COMMANDS
     | CONTENT
-    | PENDING
     | MEMBERSHIP
     | ADAPTERS
 )
