@@ -9,12 +9,105 @@ from openapi_spec_validator import validate
 
 from apinix.manifest import load_manifest
 from apinix_schema.cli import main
+from apinix_schema.components import Schema, mapping
 
 SERVICES = Path(__file__).resolve().parents[2] / "services"
 CASES = json.loads((SERVICES.parent / "lib/tests/validation.json").read_bytes())
 
 # Each exception needs a rationale and consumer in ARCHITECTURE.md.
 APINIX_EXTENSIONS = {"x-apinix-source"}
+
+# Review new keywords here before publishing an option that ignores them.
+OPTION_TYPES = {
+    "type",
+    "enum",
+    "format",
+    "properties",
+    "items",
+    "additionalProperties",
+    "minimum",
+    "maximum",
+    "minLength",
+    "pattern",
+    "selectOptions",
+    "reference",
+}
+MERGED_CHECKS = {
+    "required",
+    "minItems",
+    "uniqueItems",
+    "propertyNames",
+    "if",
+    "then",
+    "else",
+}
+RUNTIME_ONLY = {"onCreate", "immutable", "createOnly", "secretFor", "wire", "lists"}
+ANNOTATIONS = {
+    "default",
+    "description",
+    "example",
+    "helpLink",
+    "deprecated",
+    "nullable",
+    "readOnly",
+    "x-apinix-source",
+}
+
+
+def check_conditions(field: Schema) -> None:
+    if "propertyNames" in field:
+        names = mapping(field["propertyNames"])
+        assert names.keys() <= {"pattern", "not"}
+        assert names.get("pattern") in (None, "^[^/]+$")
+        assert mapping(names.get("not", {})).keys() <= {"enum"}
+    if not field.keys() & {"if", "then", "else"}:
+        return
+    condition = mapping(field["if"])
+    assert condition.keys() == {"properties"}
+    for selector in mapping(condition["properties"]).values():
+        assert mapping(selector).keys() == {"const"}
+    positive = mapping(field["then"])
+    assert positive.keys() <= {"oneOf", "properties"}
+    choices = positive["oneOf"]
+    assert isinstance(choices, list)
+    for choice in choices:
+        assert mapping(choice).keys() == {"required"}
+    for rule in mapping(positive.get("properties", {})).values():
+        assert mapping(rule).keys() <= {"minItems"}
+    negative = mapping(field["else"])
+    assert negative.keys() == {"not"}
+    assert mapping(negative["not"]).keys() == {"required"}
+
+
+def check_constraints(field: Schema) -> None:
+    unknown = field.keys() - OPTION_TYPES - MERGED_CHECKS - RUNTIME_ONLY - ANNOTATIONS
+    assert not unknown, f"Unclassified settings constraints: {sorted(unknown)}"
+    # These selectors replace the ordinary scalar type in the module.
+    if field.keys() & {"enum", "reference", "selectOptions"}:
+        assert not field.keys() & {"minimum", "maximum", "minLength", "pattern"}
+    if field.keys() & {"minimum", "maximum"}:
+        assert field.get("type") in ("number", "integer")
+    if field.keys() & {"minLength", "pattern"}:
+        assert field.get("type") == "string"
+    assert field.get("minLength") in (None, 1)
+    assert field.get("pattern") in (None, "^/")
+    check_conditions(field)
+    for child in mapping(field.get("properties", {})).values():
+        check_constraints(mapping(child))
+    for key in ("items", "additionalProperties"):
+        if isinstance(field.get(key), dict):
+            check_constraints(mapping(field[key]))
+
+
+@pytest.mark.parametrize("schema", sorted(SERVICES.glob("*/schemas/*/*/*.json")))
+def test_evaluation_coverage(schema: Path) -> None:
+    model = json.loads(schema.read_bytes())
+    for group in ("sections", "resources"):
+        for definition in model[group].values():
+            check_constraints(definition["settings"])
+            for fields in definition.get("implementations", {}).values():
+                for field in fields.values():
+                    check_constraints(field)
 
 
 def extensions(
