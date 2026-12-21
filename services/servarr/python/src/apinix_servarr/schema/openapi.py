@@ -3,6 +3,8 @@
 import json
 from pathlib import Path
 
+from pydantic import TypeAdapter
+
 from apinix_schema.components import Schema, mapping
 from apinix_schema.documents import original
 from apinix_schema.enrich import child
@@ -34,6 +36,16 @@ def annotate(api: Schema, templates: Schema) -> None:
 
 def discover(source: Path) -> Schema:
     api = original(source)
+    # StaticResource's catch-all parameter cannot be bound on the literal root.
+    root = child(api, "paths", "/", "get")
+    if root.get("tags") == ["StaticResource"] and "parameters" in root:
+        root["parameters"] = [
+            parameter
+            for parameter in TypeAdapter(list[Schema]).validate_python(
+                root["parameters"]
+            )
+            if (parameter.get("in"), parameter.get("name")) != ("path", "path")
+        ]
     annotate(api, mapping(json.loads((source / "templates.json").read_bytes())))
     info = child(api, "info")
     info["title"] = f"{info['title']} (discovered)"

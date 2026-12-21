@@ -4,6 +4,7 @@ import json
 from pathlib import Path
 
 import pytest
+from openapi_spec_validator import validate
 
 from apinix_schema.cli import main
 
@@ -18,7 +19,9 @@ def test_translate_release(release: Path, tmp_path: Path) -> None:
     main([family.name, str(release), "--discover", "--output", str(documents)])
     files = [path for path in documents.rglob("*") if path.is_file()]
     assert files
-    assert all(file.name == "openapi.json" for file in files)
+    for file in files:
+        assert file.name == "openapi.json"
+        validate(json.loads(file.read_bytes()))
 
     output = tmp_path / "settings"
     main(
