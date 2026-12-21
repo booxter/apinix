@@ -2,7 +2,7 @@ from apinix_core.contract import Write
 from apinix_core.model import Collection, Reference
 from apinix_schema.fields import add_references, object_schema, properties
 from apinix_schema.openapi import RequestFields, array_item
-from apinix_schema.resources import collection
+from apinix_schema.resources import collection, paired_settings
 
 from .users import PAGES
 
@@ -11,9 +11,8 @@ def rules(fields: RequestFields) -> Collection:
     path = "/overrideRule"
     insert = Write(method="POST", path=path)
     write = Write(method="PUT", path=path + "/{ruleId}")
-    options = properties(fields.request(write))
-    if options != properties(fields.request(insert)):
-        raise ValueError("Override rule creation and update contracts differ")
+    model = paired_settings(fields, insert, write)
+    options = properties(model)
     # Seerr matches rules by server and conditions. Actions can change in place.
     identity = [
         "radarrServiceId",
@@ -25,7 +24,7 @@ def rules(fields: RequestFields) -> Collection:
     ]
     if not set(identity).issubset(options):
         raise ValueError("Missing override rule conditions")
-    write["project"] = {name: name for name in options}
+    write["project"] = {name: name for name in properties(fields.request(write))}
     links = {
         name: Reference(resource=name, field=f"{name}ServiceId", many=False)
         for name in ("radarr", "sonarr")
@@ -34,7 +33,7 @@ def rules(fields: RequestFields) -> Collection:
     return collection(
         path,
         identity,
-        object_schema(options),
+        model,
         optionalIdentity=identity,
         identifier="id",
         references=links,

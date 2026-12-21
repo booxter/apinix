@@ -4,9 +4,14 @@ from openapi_pydantic.v3.v3_0 import OpenAPI
 
 from apinix_core.contract import Write
 from apinix_core.model import Collection, Section
-from apinix_schema.fields import object_schema, properties
+from apinix_schema.fields import properties
 from apinix_schema.openapi import RequestFields
-from apinix_schema.resources import collection, identify, settings_section
+from apinix_schema.resources import (
+    collection,
+    identify,
+    paired_settings,
+    settings_section,
+)
 from apinix_schema.validation import validate
 
 from .coverage import check_routes
@@ -46,18 +51,15 @@ def settings(fields: RequestFields) -> dict[str, Section]:
 def connection(fields: RequestFields, name: str) -> Collection:
     key = name.lower()
     path = f"/settings/{key}"
-    model = fields.posted(path)
-    options = properties(model)
-    options.pop("name")
     insert = Write(method="POST", path=path)
-    create = fields.creation_fields(path, "name")
+    write = fields.replacement(Write(method="PUT", path=f"{path}/{{{key}Id}}"))
     return collection(
         path,
         "name",
-        object_schema(options, on_create={"required": create}),
+        paired_settings(fields, insert, write, identity="name"),
         identifier="id",
         insert=insert,
-        write=fields.replacement(Write(method="PUT", path=f"{path}/{{{key}Id}}")),
+        write=write,
     )
 
 
