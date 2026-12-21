@@ -11,7 +11,7 @@ def routes(method: str, paths: str) -> set[str]:
     return {f"{method} /{path}" for path in paths.split()}
 
 
-SETUP = routes("POST", "onboarding/complete auth/login auth/logout")
+SETUP = routes("POST", "onboarding/complete onboarding/hub-link auth/login auth/logout")
 
 # Persistent settings with a separate lifecycle or no usable read/write pair.
 UNMANAGED = (
@@ -20,7 +20,7 @@ UNMANAGED = (
         "PUT",
         """
         history-servers/{provider} hub-link/sharing library/monitoring/defaults
-        logs/debug plugins/safe-mode
+        logs/debug plugins/safe-mode hub-link/sign-in
     """,
     )
     | routes("POST", "news/feeds/disable")
@@ -31,7 +31,7 @@ PERSONAL = (
         "PATCH",
         """
         inbox/{id} users/me/discover-layout users/me/listening-history
-        users/me/lidarr-preferences
+        users/me/lidarr-preferences lounge/{id}/settings
         """,
     )
     | routes(
@@ -40,7 +40,7 @@ PERSONAL = (
         discover/spotify-import discover/trending/region hub-link/friends/{handle}
         hub-link/public-playlists/{playlistId} play-queue scrobbling/koito/link
         scrobbling/listenbrainz/link users/me/blend users/me/playlist-order
-        users/me/theme wrapped/banner
+        users/me/theme wrapped/banner friend-libraries/share/{handle} lounge/{id}/state
     """,
     )
     | routes(
@@ -52,7 +52,9 @@ PERSONAL = (
         library/favorites/restore play-events play-events/now-playing share-links
         share-links/import share-links/import/preview share-links/open
         share-links/plain star-prompt users/me/api-key/rotate users/me/password
-        wrapped wrapped/playlist
+        wrapped wrapped/playlist friend-libraries/copy friend-libraries/{grantId}/accept
+        friend-libraries/{grantId}/sync lounge lounge/{id}/claim lounge/{id}/join
+        lounge/{id}/leave lounge/{id}/queue lounge/{id}/queue/batch
     """,
     )
 )
@@ -84,10 +86,14 @@ MEDIA = routes(
     discover/editorial/{playlistId}/library library/albums/aurral/{canonicalId}/cancel
     library/artists/{mbid}/refresh library/downloads/album
     library/downloads/album/search
+    library/albums/{albumId}/refresh-tags library/albums/{albumId}/research
+    library/artists/{mbid}/refresh-tags library/tracks/queue
     playlists/import/lastfm playlists/import/lastfm/preview
     playlists/import/listenbrainz playlists/import/listenbrainz/preview
     playlists/import/spotify playlists/import/spotify/preview
     playlists/import/youtube-music playlists/import/youtube-music/preview
+    playlists/jobs/retry playlists/jobs/{jobId}/import-file
+    playlists/jobs/{jobId}/link-file
     playlists/shared-playlists playlists/shared-playlists/{playlistId}/sync
     playlists/shared-playlists/{playlistId}/track-moves
     playlists/shared-playlists/{playlistId}/track-removals
@@ -126,10 +132,14 @@ MEDIA = routes(
 ACTIONS = routes(
     "POST",
     """
-    auth/plex/login/complete auth/plex/login/pin
-    settings/gotify/test settings/lidarr/apply-community-guide
+    auth/hub/desktop/complete auth/hub/desktop/start auth/hub/direct/complete
+    auth/hub/direct/start auth/hub/exchange auth/plex/login/complete auth/plex/login/pin
+    plugins/catalog/install settings/gotify/test settings/lidarr/apply-community-guide
     settings/navidrome/test settings/playback/{key}/test settings/plex/auth/check
     settings/plex/auth/pin settings/plex/resources settings/plex/sync settings/plex/test
+    settings/slskd/managed/dismiss-prompt settings/slskd/managed/rescan
+    settings/slskd/managed/setup settings/slskd/managed/switch-manual
+    settings/slskd/managed/uninstall settings/slskd/managed/update
     users/me/plex-link/oauth/complete users/me/plex-link/oauth/pin
     users/{id}/plex-link/managed webhooks/lidarr
     auth/api-key/rotate auth/connect-exchange auth/google/exchange
