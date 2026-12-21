@@ -22,11 +22,13 @@ let
     inherit (schema.upstream) directory;
     capture = schema.upstream.capture servicePkgs;
   };
+  package = servicePkgs.${service};
+  skipChecks = builtins.elem version (family.skipPackageChecks.${service} or [ ]);
   checks = family.checks {
     inherit pkgs service servicePkgs;
     module = {
       imports = [ flake.nixosModules.default ];
-      services.${service}.package = (family.testPackage or lib.id) servicePkgs.${service};
+      services.${service}.package = if skipChecks then package.overrideAttrs { doCheck = false; } else package;
     };
   };
   selected = lib.filterAttrs (name: _: name == service || lib.hasPrefix "${service}-" name) checks;

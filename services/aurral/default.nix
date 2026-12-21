@@ -72,12 +72,7 @@ in
   docs = ./docs;
   standaloneExamples = [ ./docs/examples/provision.nix ];
   # This release's inbox test uses a concert that expired in November 2026.
-  testPackage =
-    package:
-    if package.version == "2.12.0" then
-      package.overrideAttrs { doCheck = false; }
-    else
-      package;
+  skipPackageChecks.aurral = [ "2.12.0" ];
   checks =
     {
       pkgs,
