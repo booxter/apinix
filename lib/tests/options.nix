@@ -118,6 +118,10 @@ let
     settings.properties = {
       enabled.type = "boolean";
       path.type = "string";
+      label = {
+        type = "string";
+        minLength = 1;
+      };
       priority = {
         type = "integer";
         minimum = 1;
@@ -240,6 +244,8 @@ assert evaluate declared == declared;
 assert evaluate (declared // { mode = null; }) == builtins.removeAttrs declared [ "mode" ];
 assert rejected { mode = "never"; };
 assert rejected { enabled = 1; };
+assert rejected { label = ""; };
+assert (evaluate { label = "é"; }).label == "é";
 assert rejected { count = 2147483648; };
 assert rejected { priority = 0; };
 assert rejected { priority = 1001; };

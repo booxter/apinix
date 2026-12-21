@@ -61,6 +61,8 @@ let
       lib.types.listOf (fieldType field.items)
     else if field.type == "string" && field.pattern or null == "^/" then
       lib.types.strMatching "/.*"
+    else if field.type == "string" && field.minLength or 0 == 1 then
+      lib.types.nonEmptyStr
     else if field.type == "string" then
       lib.types.str
     else
