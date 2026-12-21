@@ -1,6 +1,9 @@
 {
   "resources": {
     "apiKeys": {
+      "after": [
+        "users"
+      ],
       "create": true,
       "envelope": "apiKeys",
       "identifier": "id",
@@ -61,6 +64,9 @@
       }
     },
     "collections": {
+      "after": [
+        "libraries"
+      ],
       "create": true,
       "envelope": "collections",
       "identifier": "id",
@@ -126,6 +132,11 @@
       }
     },
     "feeds": {
+      "after": [
+        "collections",
+        "libraries",
+        "podcasts"
+      ],
       "create": true,
       "envelope": "feeds",
       "identifier": "id",
@@ -406,6 +417,9 @@
       }
     },
     "notifications": {
+      "after": [
+        "libraries"
+      ],
       "create": true,
       "envelope": "settings.notifications",
       "identifier": "id",
@@ -501,6 +515,10 @@
       }
     },
     "playlists": {
+      "after": [
+        "libraries",
+        "podcasts"
+      ],
       "create": true,
       "envelope": "playlists",
       "identifier": "id",
@@ -580,6 +598,9 @@
       }
     },
     "podcasts": {
+      "after": [
+        "libraries"
+      ],
       "create": true,
       "envelope": "libraries",
       "identifier": "id",
@@ -736,6 +757,9 @@
       }
     },
     "shares": {
+      "after": [
+        "libraries"
+      ],
       "create": true,
       "identifier": "id",
       "identity": "libraryItemId",
@@ -783,6 +807,9 @@
       "update": true
     },
     "users": {
+      "after": [
+        "libraries"
+      ],
       "create": true,
       "envelope": "users",
       "identifier": "id",
