@@ -1,17 +1,26 @@
 let
+  routers = {
+    express = [
+      "backend/routes/settings/handlers/general.js"
+      "backend/routes/settings/handlers/general.ts"
+    ];
+    hono = [ "backend/routes/api.ts" ];
+  };
   registry = import ../../lib/releases.nix {
     family = "aurral";
+    implementations = builtins.attrNames routers;
     applications.aurral = { };
     discover =
       pkgs: servicePkgs: _:
       pkgs.callPackage ./discovery.nix {
+        inherit routers;
         inherit (servicePkgs) aurral;
         aurralPlugins = servicePkgs.aurralPlugins or { };
       };
   };
 in
 {
-  inherit (registry) releases;
+  inherit (registry) releases implementations;
   schemas = pkgs: discoveryPkgs: {
     aurral =
       let

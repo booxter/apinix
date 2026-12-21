@@ -19,6 +19,7 @@ let
   schema = (family.schemas pkgs pkgs).${service};
   verify = import ./check-capture.nix {
     inherit version;
+    implementation = schema.implementation version;
     inherit (schema.upstream) directory;
     capture = schema.upstream.capture servicePkgs;
   };
@@ -28,7 +29,8 @@ let
     inherit pkgs service servicePkgs;
     module = {
       imports = [ flake.nixosModules.default ];
-      services.${service}.package = if skipChecks then package.overrideAttrs { doCheck = false; } else package;
+      services.${service}.package =
+        if skipChecks then package.overrideAttrs { doCheck = false; } else package;
     };
   };
   selected = lib.filterAttrs (name: _: name == service || lib.hasPrefix "${service}-" name) checks;

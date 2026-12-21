@@ -58,6 +58,7 @@ let
       capture = schema.upstream.package;
       inherit (schema.upstream) directory;
       version = schema.packageVersion;
+      implementation = schema.implementation schema.packageVersion;
     };
   inherit (import ./release-pins.nix { inherit pkgs; }) pins;
   matches =

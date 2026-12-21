@@ -19,7 +19,10 @@ let
     else
       builtins.fetchTree (github // pin);
   packages =
-    pin:
+    release:
+    let
+      pin = removeAttrs release [ "implementation" ];
+    in
     if pin == current then pkgs else import (fetch pin) { inherit (pkgs.stdenv.hostPlatform) system; };
 in
 {

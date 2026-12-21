@@ -1,5 +1,6 @@
 {
   aurral,
+  routers,
   aurralPlugins,
   callPackage,
   stdenvNoCC,
@@ -23,11 +24,23 @@ stdenvNoCC.mkDerivation {
   installPhase = ''
     dest="$out/${aurral.version}"
     mkdir -p "$dest/models"
-    if test -f backend/routes/api.ts; then
-      router=routes
-    else
-      router=express
+    matches=()
+    ${lib.concatStringsSep "\n" (
+      lib.mapAttrsToList (router: files: ''
+        for file in ${lib.escapeShellArgs files}; do
+          if test -f "$file"; then
+            matches+=(${router})
+            break
+          fi
+        done
+      '') routers
+    )}
+    if (( ''${#matches[@]} != 1 )); then
+      echo "Expected one Aurral router, found: ''${matches[*]}" >&2
+      exit 1
     fi
+    router="''${matches[0]}"
+    echo "$router" > "$out/implementation"
     node ${./capture}/"$router".cjs ${capture.compiler} "$PWD/tsconfig.json" \
       "$dest/routes.json" "$dest/models/registry.json"
     ${lib.optionalString (aurralPlugins ? lidarr) ''
