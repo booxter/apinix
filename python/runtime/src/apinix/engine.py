@@ -46,6 +46,8 @@ class SettingsResource:
             ).raise_for_status()
         )
         row = mapping(response.json(), self.section.name)
+        if self.section.envelope:
+            row = mapping(row.get(self.section.envelope), self.section.name)
         self.section.write.settings_id(row, self.section.identifier_type)
         return row
 

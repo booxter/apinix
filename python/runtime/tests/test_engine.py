@@ -97,6 +97,32 @@ def test_partial_update_and_restart(
     assert not marker.exists()
 
 
+def test_wrapped_settings(httpserver: HTTPServer, tmp_path: Path) -> None:
+    schema = tmp_path / "schema.json"
+    section = {
+        "path": "/authorize",
+        "readMethod": "POST",
+        "envelope": "settings",
+        "settings": {"type": "object"},
+        "write": {"method": "PATCH", "path": "/settings"},
+        "partial": True,
+    }
+    schema.write_text(json.dumps({"sections": {"server": section}, "resources": {}}))
+    manifest = tmp_path / "manifest.json"
+    manifest.write_text(json.dumps({"settings": {"server": {"enabled": True}}}))
+    declaration = load_manifest(schema, manifest)
+    httpserver.expect_ordered_request("/authorize", method="POST").respond_with_json(
+        {"settings": {"enabled": False}, "user": "admin"}
+    )
+    httpserver.expect_ordered_request(
+        "/settings", method="PATCH", json={"enabled": True}
+    ).respond_with_json({})
+    httpserver.expect_request("/authorize", method="POST").respond_with_json(
+        {"settings": {"enabled": True}}
+    )
+    Service().run(httpserver.url_for("/"), {}, declaration, preview=False)
+
+
 def test_ordered_collection(httpserver: HTTPServer) -> None:
     write = {"method": "POST", "path": "/tiles"}
     model = load_collection(

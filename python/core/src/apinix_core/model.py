@@ -16,6 +16,7 @@ type Implementations = dict[str, dict[str, FieldSchema]]
 class Section(TypedDict):
     path: ApiPath
     readMethod: NotRequired[Literal["GET", "POST"]]
+    envelope: NotRequired[str]
     identifierType: NotRequired[IdentifierType]
     settings: FieldSchema
     write: NotRequired[Write]
@@ -39,7 +40,6 @@ class CollectionOptions(TypedDict, total=False):
     parts: dict[str, Write]
     readParts: list[str]
     keyQuery: str
-    envelope: str
     unorderedIdentity: list[str]
     optionalIdentity: list[str]
     ordered: bool

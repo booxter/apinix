@@ -28,6 +28,7 @@ class Section:
     replace_fields: frozenset[str] = frozenset()
     restart: bool = False
     read_method: str = "GET"
+    envelope: str | None = None
 
 
 @dataclass(frozen=True)
@@ -237,6 +238,7 @@ def load_manifest(schema: Path, manifest: Path) -> Manifest:
                     replace_fields=frozenset(definition.get("replaceFields", [])),
                     restart=definition.get("restart", False),
                     read_method=definition.get("readMethod", "GET"),
+                    envelope=definition.get("envelope"),
                 )
             )
 
