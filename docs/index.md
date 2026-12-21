@@ -1,7 +1,7 @@
 # Apinix
 
-Keep application settings in your NixOS configuration. Apinix applies them
-at boot and checks that the application saved them.
+Manage application settings with NixOS, YAML or JSON. Apinix applies
+your choices through the application's API and checks that they were saved.
 
 For example, to show dates instead of “yesterday” in Radarr, set:
 
@@ -12,7 +12,9 @@ apinix.radarr.settings.ui.showRelativeDates = false;
 Everything else stays as you set it in Radarr. If you change this option
 in the web interface, the next run restores your choice from Nix.
 
-[Get started](getting-started.md){ .md-button .md-button--primary }
+[Get started on NixOS](getting-started.md){ .md-button .md-button--primary }
+
+[Use YAML or JSON](standalone.md){ .md-button }
 
 ## Find a setting
 

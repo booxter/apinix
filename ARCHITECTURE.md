@@ -1,9 +1,8 @@
 # How Apinix works
 
-Apinix turns a packaged service's API into NixOS options. Users can
-evaluate their configuration without starting the server or running
-discovery. When the Apinix systemd unit runs, it compares the declaration
-with live state and applies the changes.
+Apinix turns a packaged service's API into NixOS options and standalone
+declaration schemas. Both frontends produce the same settings and resources
+for one reconciler. Users can validate their configuration offline.
 
 ## From a package to options
 
@@ -19,6 +18,18 @@ with live state and applies the changes.
 4. **Reconcile** the declared settings through the running service's API.
    Keep credentials out of captures, the Nix store, command lines and logs.
    Pass file paths through Nix and read credentials at runtime.
+
+## Standalone declarations
+
+Package each family's translated models and version index with its adapter.
+Derive the index from the same release registry used for Nix evaluation.
+The CLI reads installed data and never runs Nix or discovery. Keep version
+selection aligned with the shared fixtures.
+
+YAML and JSON use the same field names as the NixOS declaration after
+evaluation. Keep connection details, provisioning and state separate.
+Generate editor schemas and examples from the same inputs. Test acceptance
+and rejection across Nix, offline validation and JSON Schema.
 
 ## Where a rule belongs
 
@@ -98,7 +109,7 @@ Check constraints across fields and lists after merging module definitions
 and removing unmanaged nulls. Empty strings, zero and false remain explicit.
 
 Keep runtime validation independent. Preview and apply both validate the
-manifest against the translated settings model before contacting the server.
+manifest against the translated settings model before reconciliation. An explicit version probe may run first.
 Defer checks that need live state or credential contents. For example, a
 partial update may omit the initial password of an existing user.
 

@@ -28,7 +28,8 @@ let
       INHERIT = "base.yml";
       nav = [
         { Home = "index.md"; }
-        { "Get started" = "getting-started.md"; }
+        { "NixOS" = "getting-started.md"; }
+        { "YAML and JSON" = "standalone.md"; }
         {
           Guides = [
             { "Preview and apply" = "guides/changes.md"; }
@@ -53,7 +54,7 @@ pkgs.runCommand "apinix-docs" { nativeBuildInputs = [ python ]; } ''
   cp -R ${../docs}/assets docs/
   chmod u+w docs/assets
   cp -R ${scalar} docs/assets/scalar
-  cp ${../docs}/getting-started.md docs/
+  cp ${../docs}/getting-started.md ${../docs}/standalone.md docs/
   cp ${../CONTRIBUTING.md} docs/contributing.md
   cp ${../docs}/guides/*.md docs/guides/
   ln -s ${

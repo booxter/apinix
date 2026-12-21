@@ -1,6 +1,6 @@
 site_name: Apinix
 site_url: https://booxter.github.io/apinix/
-site_description: Configure applications from your NixOS configuration.
+site_description: Configure applications with NixOS, YAML or JSON.
 repo_url: https://github.com/booxter/apinix
 repo_name: booxter/apinix
 edit_uri: ""

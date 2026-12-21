@@ -274,6 +274,7 @@ let
 
       [Download YAML](example.yaml) · [Download JSON Schema](schema.json)
 
+      [Install Apinix](/standalone.md) with Python or Docker.
       Save this as `${api.name}.yaml` and check it offline.
 
       ```yaml
