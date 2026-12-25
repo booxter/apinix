@@ -6,7 +6,7 @@
   implementations ? [ ],
 }:
 let
-  pins = builtins.fromJSON (builtins.readFile ../nix/releases.json);
+  pins = builtins.fromJSON (builtins.readFile ../releases.json);
   implementation =
     name: version:
     let
@@ -19,7 +19,7 @@ let
     else
       throw "Unknown or missing implementation for ${name} ${version}";
   upstreamDirectory = name: "services/${family}/upstream/${name}";
-  directory = name: "services/${family}/schemas/${name}";
+  schemaDirectory = name: "services/${family}/schemas/${name}";
 in
 {
   inherit implementations;
@@ -28,19 +28,19 @@ in
     builtins.mapAttrs (
       name: policy:
       let
+        directory = ../../. + "/${schemaDirectory name}";
         select =
           packageVersion:
-          pkgs.callPackage ./versions.nix { } (
+          pkgs.callPackage ../../lib/versions.nix { } (
             policy
             // {
-              directory = ../. + "/${directory name}";
-              inherit packageVersion;
+              inherit directory packageVersion;
             }
           );
       in
       select pkgs.${name}.version
       // {
-        inherit family select;
+        inherit directory family select;
         implementation = implementation name pkgs.${name}.version;
       }
     ) applications;
@@ -57,7 +57,8 @@ in
           capture = servicePkgs: discover discoveryPkgs servicePkgs name;
           package = upstream.capture discoveryPkgs;
         };
-        tools = [ (pkgs.callPackage ../python { adapterFamily = family; }).schema ];
+        sourceDirectory = ../../. + "/${upstream.directory}";
+        tools = [ (pkgs.callPackage ../../python { adapterFamily = family; }).schema ];
         openapi =
           version: source:
           pkgs.runCommand "${name}-openapi-${version}" { nativeBuildInputs = tools; } ''
@@ -78,10 +79,10 @@ in
           ;
         inherit implementations family;
         implementation = implementation name;
-        versions = import ./package-versions.nix { inherit (pkgs) lib; } (../. + "/${upstream.directory}");
-        directory = directory name;
-        package = translate packageVersion (../. + "/${upstream.directory}");
-        openapi = version: openapi version (../. + "/${upstream.directory}");
+        versions = import ../../lib/package-versions.nix { inherit (pkgs) lib; } sourceDirectory;
+        directory = schemaDirectory name;
+        package = translate packageVersion sourceDirectory;
+        openapi = version: openapi version sourceDirectory;
       }
     ) applications;
 }

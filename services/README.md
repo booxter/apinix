@@ -4,7 +4,7 @@ Read the [architecture guide](../ARCHITECTURE.md) first. Start with a
 small resource you can exercise against the packaged service.
 
 Register the family in [default.nix](default.nix). Use
-[lib/releases.nix](../lib/releases.nix) for package versions and schema builds.
+[the release registry](../nix/releases/registry.nix) for package versions and schema builds.
 Families in `configured` supply a NixOS module, checks, guide and examples.
 The registry includes a family in `configured` when it defines `module`.
 For API publication alone, supply just `schemas`. Register only the Python

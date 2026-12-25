@@ -1,6 +1,6 @@
 let
   directory = ./schemas/jellyfin;
-  registry = import ../../lib/releases.nix {
+  registry = import ../../nix/releases/registry.nix {
     family = "jellyfin";
     applications.jellyfin = { };
     discover =

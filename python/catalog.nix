@@ -3,10 +3,9 @@
 family:
 let
   describe =
-    name: release:
+    _: release:
     let
-      directory = ../services + "/${release.family}/schemas/${name}";
-      packages = import ../lib/package-versions.nix { inherit lib; } directory;
+      packages = import ../lib/package-versions.nix { inherit lib; } release.directory;
       version =
         packageVersion:
         let

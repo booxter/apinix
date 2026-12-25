@@ -1,5 +1,5 @@
 let
-  registry = import ../../lib/releases.nix {
+  registry = import ../../nix/releases/registry.nix {
     original = false;
     family = "aurral";
     applications.aurral = { };

@@ -1,6 +1,6 @@
 let
   applications = import ./applications.nix;
-  registry = import ../../lib/releases.nix {
+  registry = import ../../nix/releases/registry.nix {
     family = "servarr";
     inherit applications;
     discover = pkgs: servicePkgs: pkgs.callPackage ./discovery.nix { inherit servicePkgs; };
