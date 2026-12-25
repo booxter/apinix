@@ -44,3 +44,66 @@ def numbers(field: Field) -> Iterator[Example]:
         yield "fraction", False, 1.5
     else:
         yield "string number", False, "1"
+
+
+def sample(field: Field) -> object:
+    """Populate the full record once. Individual probes use smaller parents."""
+    if field.get("type") == "array":
+        return [sample(field["items"])]
+    if field.get("type") == "object":
+        if "properties" in field:
+            result = {k: sample(v) for k, v in field["properties"].items()}
+            if "if" in field:
+                for key, rule in field["if"]["properties"].items():
+                    result[key] = rule["const"]
+                for branch in field["then"]["oneOf"][1:]:
+                    for key in branch["required"]:
+                        del result[key]
+            return result
+        extra = field.get("additionalProperties")
+        return {"sample": sample(extra)} if isinstance(extra, dict) else {}
+    return next((value for _, valid, value in scalar(field) if valid), "sample")
+
+
+def arrays(field: Field) -> Iterator[Example]:
+    item = field["items"]
+    yield "wrong array type", False, {}
+    yield "empty list", not field.get("minItems"), []
+    if field.get("uniqueItems"):
+        yield "duplicate item", False, [sample(item)] * 2
+    for rule, valid, value in examples(item):
+        yield f"item.{rule}", valid, [value]
+
+
+def objects(field: Field) -> Iterator[Example]:
+    yield "wrong object type", False, []
+    if "if" in field:
+        return
+    properties = field.get("properties", {})
+    required = {k: sample(properties[k]) for k in field.get("required", [])}
+    yield "required only", True, required
+    for key in required:
+        yield f"missing {key}", False, {k: v for k, v in required.items() if k != key}
+    extra = field.get("additionalProperties")
+    if extra is False:
+        yield "unknown property", False, {**required, "unknownField": 1}
+    if not properties and isinstance(extra, dict):
+        names = field.get("propertyNames", {})
+        if "pattern" in names:
+            yield "slash in key", False, {"a/b": sample(extra)}
+        for key in names.get("not", {}).get("enum", []):
+            yield f"forbidden key {key}", False, {key: sample(extra)}
+        properties = {"sample": extra}
+    for key, child in properties.items():
+        for rule, valid, value in examples(child):
+            yield f"{key}.{rule}", valid, {**required, key: value}
+
+
+def examples(field: Field) -> Iterator[Example]:
+    match field.get("type"):
+        case "object":
+            yield from objects(field)
+        case "array":
+            yield from arrays(field)
+        case _:
+            yield from scalar(field)

@@ -5,18 +5,23 @@ import sys
 from collections.abc import Iterator
 from pathlib import Path
 
-from fields import Field, scalar
+from fields import Field, examples, sample
 
 
 def generated(model: Field) -> Iterator[Field]:
     for section, definition in model["sections"].items():
-        for key, field in definition["settings"]["properties"].items():
-            for rule, valid, value in scalar(field):
-                yield {
-                    "name": f"settings.{section}.{key}: {rule}",
-                    "valid": valid,
-                    "declaration": {"settings": {section: {key: value}}},
-                }
+        field = definition["settings"]
+        yield {
+            "name": f"settings.{section}: complete",
+            "valid": True,
+            "declaration": {"settings": {section: sample(field)}},
+        }
+        for rule, valid, value in examples(field):
+            yield {
+                "name": f"settings.{section}: {rule}",
+                "valid": valid,
+                "declaration": {"settings": {section: value}},
+            }
 
 
 def generate(schemas: Path, examples: Path, output: Path) -> None:
