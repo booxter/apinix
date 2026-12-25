@@ -141,5 +141,10 @@ def test_masked_credentials_and_rotation(tmp_path: Path) -> None:
     unchanged = provider_settings("test", current, desired, Credentials(state, b"key"))
     assert unchanged["fields"] == current["fields"]
     source.write_text("rotated")
-    change = provider_settings("test", current, desired, Credentials(state, b"key"))
+    credentials = Credentials(state, b"key")
+    change = provider_settings("test", current, desired, credentials)
     assert named_fields(change)["password"]["value"] == "rotated"
+    credentials.save()
+
+    unchanged = provider_settings("test", current, desired, Credentials(state, b"key"))
+    assert unchanged["fields"] == current["fields"]

@@ -2,9 +2,8 @@ import hmac
 import json
 from dataclasses import dataclass, field
 from pathlib import Path
-from tempfile import NamedTemporaryFile
 
-from .credentials import read_secret
+from .credentials import read_secret, write_private
 from .records import mapping
 
 
@@ -42,9 +41,7 @@ class Credentials:
     def save(self) -> None:
         if not self.path or self.pending == self.previous:
             return
-        with NamedTemporaryFile(dir=self.path.parent, mode="w", delete=False) as output:
-            json.dump(self.pending, output)
-        Path(output.name).replace(self.path)
+        write_private(self.path, json.dumps(self.pending), replace=True)
 
 
 @dataclass(frozen=True, kw_only=True)
