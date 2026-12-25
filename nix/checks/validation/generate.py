@@ -2,7 +2,21 @@
 
 import json
 import sys
+from collections.abc import Iterator
 from pathlib import Path
+
+from fields import Field, scalar
+
+
+def generated(model: Field) -> Iterator[Field]:
+    for section, definition in model["sections"].items():
+        for key, field in definition["settings"]["properties"].items():
+            for rule, valid, value in scalar(field):
+                yield {
+                    "name": f"settings.{section}.{key}: {rule}",
+                    "valid": valid,
+                    "declaration": {"settings": {section: {key: value}}},
+                }
 
 
 def generate(schemas: Path, examples: Path, output: Path) -> None:
@@ -14,8 +28,8 @@ def generate(schemas: Path, examples: Path, output: Path) -> None:
         target = source.relative_to(schemas).with_suffix("")
         directory = output / target
         directory.mkdir(parents=True)
-        (directory / "model.json").symlink_to(source)
-        cases = handwritten.copy()
+        (directory / "model.json").symlink_to(source.resolve())
+        cases = [*handwritten, *generated(json.loads(source.read_bytes()))]
         names = set()
         for case in cases:
             name = case["name"]

@@ -7,7 +7,7 @@ let
       root = ../../../services + "/${family}";
     in
     ''
-      python ${./generate.py} ${root + "/schemas"} ${root + "/tests/validation.json"} "$out"
+      python ${./.}/generate.py ${root + "/schemas"} ${root + "/tests/validation.json"} "$out"
     '';
   cases = pkgs.runCommand "validation-cases" {
     nativeBuildInputs = [ pkgs.python3 ];
