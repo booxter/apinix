@@ -7,6 +7,7 @@ from werkzeug.wrappers import Request, Response
 
 from apinix.engine import Service
 from apinix.manifest import Manifest, load_collection, load_manifest
+from apinix.masked import Credentials
 from apinix.reconcile import Settings
 from apinix_http import replace_json, serve_json
 
@@ -53,6 +54,44 @@ def test_bad_adapter_blocks_the_entire_plan(
     with pytest.raises(ValueError, match="second"):
         run()
     assert not httpserver.log
+
+
+def test_readback_detects_drift_in_an_unchanged_entry(
+    httpserver: HTTPServer, tmp_path: Path
+) -> None:
+    model = load_collection(
+        "users",
+        {
+            "path": "/users",
+            "identity": "name",
+            "pattern": ".+",
+            "settings": {"type": "object"},
+            "create": True,
+            "update": False,
+            "insert": {"method": "POST", "path": "/users"},
+        },
+        {"alice": {"enabled": True}, "bob": {}},
+    )
+    alice: Settings = {"name": "alice", "enabled": True}
+    users = [alice]
+
+    def create(request: Request) -> Response:
+        users.append(request.get_json())
+        alice["enabled"] = False
+        return Response(status=201)
+
+    serve_json(httpserver, "/users", users)
+    httpserver.expect_oneshot_request("/users", method="POST").respond_with_handler(
+        create
+    )
+    state = tmp_path / "credentials"
+    state.write_text('{"existing": "digest"}')
+    service = Service(credentials=Credentials(state, b"key"))
+    with pytest.raises(
+        ValueError, match=r"users\.alice: settings differ after update: enabled"
+    ):
+        service.run(httpserver.url_for("/"), {}, Manifest([], [model]), preview=False)
+    assert json.loads(state.read_text()) == {"existing": "digest"}
 
 
 def test_ignored_removal_reports_remaining_entry(httpserver: HTTPServer) -> None:

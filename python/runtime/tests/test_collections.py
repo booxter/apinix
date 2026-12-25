@@ -1,10 +1,12 @@
 from dataclasses import dataclass
 from typing import override
 
+import httpx
 import pytest
 
 from apinix.client import MissingResourceError
 from apinix.collections import CollectionResource, Lookup, plan_collections
+from apinix.engine import Reconciliation
 from apinix.manifest import Collection, load_collection
 from apinix.reconcile import Settings, overlay
 
@@ -102,6 +104,35 @@ def test_removal_requires_explicit_intent() -> None:
     plan.remove()
     assert set(people.records) == {"other"}
     assert not plan_collections([people])[0].removals
+
+
+def test_finalizers_run_before_removals_in_reverse_dependency_order() -> None:
+    events: list[str] = []
+
+    class TrackedDirectory(Directory):
+        @override
+        def remove(self, row: Settings) -> None:
+            events.append(self.model.name)
+            super().remove(row)
+
+    users = directory("people", {"old": {"absent": True}, "new": {}})
+    groups = directory("teams", {"ops": {"absent": True}}, after=["people"])
+    people = TrackedDirectory(users.model, {})
+    teams = TrackedDirectory(groups.model, {})
+    people.records["old"] = {"uid": "old", "slug": "old"}
+    teams.records["ops"] = {"uid": "ops", "slug": "ops", "owner": "old"}
+
+    def finish(_: httpx.Client) -> None:
+        assert {row["slug"] for row in people.records.values()} == {"old", "new"}
+        assert "ops" in teams.records
+        events.append("finalize")
+
+    plans = plan_collections([teams, people])
+    with httpx.Client() as client:
+        Reconciliation({}, plans, {"finish": finish}).apply(client)
+    assert events == ["finalize", "teams", "people"]
+    assert not teams.records
+    assert "old" not in people.records
 
 
 def test_created_and_unmanaged_references() -> None:

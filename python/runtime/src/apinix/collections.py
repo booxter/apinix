@@ -217,13 +217,16 @@ class Plan:
         if not self.changes:
             return
 
-        model = self.resource.model
         for change in self.changes:
             row = self.current.get(change.key)
             fields = self.prepare(change.key, row, self.catalog.lookup)
             self.resource.write(row, fields)
 
-        actual = self.refresh()
+        self.verify(self.refresh())
+
+    def verify(self, actual: dict[str, Settings]) -> None:
+        # A write can change other managed entries in the same collection.
+        model = self.resource.model
         for key in model.entries:
             if model.absent(key):
                 continue
