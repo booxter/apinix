@@ -133,22 +133,32 @@ def test_wrapped_settings(httpserver: HTTPServer, tmp_path: Path) -> None:
     assert service.run(url, {}, declaration, preview=False) == ([], [])
 
 
-def test_ordered_collection(httpserver: HTTPServer) -> None:
+@pytest.fixture
+def tiles() -> Settings:
     write = {"method": "POST", "path": "/tiles"}
+    return {
+        "ordered": True,
+        "identity": ["type", "title"],
+        "optionalIdentity": ["title"],
+        "settings": {"type": "object"},
+        "pattern": ".+",
+        "path": "/tiles",
+        "create": True,
+        "update": True,
+        "insert": write,
+        "write": write,
+    }
+
+
+def test_ordered_collection_requires_bulk_update_capability(tiles: Settings) -> None:
+    with pytest.raises(ValueError, match="tiles: capabilities"):
+        load_collection("tiles", tiles | {"update": False}, [{"type": 2}])
+
+
+def test_ordered_collection(httpserver: HTTPServer, tiles: Settings) -> None:
     model = load_collection(
         "tiles",
-        {
-            "ordered": True,
-            "identity": ["type", "title"],
-            "optionalIdentity": ["title"],
-            "settings": {"type": "object"},
-            "pattern": ".+",
-            "path": "/tiles",
-            "create": True,
-            "update": True,
-            "insert": write,
-            "write": write,
-        },
+        tiles,
         [{"type": 2, "enabled": False}, {"type": 3, "title": "New"}],
     )
     others = [{"type": 1}, {"type": 4}]

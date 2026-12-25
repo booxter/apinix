@@ -39,6 +39,17 @@ def reconcile(
     )
 
 
+def test_shares_reject_generic_writes_before_reading(
+    schema: Path, httpserver: HTTPServer
+) -> None:
+    model = json.loads(schema.read_text())
+    model["resources"]["shares"]["write"] = {"method": "PUT", "path": "/shares"}
+    schema.write_text(json.dumps(model))
+    with pytest.raises(ValueError, match="shares: conflicting custom lifecycle"):
+        reconcile(httpserver, schema, {"resources": {"shares": {"one": {}}}})
+    assert not httpserver.log
+
+
 ISSUE_READER = {
     "resources": {
         "apiKeys": {"reader": {"issue": True, "userId": "alice", "isActive": True}}

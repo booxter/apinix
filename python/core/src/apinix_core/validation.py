@@ -103,6 +103,9 @@ def collection(name: str, value: object) -> Collection:
     result = decode(name, value, Collection)
     check_identity(name, result)
     check_read_mode(name, result)
+    # Ordered collections always use the bulk endpoint and bypass family adapters.
+    if result.get("ordered"):
+        check_capabilities(name, result)
     check_variant(name, result)
     for child in result.get("children", {}).values():
         if child.get("groupQuery") == child["parentQuery"]:

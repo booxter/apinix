@@ -46,17 +46,13 @@ def command(path: str, current: Settings | None, fields: Settings) -> Write:
 
 
 class Plugins(HttpCollection):
+    # Installation and activation are commands, with no ordinary row write.
+    custom_writes = True
+
     @override
     def validate(self) -> None:
-        # Installation and activation are commands, with no ordinary row write.
-        if (
-            self.insert
-            or self.update
-            or self.parts
-            or self.model.spec.get("children")
-            or self.model.spec.get("variant")
-            or self.model.spec["identity"] != "Id"
-        ):
+        super().validate()
+        if self.model.spec.get("variant") or self.model.spec["identity"] != "Id":
             raise ValueError("Incompatible plugin lifecycle")
 
     @override

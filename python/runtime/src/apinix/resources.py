@@ -1,6 +1,6 @@
 from dataclasses import dataclass
 from functools import cached_property
-from typing import override
+from typing import ClassVar, override
 
 import httpx
 
@@ -74,6 +74,9 @@ def paged_rows(
 
 @dataclass
 class HttpCollection(CollectionResource):
+    # The same kind can use ordinary writes in one family and commands in another.
+    custom_writes: ClassVar[bool] = False
+
     client: httpx.Client
     model: Collection
     credentials: Credentials | None = None
@@ -91,7 +94,7 @@ class HttpCollection(CollectionResource):
     def validate(self) -> None:
         model = self.model
         spec = model.spec
-        check_capabilities(model.name, spec)
+        check_capabilities(model.name, spec, custom=self.custom_writes)
         variant = spec.get("variant")
         if self.check_field and not variant:
             raise ValueError(f"{model.name}: missing variant definition")
