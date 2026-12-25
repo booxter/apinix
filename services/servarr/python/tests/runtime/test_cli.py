@@ -4,6 +4,7 @@ from typing import Protocol
 
 import pytest
 from pytest_httpserver import HTTPServer
+from werkzeug.wrappers import Request, Response
 
 from apinix.cli import main
 
@@ -214,26 +215,42 @@ def test_empty_collection_needs_no_requests(run: Run, httpserver: HTTPServer) ->
     assert not httpserver.log
 
 
-def test_update_existing_resource(run: Run, httpserver: HTTPServer) -> None:
+@pytest.fixture
+def source(httpserver: HTTPServer) -> dict[str, object]:
     row = {"name": "one", "id": 3, "enabled": False, "other": 42}
-    desired = row | {"enabled": True}
-    httpserver.expect_oneshot_request("/source", method="GET").respond_with_json([row])
-    httpserver.expect_oneshot_request(
-        "/source/3", method="PUT", json=desired
-    ).respond_with_json(desired)
-    httpserver.expect_request("/source", method="GET").respond_with_json([desired])
+    httpserver.expect_request("/source", method="GET").respond_with_handler(
+        lambda _: Response(json.dumps([row]))
+    )
+    return row
+
+
+def test_update_existing_resource(
+    run: Run, httpserver: HTTPServer, source: dict[str, object]
+) -> None:
+    def replace(request: Request) -> Response:
+        source.clear()
+        source.update(request.get_json())
+        return Response(status=204)
+
+    httpserver.expect_oneshot_request("/source/3", method="PUT").respond_with_handler(
+        replace
+    )
     declaration = {"resources": {"source": {"one": {"enabled": True}}}}
+    assert run(declaration, preview=True) == 0
+    assert source["enabled"] is False
     assert run(declaration, preview=False) == 0
+    assert source == {"name": "one", "id": 3, "enabled": True, "other": 42}
     assert run(declaration, preview=False) == 0
 
 
 def test_ignored_collection_write_reports_drift(
-    run: Run, httpserver: HTTPServer, capsys: pytest.CaptureFixture[str]
+    run: Run,
+    httpserver: HTTPServer,
+    source: dict[str, object],
+    capsys: pytest.CaptureFixture[str],
 ) -> None:
-    row = {"name": "one", "id": 3, "enabled": False}
-    httpserver.expect_request("/source", method="GET").respond_with_json([row])
     httpserver.expect_oneshot_request(
-        "/source/3", method="PUT", json=row | {"enabled": True}
+        "/source/3", method="PUT", json=source | {"enabled": True}
     ).respond_with_data(status=204)
     declaration = {"resources": {"source": {"one": {"enabled": True}}}}
     assert run(declaration, preview=False) == 1
