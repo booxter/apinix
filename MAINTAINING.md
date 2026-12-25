@@ -93,7 +93,7 @@ Keep guides short. Start with a task and a working example. Leave
 application release numbers out of the text. The site generates the
 service list and API options from the same modules and schemas users get.
 
-- Put general guides in `docs/guides/` and link them in `nix/docs.nix`.
+- Put general guides in `docs/guides/` and link them in `nix/docs/default.nix`.
 - Put shared advice for a family in `services/<family>/docs/guide.md`.
   The Examples tab appends `docs/<application>.md` when present.
 - Add a standalone NixOS module in `services/<family>/docs/examples/<application>.nix`.

@@ -5,7 +5,7 @@
   apis,
 }:
 let
-  site = import ./docs-pages.nix {
+  site = import ./pages.nix {
     inherit
       pkgs
       module
@@ -16,9 +16,9 @@ let
   generated = pkgs.linkFarm "apinix-reference" (
     builtins.mapAttrs (path: text: pkgs.writeText (baseNameOf path) text) site.pages // site.specs
   );
-  runtime = (pkgs.callPackage ../python { }).environments.runtime;
+  runtime = (pkgs.callPackage ../../python { }).environments.runtime;
   declarations = pkgs.writeText "declarations.json" (builtins.toJSON site.declarations);
-  scalar = pkgs.callPackage ./pkgs/scalar.nix { };
+  scalar = pkgs.callPackage ../pkgs/scalar.nix { };
   python = pkgs.python3.withPackages (p: [
     p.lxml
     p.mkdocs
@@ -48,16 +48,16 @@ in
 pkgs.runCommand "apinix-docs" { nativeBuildInputs = [ python ]; } ''
   cp -RL ${generated} docs
   chmod -R u+w docs
-  cp ${../docs}/mkdocs.yml base.yml
-  cp -R ${../docs}/overrides overrides
+  cp ${../../docs}/mkdocs.yml base.yml
+  cp -R ${../../docs}/overrides overrides
   cp ${config} mkdocs.yml
-  cp -R ${../docs}/assets docs/
+  cp -R ${../../docs}/assets docs/
   chmod u+w docs/assets
   cp -R ${scalar} docs/assets/scalar
-  cp ${../docs}/getting-started.md ${../docs}/standalone.md docs/
-  cp ${../CONTRIBUTING.md} docs/contributing.md
-  cp -R ${../docs}/guides docs/
-  ln -s ${../docs}/snippets snippets
+  cp ${../../docs}/getting-started.md ${../../docs}/standalone.md docs/
+  cp ${../../CONTRIBUTING.md} docs/contributing.md
+  cp -R ${../../docs}/guides docs/
+  ln -s ${../../docs}/snippets snippets
   ln -s ${
     pkgs.linkFarm "apinix-examples" (
       builtins.mapAttrs (_: service: service.docs + "/examples") services
@@ -65,5 +65,5 @@ pkgs.runCommand "apinix-docs" { nativeBuildInputs = [ python ]; } ''
   } examples
   ${runtime}/bin/python ${./declarations.py} ${declarations}
   mkdocs build --strict --site-dir "$out"
-  python ${./tests/cli_reference.py} ${declarations} "$out"
+  python ${../tests/cli_reference.py} ${declarations} "$out"
 ''

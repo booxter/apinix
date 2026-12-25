@@ -8,7 +8,7 @@ let
   schemas = lib.concatMapAttrs (_: family: family.schemas pkgs discoveryPkgs) catalog.all;
   openapi = import ./openapi.nix { inherit pkgs; };
   apis = lib.mapAttrs (_: openapi) schemas;
-  docs = import ../docs.nix {
+  docs = import ../docs {
     inherit pkgs module apis;
     services = catalog.configured;
   };

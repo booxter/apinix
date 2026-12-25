@@ -1,0 +1,1 @@
+"""Generate the Apinix documentation."""

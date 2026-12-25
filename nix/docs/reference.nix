@@ -84,7 +84,7 @@ let
       ++ lib.mapAttrsToList examplesFor (resource.examples or { })
     );
 
-  implementation = import ./implementation-doc.nix { inherit lib text; };
+  implementation = import ./implementation.nix { inherit lib text; };
 
   itemPath =
     kind: definition:

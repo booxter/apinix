@@ -6,7 +6,7 @@
 }:
 let
   inherit (pkgs) lib;
-  inventory = import ./options-doc.nix { inherit pkgs module services; };
+  inventory = import ./options.nix { inherit pkgs module services; };
   # API publication does not require a NixOS module or a translated schema.
   # Keep the current links while giving each package a permanent URL.
   forReleases =
@@ -58,8 +58,8 @@ let
   ) apis;
   options = builtins.intersectAttrs inventory documents;
   allApis = lib.concatLists (builtins.attrValues documents);
-  nixosReference = import ./nixos-reference.nix lib;
-  cliReference = import ./cli-reference.nix lib;
+  nixosReference = import ./nixos.nix lib;
+  cliReference = import ./cli.nix lib;
   title = lib.strings.toSentenceCase;
   servicePath = name: "services/${name}.md";
   location = api: api.name + lib.optionalString (!api.alias) "/${api.packageVersion}";
@@ -348,7 +348,7 @@ in
     )
     // {
       "index.md" =
-        builtins.readFile ../docs/index.md
+        builtins.readFile ../../docs/index.md
         + "\n"
         + lib.concatStringsSep "\n" (
           lib.mapAttrsToList (name: entries: "- [${title name}](${landingPage name entries})") documents

@@ -1,7 +1,7 @@
 { lib, text }:
 syntax: variant:
 let
-  optionsFor = import ../lib/implementation-options.nix { inherit lib; };
+  optionsFor = import ../../lib/implementation-options.nix { inherit lib; };
   choices =
     options: lib.concatMapStringsSep ", " (item: "`${toString item.value}` ${text item.name}") options;
 
