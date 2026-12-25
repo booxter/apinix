@@ -170,24 +170,30 @@ class Plan:
     def current(self) -> dict[str, Settings]:
         return self.catalog.rows[self.resource.model.name]
 
-    def prepare(
-        self, key: str, row: Settings | None, lookup: Lookup, *, verify: bool = False
-    ) -> Settings:
+    def resolve_entry(self, key: str, lookup: Lookup) -> Settings:
+        # Always resolve a fresh copy. IDs may replace preview placeholders
+        # after dependencies are created, including inside provider fields.
         model = self.resource.model
         desired = resolve_references(model, model.entries[key], lookup)
-        if "remove" in model.spec:
-            desired.pop("absent", None)
-        # Re-resolve after dependencies have been created. Preview placeholders
-        # must never replace the names in the original declaration.
         for ref in model.nested.get(key, []):
             fields = desired
             for parent in ref.parents:
                 fields = mapping(fields[parent], parent)
             fields[ref.field] = lookup(ref.resource, ref.name)
-        identity = model.spec["identity"]
+        return desired
+
+    def prepare(
+        self, key: str, row: Settings | None, lookup: Lookup, *, verify: bool = False
+    ) -> Settings:
+        spec = self.resource.model.spec
+        desired = self.resolve_entry(key, lookup)
+        if "remove" in spec:
+            desired.pop("absent", None)
+        identity = spec["identity"]
         if row is not None and isinstance(identity, list):
             for field in identity:
                 desired.pop(field, None)
+
         return self.resource.prepare(key, row, desired, lookup, verify=verify)
 
     def refresh(self) -> dict[str, Settings]:
