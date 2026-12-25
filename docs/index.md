@@ -1,5 +1,10 @@
 # Apinix
 
+!!! warning
+    Apinix is under active development. We may merge breaking changes into
+    `main` without prior notice. Pin a release or commit and review changes
+    before upgrading.
+
 Manage application settings with the NixOS module or the standalone CLI.
 Apinix applies your choices through each application's API and checks
 that they were saved.
