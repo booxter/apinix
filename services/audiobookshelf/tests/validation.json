@@ -1,0 +1,77 @@
+[
+  {
+    "name": "positive library order",
+    "valid": true,
+    "declaration": {"resources":{"libraries":{"Books":{"displayOrder":1}}}}
+  },
+  {
+    "name": "partial library",
+    "valid": true,
+    "declaration": {"resources":{"libraries":{"Books":{}}}}
+  },
+  {
+    "name": "playlist item",
+    "valid": true,
+    "declaration": {"resources":{"playlists":{"test":{"items":[{"libraryItemId":"a"}]}}}}
+  },
+  {
+    "name": "device with user IDs",
+    "valid": true,
+    "declaration": {"settings":{"email":{"ereaderDevices":[{"name":"Reader","email":"test@example.org","availabilityOption":"specificUsers","users":["a"]}]}}}
+  },
+  {
+    "name": "device with user names",
+    "valid": true,
+    "declaration": {"settings":{"email":{"ereaderDevices":[{"name":"Reader","email":"test@example.org","availabilityOption":"specificUsers","userNames":["reader"]}]}}}
+  },
+  {
+    "name": "device for administrators",
+    "valid": true,
+    "declaration": {"settings":{"email":{"ereaderDevices":[{"name":"Reader","email":"test@example.org","availabilityOption":"adminOrUp"}]}}}
+  },
+  {
+    "name": "zero library order",
+    "valid": false,
+    "declaration": {"resources":{"libraries":{"Books":{"displayOrder":0}}}}
+  },
+  {
+    "name": "empty folder list",
+    "valid": false,
+    "declaration": {"resources":{"libraries":{"Books":{"folders":[]}}}}
+  },
+  {
+    "name": "missing folder path",
+    "valid": false,
+    "declaration": {"resources":{"libraries":{"Books":{"folders":[{}]}}}}
+  },
+  {
+    "name": "empty folder path",
+    "valid": false,
+    "declaration": {"resources":{"libraries":{"Books":{"folders":[{"fullPath":""}]}}}}
+  },
+  {
+    "name": "duplicate playlist item",
+    "valid": false,
+    "declaration": {"resources":{"playlists":{"test":{"items":[{"libraryItemId":"a"},{"libraryItemId":"a"}]}}}}
+  },
+  {
+    "name": "missing device users",
+    "valid": false,
+    "declaration": {"settings":{"email":{"ereaderDevices":[{"name":"Reader","email":"test@example.org","availabilityOption":"specificUsers"}]}}}
+  },
+  {
+    "name": "empty device users",
+    "valid": false,
+    "declaration": {"settings":{"email":{"ereaderDevices":[{"name":"Reader","email":"test@example.org","availabilityOption":"specificUsers","users":[]}]}}}
+  },
+  {
+    "name": "conflicting device users",
+    "valid": false,
+    "declaration": {"settings":{"email":{"ereaderDevices":[{"name":"Reader","email":"test@example.org","availabilityOption":"specificUsers","users":["a"],"userNames":["reader"]}]}}}
+  },
+  {
+    "name": "administrator device with user names",
+    "valid": false,
+    "declaration": {"settings":{"email":{"ereaderDevices":[{"name":"Reader","email":"test@example.org","availabilityOption":"adminOrUp","userNames":["reader"]}]}}}
+  }
+]

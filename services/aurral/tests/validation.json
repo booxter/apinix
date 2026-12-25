@@ -1,0 +1,12 @@
+[
+  {
+    "name": "maximum plugin priority",
+    "valid": true,
+    "declaration": {"resources":{"plugins":{"lidarr":{"priority":1000}}}}
+  },
+  {
+    "name": "excessive plugin priority",
+    "valid": false,
+    "declaration": {"resources":{"plugins":{"lidarr":{"priority":1001}}}}
+  }
+]

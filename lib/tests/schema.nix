@@ -4,8 +4,6 @@ let
   option = import ../options.nix { inherit lib; };
   collection = import ../collection-option.nix { inherit lib; };
   sample = import ./sample.nix;
-  cases = builtins.fromJSON (builtins.readFile ./validation.json);
-
   accepts =
     model: declaration:
     let
@@ -61,8 +59,8 @@ let
 in
 directory:
 let
-  family = baseNameOf (dirOf (dirOf directory));
+  cases = builtins.fromJSON (builtins.readFile (directory + "/../../tests/validation.json"));
 in
-builtins.all (checkFile cases.${family}) (
+builtins.all (checkFile cases) (
   builtins.filter (lib.hasSuffix ".json") (lib.filesystem.listFilesRecursive directory)
 )

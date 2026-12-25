@@ -1,0 +1,12 @@
+[
+  {
+    "name": "typed slider",
+    "valid": true,
+    "declaration": {"resources":{"discoverSliders":[{"type":1}]}}
+  },
+  {
+    "name": "missing slider type",
+    "valid": false,
+    "declaration": {"resources":{"discoverSliders":[{}]}}
+  }
+]

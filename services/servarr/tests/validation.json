@@ -1,0 +1,12 @@
+[
+  {
+    "name": "named tag",
+    "valid": true,
+    "declaration": {"resources":{"downloadclient":{"test":{"tagNames":["local"]}}}}
+  },
+  {
+    "name": "duplicate tag names",
+    "valid": false,
+    "declaration": {"resources":{"downloadclient":{"test":{"tagNames":["local","local"]}}}}
+  }
+]

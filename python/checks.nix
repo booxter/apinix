@@ -40,7 +40,7 @@ let
         root = ../services + "/${name}";
       in
       [ (root + "/upstream") ]
-      ++ lib.optional (component == "schema") (root + "/schemas")
+      ++ lib.optionals (component == "schema") [ (root + "/schemas") (root + "/tests/validation.json") ]
       ++ lib.optional (component == "discovery") (
         lib.fileset.maybeMissing (root + "/tests/test_upstream.py")
       )
@@ -52,10 +52,7 @@ let
       fileset = lib.fileset.unions (
         [ (./. + "/${component}/tests") ]
         ++ lib.optional (component == "runtime") ./tests/test_standalone.py
-        ++ lib.optionals (component == "schema") [
-          ./tests/test_artifacts.py
-          ../lib/tests/validation.json
-        ]
+        ++ lib.optional (component == "schema") ./tests/test_artifacts.py
         ++ lib.optionals (component != "runtime") (artifacts component)
         ++ map (name: services.${name}.python.root + "/tests/${component}") python.adapterNames.${component}
       );

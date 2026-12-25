@@ -14,7 +14,6 @@ from apinix_schema.cli import main
 from apinix_schema.components import Schema, mapping
 
 SERVICES = Path(__file__).resolve().parents[2] / "services"
-CASES = json.loads((SERVICES.parent / "lib/tests/validation.json").read_bytes())
 
 # Each exception needs a rationale and consumer in ARCHITECTURE.md.
 APINIX_EXTENSIONS = {"x-apinix-source"}
@@ -133,7 +132,7 @@ def test_manifest_validation(schema: Path, tmp_path: Path) -> None:
     contract = declaration_schema(json.loads(schema.read_bytes()))
     Draft7Validator.check_schema(contract)
     validator = Draft7Validator(contract)
-    examples = CASES[schema.parents[3].name]
+    examples = json.loads((schema.parents[3] / "tests/validation.json").read_bytes())
     manifest = tmp_path / "manifest.json"
     for case in examples:
         declaration = case["declaration"]

@@ -1,0 +1,17 @@
+[
+  {
+    "name": "client view",
+    "valid": true,
+    "declaration": {"resources":{"users":{"test":{"displayPreferences":{"client":{"home":{}}}}}}}
+  },
+  {
+    "name": "parent directory view",
+    "valid": false,
+    "declaration": {"resources":{"users":{"test":{"displayPreferences":{"client":{"..":{}}}}}}}
+  },
+  {
+    "name": "nested view path",
+    "valid": false,
+    "declaration": {"resources":{"users":{"test":{"displayPreferences":{"client":{"folder/view":{}}}}}}}
+  }
+]
