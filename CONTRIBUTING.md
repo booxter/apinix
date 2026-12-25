@@ -45,8 +45,7 @@ For website changes, run `nix run .#docs-serve` and open
 ## Send a pull request
 
 Keep the patch focused. Review generated files for unexpected changes
-and secrets. Commit release pins and captures separately from generated
-settings schemas.
+and secrets.
 
 Push your branch to your fork and [open a pull request](https://github.com/booxter/apinix/compare)
 against `main`. Explain what changed, why and how you tested it. Mention

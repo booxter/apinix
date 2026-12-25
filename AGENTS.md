@@ -7,5 +7,4 @@
   for validation. Run `nix fmt` and `nix flake check`. On Darwin, also run
   the relevant Linux checks on a configured builder.
 - Review captures for secrets and generated settings for option changes.
-  Commit the pin and capture separately from the translated schema.
 - Make focused local commits. Do not push or deploy without permission.
