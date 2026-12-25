@@ -7,7 +7,7 @@
   jq,
 }:
 let
-  capture = callPackage ../../lib/capture.nix { };
+  capture = callPackage ../../nix/discovery { };
 in
 # Use the same offline dependency tree as the server build. Its production
 # install omits @types/node, which turns entire Hono responses into any.

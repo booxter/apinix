@@ -5,7 +5,7 @@
   runCommand,
 }:
 let
-  capture = callPackage ../../lib/capture.nix { };
+  capture = callPackage ../../nix/discovery { };
 in
 runCommand "audiobookshelf-upstream-${audiobookshelf.version}" { } ''
   cd ${audiobookshelf.src}

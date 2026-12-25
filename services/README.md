@@ -52,7 +52,7 @@ numbered APIs their own `v<number>/` directory. Servarr stores GET
 responses keyed by route in `templates.json`, omitting private values.
 Jellyfin stores the factory registrations in `stores.json`.
 
-Use [capture.nix](../lib/capture.nix) for bundled YAML and TypeScript models.
+Use the [discovery helpers](../nix/discovery/default.nix) for bundled YAML and TypeScript models.
 For a Python discovery adapter, implement `discover(executable, source)`
 and yield pairs of relative filenames and JSON values.
 

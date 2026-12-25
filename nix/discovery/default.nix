@@ -4,9 +4,10 @@
   yq-go,
 }:
 let
-  generator = callPackage ../nix/pkgs/ts-json-schema-generator.nix { };
+  generator = callPackage ./ts-json-schema-generator.nix { };
 in
 {
+  inherit generator;
   javascript = ./javascript.cjs;
   compiler = "${generator}/lib/node_modules/ts-json-schema-generator/node_modules/typescript";
   # Read a bundled specification without starting the application.

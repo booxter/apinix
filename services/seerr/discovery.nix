@@ -6,8 +6,7 @@
   nodejs,
 }:
 let
-  capture = callPackage ../../lib/capture.nix { };
-  generator = callPackage ../../nix/pkgs/ts-json-schema-generator.nix { };
+  capture = callPackage ../../nix/discovery { };
   model =
     file: symbol:
     capture.typescript {
@@ -37,6 +36,6 @@ runCommand "seerr-upstream-${seerr.version}" { } ''
   ${nodejs}/bin/node ${./inputs.cjs} ${seerr.src}/server \
     ${capture.compiler}
   ${nodejs}/bin/node "$TMPDIR/validator.cjs" ${seerr}/share/node_modules/zod > models/blocklistAdd.json
-  ${generator}/bin/ts-json-schema-generator --path "$TMPDIR/inputs.ts" \
+  ${capture.generator}/bin/ts-json-schema-generator --path "$TMPDIR/inputs.ts" \
     --type '*' --no-type-check --no-ref-encode --out models/inputs.json
 ''
