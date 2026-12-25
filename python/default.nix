@@ -47,18 +47,26 @@ let
       }
     )
   ) families;
-  plugins = builtins.attrValues adapters;
-  forComponent =
-    component: lib.filterAttrs (_: plugin: plugin.entryPoints ? "apinix.${component}") adapters;
-  packages = [ core ] ++ builtins.attrValues engines ++ plugins;
-  environments = lib.mapAttrs (
+  packages = [ core ] ++ builtins.attrValues engines ++ builtins.attrValues adapters;
+  components = lib.mapAttrs (
     component: engine:
     let
-      active = builtins.attrValues (forComponent component);
+      selected = lib.filterAttrs (_: plugin: plugin.entryPoints ? "apinix.${component}") adapters;
+      plugins = builtins.attrValues selected;
+      extras = lib.concatMap (plugin: plugin.extras.${component}) plugins;
     in
-    python3.withPackages (
-      _: lib.unique ([ engine ] ++ active ++ lib.concatMap (plugin: plugin.extras.${component}) active)
-    )
+    {
+      inherit engine selected plugins;
+      adapterNames = builtins.attrNames selected;
+      environment = python3.withPackages (_: lib.unique ([ engine ] ++ plugins ++ extras));
+      coverageModules = map (pkg: pkg.moduleName) (
+        [
+          engine
+          core
+        ]
+        ++ plugins
+      );
+    }
   ) engines;
 
   # Expose each adapter command alongside the entry point that owns it.
@@ -75,15 +83,16 @@ let
             _: target: lib.hasPrefix "${module}." target || lib.hasPrefix "${module}:" target
           ) plugin.scripts
         )
-      ) (forComponent component)
+      ) components.${component}.selected
     );
   commands =
     component: excluded:
     let
-      mainProgram = engines.${component}.pname;
+      inherit (components.${component}) engine environment;
+      mainProgram = engine.pname;
       link = name: {
         name = "bin/${name}";
-        path = "${environments.${component}}/bin/${name}";
+        path = "${environment}/bin/${name}";
       };
     in
     (linkFarm mainProgram (map link ([ mainProgram ] ++ scripts component))).overrideAttrs {
@@ -92,7 +101,7 @@ let
     };
 in
 {
-  inherit build environments adapters;
+  inherit build components adapters;
   inherit (engines.runtime) version;
   wheels =
     let
@@ -100,7 +109,7 @@ in
         core
         engines.runtime
       ]
-      ++ builtins.attrValues (forComponent "runtime");
+      ++ components.runtime.plugins;
     in
     runCommand "apinix-wheels-${releaseVersion}"
       {
@@ -110,7 +119,6 @@ in
         mkdir "$out"
         ${lib.concatMapStringsSep "\n" (pkg: ''cp ${pkg.dist}/*.whl "$out/"'') runtimePackages}
       '';
-  adapterNames = lib.mapAttrs (component: _: builtins.attrNames (forComponent component)) engines;
   runtime = commands "runtime" [
     engines.schema
     engines.discovery
@@ -130,15 +138,5 @@ in
   development = python3.withPackages (
     _: lib.unique (packages ++ [ py.coverage ] ++ lib.concatMap (pkg: pkg.testInputs) packages)
   );
-  coverageModules = lib.mapAttrs (
-    component: engine:
-    map (pkg: pkg.moduleName) (
-      [
-        engine
-        core
-      ]
-      ++ builtins.attrValues (forComponent component)
-    )
-  ) engines;
   checkEnv = selectionEnv // lib.concatMapAttrs (_: family: family.python.checkEnv or { }) families;
 }

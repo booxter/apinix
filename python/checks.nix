@@ -14,7 +14,7 @@ let
     in
     ''
       ${lib.getExe cli} --help
-      ${selected.environments.${component}}/bin/python ${./tests/environment.py} \
+      ${selected.components.${component}.environment}/bin/python ${./tests/environment.py} \
         ${cli}/bin ${component} ${lib.escapeShellArgs expected}
       ${lib.concatMapStringsSep "\n" (adapter: ''
         if grep -Fx "${adapter}" ${closure}/store-paths; then
@@ -24,12 +24,13 @@ let
       '') (builtins.attrValues excluded)}
     '';
   checkComponent =
-    component: names:
-    checkEnvironment component python names
+    component:
+    { adapterNames, ... }:
+    checkEnvironment component python adapterNames
     + lib.concatMapStringsSep "\n" (
       adapterFamily:
       checkEnvironment component (pkgs.callPackage ./. { inherit adapterFamily; }) [ adapterFamily ]
-    ) names;
+    ) adapterNames;
 
   families = builtins.attrNames services;
   artifacts =
@@ -54,7 +55,9 @@ let
         ++ lib.optional (component == "runtime") ./tests/test_standalone.py
         ++ lib.optional (component == "schema") ./tests/test_artifacts.py
         ++ lib.optionals (component != "runtime") (artifacts component)
-        ++ map (name: services.${name}.python.root + "/tests/${component}") python.adapterNames.${component}
+        ++ map (
+          name: services.${name}.python.root + "/tests/${component}"
+        ) python.components.${component}.adapterNames
       );
     };
 
@@ -62,9 +65,9 @@ let
   coverage =
     component:
     let
-      sources = lib.concatStringsSep "," python.coverageModules.${component};
+      sources = lib.concatStringsSep "," python.components.${component}.coverageModules;
       suite = tests component;
-      others = lib.remove component (builtins.attrNames python.environments);
+      others = lib.remove component (builtins.attrNames python.components);
       omit = lib.concatMapStringsSep "," (other: "*/apinix_*/${other}/*,*/apinix_*/${other}.py") others;
     in
     pkgs.runCommand "apinix-${component}-coverage"
@@ -88,7 +91,7 @@ let
 in
 {
   python-environments = pkgs.runCommand "check-apinix-environments" { } ''
-    ${lib.concatStringsSep "\n" (lib.mapAttrsToList checkComponent python.adapterNames)}
+    ${lib.concatStringsSep "\n" (lib.mapAttrsToList checkComponent python.components)}
     touch "$out"
   '';
   runtime-coverage = coverage "runtime";

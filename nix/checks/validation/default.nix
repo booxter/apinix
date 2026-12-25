@@ -29,7 +29,7 @@ let
     frontend:
     pkgs.runCommand "validation-${frontend}"
       {
-        nativeBuildInputs = [ python.environments.runtime ];
+        nativeBuildInputs = [ python.components.runtime.environment ];
       }
       ''
         python ${./check.py} ${frontend} ${cases}
