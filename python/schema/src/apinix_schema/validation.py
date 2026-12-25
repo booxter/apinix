@@ -104,13 +104,9 @@ def check_variant(name: str, resource: Collection) -> None:
     if "variant" not in resource:
         return
     variant = resource["variant"]
-    if not resource.get("template"):
-        raise ValueError(f"{name}: missing templates")
     check_sensitivity(name, resource)
     fields = properties(resource["settings"])
     if "group" in variant:
-        if "secrets" in variant:
-            raise ValueError(f"{name}: unsupported grouped credentials")
         group = fields.get(variant["group"], {})
         fields = properties(group.get("additionalProperties", {}))
     names = [variant["discriminator"], variant["fields"]]
@@ -135,14 +131,8 @@ def check_child(api: OpenAPI, child: Child) -> None:
 
 def check_collection(name: str, resource: Collection, *, custom: bool) -> None:
     validation.check_capabilities(name, resource, custom=custom)
-    if "parts" in resource and (
-        "write" in resource or set(resource["parts"]) - wire_fields(resource)
-    ):
+    if "parts" in resource and set(resource["parts"]) - wire_fields(resource):
         raise ValueError(f"{name}: invalid part bindings")
-    if resource.get("identityOnly") and (
-        resource["update"] or not isinstance(resource["identity"], str)
-    ):
-        raise ValueError(f"{name}: invalid identity-only collection")
     for alias, ref in resource.get("references", {}).items():
         fields = properties(resource["settings"])
         *parents, leaf = alias.split(".")
@@ -202,11 +192,7 @@ def check_operations(
         check_parameters(api, path, route.get, set(), identifier=True)
 
     children = resource.get("children", {})
-    if children and (
-        not isinstance(resource["identity"], str)
-        or children.keys() - fields
-        or children.keys() & resource.get("parts", {}).keys()
-    ):
+    if children.keys() - fields:
         raise ValueError(f"{name}: invalid child fields")
     for child in children.values():
         check_child(api, child)

@@ -54,25 +54,43 @@ class Directory(CollectionResource):
 def directory(
     name: str,
     entries: Settings,
-    *,
     identity: str | list[str] = "slug",
-    unordered: tuple[str, ...] = (),
-    optional: tuple[str, ...] = (),
-    **references: Settings,
+    **options: object,
 ) -> Directory:
     spec: Settings = {
         "identity": identity,
-        "unorderedIdentity": list(unordered),
-        "optionalIdentity": list(optional),
         "pattern": ".+",
         "path": f"/{name}",
         "create": True,
         "update": True,
         "settings": {"type": "object"},
-        "references": references,
         "remove": {"method": "DELETE", "path": f"/{name}/{{id}}"},
+        **options,
     }
     return Directory(load_collection(name, spec, entries), {})
+
+
+@pytest.mark.parametrize(
+    ("options", "error"),
+    [
+        ({"identityOnly": True}, "identity-only"),
+        ({"keyQuery": "name"}, "child read mode"),
+        ({"parts": {"prefs": {"method": "POST", "path": "/prefs"}}}, "child and part"),
+    ],
+)
+def test_reject_conflicting_child_bindings(options: Settings, error: str) -> None:
+    child = {"method": "PUT", "path": "/prefs/{key}", "parentQuery": "user"}
+    spec = {
+        "identity": "name",
+        "pattern": ".+",
+        "path": "/users",
+        "create": False,
+        "update": True,
+        "settings": {"type": "object"},
+        "children": {"prefs": child},
+    }
+    with pytest.raises(ValueError, match=error):
+        load_collection("users", spec | options, {"alice": {}})
 
 
 def test_removal_requires_explicit_intent() -> None:
@@ -92,8 +110,10 @@ def test_created_and_unmanaged_references() -> None:
     teams = directory(
         "teams",
         {"ops": {"lead": "amy", "members": ["sam", "amy"]}},
-        lead={"resource": "people", "field": "owner", "many": False},
-        members={"resource": "people", "field": "roster", "many": True},
+        references={
+            "lead": {"resource": "people", "field": "owner", "many": False},
+            "members": {"resource": "people", "field": "roster", "many": True},
+        },
     )
     original: Settings = {"slug": "ops", "uid": "ops-1", "color": "red"}
     teams.records["ops-1"] = original.copy()
@@ -116,7 +136,7 @@ def test_unknown_reference_blocks_the_whole_plan() -> None:
     teams = directory(
         "teams",
         {"ops": {"members": ["amy", "unknown"]}},
-        members={"resource": "people", "field": "roster", "many": True},
+        references={"members": {"resource": "people", "field": "roster", "many": True}},
     )
     with pytest.raises(MissingResourceError, match="unknown"):
         plan_collections([teams, people])
@@ -151,7 +171,7 @@ def test_absent_condition_is_not_a_wildcard() -> None:
         "rules",
         {"all": {"site": "a", "active": True}},
         identity=["site", "port"],
-        optional=("port",),
+        optionalIdentity=["port"],
     )
     rules.records["one"] = {"site": "a", "port": 80, "uid": "one"}
     rules.records["all"] = {"site": "a", "port": None, "uid": "all"}
@@ -162,16 +182,19 @@ def test_absent_condition_is_not_a_wildcard() -> None:
 
 
 def test_identity_preserves_order_unless_declared_unordered() -> None:
-    for unordered in [(), ("ids",)]:
+    for unordered in [[], ["ids"]]:
         items = directory(
-            "items", {"local": {"ids": [1, 2]}}, identity=["ids"], unordered=unordered
+            "items",
+            {"local": {"ids": [1, 2]}},
+            identity=["ids"],
+            unorderedIdentity=unordered,
         )
         items.records["a"] = {"uid": "a", "ids": [2, 1]}
         plan = plan_collections([items])[0]
         assert bool(plan.changes) == (not unordered)
 
     with pytest.raises(ValueError, match="unordered identity"):
-        directory("items", {}, identity=["ids"], unordered=("other",))
+        directory("items", {}, identity=["ids"], unorderedIdentity=["other"])
 
 
 def test_incomplete_or_duplicate_identity_fails_before_writes() -> None:
@@ -201,6 +224,7 @@ def test_nested_references_follow_new_and_existing_entries() -> None:
             "settings": {"type": "object"},
             "create": True,
             "update": False,
+            "template": "/templates",
             "variant": {
                 "group": "rules",
                 "name": "key",
@@ -228,13 +252,12 @@ def test_nested_references_follow_new_and_existing_entries() -> None:
 
 def test_nested_reference_to_new_resource() -> None:
     libraries = directory("libraries", {"Movies": {}})
-    references = {
-        "policy.names": {"resource": "libraries", "field": "ids", "many": True}
-    }
     accounts = directory(
         "accounts",
         {"alice": {"policy": {"names": ["Movies"]}}},
-        **references,
+        references={
+            "policy.names": {"resource": "libraries", "field": "ids", "many": True}
+        },
     )
     for plan in plan_collections([accounts, libraries]):
         plan.apply()
@@ -253,6 +276,7 @@ def test_top_level_variant_references() -> None:
             "settings": {"type": "object"},
             "create": True,
             "update": False,
+            "template": "/templates",
             "variant": {
                 "discriminator": "kind",
                 "fields": "parameters",

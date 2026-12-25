@@ -98,17 +98,8 @@ class HttpCollection(CollectionResource):
         variant = spec.get("variant")
         if self.check_field and not variant:
             raise ValueError(f"{model.name}: missing variant definition")
-        if variant:
-            if not spec.get("template"):
-                raise ValueError(f"{model.name}: missing template route")
-            if "secrets" in variant and ("group" in variant or not self.credentials):
-                raise ValueError(f"{model.name}: unsupported variant credentials")
-        if spec.get("children") and (
-            not isinstance(spec["identity"], str)
-            or spec.get("keyQuery")
-            or spec.get("identityOnly")
-        ):
-            raise ValueError(f"{model.name}: incompatible child read mode")
+        if variant and "secrets" in variant and not self.credentials:
+            raise ValueError(f"{model.name}: unsupported variant credentials")
 
     @cached_property
     def template(self) -> object:
