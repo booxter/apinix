@@ -179,14 +179,20 @@ class HttpCollection(CollectionResource):
         *,
         verify: bool,
     ) -> Settings:
-        variant = self.model.spec.get("variant")
-        if not variant:
+        if "variant" not in self.model.spec:
             return self.fields(key, current, desired)
+        return self.prepare_variant(key, current, desired, verify=verify)
+
+    def prepare_variant(
+        self, key: str, current: Settings | None, desired: Settings, *, verify: bool
+    ) -> Settings:
+        variant = self.model.spec["variant"]
         if "group" in variant:
             grouped = merge_group(
                 variant, current or {}, desired, self.template, self.check_field
             )
             return self.fields(key, current, grouped)
+
         base = self.new_row(key, desired) if current is None else current
         masked = None
         if self.credentials and "secrets" in variant:
@@ -196,13 +202,8 @@ class HttpCollection(CollectionResource):
                 identifier=base.get(self.id_field),
                 verify=verify,
             )
-        fields = merge_fields(
-            variant,
-            base,
-            desired,
-            self.check_field,
-            masked=masked,
-        )
+
+        fields = merge_fields(variant, base, desired, self.check_field, masked=masked)
         return fields if current is not None else base | fields
 
     def fields(self, key: str, current: Settings | None, desired: Settings) -> Settings:
