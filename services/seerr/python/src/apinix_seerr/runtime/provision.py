@@ -10,10 +10,10 @@ import httpx
 
 from apinix.client import connect, retry_read
 from apinix.provision import (
-    administrator_password,
+    local_parser,
+    provision_local,
     require_fresh,
     save_key,
-    temporary_server,
 )
 from apinix.records import mapping
 
@@ -96,29 +96,18 @@ def provision(args: argparse.Namespace, password: str) -> None:
         )
 
 
+def local_server(args: argparse.Namespace) -> tuple[list[str], str]:
+    # Keep the setup wizard off the public service port.
+    with socket.socket() as listener:
+        listener.bind(("127.0.0.1", 0))
+        host, port = listener.getsockname()
+    os.environ.update(HOST=host, PORT=str(port))
+    return [args.server], f"http://{host}:{port}/api/v{args.version}"
+
+
 def main() -> int:
-    parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("administrator")
-    parser.add_argument("jellyfin")
+    parser = local_parser(__doc__)
+    parser.add_argument("jellyfin_url")
     parser.add_argument("version", type=int)
     parser.add_argument("server")
-    args = parser.parse_args()
-    state = Path(os.environ["STATE_DIRECTORY"].split(":")[0])
-    try:
-        # Keep the setup wizard off the public service port.
-        with socket.socket() as listener:
-            listener.bind(("127.0.0.1", 0))
-            host, port = listener.getsockname()
-        os.environ.update(HOST=host, PORT=str(port))
-        url = f"http://{host}:{port}/api/v{args.version}"
-        with temporary_server([args.server]), connect(url, {}) as client:
-            setup(
-                client,
-                state,
-                JellyfinAccount(
-                    args.administrator, args.jellyfin, administrator_password()
-                ),
-            )
-    except (OSError, KeyError, TypeError, ValueError, httpx.HTTPError) as error:
-        parser.exit(1, f"Seerr setup failed: {error}\n")
-    return 0
+    return provision_local("Seerr", parser, local_server, provision)

@@ -1,17 +1,16 @@
 """Initialize a private Audiobookshelf instance and save its one-time API key."""
 
 import argparse
-import os
 from pathlib import Path
 
 import httpx
 
 from apinix.client import connect, retry_read
 from apinix.provision import (
-    administrator_password,
+    local_parser,
+    provision_local,
     require_fresh,
     save_key,
-    temporary_server,
 )
 
 KEY_NAME = "Apinix"
@@ -47,20 +46,13 @@ def provision(args: argparse.Namespace, password: str) -> None:
         setup(client, args.state_dir, args.administrator, password)
 
 
+def local_server(args: argparse.Namespace) -> tuple[list[str], str]:
+    command = [args.server, "--host", "127.0.0.1", "--port", args.port]
+    return command, f"http://127.0.0.1:{args.port}"
+
+
 def main() -> int:
-    parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("administrator")
+    parser = local_parser(__doc__)
     parser.add_argument("server")
     parser.add_argument("port")
-    args = parser.parse_args()
-    state = Path(os.environ["STATE_DIRECTORY"].split(":")[0])
-    command = [args.server, "--host", "127.0.0.1", "--port", args.port]
-    try:
-        with (
-            temporary_server(command),
-            connect(f"http://127.0.0.1:{args.port}", {}) as client,
-        ):
-            setup(client, state, args.administrator, administrator_password())
-    except (OSError, KeyError, TypeError, ValueError, httpx.HTTPError) as error:
-        parser.exit(1, f"Audiobookshelf setup failed: {error}\n")
-    return 0
+    return provision_local("Audiobookshelf", parser, local_server, provision)

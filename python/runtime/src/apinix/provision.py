@@ -3,17 +3,14 @@
 import argparse
 import os
 import subprocess
-from collections.abc import Generator
+from collections.abc import Callable, Generator
 from contextlib import contextmanager
 from importlib.metadata import entry_points
 from pathlib import Path
 
+import httpx
+
 from .credentials import write_private
-
-
-def administrator_password() -> str:
-    source = Path(os.environ["CREDENTIALS_DIRECTORY"]) / "password"
-    return read_password(source)
 
 
 def read_password(source: Path) -> str:
@@ -60,6 +57,40 @@ def save_key(state: Path, key: object) -> None:
     if not isinstance(key, str) or not key:
         raise ValueError("Missing API key")
     write_private(state / "api-key", key)
+
+
+def local_parser(description: str | None) -> argparse.ArgumentParser:
+    parser = argparse.ArgumentParser(description=description)
+    parser.add_argument("administrator")
+    return parser
+
+
+def provision_local(
+    service: str,
+    parser: argparse.ArgumentParser,
+    server: Callable[[argparse.Namespace], tuple[list[str], str]],
+    adapter: Callable[[argparse.Namespace, str], None],
+) -> int:
+    """Run the same provisioning adapter as the CLI against a temporary server."""
+    args = parser.parse_args()
+    try:
+        # The module lists Apinix state before any service data directories.
+        args.state_dir = Path(os.environ["STATE_DIRECTORY"].split(":")[0])
+        password = read_password(Path(os.environ["CREDENTIALS_DIRECTORY"]) / "password")
+        command, args.url = server(args)
+        with temporary_server(command):
+            adapter(args, password)
+    except (
+        KeyError,
+        OSError,
+        RuntimeError,
+        TypeError,
+        ValueError,
+        httpx.HTTPError,
+        httpx.InvalidURL,
+    ) as error:
+        parser.exit(1, f"{service} setup failed: {error}\n")
+    return 0
 
 
 @contextmanager

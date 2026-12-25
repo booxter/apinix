@@ -1,6 +1,6 @@
+"""Initialize a local Jellyfin server and issue an API key."""
+
 import argparse
-import os
-import sys
 from pathlib import Path
 from time import monotonic, sleep
 
@@ -8,10 +8,10 @@ import httpx
 
 from apinix.client import connect, retry_read
 from apinix.provision import (
-    administrator_password,
+    local_parser,
+    provision_local,
     require_fresh,
     save_key,
-    temporary_server,
 )
 from apinix.records import indexed
 
@@ -69,21 +69,11 @@ def provision(args: argparse.Namespace, password: str) -> None:
         setup(client, args.administrator, password, args.state_dir)
 
 
+def local_server(args: argparse.Namespace) -> tuple[list[str], str]:
+    return args.server, "http://127.0.0.1:8096"
+
+
 def main() -> int:
-    parser = argparse.ArgumentParser()
-    parser.add_argument("administrator")
+    parser = local_parser(__doc__)
     parser.add_argument("server", nargs=argparse.REMAINDER)
-    args = parser.parse_args()
-    state = Path(os.environ["STATE_DIRECTORY"])
-    try:
-        password = administrator_password()
-        with (
-            temporary_server(args.server),
-            connect("http://127.0.0.1:8096", {"Authorization": CLIENT}) as client,
-        ):
-            wait_ready(client)
-            setup(client, args.administrator, password, state)
-    except (OSError, RuntimeError, ValueError, httpx.HTTPError) as error:
-        print(f"Jellyfin setup failed: {error}", file=sys.stderr)
-        return 1
-    return 0
+    return provision_local("Jellyfin", parser, local_server, provision)

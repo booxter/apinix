@@ -1,10 +1,28 @@
+import sys
 from pathlib import Path
 
 import httpx
 import pytest
 from pytest_httpserver import HTTPServer
 
-from apinix_jellyfin.runtime.provision import setup, wait_ready
+from apinix_jellyfin.runtime.provision import main, setup, wait_ready
+
+
+def test_local_setup_reports_empty_password(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
+) -> None:
+    monkeypatch.setattr(sys, "argv", ["apinix-jellyfin-provision", "admin", "jellyfin"])
+    monkeypatch.setenv("STATE_DIRECTORY", str(tmp_path))
+    monkeypatch.setenv("CREDENTIALS_DIRECTORY", str(tmp_path))
+    (tmp_path / "password").write_text("\n")
+
+    with pytest.raises(SystemExit) as error:
+        main()
+
+    assert error.value.code == 1
+    assert (
+        "Jellyfin setup failed: Empty administrator password" in capsys.readouterr().err
+    )
 
 
 def test_no_takeover_of_existing_server(httpserver: HTTPServer, tmp_path: Path) -> None:
