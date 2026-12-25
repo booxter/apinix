@@ -16,7 +16,7 @@ let
   generated = pkgs.linkFarm "apinix-reference" (
     builtins.mapAttrs (path: text: pkgs.writeText (baseNameOf path) text) site.pages // site.specs
   );
-  runtime = (pkgs.callPackage ../../python { }).environments.runtime;
+  runtime = (pkgs.callPackage ../../python { }).components.runtime.environment;
   declarations = pkgs.writeText "declarations.json" (builtins.toJSON site.declarations);
   scalar = pkgs.callPackage ../pkgs/scalar.nix { };
   python = pkgs.python3.withPackages (p: [
