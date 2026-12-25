@@ -135,15 +135,15 @@ def test_manifest_validation(schema: Path, tmp_path: Path) -> None:
     validator = Draft7Validator(contract)
     examples = CASES[schema.parents[3].name]
     manifest = tmp_path / "manifest.json"
-    for declaration in examples["valid"]:
-        validator.validate(declaration)
+    for case in examples:
+        declaration = case["declaration"]
+        assert validator.is_valid(declaration) == case["valid"], case["name"]
         manifest.write_text(json.dumps(declaration))
-        load_manifest(schema, manifest)
-    for declaration in examples["invalid"]:
-        assert not validator.is_valid(declaration)
-        manifest.write_text(json.dumps(declaration))
-        with pytest.raises(ValueError, match=r": (invalid setting|missing )"):
-            load_manifest(schema, manifest)
+        if case["valid"]:
+            load_manifest(schema, manifest, offline=True)
+        else:
+            with pytest.raises(ValueError, match=r": (invalid setting|missing )"):
+                load_manifest(schema, manifest, offline=True)
 
 
 @pytest.mark.parametrize("release", sorted(SERVICES.glob("*/upstream/*/*")))
