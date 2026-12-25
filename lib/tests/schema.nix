@@ -1,11 +1,13 @@
-{ lib }:
+{ lib, directory }:
 let
+  model = builtins.fromJSON (builtins.readFile (directory + "/model.json"));
+  cases = builtins.fromJSON (builtins.readFile (directory + "/cases.json"));
   evaluate = import ./evaluate.nix { inherit lib; };
   option = import ../options.nix { inherit lib; };
   collection = import ../collection-option.nix { inherit lib; };
   sample = import ./sample.nix;
   accepts =
-    model: declaration:
+    declaration:
     let
       settings = lib.mapAttrs (name: evaluate (option model.sections.${name}.settings)) (
         declaration.settings or { }
@@ -48,21 +50,13 @@ let
     in
     evaluate (collection name definition) declared == declared;
 
-  checkFile =
-    examples: file:
-    let
-      model = builtins.fromJSON (builtins.readFile file);
-    in
-    builtins.all checkSection (builtins.attrValues model.sections)
-    && lib.all lib.id (lib.mapAttrsToList checkCollection model.resources)
-    && lib.all (
-      case: lib.assertMsg (accepts model case.declaration == case.valid) "${toString file}: ${case.name}"
-    ) examples;
+  check =
+    case:
+    if accepts case.declaration == case.valid then
+      true
+    else
+      throw "nixos ${directory}: ${case.name}: expected ${if case.valid then "accept" else "reject"}";
 in
-directory:
-let
-  cases = builtins.fromJSON (builtins.readFile (directory + "/../../tests/validation.json"));
-in
-builtins.all (checkFile cases) (
-  builtins.filter (lib.hasSuffix ".json") (lib.filesystem.listFilesRecursive directory)
-)
+assert builtins.all checkSection (builtins.attrValues model.sections);
+assert lib.all lib.id (lib.mapAttrsToList checkCollection model.resources);
+builtins.all check cases

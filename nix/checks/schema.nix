@@ -1,7 +1,6 @@
 { pkgs, schemas }:
 let
   configured = pkgs.lib.filterAttrs (_: schema: schema ? translate) schemas;
-  checkOptions = import ../../lib/tests/schema.nix { inherit (pkgs) lib; };
   checkSchema =
     schema:
     let
@@ -16,7 +15,6 @@ let
     assert pkgs.lib.assertMsg (
       versions == schema.versions
     ) "Upstream and schema releases differ for ${schema.name}";
-    assert checkOptions directory;
     pkgs.lib.concatMapStringsSep "\n" compare versions;
 in
 pkgs.runCommand "check-schemas" { } ''

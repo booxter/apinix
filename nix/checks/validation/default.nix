@@ -28,4 +28,13 @@ in
   validation-cases = cases;
   validation-cli = check "cli";
   validation-json-schema = check "json-schema";
+  # Evaluate build products here to keep flake evaluation independent of builds.
+  validation-nixos = pkgs.runCommand "validation-nixos" { nativeBuildInputs = [ pkgs.nix ]; } ''
+    for directory in ${cases}/*/*/*; do
+      nix-instantiate --store dummy:// --eval --strict --json \
+        --arg lib 'import ${pkgs.path}/lib' --argstr directory "$directory" \
+        ${../../../lib}/tests/schema.nix
+    done
+    touch "$out"
+  '';
 }
