@@ -10,6 +10,14 @@ from apinix.manifest import Manifest, load_collection, load_manifest
 from apinix.reconcile import Settings
 
 
+def load_declaration(directory: Path, model: Settings, desired: Settings) -> Manifest:
+    schema = directory / "schema.json"
+    schema.write_text(json.dumps(model))
+    manifest = directory / "manifest.json"
+    manifest.write_text(json.dumps(desired))
+    return load_manifest(schema, manifest)
+
+
 @pytest.mark.parametrize(
     "invalid",
     [
@@ -50,29 +58,19 @@ def test_bad_adapter_blocks_the_entire_plan(
 def test_partial_update_and_restart(
     httpserver: HTTPServer, tmp_path: Path, *, replace: bool
 ) -> None:
-    schema = tmp_path / "schema.json"
-    schema.write_text(
-        json.dumps(
-            {
-                "sections": {
-                    "network": {
-                        "path": "/network",
-                        "settings": {"type": "object"},
-                        "write": {"method": "POST", "path": "/network"},
-                        "partial": True,
-                        "replaceFields": ["proxy"] if replace else [],
-                        "restart": True,
-                    }
-                },
-                "resources": {},
-            }
-        )
+    network = {
+        "path": "/network",
+        "settings": {"type": "object"},
+        "write": {"method": "POST", "path": "/network"},
+        "partial": True,
+        "replaceFields": ["proxy"] if replace else [],
+        "restart": True,
+    }
+    declaration = load_declaration(
+        tmp_path,
+        {"sections": {"network": network}},
+        {"settings": {"network": {"proxy": {"enabled": True}, "same": 1}}},
     )
-    manifest = tmp_path / "manifest.json"
-    manifest.write_text(
-        json.dumps({"settings": {"network": {"proxy": {"enabled": True}, "same": 1}}})
-    )
-    declaration = load_manifest(schema, manifest)
     marker = tmp_path / "restart-required"
     service = Service(restart_marker=marker)
     url = httpserver.url_for("/")
@@ -104,7 +102,6 @@ def test_partial_update_and_restart(
 
 
 def test_wrapped_settings(httpserver: HTTPServer, tmp_path: Path) -> None:
-    schema = tmp_path / "schema.json"
     section = {
         "path": "/authorize",
         "readMethod": "POST",
@@ -113,10 +110,11 @@ def test_wrapped_settings(httpserver: HTTPServer, tmp_path: Path) -> None:
         "write": {"method": "PATCH", "path": "/settings"},
         "partial": True,
     }
-    schema.write_text(json.dumps({"sections": {"server": section}, "resources": {}}))
-    manifest = tmp_path / "manifest.json"
-    manifest.write_text(json.dumps({"settings": {"server": {"enabled": True}}}))
-    declaration = load_manifest(schema, manifest)
+    declaration = load_declaration(
+        tmp_path,
+        {"sections": {"server": section}},
+        {"settings": {"server": {"enabled": True}}},
+    )
     settings = {"enabled": False}
 
     def update(request: Request) -> Response:
@@ -232,66 +230,51 @@ def test_reconcile_project_with_owner_and_preferences(
         "update": False,
         "settings": {"type": "object"},
     }
-    schema = tmp_path / "schema.json"
-    schema.write_text(
-        json.dumps(
-            {
-                "sections": {},
-                "resources": {
-                    "people": common
-                    | {
-                        "path": "/people",
-                        "envelope": "members",
-                        "pagination": {
-                            "query": "p",
-                            "page": "number",
-                            "total": "count",
-                        },
-                    },
-                    "projects": common
-                    | {
-                        "path": "/projects",
-                        "create": True,
-                        "update": True,
-                        "insert": {"method": "POST", "path": "/projects"},
-                        "write": {"method": "PUT", "path": "/projects/{uid}"},
-                        "template": "/templates",
-                        "variant": {
-                            "discriminator": "kind",
-                            "fields": "options",
-                            "name": "key",
-                            "value": "data",
-                        },
-                        "implementations": {"Team": {"lead": {"reference": "people"}}},
-                        "children": {
-                            "preferences": {
-                                "path": "/preferences/{key}",
-                                "method": "PUT",
-                                "parentQuery": "project",
-                            }
-                        },
-                    },
-                },
-            }
-        )
-    )
-    manifest = tmp_path / "manifest.json"
-    manifest.write_text(
-        json.dumps(
-            {
-                "resources": {
-                    "projects": {
-                        "docs": {
-                            "kind": "Team",
-                            "options": {"lead": "amy"},
-                            "preferences": {"web": {"theme": "dark"}},
-                        }
-                    }
+    resources = {
+        "people": common
+        | {
+            "path": "/people",
+            "envelope": "members",
+            "pagination": {
+                "query": "p",
+                "page": "number",
+                "total": "count",
+            },
+        },
+        "projects": common
+        | {
+            "path": "/projects",
+            "create": True,
+            "update": True,
+            "insert": {"method": "POST", "path": "/projects"},
+            "write": {"method": "PUT", "path": "/projects/{uid}"},
+            "template": "/templates",
+            "variant": {
+                "discriminator": "kind",
+                "fields": "options",
+                "name": "key",
+                "value": "data",
+            },
+            "implementations": {"Team": {"lead": {"reference": "people"}}},
+            "children": {
+                "preferences": {
+                    "path": "/preferences/{key}",
+                    "method": "PUT",
+                    "parentQuery": "project",
                 }
-            }
-        )
+            },
+        },
+    }
+    project = {
+        "kind": "Team",
+        "options": {"lead": "amy"},
+        "preferences": {"web": {"theme": "dark"}},
+    }
+    declaration = load_declaration(
+        tmp_path,
+        {"sections": {}, "resources": resources},
+        {"resources": {"projects": {"docs": project}}},
     )
-    declaration = load_manifest(schema, manifest)
 
     httpserver.expect_request("/people", query_string="").respond_with_json(
         {"number": 1, "count": 2, "members": [{"slug": "bob", "uid": 1}]}
