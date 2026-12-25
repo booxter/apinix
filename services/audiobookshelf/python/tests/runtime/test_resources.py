@@ -6,6 +6,7 @@ from pathlib import Path
 import pytest
 from openapi_pydantic.v3.v3_0 import OpenAPI
 from pytest_httpserver import HTTPServer
+from werkzeug.wrappers import Request, Response
 
 from apinix.manifest import load_manifest
 from apinix_audiobookshelf.runtime import run
@@ -165,10 +166,25 @@ def test_podcast_retention_and_ambiguous_folder(
         {"libraries": [library]}
     )
     httpserver.expect_request("/api/libraries/one").respond_with_json(library)
-    items = "/api/libraries/one/items"
-    empty = {"total": 0, "results": []}
-    for _ in range(2):
-        httpserver.expect_oneshot_request(items).respond_with_json(empty)
+    shows: list[dict[str, object]] = []
+
+    def create(request: Request) -> Response:
+        show = request.get_json()
+        show["id"] = "show"
+        # The server only honors retention on the media endpoint.
+        show["media"]["maxEpisodesToKeep"] = 0
+        shows.append(show)
+        return Response(json.dumps(show))
+
+    def update_media(request: Request) -> Response:
+        shows[0]["media"] = request.get_json()
+        return Response(status=204)
+
+    httpserver.expect_request(
+        "/api/libraries/one/items", method="GET"
+    ).respond_with_handler(
+        lambda _: Response(json.dumps({"total": len(shows), "results": shows}))
+    )
     media = {"metadata": {"title": "News"}, "maxEpisodesToKeep": 5}
     podcast = {"libraryId": "one", "media": media}
     declaration = {"resources": {"podcasts": {path: podcast}}}
@@ -176,15 +192,14 @@ def test_podcast_retention_and_ambiguous_folder(
         reconcile(httpserver, schema, declaration)
 
     podcast["folderId"] = "audio"
-    saved = {**podcast, "path": path, "id": "show"}
-    httpserver.expect_request("/api/podcasts", method="POST").respond_with_json(
-        {**saved, "media": {**media, "maxEpisodesToKeep": 0}}
-    )
+    httpserver.expect_oneshot_request(
+        "/api/podcasts", method="POST"
+    ).respond_with_handler(create)
     httpserver.expect_oneshot_request(
         "/api/items/show/media", method="PATCH", json=media
-    ).respond_with_json({})
-    httpserver.expect_request(items).respond_with_json({"total": 1, "results": [saved]})
+    ).respond_with_handler(update_media)
     assert reconcile(httpserver, schema, declaration) == ([], ["podcasts." + path])
+    assert shows == [{**podcast, "path": path, "id": "show"}]
     assert reconcile(httpserver, schema, declaration) == ([], [])
 
 
@@ -196,41 +211,69 @@ def test_open_and_close_feed(kind: str, schema: Path, httpserver: HTTPServer) ->
         "entityId": "a",
     }
     declaration = {"resources": {"feeds": {"news": settings}}}
-    saved = {**settings, "slug": "news", "id": "f", "meta": {}}
-    route = "item" if kind == "libraryItem" else kind
-    httpserver.expect_oneshot_request("/api/feeds").respond_with_json({"feeds": []})
-    httpserver.expect_request(
-        f"/api/feeds/{route}/a/open", method="POST"
-    ).respond_with_json({})
-    for _ in range(2):
-        httpserver.expect_oneshot_request("/api/feeds").respond_with_json(
-            {"feeds": [saved]}
+    feeds: list[dict[str, object]] = []
+
+    def open_feed(request: Request) -> Response:
+        feeds.append(
+            {
+                **request.get_json(),
+                "entityType": kind,
+                "entityId": "a",
+                "id": "f",
+                "meta": {},
+            }
         )
+        return Response(status=204)
+
+    def close_feed(_: Request) -> Response:
+        feeds.pop()
+        return Response(status=204)
+
+    route = "item" if kind == "libraryItem" else kind
+    httpserver.expect_request("/api/feeds", method="GET").respond_with_handler(
+        lambda _: Response(json.dumps({"feeds": feeds}))
+    )
+    httpserver.expect_oneshot_request(
+        f"/api/feeds/{route}/a/open", method="POST"
+    ).respond_with_handler(open_feed)
+    httpserver.expect_oneshot_request(
+        "/api/feeds/f/close", method="POST"
+    ).respond_with_handler(close_feed)
     assert reconcile(httpserver, schema, declaration) == ([], ["feeds.news"])
-    httpserver.expect_request("/api/feeds/f/close", method="POST").respond_with_json({})
-    httpserver.expect_request("/api/feeds").respond_with_json({"feeds": []})
+    assert feeds == [{**settings, "slug": "news", "id": "f", "meta": {}}]
+    assert reconcile(httpserver, schema, declaration) == ([], [])
     removed = {"resources": {"feeds": {"news": {"absent": True}}}}
     assert reconcile(httpserver, schema, removed) == (["feeds.news (remove)"], [])
+    assert not feeds
     assert reconcile(httpserver, schema, removed) == ([], [])
 
 
 def test_expiring_share_uses_private_slug(schema: Path, httpserver: HTTPServer) -> None:
     slug = schema.with_name("slug")
     slug.write_text("private")
-    item = {"mediaType": "book", "media": {"id": "book"}}
-    path = "/api/items/one"
-    for _ in range(2):
-        httpserver.expect_oneshot_request(path).respond_with_json(
-            {**item, "mediaItemShare": None}
-        )
+    item: dict[str, object] = {
+        "mediaType": "book",
+        "media": {"id": "book"},
+        "mediaItemShare": None,
+    }
     share = {"slug": "private", "expiresAt": 1893456000000, "isDownloadable": False}
+
+    def create_share(_: Request) -> Response:
+        item["mediaItemShare"] = {
+            **share,
+            "id": "x",
+            "expiresAt": "2030-01-01T00:00:00.000Z",
+        }
+        return Response(status=204)
+
+    httpserver.expect_request("/api/items/one", method="GET").respond_with_handler(
+        lambda _: Response(json.dumps(item))
+    )
     httpserver.expect_oneshot_request(
         "/api/share/mediaitem",
         method="POST",
         json={**share, "mediaItemId": "book", "mediaItemType": "book"},
-    ).respond_with_json({})
-    saved = {**share, "id": "x", "expiresAt": "2030-01-01T00:00:00.000Z"}
-    httpserver.expect_request(path).respond_with_json({**item, "mediaItemShare": saved})
+    ).respond_with_handler(create_share)
     desired = {**share, "slugFile": str(slug)}
     del desired["slug"]
     declaration = {"resources": {"shares": {"one": desired}}}
