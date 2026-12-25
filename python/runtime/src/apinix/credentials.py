@@ -1,9 +1,26 @@
 import hashlib
 import os
 from pathlib import Path
+from tempfile import NamedTemporaryFile
 
 from .reconcile import Settings
 from .records import mapping
+
+
+def write_private(path: Path, contents: str, *, replace: bool = False) -> None:
+    """Publish a complete private file, preserving existing credentials by default."""
+    with NamedTemporaryFile(
+        mode="w", encoding="utf-8", dir=path.parent, delete_on_close=False
+    ) as output:
+        output.write(contents)
+        # Close before publication. The context removes any remaining temporary file.
+        output.close()
+        temporary = Path(output.name)
+        if replace:
+            temporary.replace(path)
+        else:
+            # A separate existence check would race with other writers.
+            path.hardlink_to(temporary)
 
 
 def read_secret(source: str) -> str:

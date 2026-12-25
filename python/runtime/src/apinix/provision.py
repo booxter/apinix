@@ -7,7 +7,8 @@ from collections.abc import Generator
 from contextlib import contextmanager
 from importlib.metadata import entry_points
 from pathlib import Path
-from tempfile import NamedTemporaryFile
+
+from .credentials import write_private
 
 
 def administrator_password() -> str:
@@ -58,11 +59,7 @@ def require_fresh(state: Path, *, initialized: object) -> None:
 def save_key(state: Path, key: object) -> None:
     if not isinstance(key, str) or not key:
         raise ValueError("Missing API key")
-    # Publish the complete file atomically without replacing a concurrent key.
-    with NamedTemporaryFile(mode="w", dir=state) as output:
-        output.write(key)
-        output.flush()
-        os.link(output.name, state / "api-key")
+    write_private(state / "api-key", key)
 
 
 @contextmanager
