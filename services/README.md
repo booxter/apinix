@@ -98,8 +98,23 @@ and [Jellyfin](jellyfin/README.md) examples.
 ## Checks
 
 Run `nix run .#update` and review both diffs. Add a route inventory check
-for the [coverage requirements](../ARCHITECTURE.md#coverage). Test shared
-behavior with a synthetic API in [the engine tests](../python/runtime/tests/test_engine.py).
-Add NixOS tests for the packaged service, including a repeat apply and
-drift correction. Follow the [release test instructions](../MAINTAINING.md#package-releases)
-to exercise each supported package.
+for the [coverage requirements](../ARCHITECTURE.md#coverage).
+
+Test shared reconciliation rules with a synthetic API in the
+[engine tests](../python/runtime/tests/test_engine.py). Keep service behavior
+in the adapter tests, such as Audiobookshelf deleting an empty playlist.
+
+For readback tests, let successful writes change what the next read returns.
+Use [serve_json](../python/testing/src/apinix_http/__init__.py) to serve a
+mutable object. Use `replace_json` for a full replacement so a missing field
+stays missing. The [Servarr tests](servarr/python/tests/runtime/test_cli.py)
+also exercise a server that accepts a write and ignores it. Script response
+sequences when the sequence matters, such as recovery after a failed read.
+
+Run NixOS tests against the packaged service. Check that preview leaves
+state untouched, apply changes the intended fields, and a second apply
+reports no changes. Introduce drift through the API and verify that
+reconciliation preserves unmanaged values. For removable resources, check
+that only explicit removal deletes an entry. Follow the
+[release test instructions](../MAINTAINING.md#package-releases) for each
+supported package.
