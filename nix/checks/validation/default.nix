@@ -1,17 +1,29 @@
 { pkgs, services }:
 let
   inherit (pkgs) lib;
-  generate =
-    family:
-    let
-      root = ../../../services + "/${family}";
-    in
-    ''
-      python ${./.}/generate.py ${root + "/schemas"} ${root + "/tests/validation.json"} "$out"
-    '';
-  cases = pkgs.runCommand "validation-cases" {
-    nativeBuildInputs = [ pkgs.python3 ];
-  } (lib.concatMapStringsSep "\n" generate (builtins.attrNames services));
+  forFamilies = action: lib.concatMapStringsSep "\n" action (builtins.attrNames services);
+  generated =
+    pkgs.runCommand "generated-validation-cases"
+      {
+        nativeBuildInputs = [ pkgs.python3 ];
+      }
+      (
+        forFamilies (family: ''
+          python ${./.}/generate.py ${../../../services + "/${family}/schemas"} "$out/${family}"
+        '')
+      );
+  cases =
+    pkgs.runCommand "validation-cases"
+      {
+        nativeBuildInputs = [ pkgs.python3 ];
+      }
+      (
+        forFamilies (family: ''
+          python ${./combine.py} ${generated}/${family} ${
+            ../../../services + "/${family}/tests/validation.json"
+          } "$out"
+        '')
+      );
   python = pkgs.callPackage ../../../python { };
   check =
     frontend:
