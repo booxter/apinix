@@ -79,4 +79,5 @@ assert builtins.all (name: matches name schemas.${name}) (builtins.attrNames sch
   module = strictModule;
 })
 // (import ../../python/checks.nix { inherit pkgs services; })
+// (import ./validation { inherit pkgs services; })
 // familyChecks

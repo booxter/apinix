@@ -55,7 +55,9 @@ let
     in
     builtins.all checkSection (builtins.attrValues model.sections)
     && lib.all lib.id (lib.mapAttrsToList checkCollection model.resources)
-    && lib.all (case: lib.assertMsg (accepts model case.declaration == case.valid) "${toString file}: ${case.name}") examples;
+    && lib.all (
+      case: lib.assertMsg (accepts model case.declaration == case.valid) "${toString file}: ${case.name}"
+    ) examples;
 in
 directory:
 let
