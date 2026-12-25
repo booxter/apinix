@@ -4,7 +4,7 @@ let
   release =
     packageVersion:
     let
-      source = ../. + "/${schema.upstream.directory}/${packageVersion}";
+      source = ../../. + "/${schema.upstream.directory}/${packageVersion}";
     in
     {
       inherit source packageVersion;

@@ -28,7 +28,7 @@
         _module.args.apinixRuntimes = runtimes.${pkgs.stdenv.hostPlatform.system};
       };
       dev = import ./nix/dev.nix;
-      packagesFor = import ./nix/packages.nix { inherit catalog module; };
+      packagesFor = import ./nix/pkgs { inherit catalog module; };
     in
     {
       nixosModules.default = module;

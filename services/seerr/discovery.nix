@@ -7,7 +7,7 @@
 }:
 let
   capture = callPackage ../../lib/capture.nix { };
-  generator = callPackage ../../nix/ts-json-schema-generator.nix { };
+  generator = callPackage ../../nix/pkgs/ts-json-schema-generator.nix { };
   model =
     file: symbol:
     capture.typescript {

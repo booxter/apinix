@@ -42,7 +42,7 @@ let
   checkPublished =
     name: schema:
     let
-      apis = import ./openapi.nix { inherit pkgs; } schema;
+      apis = import ./pkgs/openapi.nix { inherit pkgs; } schema;
       compare = path: api: ''
         (
           cd ${api.package}

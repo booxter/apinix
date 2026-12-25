@@ -7,12 +7,14 @@ let
   # Keep the image tag and Python version identical after PEP 440 normalization.
   number = "(0|[1-9][0-9]*)";
   valid = builtins.match "v${number}[.]${number}[.]${number}((a|b|rc)${number})?" tag != null;
-  python = pkgs.callPackage ../python { releaseVersion = lib.removePrefix "v" tag; };
-  packages = {
-    apinix = python.runtime;
-    inherit (python) wheels;
-    image = import ./image.nix { inherit pkgs python; };
-  };
+  inherit
+    (import ./pkgs/artifacts.nix {
+      inherit pkgs;
+      releaseVersion = lib.removePrefix "v" tag;
+    })
+    python
+    packages
+    ;
   checks = import ../python/checks.nix {
     inherit pkgs python;
     services = (import ../services).configured;

@@ -4,7 +4,7 @@
   yq-go,
 }:
 let
-  generator = callPackage ../nix/ts-json-schema-generator.nix { };
+  generator = callPackage ../nix/pkgs/ts-json-schema-generator.nix { };
 in
 {
   javascript = ./javascript.cjs;

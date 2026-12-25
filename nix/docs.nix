@@ -18,7 +18,7 @@ let
   );
   runtime = (pkgs.callPackage ../python { }).environments.runtime;
   declarations = pkgs.writeText "declarations.json" (builtins.toJSON site.declarations);
-  scalar = pkgs.callPackage ./scalar.nix { };
+  scalar = pkgs.callPackage ./pkgs/scalar.nix { };
   python = pkgs.python3.withPackages (p: [
     p.lxml
     p.mkdocs
