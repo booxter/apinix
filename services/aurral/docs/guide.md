@@ -9,8 +9,10 @@ administrator and saves the API key before Aurral starts accepting connections.
 --8<-- "examples/aurral/provision.nix"
 ```
 
-Back up `/var/lib/apinix-aurral-setup` with Aurral. If the key is lost,
-switch to `apiKeyFile`. A user's `passwordFile` is used only at creation.
+Back up `/var/lib/apinix-aurral-setup` with Aurral. If the administrator
+exists but the key is missing, remove `provision.administrator` and supply
+the server key through `apiKeyFile`. A user's `passwordFile` is used only
+at creation.
 
 ## Connect Lidarr
 

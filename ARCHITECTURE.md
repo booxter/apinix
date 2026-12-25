@@ -31,6 +31,17 @@ evaluation. Keep connection details, provisioning and state separate.
 Generate editor schemas and examples from the same inputs. Test acceptance
 and rejection across Nix, offline validation and JSON Schema.
 
+## First-time provisioning
+
+Use the service API for setup, including identity checks and key issuance.
+Apinix reads supplied credentials and keeps private state of its own.
+The service owns its configuration and database, even when the NixOS setup
+unit starts a temporary server.
+
+Provision once on a fresh server. Refuse an initialized server and never
+overwrite a saved key. If setup stops after the server has been initialized,
+the operator supplies an API key and continues with normal reconciliation.
+
 ## Configuration references
 
 Generate both references for each supported package and API. Share the

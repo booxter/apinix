@@ -150,18 +150,39 @@ and remove the `restart-required` file in that directory.
 
 ## First-time setup
 
-Run this example with Python or Nix on the server. For a fresh server, keep the setup wizard private until setup finishes.
-Supply the administrator password in a private file.
+Keep the setup wizard private until provisioning finishes. You can run
+Apinix on another machine over HTTPS or use HTTP on loopback. Give it
+a private password file and a writable state directory for this instance.
+Apinix only needs API access to the application.
 
 ```sh
 apinix provision jellyfin --url http://127.0.0.1:8096 --administrator owner --password-file owner.password --state-dir ./jellyfin-state
 ```
 
-Use `--api-key-file ./jellyfin-state/api-key` for later runs. If setup
-stops early, retry with the same state directory and server.
+Use `--api-key-file ./jellyfin-state/api-key` for later runs. For an
+existing server, supply its API key directly to preview or apply.
 
-Aurral and Audiobookshelf also require `--database` pointing to the
-server's SQLite file. Seerr requires its local `settings.json` via
-`--server-config` and a `--jellyfin-url`. Use the existing Jellyfin
-administrator's credentials. For an initialized server supply its API key
-directly to preview or apply.
+Use the same arguments for the other services, with the appropriate API
+base URL and a separate state directory.
+
+| Service | Example `--url` | Additional arguments |
+| --- | --- | --- |
+| `audiobookshelf` | `https://books.example.org` | None |
+| `aurral` | `https://music.example.org/api` | None |
+| `seerr` | `https://requests.example.org/api/v1` | `--jellyfin-url https://media.example.org` |
+
+For Seerr, supply the existing Jellyfin administrator's credentials.
+Seerr must be able to reach the Jellyfin URL.
+
+### If setup stops
+
+Provisioning is a one-time operation. If the server is still fresh, fix
+the error and run the command again. If an administrator already exists,
+finish the wizard manually and obtain an API key from the service. Pass
+the key file to `preview` and `apply` with `--api-key-file`. Apinix refuses
+to overwrite an existing saved key.
+
+Audiobookshelf only shows a key when it issues it. If you lost that key,
+revoke it and create a replacement.
+
+When upgrading, remove `--database` and `--server-config` from commands.

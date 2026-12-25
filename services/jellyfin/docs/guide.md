@@ -12,8 +12,9 @@ administrator password in a private file before the first start.
 
 Apinix runs setup on private loopback and saves its key under
 `/var/lib/apinix-jellyfin-setup`. Keep this directory with your server
-backups. If the key goes missing, remove `provision.administrator` and
-supply a new `apiKeyFile` from the dashboard.
+backups. If setup stops after creating the administrator, finish the wizard
+manually. Remove `provision.administrator` and supply `apiKeyFile` using
+a key from the dashboard.
 
 ## Server settings
 

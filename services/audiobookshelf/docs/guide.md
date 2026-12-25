@@ -5,12 +5,15 @@ when Audiobookshelf shows it and save it in the file specified by `apiKeyFile`.
 
 Put the initial password in a private file. Apinix creates the owner on
 private loopback and saves its key in `/var/lib/apinix-audiobookshelf-setup`.
-Back up that directory with the server. If the key is lost, switch to
-`apiKeyFile` with a new key.
+Back up that directory with the server.
 
 ```nix
 --8<-- "examples/audiobookshelf/provision.nix"
 ```
+
+If the owner exists but the key is missing, remove `provision.administrator`
+and set `apiKeyFile`. Audiobookshelf only shows each key once. If you lost
+the key, revoke it and create a replacement.
 
 ## Share an audiobook library
 

@@ -5,13 +5,15 @@ the file you set with `apiKeyFile`.
 
 To skip the wizard, give Apinix the credentials of an existing Jellyfin
 administrator. Use HTTPS for a remote Jellyfin server.
+Apinix reads the key through Seerr's administrator API.
 
 ```nix
 --8<-- "examples/seerr/provision.nix"
 ```
 
-Back up `/var/lib/apinix-seerr-setup` with Seerr. If you lose the saved
-key, remove `provision.jellyfin` and set `apiKeyFile` instead.
+Back up `/var/lib/apinix-seerr-setup` with Seerr. If setup stops after
+connecting Jellyfin, finish the wizard manually. Remove `provision.jellyfin`
+and set `apiKeyFile` to use the key from **Settings → General**.
 
 ## Connect Radarr
 
