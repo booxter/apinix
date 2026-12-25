@@ -25,7 +25,7 @@ jobs:
       - id: select
         name: List Linux check groups
         run: |
-          groups=$(nix eval --impure --json -f nix/ci.nix --apply builtins.attrNames)
+          groups=$(nix eval --impure --json -f nix/ci --apply builtins.attrNames)
           echo "groups=$groups" >> "$GITHUB_OUTPUT"
 
   build:
@@ -48,7 +48,7 @@ jobs:
       - name: Build check group
         env:
           GROUP: ${{ matrix.group }}
-        run: nix build -L --no-link --impure -f nix/ci.nix "$GROUP"
+        run: nix build -L --no-link --impure -f nix/ci "$GROUP"
       - name: Build the checked site
         if: matrix.group == 'docs' && github.event_name == 'push' && github.ref == 'refs/heads/main'
         run: nix build .#docs
@@ -66,7 +66,7 @@ jobs:
           persist-credentials: false
       - uses: cachix/install-nix-action@v31.11.5
       - run: nix run .#check-releases
-      - run: nix eval --impure --json --file nix/test-channels.nix
+      - run: nix eval --impure --json --file nix/ci/channels.nix
 
   matrix:
     if: github.event_name != 'push'
@@ -116,7 +116,7 @@ jobs:
           SERVICE: ${{ matrix.service }}
           VERSION: ${{ matrix.version }}
         run: |
-          nix build -L --no-link --impure -f nix/test-release.nix \
+          nix build -L --no-link --impure -f nix/ci/release.nix \
             --argstr service "$SERVICE" --argstr version "$VERSION"
 
   checks:

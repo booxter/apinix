@@ -35,8 +35,8 @@ To reproduce a CI job, list the Linux check groups and build the one
 you need. For example, to run the documentation checks, use
 
 ```sh
-nix eval --impure --json -f nix/ci.nix --apply builtins.attrNames
-nix build -L --no-link --impure -f nix/ci.nix docs
+nix eval --impure --json -f nix/ci --apply builtins.attrNames
+nix build -L --no-link --impure -f nix/ci docs
 ```
 
 For website changes, run `nix run .#docs-serve` and open

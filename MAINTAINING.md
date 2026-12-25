@@ -38,7 +38,7 @@ To repeat discovery and run NixOS tests for a pinned release, replace
 `<version>` with a version from `list-releases` and run
 
 ```sh
-nix build --no-link --impure -f nix/test-release.nix \
+nix build --no-link --impure -f nix/ci/release.nix \
   --argstr service radarr --argstr version '<version>'
 ```
 

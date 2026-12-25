@@ -1,5 +1,5 @@
 let
-  flake = builtins.getFlake (toString ../.);
+  flake = builtins.getFlake (toString ../../.);
   inherit (flake.inputs.nixpkgs) lib;
   checks = flake.checks.x86_64-linux;
 

@@ -13,7 +13,7 @@ let
   strictModule = {
     imports = [
       module
-      ../strict-versions.nix
+      ../ci/strict-versions.nix
     ];
   };
   familyChecks = pkgs.lib.concatMapAttrs (

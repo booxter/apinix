@@ -1,8 +1,8 @@
 # Check the NixOS options and runtime dependencies provided by each channel.
 let
-  flake = builtins.getFlake (toString ../.);
-  inherit (import ./releases/channels.nix) stable multiverse;
-  applications = builtins.attrNames (builtins.fromJSON (builtins.readFile ./releases.json));
+  flake = builtins.getFlake (toString ../../.);
+  inherit (import ../releases/channels.nix) stable multiverse;
+  applications = builtins.attrNames (builtins.fromJSON (builtins.readFile ../releases.json));
   check =
     channel:
     let

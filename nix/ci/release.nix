@@ -5,19 +5,19 @@
   system ? "x86_64-linux",
 }:
 let
-  flake = builtins.getFlake (toString ../.);
+  flake = builtins.getFlake (toString ../../.);
   pkgs = flake.inputs.nixpkgs.legacyPackages.${system};
   inherit (pkgs) lib;
-  sources = import ./releases/pins.nix { inherit pkgs; };
+  sources = import ../releases/pins.nix { inherit pkgs; };
   servicePkgs = sources.forRelease service version;
   family =
     lib.findSingle (candidate: builtins.hasAttr service (candidate.releases pkgs))
       (throw "Unknown application ${service}")
       (throw "Duplicate application ${service}")
-      (builtins.attrValues (import ../services).configured);
+      (builtins.attrValues (import ../../services).configured);
 
   schema = (family.schemas pkgs pkgs).${service};
-  verify = import ./checks/capture.nix {
+  verify = import ../checks/capture.nix {
     inherit schema version;
     inherit (sources) pins;
     capture = schema.upstream.capture servicePkgs;
