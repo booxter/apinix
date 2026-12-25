@@ -14,11 +14,16 @@ if machine.execute(f"systemctl is-failed --quiet apinix-{name}")[0] == 0:
 urls = fixture["urls"]
 sections = fixture["sections"]
 curl = ["curl", "-fsS", "-H", f"X-Api-Key: {fixture['key']}"]
-apply_settings = f"systemctl start apinix-{name}"
 preview = f"apinix-{name}-preview"
 collections = fixture["collections"]
 resources = fixture["resources"]
 tag_url = collections["tag"]
+
+
+def apply_and_check() -> None:
+    machine.succeed(f"systemctl start apinix-{name}")
+    report = machine.succeed(preview).strip()
+    assert report == "No changes", report
 
 
 def rows(resource: str) -> list[Row]:
@@ -230,9 +235,8 @@ if "delayprofile" in resources:
     assert entry("delayprofile", "default")["id"] == 1
 
 with subtest("a second run leaves the server converged"):
-    machine.succeed(apply_settings)
+    apply_and_check()
     assert tags() == original
-    assert machine.succeed(preview).strip() == "No changes"
     for section in sections:
         assert read(section) == initial[section]
 
@@ -299,7 +303,7 @@ with subtest("preview reports all drift without writing"):
         assert read(section) == drifted[section], section
 
 with subtest("reconciliation preserves unmanaged fields"):
-    machine.succeed(apply_settings)
+    apply_and_check()
     if "customformat" in resources:
         assert title_field(entry("customformat", "Preferred"))["value"] == "apinix"
     if "delayprofile" in resources:
@@ -313,7 +317,6 @@ with subtest("reconciliation preserves unmanaged fields"):
         check_profile()
     for section, test in sections.items():
         check(section, drifted[section] | test["managed"])
-    assert machine.succeed(preview).strip() == "No changes"
 
 with subtest("preview and restore a missing tag without disturbing other tags"):
     target = f"{tag_url}/{original['apinix-test']}"
@@ -326,11 +329,10 @@ with subtest("preview and restore a missing tag without disturbing other tags"):
     assert machine.succeed(preview).strip() == "Would create tag.apinix-test"
     assert tags() == before
 
-    machine.succeed(apply_settings)
+    apply_and_check()
     restored = tags()
     assert "apinix-test" in restored
     assert restored == before | {"apinix-test": restored["apinix-test"]}
-    assert machine.succeed(preview).strip() == "No changes"
 
 with subtest("settings and tags persist across restart"):
     machine.succeed(f"systemctl restart {name}")
