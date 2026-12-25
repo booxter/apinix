@@ -3,7 +3,7 @@
 import msgspec
 
 from .contract import Write
-from .model import Collection, Section
+from .model import Collection, CollectionOptions, Section
 
 
 def decode[T](name: str, value: object, model: type[T]) -> T:
@@ -36,6 +36,21 @@ def section(name: str, value: object) -> Section:
     ):
         raise ValueError(f"{name}: partial writes require an unbound object body")
     return result
+
+
+def capabilities(options: CollectionOptions, write: Write | None) -> tuple[bool, bool]:
+    create = "insert" in options
+    update = write is not None or bool(options.get("parts") or options.get("children"))
+    return create, update
+
+
+def check_capabilities(name: str, spec: Collection, *, custom: bool = False) -> None:
+    create, update = capabilities(spec, spec.get("write"))
+    if custom:
+        if create or update or not spec.get("kind"):
+            raise ValueError(f"{name}: conflicting custom lifecycle")
+    elif (create, update) != (spec["create"], spec["update"]):
+        raise ValueError(f"{name}: capabilities disagree with operations")
 
 
 def check_variant(name: str, result: Collection) -> None:

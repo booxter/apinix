@@ -134,15 +134,7 @@ def check_child(api: OpenAPI, child: Child) -> None:
 
 
 def check_collection(name: str, resource: Collection, *, custom: bool) -> None:
-    insert = "insert" in resource
-    update = "write" in resource or bool(
-        resource.get("parts") or resource.get("children")
-    )
-    # A fully custom adapter owns the complete lifecycle.
-    if custom and (insert or update or not resource.get("kind")):
-        raise ValueError(f"{name}: conflicting custom lifecycle")
-    if not custom and (insert, update) != (resource["create"], resource["update"]):
-        raise ValueError(f"{name}: capabilities disagree with operations")
+    validation.check_capabilities(name, resource, custom=custom)
     if "parts" in resource and (
         "write" in resource or set(resource["parts"]) - wire_fields(resource)
     ):

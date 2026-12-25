@@ -5,6 +5,7 @@ from openapi_pydantic.v3.v3_0 import DataType, OpenAPI, Schema
 
 from apinix_core.contract import IdentifierType, Removal, Write
 from apinix_core.model import Collection, CollectionOptions, FieldSchema, Section
+from apinix_core.validation import capabilities
 
 from .fields import object_schema, properties
 from .openapi import (
@@ -96,14 +97,14 @@ def collection(
     **options: Unpack[CollectionOptions],
 ) -> Collection:
     """Derive capabilities from operations."""
+    create, update = capabilities(options, write)
     result = Collection(
         path=path,
         identity=identity,
         pattern=pattern,
         settings=settings,
-        create="insert" in options,
-        update=write is not None
-        or bool(options.get("parts") or options.get("children")),
+        create=create,
+        update=update,
         **options,
     )
     if write is not None:

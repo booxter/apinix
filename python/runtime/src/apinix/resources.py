@@ -5,6 +5,7 @@ from typing import override
 import httpx
 
 from apinix_core.contract import Pagination
+from apinix_core.validation import check_capabilities
 
 from .children import read_children, write_children
 from .collections import CollectionResource, Identifier, Lookup
@@ -90,10 +91,7 @@ class HttpCollection(CollectionResource):
     def validate(self) -> None:
         model = self.model
         spec = model.spec
-        if spec["create"] != (self.insert is not None) or spec["update"] != bool(
-            self.update or self.parts or spec.get("children")
-        ):
-            raise ValueError(f"{model.name}: incompatible write capabilities")
+        check_capabilities(model.name, spec)
         variant = spec.get("variant")
         if self.check_field and not variant:
             raise ValueError(f"{model.name}: missing variant definition")
