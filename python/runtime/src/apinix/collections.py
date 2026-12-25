@@ -190,14 +190,18 @@ class Plan:
                 desired.pop(field, None)
         return self.resource.prepare(key, row, desired, lookup, verify=verify)
 
+    def refresh(self) -> dict[str, Settings]:
+        actual = retry_read(lambda: snapshot(self.resource, self.catalog.lookup))
+        self.catalog.rows[self.resource.model.name] = actual
+        return actual
+
     def remove(self) -> None:
         if not self.removals:
             return
         model = self.resource.model
         for key in self.removals:
             self.resource.remove(self.current[key])
-        actual = retry_read(lambda: snapshot(self.resource, self.catalog.lookup))
-        self.catalog.rows[model.name] = actual
+        actual = self.refresh()
         if remaining := actual.keys() & set(self.removals):
             raise ValueError(
                 f"{model.name}: still present after removal: {sorted(remaining)}"
@@ -213,8 +217,7 @@ class Plan:
             fields = self.prepare(change.key, row, self.catalog.lookup)
             self.resource.write(row, fields)
 
-        actual = retry_read(lambda: snapshot(self.resource, self.catalog.lookup))
-        self.catalog.rows[model.name] = actual
+        actual = self.refresh()
         for key in model.entries:
             if model.absent(key):
                 continue

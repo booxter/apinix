@@ -55,6 +55,29 @@ def test_bad_adapter_blocks_the_entire_plan(
     assert not httpserver.log
 
 
+def test_ignored_removal_reports_remaining_entry(httpserver: HTTPServer) -> None:
+    model = load_collection(
+        "people",
+        {
+            "path": "/people",
+            "identity": "name",
+            "identifier": "id",
+            "pattern": ".+",
+            "settings": {"type": "object"},
+            "create": False,
+            "update": False,
+            "remove": {"method": "DELETE", "path": "/people/{id}"},
+        },
+        {"old": {"absent": True}},
+    )
+    serve_json(httpserver, "/people", [{"name": "old", "id": 1}])
+    httpserver.expect_oneshot_request("/people/1", method="DELETE").respond_with_data(
+        status=204
+    )
+    with pytest.raises(ValueError, match=r"people: still present after removal.*old"):
+        Service().run(httpserver.url_for("/"), {}, Manifest([], [model]), preview=False)
+
+
 @pytest.mark.parametrize("replace", [True, False])
 def test_partial_update_and_restart(
     httpserver: HTTPServer, tmp_path: Path, *, replace: bool
