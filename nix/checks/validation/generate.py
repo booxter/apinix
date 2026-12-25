@@ -1,27 +1,58 @@
 """Build one deterministic corpus for each application, release and API."""
 
 import json
+import re
 import sys
 from collections.abc import Iterator
 from pathlib import Path
 
-from fields import Field, examples, sample
+from fields import Example, Field, examples, sample
+
+
+def entries(definition: Field) -> Iterator[Example]:
+    field = definition["settings"]
+    yield "complete", True, sample(field)
+    yield from examples(field)
+
+
+def collections(definition: Field) -> Iterator[Example]:
+    if definition.get("keyed"):
+        yield from entries(definition)
+        return
+    if definition.get("ordered"):
+        yield "wrong collection type", False, {}
+        yield "empty collection", True, []
+        for rule, valid, entry in entries(definition):
+            yield rule, valid, [entry]
+        return
+
+    pattern = re.compile(definition["pattern"])
+    key = next(k for k in ("sample", "/sample", "a" * 32) if pattern.fullmatch(k))
+    yield "wrong collection type", False, []
+    yield "empty collection", True, {}
+    for invalid in ("", "INVALID"):
+        if not pattern.fullmatch(invalid):
+            yield (
+                f"invalid key {invalid!r}",
+                False,
+                {invalid: sample(definition["settings"])},
+            )
+    for rule, valid, entry in entries(definition):
+        yield rule, valid, {key: entry}
 
 
 def generated(model: Field) -> Iterator[Field]:
-    for section, definition in model["sections"].items():
-        field = definition["settings"]
-        yield {
-            "name": f"settings.{section}: complete",
-            "valid": True,
-            "declaration": {"settings": {section: sample(field)}},
-        }
-        for rule, valid, value in examples(field):
-            yield {
-                "name": f"settings.{section}: {rule}",
-                "valid": valid,
-                "declaration": {"settings": {section: value}},
-            }
+    for group, definitions, probes in (
+        ("settings", model["sections"], entries),
+        ("resources", model["resources"], collections),
+    ):
+        for name, definition in definitions.items():
+            for rule, valid, value in probes(definition):
+                yield {
+                    "name": f"{group}.{name}: {rule}",
+                    "valid": valid,
+                    "declaration": {group: {name: value}},
+                }
 
 
 def generate(schemas: Path, examples: Path, output: Path) -> None:
