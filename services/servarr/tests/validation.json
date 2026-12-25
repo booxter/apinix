@@ -2,11 +2,133 @@
   {
     "name": "named tag",
     "valid": true,
-    "declaration": {"resources":{"downloadclient":{"test":{"tagNames":["local"]}}}}
+    "declaration": {"resources": {"downloadclient": {"test": {"tagNames": ["local"]}}}}
   },
   {
     "name": "duplicate tag names",
     "valid": false,
-    "declaration": {"resources":{"downloadclient":{"test":{"tagNames":["local","local"]}}}}
+    "declaration": {"resources": {"downloadclient": {"test": {"tagNames": ["local", "local"]}}}}
+  },
+  {
+    "name": "configured torrent client",
+    "valid": true,
+    "declaration": {
+      "resources": {
+        "downloadclient": {
+          "local": {
+            "implementation": "QBittorrent",
+            "fields": {"host": "localhost", "useSsl": false},
+            "secretFiles": {"password": "/run/client"}
+          }
+        }
+      }
+    }
+  },
+  {
+    "name": "credential rotation without provider selection",
+    "valid": true,
+    "declaration": {
+      "resources": {"downloadclient": {"local": {"secretFiles": {"password": "/run/client"}}}}
+    }
+  },
+  {
+    "name": "partial update without provider selection",
+    "valid": true,
+    "declaration": {"resources": {"downloadclient": {"local": {"fields": {"port": 8080}}}}}
+  },
+  {
+    "name": "partial update with inline password",
+    "valid": false,
+    "declaration": {"resources": {"downloadclient": {"local": {"fields": {"password": "inline"}}}}}
+  },
+  {
+    "name": "plugin defines a new field",
+    "valid": true,
+    "declaration": {
+      "resources": {
+        "downloadclient": {"local": {"implementation": "LocalPlugin", "fields": {"customFlag": true}}}
+      }
+    }
+  },
+  {
+    "name": "plugin with known private field",
+    "valid": false,
+    "declaration": {
+      "resources": {
+        "downloadclient": {"local": {"implementation": "LocalPlugin", "fields": {"password": "inline"}}}
+      }
+    }
+  },
+  {
+    "name": "private provider field inline",
+    "valid": false,
+    "declaration": {
+      "resources": {
+        "downloadclient": {"local": {"implementation": "QBittorrent", "fields": {"apiKey": "inline"}}}
+      }
+    }
+  },
+  {
+    "name": "known provider rejects misspelt field",
+    "valid": false,
+    "declaration": {
+      "resources": {
+        "downloadclient": {"local": {"implementation": "QBittorrent", "fields": {"useSSL": true}}}
+      }
+    }
+  },
+  {
+    "name": "public host from a file",
+    "valid": true,
+    "declaration": {
+      "resources": {
+        "downloadclient": {
+          "local": {"implementation": "QBittorrent", "secretFiles": {"host": "/run/host"}}
+        }
+      }
+    }
+  },
+  {
+    "name": "credential path must be absolute",
+    "valid": false,
+    "declaration": {
+      "resources": {
+        "downloadclient": {
+          "local": {"implementation": "QBittorrent", "secretFiles": {"password": "relative"}}
+        }
+      }
+    }
+  },
+  {
+    "name": "boolean field from a file",
+    "valid": false,
+    "declaration": {
+      "resources": {
+        "downloadclient": {
+          "local": {"implementation": "QBittorrent", "secretFiles": {"useSsl": "/run/tls"}}
+        }
+      }
+    }
+  },
+  {
+    "name": "unknown credential field",
+    "valid": false,
+    "declaration": {
+      "resources": {
+        "downloadclient": {
+          "local": {"implementation": "QBittorrent", "secretFiles": {"typo": "/run/typo"}}
+        }
+      }
+    }
+  },
+  {
+    "name": "numeric tag IDs",
+    "valid": true,
+    "declaration": {"resources": {"downloadclient": {"local": {"tags": [1,2]}}}}
+  },
+  {
+    "name": "empty tag name",
+    "valid": false,
+    "declaration": {"resources": {"downloadclient": {"local": {"tagNames": [""]}}}}
   }
 ]

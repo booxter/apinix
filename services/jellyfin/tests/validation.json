@@ -2,16 +2,53 @@
   {
     "name": "client view",
     "valid": true,
-    "declaration": {"resources":{"users":{"test":{"displayPreferences":{"client":{"home":{}}}}}}}
+    "declaration": {"resources": {"users": {"test": {"displayPreferences": {"client": {"home": {}}}}}}}
   },
   {
     "name": "parent directory view",
     "valid": false,
-    "declaration": {"resources":{"users":{"test":{"displayPreferences":{"client":{"..":{}}}}}}}
+    "declaration": {"resources": {"users": {"test": {"displayPreferences": {"client": {"..": {}}}}}}}
   },
   {
     "name": "nested view path",
     "valid": false,
-    "declaration": {"resources":{"users":{"test":{"displayPreferences":{"client":{"folder/view":{}}}}}}}
+    "declaration": {
+      "resources": {"users": {"test": {"displayPreferences": {"client": {"folder/view": {}}}}}}
+    }
+  },
+  {
+    "name": "guide password in a nested list",
+    "valid": true,
+    "declaration": {
+      "settings": {
+        "livetv": {"ListingProviders": [{"PasswordFile": "/run/guide"}], "PrePaddingSeconds": 0}
+      }
+    }
+  },
+  {
+    "name": "relative guide credential",
+    "valid": false,
+    "declaration": {"settings": {"livetv": {"ListingProviders": [{"PasswordFile": "guide"}]}}}
+  },
+  {
+    "name": "restrict a user to named libraries",
+    "valid": true,
+    "declaration": {
+      "resources": {
+        "users": {
+          "alice": {"policy": {"EnableAllFolders": false, "enabledFolderNames": ["Movies"]}}
+        }
+      }
+    }
+  },
+  {
+    "name": "clear scheduled triggers",
+    "valid": true,
+    "declaration": {"resources": {"scheduledTasks": {"DeleteCacheFiles": {"triggers": []}}}}
+  },
+  {
+    "name": "inline account password",
+    "valid": false,
+    "declaration": {"resources": {"users": {"alice": {"password": "inline"}}}}
   }
 ]

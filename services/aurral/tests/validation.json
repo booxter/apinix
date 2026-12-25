@@ -2,11 +2,31 @@
   {
     "name": "maximum plugin priority",
     "valid": true,
-    "declaration": {"resources":{"plugins":{"lidarr":{"priority":1000}}}}
+    "declaration": {"resources": {"plugins": {"lidarr": {"priority": 1000}}}}
   },
   {
     "name": "excessive plugin priority",
     "valid": false,
-    "declaration": {"resources":{"plugins":{"lidarr":{"priority":1001}}}}
+    "declaration": {"resources": {"plugins": {"lidarr": {"priority": 1001}}}}
+  },
+  {
+    "name": "partial inbox update with explicit false",
+    "valid": true,
+    "declaration": {"settings": {"server": {"inbox": {"shows": false, "news": true}}}}
+  },
+  {
+    "name": "inbox flags must be booleans",
+    "valid": false,
+    "declaration": {"settings": {"server": {"inbox": {"news": 0}}}}
+  },
+  {
+    "name": "disable a named plugin at minimum priority",
+    "valid": true,
+    "declaration": {"resources": {"plugins": {"lidarr": {"enabled": false, "priority": 1}}}}
+  },
+  {
+    "name": "unknown plugin key",
+    "valid": false,
+    "declaration": {"resources": {"plugins": {"missing": {"enabled": true}}}}
   }
 ]
