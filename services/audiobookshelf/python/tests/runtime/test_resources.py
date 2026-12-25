@@ -104,6 +104,47 @@ def test_password_change_and_device_grant(schema: Path, httpserver: HTTPServer) 
         assert reconcile(httpserver, schema, declaration) == ([], [])
 
 
+def test_replacing_last_playlist_item_preserves_playlist(
+    schema: Path, httpserver: HTTPServer
+) -> None:
+    old = {"libraryItemId": "old"}
+    new = {"libraryItemId": "new"}
+    items = [old]
+    playlist = {"name": "drive", "id": "one", "items": items}
+    playlists = [playlist]
+
+    def add(request: Request) -> Response:
+        items.extend(request.get_json()["items"])
+        return Response(json.dumps(playlist))
+
+    def remove(request: Request) -> Response:
+        for item in request.get_json()["items"]:
+            items.remove(item)
+        # Audiobookshelf deletes the playlist when its last item disappears.
+        if not items:
+            playlists.clear()
+        return Response(json.dumps(playlist))
+
+    path = "/api/playlists"
+    httpserver.expect_request(path, method="GET").respond_with_handler(
+        lambda _: Response(json.dumps({"playlists": playlists}))
+    )
+    httpserver.expect_oneshot_request(
+        f"{path}/one/batch/add", method="POST", json={"items": [new]}
+    ).respond_with_handler(add)
+    httpserver.expect_oneshot_request(
+        f"{path}/one/batch/remove", method="POST", json={"items": [old]}
+    ).respond_with_handler(remove)
+    httpserver.expect_oneshot_request(
+        f"{path}/one", method="PATCH", json={"items": [new]}
+    ).respond_with_json({})
+
+    declaration = {"resources": {"playlists": {"drive": {"items": [new]}}}}
+    assert reconcile(httpserver, schema, declaration) == (["playlists.drive"], [])
+    assert playlists == [{"name": "drive", "id": "one", "items": [new]}]
+    assert reconcile(httpserver, schema, declaration) == ([], [])
+
+
 def test_partial_addition_stops_before_removing_existing_books(
     schema: Path, httpserver: HTTPServer
 ) -> None:
