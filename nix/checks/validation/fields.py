@@ -88,9 +88,42 @@ def arrays(field: Field) -> Iterator[Example]:
         yield f"item.{rule}", valid, [value]
 
 
+def conditional(field: Field) -> Iterator[Example]:
+    """Probe the selector and required alternatives supported by the model."""
+    properties = field["properties"]
+    base = {k: sample(properties[k]) for k in field["required"]}
+    selectors = field["if"]["properties"]
+    selected = base | {k: v["const"] for k, v in selectors.items()}
+    positive = field["then"]
+    yield "no alternative", False, selected
+    combined = selected.copy()
+    for branch in positive["oneOf"]:
+        keys = branch["required"]
+        choice = {k: sample(properties[k]) for k in keys}
+        combined.update(choice)
+        yield f"choose {keys}", True, selected | choice
+        for key in keys:
+            rule = properties[key] | positive.get("properties", {}).get(key, {})
+            for label, valid, value in examples(rule):
+                yield f"{key}.{label}", valid, selected | choice | {key: value}
+    yield "conflicting alternatives", False, combined
+
+    for key, selector in selectors.items():
+        other = next(v for v in properties[key]["enum"] if v != selector["const"])
+        alternate = selected | {key: other}
+        yield f"alternate {key}", True, alternate
+        forbidden = field["else"]["not"]["required"]
+        yield (
+            f"forbidden with {key}",
+            False,
+            alternate | {k: sample(properties[k]) for k in forbidden},
+        )
+
+
 def objects(field: Field) -> Iterator[Example]:
     yield "wrong object type", False, []
     if "if" in field:
+        yield from conditional(field)
         return
     properties = field.get("properties", {})
     required = {k: sample(properties[k]) for k in field.get("required", [])}
