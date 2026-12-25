@@ -6,17 +6,14 @@ let
   option = import ../options.nix { inherit lib; };
   collection = import ../collection-option.nix { inherit lib; };
   sample = import ./sample.nix;
-  accepts =
-    declaration:
-    let
-      settings = lib.mapAttrs (name: evaluate (option model.sections.${name}.settings)) (
-        declaration.settings or { }
-      );
-      resources = lib.mapAttrs (name: evaluate (collection name model.resources.${name})) (
-        declaration.resources or { }
-      );
-    in
-    (builtins.tryEval (builtins.deepSeq [ settings resources ] true)).success;
+  evaluateDeclaration = declaration: {
+    settings = lib.mapAttrs (name: evaluate (option model.sections.${name}.settings)) (
+      declaration.settings or { }
+    );
+    resources = lib.mapAttrs (name: evaluate (collection name model.resources.${name})) (
+      declaration.resources or { }
+    );
+  };
 
   checkSection =
     section:
@@ -52,10 +49,22 @@ let
 
   check =
     case:
-    if accepts case.declaration == case.valid then
-      true
+    let
+      label = "nixos ${directory}: ${case.name}";
+      expected = {
+        settings = { };
+        resources = { };
+      }
+      // case.declaration;
+      actual = evaluateDeclaration expected;
+      result = builtins.tryEval (builtins.deepSeq actual actual);
+    in
+    if result.success != case.valid then
+      throw "${label}: expected ${if case.valid then "accept" else "reject"}"
+    else if case.valid && result.value != expected then
+      throw "${label}: option evaluation changed the declaration"
     else
-      throw "nixos ${directory}: ${case.name}: expected ${if case.valid then "accept" else "reject"}";
+      true;
 in
 assert builtins.all checkSection (builtins.attrValues model.sections);
 assert lib.all lib.id (lib.mapAttrsToList checkCollection model.resources);
