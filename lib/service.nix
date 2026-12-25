@@ -73,40 +73,7 @@ let
     settings = nonempty cfg.settings;
     resources = nonempty cfg.resources;
   };
-  # Follow declared values only, including credentials inside lists of objects.
-  secretPaths =
-    model: value:
-    if model ? secretFor then
-      [ value ]
-    else if model ? items then
-      lib.concatMap (secretPaths model.items) value
-    else if model ? properties then
-      lib.concatLists (
-        lib.mapAttrsToList (name: item: secretPaths (model.properties.${name} or { }) item) value
-      )
-    else
-      [ ];
-  settingsCredentials = lib.concatLists (
-    lib.mapAttrsToList (key: value: secretPaths schema.sections.${key}.settings value) cfg.settings
-  );
-
-  resourceCredentials = lib.concatLists (
-    lib.mapAttrsToList (
-      key: entries:
-      let
-        model = schema.resources.${key};
-        variant = model.variant or { };
-      in
-      if model.keyed or false then
-        secretPaths model.settings entries
-      else
-        lib.concatMap (
-          entry:
-          secretPaths model.settings entry
-          ++ lib.optionals (variant ? secrets) (builtins.attrValues (entry.${variant.secrets} or { }))
-        ) (if builtins.isList entries then entries else builtins.attrValues entries)
-    ) cfg.resources
-  );
+  credentials = import ./credentials.nix { inherit lib; } schema cfg;
 
   command = action: [
     (lib.getExe apinixRuntimes.${adapter})
@@ -200,9 +167,7 @@ in
         LoadCredential = [
           "api-key:${cfg.apiKeyFile}"
         ]
-        ++ map (path: "${builtins.hashString "sha256" path}:${path}") (
-          lib.unique (settingsCredentials ++ resourceCredentials)
-        );
+        ++ map (path: "${builtins.hashString "sha256" path}:${path}") credentials;
         ExecStart = utils.escapeSystemdExecArgs (command "apply") + " %d/api-key";
         ExecStartPost = lib.optional mayRestart "+${restart}";
       };
