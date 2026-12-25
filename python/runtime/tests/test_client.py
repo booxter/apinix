@@ -10,7 +10,11 @@ def test_plain_http_requires_loopback() -> None:
         connect("http://example.org", {})
 
 
-def test_unavailable_server_retries_only_reads(httpserver: HTTPServer) -> None:
+def test_unavailable_server_retries_only_reads(
+    httpserver: HTTPServer, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    monkeypatch.setattr("apinix.client.sleep", lambda _: None)
+
     httpserver.expect_ordered_request("/users", method="GET").respond_with_data(
         status=httpx.codes.SERVICE_UNAVAILABLE
     )

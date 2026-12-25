@@ -44,8 +44,10 @@ def declaration(password: Path) -> Manifest:
 
 
 def test_missing_library_prevents_all_writes(
-    httpserver: HTTPServer, tmp_path: Path
+    httpserver: HTTPServer, tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
+    monkeypatch.setattr("apinix.client.sleep", lambda _: None)
+
     httpserver.expect_request(
         "/Library/VirtualFolders", method="GET"
     ).respond_with_json([])

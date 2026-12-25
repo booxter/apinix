@@ -243,8 +243,13 @@ def test_ignored_collection_write_reports_drift(
 
 
 def test_update_only_missing(
-    run: Run, httpserver: HTTPServer, capsys: pytest.CaptureFixture[str]
+    run: Run,
+    httpserver: HTTPServer,
+    capsys: pytest.CaptureFixture[str],
+    monkeypatch: pytest.MonkeyPatch,
 ) -> None:
+    monkeypatch.setattr("apinix.client.sleep", lambda _: None)
+
     httpserver.expect_request("/source", method="GET").respond_with_json([])
     declaration = {"resources": {"source": {"one": {"enabled": True}}}}
     assert run(declaration, preview=False) == 1
@@ -252,8 +257,13 @@ def test_update_only_missing(
 
 
 def test_startup_with_partially_populated_collection(
-    run: Run, httpserver: HTTPServer, capsys: pytest.CaptureFixture[str]
+    run: Run,
+    httpserver: HTTPServer,
+    capsys: pytest.CaptureFixture[str],
+    monkeypatch: pytest.MonkeyPatch,
 ) -> None:
+    monkeypatch.setattr("apinix.client.sleep", lambda _: None)
+
     path = "/source"
     httpserver.expect_oneshot_request(path, method="GET").respond_with_data(status=503)
     httpserver.expect_oneshot_request(path, method="GET").respond_with_json(
