@@ -21,12 +21,14 @@ let
       field.type;
 
   row =
-    files: name: field:
+    options: name: field:
     let
       key = syntax.key name;
       file = "${variant.secrets}.${key}";
-      alternative = lib.optionalString (field.type != "secret" && files ? ${name}) "<br>or `${file}`";
-      option = if field.type == "secret" then file else "${variant.fields}.${key}";
+      alternative = lib.optionalString (
+        variant ? secrets && options.optionalFiles ? ${name}
+      ) "<br>or `${file}`";
+      option = if options.fileOnly ? ${name} then file else "${variant.fields}.${key}";
       help = text (field.description or "");
       link = lib.optionalString (field ? helpLink) " [Help](<${field.helpLink}>)";
     in
@@ -34,7 +36,7 @@ let
 in
 implementation: fields:
 let
-  files = lib.optionalAttrs (variant ? secrets) (optionsFor fields).secretFiles.properties;
+  options = optionsFor fields;
 in
 ''
   ??? example "${implementation}"
@@ -43,6 +45,6 @@ in
   ${lib.optionalString (fields != { }) ''
         | ${syntax.heading} | Type or choices | Description |
         | --- | --- | --- |
-    ${lib.concatStringsSep "\n" (lib.mapAttrsToList (row files) fields)}
+    ${lib.concatStringsSep "\n" (lib.mapAttrsToList (row options) fields)}
   ''}
 ''

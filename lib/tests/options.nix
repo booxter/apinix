@@ -149,6 +149,13 @@ let
     fields.url = "https://example.org";
     secretFiles.password = "/run/password";
   };
+  client = {
+    implementation = "Client";
+    secretFiles = {
+      password = "/run/password";
+      mode = "/run/mode";
+    };
+  };
   nested = evaluateSection {
     settings.properties.items = {
       type = "array";
@@ -227,6 +234,13 @@ assert
     };
   }).local.fields.password == "public";
 assert evaluateProvider { local = provider; } == { local = provider; };
+assert evaluateProvider { local = client; } == { local = client; };
+assert rejects evaluateProvider {
+  local = {
+    implementation = "Client";
+    secretFiles.port = "/run/port";
+  };
+};
 assert rejects evaluateProvider {
   local = provider // {
     secretFiles.url = "/run/url";
