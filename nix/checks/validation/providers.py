@@ -1,0 +1,52 @@
+"""Probe each captured template, including grouped specifications."""
+
+from collections.abc import Iterator
+
+from fields import Example, Field, examples, sample
+
+PATH = "/run/example"
+
+
+def template(variant: Field, fields: Field) -> Iterator[Example]:
+    public = variant["fields"]
+    private = variant.get("secrets")
+    inline = {}
+    files = {}
+    for key, field in fields.items():
+        if field["type"] == "secret":
+            files[key] = PATH
+            yield f"{key} inline", False, {public: {key: "inline"}}
+        else:
+            inline[key] = sample(field)
+            for rule, valid, value in examples(field):
+                yield f"{key} {rule}", valid, {public: {key: value}}
+        if private and field["type"] in {"secret", "string", "any"}:
+            yield f"{key} from file", True, {private: {key: PATH}}
+            yield f"{key} relative path", False, {private: {key: "relative"}}
+        elif private:
+            yield f"{key} unsupported file", False, {private: {key: PATH}}
+
+    complete = {public: inline}
+    if private:
+        complete[private] = files
+    yield "complete", True, complete
+    yield "unknown field", False, {public: {"unknownField": 1}}
+
+
+def providers(definition: Field) -> Iterator[Example]:
+    variant = definition["variant"]
+    selector = variant["discriminator"]
+    sensitive = set()
+    for name, fields in definition["implementations"].items():
+        sensitive.update(k for k, f in fields.items() if f["type"] == "secret")
+        for rule, valid, values in template(variant, fields):
+            entry = {selector: name, **values}
+            if "group" in variant:
+                entry = {variant["group"]: {"sample": entry}}
+            yield f"{name}: {rule}", valid, entry
+
+    # Partial declarations cannot rely on a selected implementation for privacy.
+    for key in sorted(sensitive):
+        inline = {variant["fields"]: {key: "inline"}}
+        yield f"unselected {key}", False, inline
+        yield f"unknown plugin {key}", False, {selector: "UnknownPlugin", **inline}

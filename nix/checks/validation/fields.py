@@ -8,6 +8,19 @@ type Example = tuple[str, bool, object]
 
 
 def scalar(field: Field) -> Iterator[Example]:
+    if "reference" in field:
+        yield "reference ID", True, 1
+        yield "reference name", True, "sample"
+        yield "empty reference", False, ""
+        yield "fractional reference", False, 1.5
+        return
+    if "selectOptions" in field:
+        value = field["selectOptions"][0]["value"]
+        yield "choice", True, value
+        yield "choices", True, [value]
+        yield "unknown choice", False, "outside-enum"
+        yield "unknown list choice", False, ["outside-enum"]
+        return
     if "enum" in field:
         yield "first choice", True, field["enum"][0]
         yield "unknown choice", False, "outside-enum"

@@ -7,12 +7,15 @@ from collections.abc import Iterator
 from pathlib import Path
 
 from fields import Example, Field, examples, sample
+from providers import providers
 
 
 def entries(definition: Field) -> Iterator[Example]:
     field = definition["settings"]
     yield "complete", True, sample(field)
     yield from examples(field)
+    if "variant" in definition:
+        yield from providers(definition)
 
 
 def collections(definition: Field) -> Iterator[Example]:
