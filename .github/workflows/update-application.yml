@@ -1,0 +1,82 @@
+name: Update application
+
+on:
+  workflow_call:
+    inputs:
+      application:
+        required: true
+        type: string
+    secrets:
+      CI_APP_PRIVATE_KEY:
+        required: true
+
+permissions:
+  contents: read
+
+env:
+  APP: ${{ inputs.application }}
+
+jobs:
+  prepare:
+    runs-on: ubuntu-latest
+    outputs:
+      artifact: ${{ steps.upload.outputs.artifact-id }}
+    steps:
+      - uses: actions/checkout@v4.4.0
+        with:
+          persist-credentials: false
+      - uses: cachix/install-nix-action@v31.11.5
+        with:
+          extra_nix_config: |
+            extra-experimental-features = auto-allocate-uids cgroups
+            auto-allocate-uids = true
+      - name: Capture and translate missing releases
+        run: nix run .#update-releases -- "$APP"
+      - name: Prepare release patch
+        id: patch
+        run: |
+          git add nix/releases.json "services/*/upstream/$APP/*.json" "services/*/schemas/$APP/*.json"
+          git diff --cached > "$RUNNER_TEMP/update.patch"
+          if [[ -s "$RUNNER_TEMP/update.patch" ]]; then
+            echo "changed=true" >> "$GITHUB_OUTPUT"
+          fi
+      - uses: actions/upload-artifact@v7.0.1
+        id: upload
+        if: steps.patch.outputs.changed == 'true'
+        with:
+          name: ${{ inputs.application }}-${{ github.run_attempt }}
+          path: ${{ runner.temp }}/update.patch
+          retention-days: 1
+          if-no-files-found: error
+
+  publish:
+    needs: prepare
+    if: needs.prepare.outputs.artifact != ''
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4.4.0
+        with:
+          persist-credentials: false
+      - uses: actions/download-artifact@v8.0.2
+        with:
+          artifact-ids: ${{ needs.prepare.outputs.artifact }}
+          path: ${{ runner.temp }}/prepared
+          merge-multiple: true
+      - name: Apply the release patch
+        run: git apply --index "$RUNNER_TEMP/prepared/update.patch"
+      - uses: actions/create-github-app-token@v3.4.0
+        id: app
+        with:
+          client-id: ${{ vars.CI_APP_CLIENT_ID }}
+          private-key: ${{ secrets.CI_APP_PRIVATE_KEY }}
+          permission-contents: write
+          permission-pull-requests: write
+      - uses: peter-evans/create-pull-request@v8.1.4
+        with:
+          token: ${{ steps.app.outputs.token }}
+          branch: updates/${{ inputs.application }}
+          base: main
+          sign-commits: true
+          commit-message: Add new ${{ inputs.application }} releases
+          title: Add new ${{ inputs.application }} releases
+          body: Review the captured API and translated schemas before merging.

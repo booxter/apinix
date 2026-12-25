@@ -1,0 +1,39 @@
+name: Update releases
+
+on:
+  schedule:
+    - cron: '37 4 * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency: update-releases
+
+jobs:
+  plan:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    outputs:
+      applications: ${{ steps.select.outputs.applications }}
+    steps:
+      - uses: actions/checkout@v4.4.0
+        with:
+          persist-credentials: false
+      - id: select
+        name: List applications
+        run: |
+          applications=$(jq -c keys nix/releases.json)
+          echo "applications=$applications" >> "$GITHUB_OUTPUT"
+
+  update:
+    needs: plan
+    strategy:
+      fail-fast: false
+      matrix:
+        application: ${{ fromJSON(needs.plan.outputs.applications) }}
+    uses: ./.github/workflows/update-application.yml
+    with:
+      application: ${{ matrix.application }}
+    secrets:
+      CI_APP_PRIVATE_KEY: ${{ secrets.CI_APP_PRIVATE_KEY }}
