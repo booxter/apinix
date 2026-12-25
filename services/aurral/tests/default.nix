@@ -11,7 +11,7 @@ pkgs.testers.runNixOSTest {
     };
     systemd.services.apinix-aurral.wantedBy = lib.mkForce [ ];
     systemd.services.aurral.wantedBy = lib.mkForce [ ];
-    apinix.aurral = {
+    services.aurral.apinix = {
       enable = true;
       apiKeyFile = "/run/key";
       settings = {

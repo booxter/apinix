@@ -1,5 +1,5 @@
 {
-  apinix.seerr.resources.users."alice@example.org" = {
+  services.seerr.apinix.resources.users."alice@example.org" = {
     passwordFile = "/run/secrets/alice";
     permissions = 32;
     general = {

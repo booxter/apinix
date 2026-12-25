@@ -1,5 +1,5 @@
 {
-  apinix.jellyfin.resources.users.alice = {
+  services.jellyfin.apinix.resources.users.alice = {
     passwordFile = "/run/secrets/alice-password";
     policy = {
       EnableAllFolders = false;

@@ -1,5 +1,5 @@
 {
-  apinix.radarr.resources = {
+  services.radarr.apinix.resources = {
     customformat.Preferred.specifications.Title = {
       implementation = "ReleaseTitleSpecification";
       fields.value = "REMASTERED";

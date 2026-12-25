@@ -1,7 +1,7 @@
 { lib, options, ... }:
 let
-  services = lib.filterAttrs (_: service: service ? strictVersions) options.apinix;
+  services = lib.filterAttrs (_: service: service ? apinix.strictVersions) options.services;
 in
 {
-  apinix = lib.mapAttrs (_: _: { strictVersions = lib.mkForce true; }) services;
+  services = lib.mapAttrs (_: _: { apinix.strictVersions = lib.mkForce true; }) services;
 }

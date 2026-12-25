@@ -39,7 +39,7 @@ pkgs.testers.runNixOSTest {
     imports = [ module ];
     services.jellyfin.enable = true;
     systemd.tmpfiles.rules = [ "d /srv/movies 0755 jellyfin jellyfin -" ];
-    apinix.jellyfin = {
+    services.jellyfin.apinix = {
       enable = true;
       apiKeyFile = "/run/jellyfin-key";
       resources = {

@@ -9,7 +9,7 @@ The service's option page tells you what to use as a key. For a tag,
 use its label. An empty set means “make sure this exists”.
 
 ```nix
-apinix.radarr.resources.tag.family = { };
+services.radarr.apinix.resources.tag.family = { };
 ```
 
 For some entries the key is just a local label. In this example,

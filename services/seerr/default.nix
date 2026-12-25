@@ -16,7 +16,7 @@ in
   module =
     { config, lib, ... }:
     let
-      cfg = config.apinix.seerr;
+      cfg = config.services.seerr.apinix;
     in
     {
       imports = [
@@ -29,7 +29,7 @@ in
           url = "${lib.removeSuffix "/" cfg.url}/api/v${toString cfg.apiVersion}";
         })
       ];
-      options.apinix.seerr.url = lib.mkOption {
+      options.services.seerr.apinix.url = lib.mkOption {
         type = lib.types.str;
         default = "http://127.0.0.1:${toString config.services.seerr.port}";
         defaultText = lib.literalExpression ''"http://127.0.0.1:''${toString config.services.seerr.port}"'';

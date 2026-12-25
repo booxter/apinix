@@ -5,7 +5,7 @@ pkgs.testers.runNixOSTest {
     imports = [ module ];
     services.jellyfin.enable = true;
     systemd.tmpfiles.rules = [ "C /run/admin 0600 root root - /etc/machine-id" ];
-    apinix.jellyfin = {
+    services.jellyfin.apinix = {
       enable = true;
       provision.administrator = "owner";
       resources.users.owner = {

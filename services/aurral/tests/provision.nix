@@ -18,7 +18,7 @@ pkgs.testers.runNixOSTest {
       directories = [ "/srv/music" ];
       environment.LIBRARY_FOLDER = "/var/lib/aurral-music";
     };
-    apinix.aurral = {
+    services.aurral.apinix = {
       enable = true;
       provision.administrator = "owner";
       resources = {

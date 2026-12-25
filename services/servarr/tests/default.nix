@@ -36,13 +36,14 @@ pkgs.testers.runNixOSTest {
       enable = true;
       settings.auth.apiKey = key;
       settings.server.port = port;
-    };
-    apinix.${name} = {
-      inherit apiVersion;
-      enable = true;
-      apiKeyFile = toString (pkgs.writeText "test-api-key" key);
-      settings = builtins.mapAttrs (_: test: test.managed) sections;
-      inherit resources;
+
+      apinix = {
+        inherit apiVersion;
+        enable = true;
+        apiKeyFile = toString (pkgs.writeText "test-api-key" key);
+        settings = builtins.mapAttrs (_: test: test.managed) sections;
+        inherit resources;
+      };
     };
     environment.etc."test.json".text = builtins.toJSON {
       inherit

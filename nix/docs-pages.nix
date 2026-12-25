@@ -318,7 +318,7 @@ in
         config = builtins.intersectAttrs {
           settings = null;
           resources = null;
-        } example.apinix.${api.name};
+        } example.services.${api.name}.apinix;
       }
     ) (lib.concatLists (builtins.attrValues options))
   );

@@ -1,5 +1,5 @@
 {
-  apinix.radarr.resources = {
+  services.radarr.apinix.resources = {
     tag.general = { };
     autotagging.myRule = {
       tagNames = [ "general" ];

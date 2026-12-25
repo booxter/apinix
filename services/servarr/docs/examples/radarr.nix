@@ -1,10 +1,13 @@
 {
-  services.radarr.enable = true;
-  apinix.radarr = {
+  services.radarr = {
     enable = true;
-    apiKeyFile = "/run/secrets/radarr-api-key";
 
-    # Show dates instead of “yesterday”.
-    settings.ui.showRelativeDates = false;
+    apinix = {
+      enable = true;
+      apiKeyFile = "/run/secrets/radarr-api-key";
+
+      # Show dates instead of “yesterday”.
+      settings.ui.showRelativeDates = false;
+    };
   };
 }

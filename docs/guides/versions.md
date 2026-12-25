@@ -26,7 +26,7 @@ show the default and link to each version's options.
 To keep using Sonarr's v3 API, set:
 
 ```nix
-apinix.sonarr.apiVersion = 3;
+services.sonarr.apinix.apiVersion = 3;
 ```
 
 This changes the options you can use and the requests Apinix sends.
@@ -63,11 +63,9 @@ For example, to require exact matches everywhere except Aurral and
 silence its fallback warning, use
 
 ```nix
-apinix = {
-  strictVersions = true;
-  aurral = {
-    strictVersions = false;
-    warnOnVersionFallback = false;
-  };
+apinix.strictVersions = true;
+services.aurral.apinix = {
+  strictVersions = false;
+  warnOnVersionFallback = false;
 };
 ```

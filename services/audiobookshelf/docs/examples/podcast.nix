@@ -1,5 +1,5 @@
 {
-  apinix.audiobookshelf.resources = {
+  services.audiobookshelf.apinix.resources = {
     libraries.Podcasts = {
       mediaType = "podcast";
       folders = [ { fullPath = "/srv/podcasts"; } ];

@@ -40,8 +40,8 @@ in
     config =
       lib.mkIf
         (
-          config.apinix.aurral.enable
-          && config.apinix.aurral.provision.administrator != null
+          config.services.aurral.apinix.enable
+          && config.services.aurral.apinix.provision.administrator != null
           && config.services.aurral.environmentFile != null
         )
         {

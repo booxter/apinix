@@ -2,7 +2,7 @@ let
   book = "your-library-item-id";
 in
 {
-  apinix.audiobookshelf.resources = {
+  services.audiobookshelf.apinix.resources = {
     collections.Favorites = {
       libraryName = "Audio";
       books = [ book ];

@@ -1,5 +1,5 @@
 {
-  apinix.seerr.resources.discoverSliders = [
+  services.seerr.apinix.resources.discoverSliders = [
     {
       type = 4;
       enabled = true;

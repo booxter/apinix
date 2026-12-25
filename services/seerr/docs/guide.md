@@ -26,7 +26,7 @@ root folder to your Radarr server.
 For an existing connection, you can set just the fields you want to change.
 
 ```nix
-apinix.seerr.resources.radarr.movies.preventSearch = true;
+services.seerr.apinix.resources.radarr.movies.preventSearch = true;
 ```
 
 ## Override rules
@@ -77,11 +77,11 @@ Use the job ID and a cron schedule with seconds first. This example
 checks downloads every five minutes.
 
 ```nix
-apinix.seerr.resources.jobs.download-sync.schedule = "0 */5 * * * *";
+services.seerr.apinix.resources.jobs.download-sync.schedule = "0 */5 * * * *";
 ```
 
 ## Network settings
 
 Apinix restarts Seerr when it changes network settings.
-If CSRF protection is enabled, set `apinix.seerr.url` to
+If CSRF protection is enabled, set `services.seerr.apinix.url` to
 your HTTPS address so Seerr's secure cookies can be sent.

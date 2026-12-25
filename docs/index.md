@@ -9,7 +9,7 @@ For example, here's how to show dates instead of “yesterday” in Radarr.
 === "NixOS"
 
     ```nix
-    apinix.radarr.settings.ui.showRelativeDates = false;
+    services.radarr.apinix.settings.ui.showRelativeDates = false;
     ```
 
 === "Standalone CLI"

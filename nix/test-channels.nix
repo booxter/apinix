@@ -17,12 +17,10 @@ let
           {
             boot.isContainer = true;
             system.stateVersion = lib.trivial.release;
-            services = lib.genAttrs present (_: {
+            services = lib.genAttrs present (name: {
               enable = true;
-            });
-            apinix = lib.genAttrs present (name: {
-              enable = true;
-              apiKeyFile = "/run/${name}.key";
+              apinix.enable = true;
+              apinix.apiKeyFile = "/run/${name}.key";
             });
           }
         ];

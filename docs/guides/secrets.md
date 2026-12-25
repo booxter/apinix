@@ -4,7 +4,7 @@ Put the application's API key in a file readable by root. Give Apinix
 the absolute path as a **quoted string**:
 
 ```nix
-apinix.radarr.apiKeyFile = "/run/secrets/radarr-api-key";
+services.radarr.apinix.apiKeyFile = "/run/secrets/radarr-api-key";
 ```
 
 Use the key the application already accepts. Apinix reads this file

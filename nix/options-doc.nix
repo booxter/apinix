@@ -22,12 +22,12 @@ let
               version = packageVersion;
             };
           }
-          (lib.optionalAttrs (version != null) { apinix.${name}.apiVersion = version; })
+          (lib.optionalAttrs (version != null) { services.${name}.apinix.apiVersion = version; })
         ];
       };
     in
     (pkgs.nixosOptionsDoc {
-      options.apinix.${name} = system.options.apinix.${name};
+      options.services.${name}.apinix = system.options.services.${name}.apinix;
     }).optionsNix;
 
   describe =

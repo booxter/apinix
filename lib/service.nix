@@ -16,7 +16,7 @@
 }:
 let
   title = lib.strings.toSentenceCase name;
-  cfg = config.apinix.${name};
+  cfg = server.apinix;
   server = config.services.${name};
   versions = import ./versions.nix { inherit lib; } {
     inherit directory;
@@ -39,8 +39,9 @@ let
     import ./options.nix {
       inherit lib;
       path = [
-        "apinix"
+        "services"
         name
+        "apinix"
         "settings"
         key
       ];
@@ -59,8 +60,9 @@ let
   collectionOption = import ./collection-option.nix {
     inherit lib;
     prefix = [
-      "apinix"
+      "services"
       name
+      "apinix"
       "resources"
     ];
   };
@@ -125,7 +127,7 @@ in
 {
   imports = [ ./version-policy.nix ];
 
-  options.apinix.${name} = {
+  options.services.${name}.apinix = {
     enable = lib.mkEnableOption "declarative ${title} settings";
     apiKeyFile = lib.mkOption {
       type = lib.types.strMatching "/.*";

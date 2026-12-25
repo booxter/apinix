@@ -6,14 +6,14 @@
   ...
 }:
 let
-  cfg = config.apinix.seerr;
+  cfg = config.services.seerr.apinix;
   server = config.services.seerr;
   setup = cfg.provision.jellyfin;
   state = "apinix-seerr-setup";
   key = "/var/lib/${state}/api-key";
 in
 {
-  options.apinix.seerr.provision.jellyfin = lib.mkOption {
+  options.services.seerr.apinix.provision.jellyfin = lib.mkOption {
     default = null;
     description = "Initialize a new local Seerr server using a Jellyfin administrator.";
     type = lib.types.nullOr (
@@ -38,7 +38,7 @@ in
   };
 
   config = lib.mkIf (cfg.enable && setup != null) {
-    apinix.seerr.apiKeyFile = lib.mkDefault key;
+    services.seerr.apinix.apiKeyFile = lib.mkDefault key;
     assertions = [
       {
         assertion = cfg.apiKeyFile == key && cfg.url == "http://127.0.0.1:${toString server.port}";

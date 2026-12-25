@@ -1,7 +1,7 @@
 { pkgs, ... }:
 {
   services.aurral.plugins = [ pkgs.aurralPlugins.lidarr ];
-  apinix.aurral.resources.plugins.lidarr = {
+  services.aurral.apinix.resources.plugins.lidarr = {
     enabled = true;
     capabilities.downloadSource = true;
     settings = {

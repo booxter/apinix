@@ -54,25 +54,26 @@ let
         {
           system.stateVersion = lib.trivial.release;
           _module.args.apinixRuntimes.servarr = pkgs.hello;
+          apinix = policy;
           services.radarr = {
             enable = true;
             package = pkgs.emptyDirectory // lib.optionalAttrs (version != null) { inherit version; };
-          };
-          services.sonarr.package = pkgs.emptyDirectory // {
-            version = sonarrVersion;
-          };
-          apinix = policy // {
-            sonarr.settings.ui.renamed = true;
-            radarr = {
+            apinix = {
               enable = true;
               apiKeyFile = "/run/radarr.key";
             }
             // extra;
           };
+          services.sonarr = {
+            package = pkgs.emptyDirectory // {
+              version = sonarrVersion;
+            };
+            apinix.settings.ui.renamed = true;
+          };
         }
       ];
     }).config;
-  evaluate = version: extra: (system { inherit version extra; }).apinix;
+  evaluate = version: extra: (system { inherit version extra; }).services;
   fallback = system { version = "1.5"; };
   silent = {
     version = "1.5";
@@ -113,7 +114,7 @@ let
         policy = policy // {
           strictVersions = true;
         };
-      }).apinix.radarr.apiVersion
+      }).services.radarr.apinix.apiVersion
     ).success;
   fallbackWarnings = config: builtins.filter (lib.hasInfix "Apinix has no schema") config.warnings;
   mixed = evaluate "1" { settings.ui.modern = true; };
@@ -123,34 +124,35 @@ let
   };
   accepts =
     version: extra:
-    (builtins.tryEval (builtins.deepSeq (evaluate version extra).radarr.settings true)).success;
+    (builtins.tryEval (builtins.deepSeq (evaluate version extra).radarr.apinix.settings true)).success;
 in
 assert builtins.all matches (builtins.fromJSON (builtins.readFile ./version-selection.json));
-assert mixed.radarr.settings.ui.modern && mixed.radarr.apiVersion == 10;
-assert mixed.sonarr.settings.ui.renamed && mixed.sonarr.apiVersion == 2;
-assert explicit.radarr.settings.ui.legacy;
+assert mixed.radarr.apinix.settings.ui.modern && mixed.radarr.apinix.apiVersion == 10;
+assert mixed.sonarr.apinix.settings.ui.renamed && mixed.sonarr.apinix.apiVersion == 2;
+assert explicit.radarr.apinix.settings.ui.legacy;
 assert !(accepts "3" { settings.ui.modern = true; });
 assert !(accepts "3" { apiVersion = 10; });
 assert !fallback.apinix.strictVersions;
-assert fallback.apinix.radarr.apiVersion == 10;
+assert fallback.services.radarr.apinix.apiVersion == 10;
 assert lib.any (
   message: lib.hasInfix "Radarr 1.5" message && lib.hasInfix "schema for 1." message
 ) (fallbackWarnings fallback);
 assert fallbackWarnings exact == [ ];
-assert quiet.apinix.radarr.apiVersion == fallback.apinix.radarr.apiVersion;
+assert quiet.services.radarr.apinix.apiVersion == fallback.services.radarr.apinix.apiVersion;
 assert fallbackWarnings quiet == [ ];
-assert localFallback.apinix.radarr.apiVersion == fallback.apinix.radarr.apiVersion;
+assert
+  localFallback.services.radarr.apinix.apiVersion == fallback.services.radarr.apinix.apiVersion;
 assert fallbackWarnings localFallback == [ ];
-assert localFallback.apinix.sonarr.warnOnVersionFallback;
-assert !(builtins.tryEval localFallback.apinix.sonarr.apiVersion).success;
-assert !(builtins.tryEval localStrict.apinix.radarr.apiVersion).success;
-assert localStrict.apinix.sonarr.settings.ui.renamed;
+assert localFallback.services.sonarr.apinix.warnOnVersionFallback;
+assert !(builtins.tryEval localFallback.services.sonarr.apinix.apiVersion).success;
+assert !(builtins.tryEval localStrict.services.radarr.apinix.apiVersion).success;
+assert localStrict.services.sonarr.apinix.settings.ui.renamed;
 assert fallbackWarnings localWarning == fallbackWarnings fallback;
-assert !localWarning.apinix.sonarr.warnOnVersionFallback;
+assert !localWarning.services.sonarr.apinix.warnOnVersionFallback;
 assert fallbackWarnings explicitUntested == [ ];
 assert lib.any (lib.hasInfix "no integration test for Radarr 1 API v2") explicitUntested.warnings;
-assert exact.apinix.radarr.apiVersion == 10;
-assert (evaluate "4" { settings.ui.renamed = true; }).radarr.settings.ui.renamed;
+assert exact.services.radarr.apinix.apiVersion == 10;
+assert (evaluate "4" { settings.ui.renamed = true; }).radarr.apinix.settings.ui.renamed;
 assert !(accepts "1.5" { settings.ui.renamed = true; });
 assert !(accepts "1.5" { apiVersion = 99; });
 assert !(accepts "0" { });
@@ -158,7 +160,7 @@ assert !(accepts null { });
 assert !(accepts "" { });
 assert rejectsFallback { };
 assert rejectsFallback silent.policy;
-assert (evaluate "0" { }).sonarr.settings.ui.renamed;
+assert (evaluate "0" { }).sonarr.apinix.settings.ui.renamed;
 assert single.default == null;
 assert builtins.pathExists (single.schemaFile null);
 assert !(builtins.tryEval (single.schemaFile 1)).success;

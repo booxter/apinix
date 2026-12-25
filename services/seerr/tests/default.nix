@@ -71,89 +71,93 @@ pkgs.testers.runNixOSTest {
         };
       };
     };
-    services.jellyfin.enable = true;
-    apinix.jellyfin = {
+    services.jellyfin = {
       enable = true;
-      provision.administrator = "owner";
-      resources.libraries.Movies = {
-        collectionType = "movies";
-        libraryOptions.PathInfos = [ { Path = "/srv/movies"; } ];
-      };
-      resources.users.owner = {
-        passwordFile = "/run/admin";
-        policy.IsAdministrator = true;
+
+      apinix = {
+        enable = true;
+        provision.administrator = "owner";
+        resources.libraries.Movies = {
+          collectionType = "movies";
+          libraryOptions.PathInfos = [ { Path = "/srv/movies"; } ];
+        };
+        resources.users.owner = {
+          passwordFile = "/run/admin";
+          policy.IsAdministrator = true;
+        };
       };
     };
 
     services.seerr = {
       enable = true;
       stateRevision = 1;
-    };
-    apinix.seerr = {
-      enable = true;
-      provision.jellyfin = {
-        administrator = "owner";
-        passwordFile = "/run/admin";
-      };
-      settings = lib.recursiveUpdate (builtins.mapAttrs (_: _: { embedPoster = false; }) agents) {
-        main.applicationTitle = "Requests";
-        network.trustProxy = true;
-        jellyfin.externalHostname = "https://media.example.org";
-        plex = {
-          ip = "127.0.0.1";
-          port = 8000;
-        };
-        tautulli = {
-          hostname = "127.0.0.1";
-          port = 8000;
-        };
-        # A provider change requires external network access.
-        metadata.tv = "tmdb";
-        notificationsTelegram.options.botAPIFile = "/run/connection";
-      };
-      resources = {
-        radarr.movies = connection // {
-          port = 7878;
-          minimumAvailability = "released";
-        };
-        sonarr.shows = connection // {
-          port = 8989;
-          enableSeasonFolders = true;
-        };
-        jobs.download-sync.schedule = "0 */7 * * * *";
-        discoverSliders = [
-          {
-            type = 4;
-            enabled = false;
-          }
-          {
-            type = 17;
-            title = "Classics";
-            data = "classics";
-            enabled = true;
-          }
-        ];
-        overrideRules.anime = {
-          radarr = "movies";
-          genre = "16";
-          rootFolder = "/anime";
-        };
-        blocklist.film = {
-          mediaType = "movie";
-          tmdbId = 12345;
-          userEmail = "alice@example.org";
-          title = "Example";
-        };
-        users."alice@example.org" = {
+
+      apinix = {
+        enable = true;
+        provision.jellyfin = {
+          administrator = "owner";
           passwordFile = "/run/admin";
-          general = {
-            username = "Alice";
-            locale = "en";
-            movieQuotaDays = 7;
-            movieQuotaLimit = 5;
+        };
+        settings = lib.recursiveUpdate (builtins.mapAttrs (_: _: { embedPoster = false; }) agents) {
+          main.applicationTitle = "Requests";
+          network.trustProxy = true;
+          jellyfin.externalHostname = "https://media.example.org";
+          plex = {
+            ip = "127.0.0.1";
+            port = 8000;
           };
-          permissions = 32;
-          notifications.notificationTypes.email = 2;
+          tautulli = {
+            hostname = "127.0.0.1";
+            port = 8000;
+          };
+          # A provider change requires external network access.
+          metadata.tv = "tmdb";
+          notificationsTelegram.options.botAPIFile = "/run/connection";
+        };
+        resources = {
+          radarr.movies = connection // {
+            port = 7878;
+            minimumAvailability = "released";
+          };
+          sonarr.shows = connection // {
+            port = 8989;
+            enableSeasonFolders = true;
+          };
+          jobs.download-sync.schedule = "0 */7 * * * *";
+          discoverSliders = [
+            {
+              type = 4;
+              enabled = false;
+            }
+            {
+              type = 17;
+              title = "Classics";
+              data = "classics";
+              enabled = true;
+            }
+          ];
+          overrideRules.anime = {
+            radarr = "movies";
+            genre = "16";
+            rootFolder = "/anime";
+          };
+          blocklist.film = {
+            mediaType = "movie";
+            tmdbId = 12345;
+            userEmail = "alice@example.org";
+            title = "Example";
+          };
+          users."alice@example.org" = {
+            passwordFile = "/run/admin";
+            general = {
+              username = "Alice";
+              locale = "en";
+              movieQuotaDays = 7;
+              movieQuotaLimit = 5;
+            };
+            permissions = 32;
+            notifications.notificationTypes.email = 2;
+          };
         };
       };
     };

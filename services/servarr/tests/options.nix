@@ -16,11 +16,11 @@ let
         system = "x86_64-linux";
         modules = [
           module
-          { apinix.prowlarr.resources.indexer.sample = { inherit fields; }; }
+          { services.prowlarr.apinix.resources.indexer.sample = { inherit fields; }; }
         ];
       };
     in
-    (builtins.tryEval (builtins.deepSeq system.config.apinix.prowlarr.resources true)).success;
+    (builtins.tryEval (builtins.deepSeq system.config.services.prowlarr.apinix.resources true)).success;
 
   checkImplementations =
     resource: definition:

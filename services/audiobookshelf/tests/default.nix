@@ -30,7 +30,7 @@ pkgs.testers.runNixOSTest {
       "C /run/password 0600 root root - /etc/machine-id"
     ];
     services.audiobookshelf.enable = true;
-    apinix.audiobookshelf = {
+    services.audiobookshelf.apinix = {
       enable = true;
       apiKeyFile = "/run/key";
       settings = {

@@ -44,7 +44,7 @@ in
     ;
   default =
     if tested == [ ] then
-      throw "No tested API for ${name} ${schemaVersion}. Set apinix.${name}.apiVersion explicitly."
+      throw "No tested API for ${name} ${schemaVersion}. Set services.${name}.apinix.apiVersion explicitly."
     else
       lib.last tested;
   schemaFile =

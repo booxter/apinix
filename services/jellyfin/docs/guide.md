@@ -21,7 +21,7 @@ Set just the options you want to manage. For example, this changes the
 number of threads Jellyfin uses for trickplay images.
 
 ```nix
-apinix.jellyfin.settings.system.TrickplayOptions.ProcessThreads = 4;
+services.jellyfin.apinix.settings.system.TrickplayOptions.ProcessThreads = 4;
 ```
 
 If you manage encoding settings here, leave

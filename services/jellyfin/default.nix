@@ -19,7 +19,7 @@ in
   module =
     { config, lib, ... }:
     let
-      cfg = config.apinix.jellyfin;
+      cfg = config.services.jellyfin.apinix;
     in
     {
       imports = [
@@ -46,7 +46,7 @@ in
         })
       ];
 
-      options.apinix.jellyfin.url = lib.mkOption {
+      options.services.jellyfin.apinix.url = lib.mkOption {
         type = lib.types.str;
         default = "http://127.0.0.1:8096";
         description = "Jellyfin server URL, including any base path.";

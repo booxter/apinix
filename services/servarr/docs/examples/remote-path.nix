@@ -1,5 +1,5 @@
 {
-  apinix.radarr.resources.remotepathmapping.downloads = {
+  services.radarr.apinix.resources.remotepathmapping.downloads = {
     host = "downloader";
     remotePath = "/downloads/";
     localPath = "/srv/downloads/";

@@ -25,17 +25,22 @@ let
         name:
         let
           config = evaluate [ (directory + "/${name}.nix") ];
-          cfg = config.apinix.${name};
+          cfg = config.services.${name}.apinix;
         in
         config.services.${name}.enable && cfg.enable && builtins.deepSeq cfg true;
       alternatives = family.standaloneExamples or [ ];
-      combined = evaluate (lib.subtractLists alternatives examples);
-      standalone =
-        example: builtins.deepSeq (builtins.intersectAttrs releases (evaluate [ example ]).apinix) true;
+      checkExamples =
+        files:
+        let
+          config = evaluate files;
+        in
+        builtins.all (name: builtins.deepSeq config.services.${name}.apinix true) (
+          builtins.attrNames releases
+        );
     in
     builtins.all checkService (builtins.attrNames releases)
-    && builtins.all standalone alternatives
-    && builtins.deepSeq (builtins.intersectAttrs releases combined.apinix) true;
+    && builtins.all (example: checkExamples [ example ]) alternatives
+    && checkExamples (lib.subtractLists alternatives examples);
 in
 assert builtins.all checkFamily (builtins.attrValues services);
 pkgs.runCommand "check-docs-examples" { } "touch $out"

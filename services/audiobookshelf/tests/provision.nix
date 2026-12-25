@@ -9,7 +9,7 @@ pkgs.testers.runNixOSTest {
       "d /srv/audio 0755 audiobookshelf audiobookshelf -"
     ];
     services.audiobookshelf.enable = true;
-    apinix.audiobookshelf = {
+    services.audiobookshelf.apinix = {
       enable = true;
       provision.administrator = "owner";
       settings.email.ereaderDevices = [

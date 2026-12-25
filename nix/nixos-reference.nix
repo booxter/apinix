@@ -1,7 +1,7 @@
 lib: api: title: navigation:
 let
   inherit (api) name version options;
-  prefix = "apinix.${name}";
+  prefix = "services.${name}.apinix";
   inherit (import ./reference.nix lib)
     cell
     table
@@ -35,8 +35,8 @@ let
 
   basics = lib.filterAttrs (
     _: option:
-    builtins.length option.loc >= 3
-    && !(builtins.elem (builtins.elemAt option.loc 2) [
+    builtins.length option.loc >= 4
+    && !(builtins.elem (builtins.elemAt option.loc 3) [
       "settings"
       "resources"
     ])

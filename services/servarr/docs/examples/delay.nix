@@ -1,5 +1,5 @@
 {
-  apinix.sonarr.resources = {
+  services.sonarr.apinix.resources = {
     tag.priority = { };
     delayprofile.default = {
       tagNames = [ ];

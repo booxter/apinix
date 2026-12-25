@@ -1,8 +1,11 @@
 {
-  services.jellyfin.enable = true;
-  apinix.jellyfin = {
+  services.jellyfin = {
     enable = true;
-    apiKeyFile = "/run/secrets/jellyfin-api-key";
-    settings.system.ServerName = "Home";
+
+    apinix = {
+      enable = true;
+      apiKeyFile = "/run/secrets/jellyfin-api-key";
+      settings.system.ServerName = "Home";
+    };
   };
 }
