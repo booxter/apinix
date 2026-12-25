@@ -71,8 +71,8 @@ let
       compatibility = pins.${schema.name}.${schema.packageVersion}.compatibility or { };
       implementation = schema.implementation schema.packageVersion;
     };
-  inherit (import ./release-pins.nix { inherit pkgs; }) pins;
-  inventory = import ./compatibility.nix {
+  inherit (import ./releases/pins.nix { inherit pkgs; }) pins;
+  inventory = import ./releases/compatibility.nix {
     inherit (pkgs) lib;
     inherit services schemas pins;
   };

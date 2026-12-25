@@ -2,7 +2,7 @@
 let
   check =
     pins:
-    (import ../compatibility.nix {
+    (import ../releases/compatibility.nix {
       inherit (pkgs) lib;
       inherit pins;
       services.example = {

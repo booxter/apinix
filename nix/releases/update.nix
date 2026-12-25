@@ -11,7 +11,7 @@ let
     schema: version:
     let
       capture = schema.upstream.package;
-      source = if name != "update-schemas" then capture else ../. + "/${schema.upstream.directory}";
+      source = if name != "update-schemas" then capture else ../../. + "/${schema.upstream.directory}";
     in
     lib.optionalString (name == "add-release" && builtins.elem version schema.versions) ''
       diff -qr ${capture}/${version} ${schema.upstream.directory}/${version}

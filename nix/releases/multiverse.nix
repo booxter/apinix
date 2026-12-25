@@ -4,7 +4,7 @@
   service ? "",
   stable ? (import ./channels.nix).stable,
   local ? false,
-  pins ? builtins.fromJSON (builtins.readFile ./releases.json),
+  pins ? builtins.fromJSON (builtins.readFile ../releases.json),
   multiverse ? (import ./channels.nix).multiverse,
 }:
 let

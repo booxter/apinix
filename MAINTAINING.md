@@ -27,7 +27,7 @@ These commands use [Multiverse](https://github.com/fzakaria/nixpkgs-multiverse)
 for unstable history and the latest snapshot of each supported stable
 channel. A superseded stable-only version may be missing. Keep the
 supported channels and the release date of the oldest supported channel together
-in `nix/channels.nix`. Keep existing pins when a channel moves on.
+in `nix/releases/channels.nix`. Keep existing pins when a channel moves on.
 
 Pull requests test changed pins. The weekly run checks the Multiverse
 inventory, evaluates NixOS on each channel and tests every pinned release.

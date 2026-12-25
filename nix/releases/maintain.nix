@@ -7,7 +7,7 @@
   rev ? "",
 }:
 let
-  flake = builtins.getFlake (toString ../.);
+  flake = builtins.getFlake (toString ../../.);
   pkgs = flake.inputs.nixpkgs.legacyPackages.${builtins.currentSystem};
   inherit (pkgs) lib;
   linux =
@@ -15,8 +15,8 @@ let
       flake.inputs.nixpkgs.legacyPackages.x86_64-linux
     else
       pkgs;
-  sources = import ./release-pins.nix { pkgs = linux; };
-  catalog = import ../services;
+  sources = import ./pins.nix { pkgs = linux; };
+  catalog = import ../../services;
   all = lib.concatMapAttrs (_: family: family.schemas pkgs linux) catalog.all;
   selected =
     if service == "" then
@@ -64,7 +64,7 @@ let
         };
       };
 in
-import ./update-schemas.nix {
+import ./update.nix {
   inherit pkgs;
   schemas = lib.mapAttrs select selected;
 } action

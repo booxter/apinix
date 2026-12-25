@@ -30,7 +30,9 @@ let
       definitions = lib.concatLists (
         lib.mapAttrsToList (
           tool: directory:
-          map (version: "${tool}/${version}") (import ../lib/package-versions.nix { inherit lib; } directory)
+          map (version: "${tool}/${version}") (
+            import ../../lib/package-versions.nix { inherit lib; } directory
+          )
         ) (service.compatibility or { })
       );
       declared = definitions ++ map (id: "implementation/${id}") (service.implementations or [ ]);

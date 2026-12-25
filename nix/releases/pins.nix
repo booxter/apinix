@@ -1,7 +1,7 @@
 { pkgs }:
 let
-  pins = builtins.fromJSON (builtins.readFile ./releases.json);
-  locked = (builtins.fromJSON (builtins.readFile ../flake.lock)).nodes.nixpkgs.locked;
+  pins = builtins.fromJSON (builtins.readFile ../releases.json);
+  locked = (builtins.fromJSON (builtins.readFile ../../flake.lock)).nodes.nixpkgs.locked;
   current = { inherit (locked) url rev narHash; };
 
   github = {

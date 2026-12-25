@@ -1,6 +1,6 @@
 { pkgs }:
 let
-  inventory = import ../multiverse.nix;
+  inventory = import ../releases/multiverse.nix;
   pins.example = {
     "0".rev = "retained";
     "1".rev = "pinned";

@@ -1,6 +1,6 @@
 { pkgs, schemas }:
 let
-  update = import ../update-schemas.nix {
+  update = import ../releases/update.nix {
     inherit pkgs;
     schemas.radarr = schema // {
       versions = [ schema.packageVersion ];

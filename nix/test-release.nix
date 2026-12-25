@@ -8,7 +8,7 @@ let
   flake = builtins.getFlake (toString ../.);
   pkgs = flake.inputs.nixpkgs.legacyPackages.${system};
   inherit (pkgs) lib;
-  sources = import ./release-pins.nix { inherit pkgs; };
+  sources = import ./releases/pins.nix { inherit pkgs; };
   servicePkgs = sources.forRelease service version;
   family =
     lib.findSingle (candidate: builtins.hasAttr service (candidate.releases pkgs))
