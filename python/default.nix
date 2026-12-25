@@ -48,6 +48,16 @@ let
     )
   ) families;
   packages = [ core ] ++ builtins.attrValues engines ++ builtins.attrValues adapters;
+
+  # A command belongs to the component's entry point module or a submodule.
+  scriptsFor =
+    component: family: plugin:
+    let
+      module = plugin.entryPoints."apinix.${component}".${family};
+      owns = _: target: lib.hasPrefix "${module}." target || lib.hasPrefix "${module}:" target;
+    in
+    builtins.attrNames (lib.filterAttrs owns plugin.scripts);
+
   components = lib.mapAttrs (
     component: engine:
     let
@@ -56,8 +66,9 @@ let
       extras = lib.concatMap (plugin: plugin.extras.${component}) plugins;
     in
     {
-      inherit engine selected plugins;
+      inherit engine plugins;
       adapterNames = builtins.attrNames selected;
+      scripts = lib.concatLists (lib.mapAttrsToList (scriptsFor component) selected);
       environment = python3.withPackages (_: lib.unique ([ engine ] ++ plugins ++ extras));
       coverageModules = map (pkg: pkg.moduleName) (
         [
@@ -69,33 +80,16 @@ let
     }
   ) engines;
 
-  # Expose each adapter command alongside the entry point that owns it.
-  scripts =
-    component:
-    lib.concatLists (
-      lib.mapAttrsToList (
-        family: plugin:
-        let
-          module = plugin.entryPoints."apinix.${component}".${family};
-        in
-        builtins.attrNames (
-          lib.filterAttrs (
-            _: target: lib.hasPrefix "${module}." target || lib.hasPrefix "${module}:" target
-          ) plugin.scripts
-        )
-      ) components.${component}.selected
-    );
   commands =
     component: excluded:
     let
-      inherit (components.${component}) engine environment;
-      mainProgram = engine.pname;
+      mainProgram = component.engine.pname;
       link = name: {
         name = "bin/${name}";
-        path = "${environment}/bin/${name}";
+        path = "${component.environment}/bin/${name}";
       };
     in
-    (linkFarm mainProgram (map link ([ mainProgram ] ++ scripts component))).overrideAttrs {
+    (linkFarm mainProgram (map link ([ mainProgram ] ++ component.scripts))).overrideAttrs {
       meta = { inherit mainProgram; };
       disallowedRequisites = excluded;
     };
@@ -119,17 +113,17 @@ in
         mkdir "$out"
         ${lib.concatMapStringsSep "\n" (pkg: ''cp ${pkg.dist}/*.whl "$out/"'') runtimePackages}
       '';
-  runtime = commands "runtime" [
+  runtime = commands components.runtime [
     engines.schema
     engines.discovery
     py.pydantic
     py.openapi-pydantic
   ];
-  schema = commands "schema" [
+  schema = commands components.schema [
     engines.runtime
     engines.discovery
   ];
-  discovery = commands "discovery" [
+  discovery = commands components.discovery [
     engines.runtime
     engines.schema
     py.pydantic
