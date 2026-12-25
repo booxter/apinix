@@ -4,7 +4,10 @@ Read the [architecture guide](../ARCHITECTURE.md) first. Start with a
 small resource you can exercise against the packaged service.
 
 Register the family in [default.nix](default.nix). Use
-[the release registry](../nix/releases/registry.nix) for package versions and schema builds.
+[the release registry](../nix/releases/registry.nix) for package versions
+and schema builds. For a single application, the registry uses the family
+name as the application name and the module uses that name as the adapter.
+Families such as Servarr set `applications` and `adapter` explicitly.
 Families in `configured` supply a NixOS module, checks, guide and examples.
 The registry includes a family in `configured` when it defines `module`.
 For API publication alone, supply just `schemas`. Register only the Python

@@ -1,7 +1,6 @@
 let
   registry = import ../../nix/releases/registry.nix {
     family = "seerr";
-    applications.seerr = { };
     discover =
       pkgs: servicePkgs: _:
       pkgs.callPackage ./discovery.nix { inherit (servicePkgs) seerr; };
@@ -23,7 +22,6 @@ in
         ./provision.nix
         (import ../../lib/service.nix {
           name = "seerr";
-          adapter = "seerr";
           versioned = true;
           directory = ./schemas/seerr;
           url = "${lib.removeSuffix "/" cfg.url}/api/v${toString cfg.apiVersion}";

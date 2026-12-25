@@ -2,7 +2,6 @@ let
   directory = ./schemas/jellyfin;
   registry = import ../../nix/releases/registry.nix {
     family = "jellyfin";
-    applications.jellyfin = { };
     discover =
       pkgs: servicePkgs: _:
       pkgs.callPackage ./discovery.nix { inherit (servicePkgs) jellyfin; };
@@ -41,7 +40,6 @@ in
         (import ../../lib/service.nix {
           inherit directory;
           name = "jellyfin";
-          adapter = "jellyfin";
           inherit (cfg) url;
         })
       ];

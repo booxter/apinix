@@ -1,6 +1,8 @@
 {
   family,
-  applications,
+  applications ? {
+    ${family} = { };
+  },
   discover,
   original ? true,
   implementations ? [ ],

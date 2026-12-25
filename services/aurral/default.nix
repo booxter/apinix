@@ -2,7 +2,6 @@ let
   registry = import ../../nix/releases/registry.nix {
     original = false;
     family = "aurral";
-    applications.aurral = { };
     discover =
       pkgs: servicePkgs: _:
       pkgs.callPackage ./discovery.nix {
@@ -32,7 +31,6 @@ in
       })
       (import ../../lib/service.nix {
         name = "aurral";
-        adapter = "aurral";
         directory = ./schemas/aurral;
         url = "http://127.0.0.1:${toString config.services.aurral.port}/api";
       })

@@ -1,6 +1,6 @@
 {
   name,
-  adapter,
+  adapter ? name,
   directory,
   url,
   versioned ? false,

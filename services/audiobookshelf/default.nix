@@ -1,7 +1,6 @@
 let
   registry = import ../../nix/releases/registry.nix {
     family = "audiobookshelf";
-    applications.audiobookshelf = { };
     discover =
       pkgs: servicePkgs: _:
       pkgs.callPackage ./discovery.nix { inherit (servicePkgs) audiobookshelf; };
@@ -24,7 +23,6 @@ in
       })
       (import ../../lib/service.nix {
         name = "audiobookshelf";
-        adapter = "audiobookshelf";
         directory = ./schemas/audiobookshelf;
         url = "http://127.0.0.1:${toString config.services.audiobookshelf.port}";
       })
