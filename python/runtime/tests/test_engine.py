@@ -8,7 +8,7 @@ from werkzeug.wrappers import Request, Response
 from apinix.engine import Service
 from apinix.manifest import Manifest, load_collection, load_manifest
 from apinix.reconcile import Settings
-from apinix_http import serve_json
+from apinix_http import replace_json, serve_json
 
 
 def load_declaration(directory: Path, model: Settings, desired: Settings) -> Manifest:
@@ -199,6 +199,59 @@ def test_ordered_collection(httpserver: HTTPServer, tiles: Settings) -> None:
     declaration = Manifest([], [model])
     Service().run(url, {}, declaration, preview=False)
     assert Service().run(url, {}, declaration, preview=False) == ([], [])
+
+
+def test_partial_parent_and_child_updates(httpserver: HTTPServer) -> None:
+    model = load_collection(
+        "users",
+        {
+            "identity": "name",
+            "identifier": "id",
+            "path": "/users",
+            "pattern": ".+",
+            "settings": {"type": "object"},
+            "create": False,
+            "update": True,
+            "partial": True,
+            "write": {"method": "PATCH", "path": "/users/{id}"},
+            "children": {
+                "prefs": {
+                    "method": "PUT",
+                    "path": "/prefs/{key}",
+                    "parentQuery": "user",
+                }
+            },
+        },
+        {"alice": {"enabled": True, "prefs": {"web": {"theme": "dark"}}}},
+    )
+    user = {"id": 1, "name": "alice", "enabled": False}
+    prefs: Settings = {"theme": "light", "language": "de"}
+
+    def patch(request: Request) -> Response:
+        user.update(request.get_json())
+        return Response(status=204)
+
+    serve_json(httpserver, "/users", [user])
+    httpserver.expect_oneshot_request(
+        "/users/1", method="PATCH", json={"enabled": True}
+    ).respond_with_handler(patch)
+    serve_json(httpserver, "/prefs/web", prefs)
+    httpserver.expect_request(
+        "/prefs/web", method="PUT", query_string={"user": "1"}
+    ).respond_with_handler(replace_json(prefs))
+
+    service = Service()
+    url = httpserver.url_for("/")
+    declaration = Manifest([], [model])
+    assert service.run(url, {}, declaration, preview=False) == (["users.alice"], [])
+    assert user["enabled"] is True
+    assert prefs == {"theme": "dark", "language": "de"}
+
+    # Only the child has drifted. The parent must not receive another PATCH.
+    prefs["theme"] = "light"
+    assert service.run(url, {}, declaration, preview=False) == (["users.alice"], [])
+    assert prefs == {"theme": "dark", "language": "de"}
+    assert service.run(url, {}, declaration, preview=False) == ([], [])
 
 
 def test_read_part_after_creation(httpserver: HTTPServer) -> None:

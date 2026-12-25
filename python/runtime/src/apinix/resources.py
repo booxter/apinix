@@ -262,9 +262,11 @@ class HttpCollection(CollectionResource):
         bindings = model.spec.get("children", {})
         children = {key: mapping(fields[key], key) for key in bindings if key in fields}
         # Child snapshots and declarations never belong in a parent request.
-        row = overlay(current or {}, fields)
+        parent = {key: value for key, value in fields.items() if key not in bindings}
+        row = overlay(current or {}, parent)
         for key in bindings:
             row.pop(key, None)
+
         created = current is None
         if current is None:
             if not self.insert:
@@ -274,18 +276,18 @@ class HttpCollection(CollectionResource):
             if not self.parts and not children:
                 return
             current = mapping(response.json(), model.name)
-            self.read_parts(current, fields)
+            self.read_parts(current, parent)
             row = overlay(current, row)
         elif self.update and any(row[key] != current.get(key) for key in row):
             body = (
-                {key: row[key] for key in fields} if model.spec.get("partial") else row
+                {key: row[key] for key in parent} if model.spec.get("partial") else row
             )
             self.update.send(self.client, body, self.identifier(current))
         elif not self.update and not self.parts and not children:
             raise ValueError(f"{model.name}: missing write operation")
 
         for field, part in self.parts.items():
-            if field in fields and row[field] != current.get(field):
+            if field in parent and row[field] != current.get(field):
                 part.send(self.client, row, self.identifier(current))
         for name, desired in children.items():
             previous = None if created else mapping(current[name], name)
