@@ -28,7 +28,7 @@ aurral = "apinix_aurral.runtime.provision"
 apinix-aurral-provision = "apinix_aurral.runtime.provision:main"
 
 [dependency-groups]
-test = ["pytest", "pytest-httpserver", "openapi-spec-validator", "openapi-schema-validator"]
+test = ["pytest", "pytest-httpserver", "openapi-schema-validator"]
 
 [tool.pytest.ini_options]
 addopts = "--import-mode=importlib"

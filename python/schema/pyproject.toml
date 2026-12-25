@@ -15,7 +15,7 @@ version = { file = "VERSION" }
 apinix-schema = "apinix_schema.cli:main"
 
 [dependency-groups]
-test = ["pytest"]
+test = ["pytest", "openapi-spec-validator"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]

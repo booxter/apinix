@@ -5,7 +5,6 @@ from pathlib import Path
 import pytest
 from openapi_pydantic.v3.v3_0 import OpenAPI
 from openapi_schema_validator import OAS30WriteValidator
-from openapi_spec_validator import validate
 
 from apinix_aurral.schema import extract
 from apinix_aurral.schema.coverage import REVIEWED
@@ -38,7 +37,6 @@ def test_discovered_operations() -> None:
     known: set[str] = set()
     for source in Path(os.environ["AURRAL_UPSTREAM"]).iterdir():
         api = discover(source)
-        validate(api)
         document = OpenAPI.model_validate(api)
         result = extract(document, source.name)
         known.update(operations(document))

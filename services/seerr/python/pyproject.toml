@@ -28,7 +28,7 @@ seerr = "apinix_seerr.runtime.provision"
 apinix-seerr-provision = "apinix_seerr.runtime.provision:main"
 
 [dependency-groups]
-test = ["pytest", "pytest-httpserver", "jsonschema", "openapi-spec-validator"]
+test = ["pytest", "pytest-httpserver", "jsonschema"]
 
 [tool.pytest.ini_options]
 addopts = "--import-mode=importlib"

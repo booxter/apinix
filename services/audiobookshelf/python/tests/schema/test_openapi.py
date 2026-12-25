@@ -7,7 +7,6 @@ from pathlib import Path
 import pytest
 from openapi_pydantic.v3.v3_0 import OpenAPI
 from openapi_schema_validator import OAS30WriteValidator
-from openapi_spec_validator import validate
 from pytest_httpserver import HTTPServer
 
 from apinix.manifest import load_manifest
@@ -45,7 +44,6 @@ def test_discovered_api() -> None:
     known: set[str] = set()
     for source in Path(os.environ["AUDIOBOOKSHELF_UPSTREAM"]).iterdir():
         api = discover(source)
-        validate(api)
         known.update(operations(OpenAPI.model_validate(api)))
         paths = api["paths"]
         assert isinstance(paths, dict)

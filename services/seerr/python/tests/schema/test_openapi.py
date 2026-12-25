@@ -3,7 +3,6 @@ import os
 from pathlib import Path
 
 import pytest
-from openapi_spec_validator import validate
 
 from apinix_seerr.schema.openapi import child, discover
 
@@ -13,7 +12,6 @@ from apinix_seerr.schema.openapi import child, discover
 )
 def test_discovered_api(source: Path) -> None:
     api = discover(source)
-    validate(api)
     upstream = json.loads((source / "openapi.json").read_bytes())
     paths = child(api, "paths")
     assert paths.keys() == upstream["paths"].keys()

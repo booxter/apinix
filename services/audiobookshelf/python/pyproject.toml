@@ -28,7 +28,7 @@ audiobookshelf = "apinix_audiobookshelf.runtime.provision"
 apinix-audiobookshelf-provision = "apinix_audiobookshelf.runtime.provision:main"
 
 [dependency-groups]
-test = ["pytest", "pytest-httpserver", "openapi-spec-validator", "openapi-schema-validator"]
+test = ["pytest", "pytest-httpserver", "openapi-schema-validator"]
 
 [tool.pytest.ini_options]
 addopts = "--import-mode=importlib"
