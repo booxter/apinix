@@ -39,42 +39,62 @@ def reconcile(
     )
 
 
+ISSUE_READER = {
+    "resources": {
+        "apiKeys": {"reader": {"issue": True, "userId": "alice", "isActive": True}}
+    }
+}
+
+
+def serve_keys(server: HTTPServer, concurrent_file: Path | None = None) -> str:
+    path = "/api/api-keys"
+    key = {"name": "reader", "userId": "alice", "isActive": True}
+    keys: list[dict[str, object]] = []
+    payload = base64.urlsafe_b64encode(json.dumps({"keyId": "one"}).encode()).decode()
+    token = f"test.{payload}.signature"
+
+    def issue(_: Request) -> Response:
+        issued: dict[str, object] = {**key, "id": "one"}
+        keys.append(issued)
+        if concurrent_file is not None:
+            concurrent_file.parent.mkdir(mode=0o700, exist_ok=True)
+            concurrent_file.write_text("already saved")
+        return Response(json.dumps({"apiKey": {**issued, "apiKey": token}}))
+
+    serve_json(server, path, {"apiKeys": keys})
+    server.expect_oneshot_request(path, method="POST", json=key).respond_with_handler(
+        issue
+    )
+    return token
+
+
 def test_issue_once_and_fail_closed_after_token_loss(
     schema: Path, httpserver: HTTPServer
 ) -> None:
-    key = {"name": "reader", "userId": "alice", "isActive": True}
-    declaration = {
-        "resources": {
-            "apiKeys": {"reader": {"issue": True, "userId": "alice", "isActive": True}}
-        }
-    }
-    path = "/api/api-keys"
     file = schema.parent / "keys" / "reader"
-    httpserver.expect_request(path, method="GET").respond_with_json({"apiKeys": []})
-    assert reconcile(httpserver, schema, declaration, preview=True) == (
+    token = serve_keys(httpserver)
+    assert reconcile(httpserver, schema, ISSUE_READER, preview=True) == (
         [],
         ["apiKeys.reader"],
     )
     assert not file.exists()
-    httpserver.clear()
-    payload = base64.urlsafe_b64encode(json.dumps({"keyId": "one"}).encode()).decode()
-    token = f"test.{payload}.signature"
-    issued = {**key, "id": "one"}
-    httpserver.expect_oneshot_request(path, method="GET").respond_with_json(
-        {"apiKeys": []}
-    )
-    httpserver.expect_oneshot_request(path, method="POST", json=key).respond_with_json(
-        {"apiKey": {**issued, "apiKey": token}}
-    )
-    httpserver.expect_request(path, method="GET").respond_with_json(
-        {"apiKeys": [issued]}
-    )
-    reconcile(httpserver, schema, declaration)
+
+    reconcile(httpserver, schema, ISSUE_READER)
     assert file.read_text() == token
-    assert reconcile(httpserver, schema, declaration) == ([], [])
+    assert reconcile(httpserver, schema, ISSUE_READER) == ([], [])
     file.unlink()
     with pytest.raises(ValueError, match="restore the saved key"):
-        reconcile(httpserver, schema, declaration)
+        reconcile(httpserver, schema, ISSUE_READER)
+
+
+def test_preserve_key_saved_during_issuance(
+    schema: Path, httpserver: HTTPServer
+) -> None:
+    file = schema.parent / "keys" / "reader"
+    serve_keys(httpserver, concurrent_file=file)
+    with pytest.raises(FileExistsError):
+        reconcile(httpserver, schema, ISSUE_READER)
+    assert file.read_text() == "already saved"
 
 
 def test_password_change_and_device_grant(schema: Path, httpserver: HTTPServer) -> None:

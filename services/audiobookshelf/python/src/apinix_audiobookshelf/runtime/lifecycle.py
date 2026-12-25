@@ -2,11 +2,11 @@ import base64
 import json
 import re
 from pathlib import Path
-from tempfile import NamedTemporaryFile
 from typing import override
 
 import httpx
 
+from apinix.credentials import write_private
 from apinix.manifest import validate
 from apinix.reconcile import Settings, differences
 from apinix.records import mapping
@@ -57,9 +57,7 @@ class ApiKeys(HttpCollection):
             raise ValueError("Invalid API key response")
         path = self.destination(str(row["name"]))
         path.parent.mkdir(mode=0o700, exist_ok=True)
-        with NamedTemporaryFile(dir=path.parent, mode="w", delete=False) as output:
-            output.write(token)
-        Path(output.name).replace(path)
+        write_private(path, token)
 
     @override
     def write(self, current: Settings | None, fields: Settings) -> None:
