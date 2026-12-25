@@ -82,6 +82,7 @@ let
         }
       )
       ''
+        export PYTHONPATH="${./testing/src}:$PYTHONPATH"
         coverage run --source=${sources} --omit='${omit}' \
           -m pytest -p no:cacheprovider --import-mode=importlib --rootdir=${suite} ${suite}
         coverage report --fail-under=85

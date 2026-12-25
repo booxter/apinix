@@ -9,6 +9,7 @@ from werkzeug.wrappers import Request, Response
 from apinix.client import MissingResourceError
 from apinix.manifest import Manifest, Section, load_collection
 from apinix.operations import Write
+from apinix_http import replace_json, serve_json
 from apinix_jellyfin.runtime import run
 
 directory = Path(os.environ["JELLYFIN_SCHEMAS"])
@@ -76,7 +77,7 @@ def test_new_user_preserves_server_defaults(
         {"Name": "Home"}
     )
     users: list[dict[str, object]] = []
-    preferences = {"ShowSidebar": False, "Other": 42}
+    preferences: dict[str, object] = {"ShowSidebar": False, "Other": 42}
 
     def create(request: Request) -> Response:
         user = {
@@ -91,15 +92,8 @@ def test_new_user_preserves_server_defaults(
         users[0]["Policy"] = request.get_json()
         return Response(status=204)
 
-    def set_preferences(request: Request) -> Response:
-        preferences.clear()
-        preferences.update(request.get_json())
-        return Response(status=204)
-
     policy = {"EnabledFolders": ["id"], "EnableAllFolders": False, "IsHidden": True}
-    httpserver.expect_request("/Users", method="GET").respond_with_handler(
-        lambda _: Response(json.dumps(users))
-    )
+    serve_json(httpserver, "/Users", users)
     httpserver.expect_oneshot_request(
         "/Users/New", method="POST", json={"Name": "alice", "Password": "secret"}
     ).respond_with_handler(create)
@@ -113,7 +107,7 @@ def test_new_user_preserves_server_defaults(
     ).respond_with_handler(lambda _: Response(json.dumps(preferences)))
     httpserver.expect_oneshot_request(
         path, method="POST", query_string=params
-    ).respond_with_handler(set_preferences)
+    ).respond_with_handler(replace_json(preferences))
     model = declaration(password)
     url = httpserver.url_for("/")
     assert run(url, model, "key", None, preview=False) == ([], ["users.alice"])

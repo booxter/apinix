@@ -12,6 +12,7 @@ from apinix.manifest import load_manifest
 from apinix_audiobookshelf.runtime import run
 from apinix_audiobookshelf.schema import extract
 from apinix_audiobookshelf.schema.openapi import discover
+from apinix_http import serve_json
 
 
 @pytest.fixture
@@ -126,9 +127,7 @@ def test_replacing_last_playlist_item_preserves_playlist(
         return Response(json.dumps(playlist))
 
     path = "/api/playlists"
-    httpserver.expect_request(path, method="GET").respond_with_handler(
-        lambda _: Response(json.dumps({"playlists": playlists}))
-    )
+    serve_json(httpserver, path, {"playlists": playlists})
     httpserver.expect_oneshot_request(
         f"{path}/one/batch/add", method="POST", json={"items": [new]}
     ).respond_with_handler(add)
@@ -271,9 +270,7 @@ def test_open_and_close_feed(kind: str, schema: Path, httpserver: HTTPServer) ->
         return Response(status=204)
 
     route = "item" if kind == "libraryItem" else kind
-    httpserver.expect_request("/api/feeds", method="GET").respond_with_handler(
-        lambda _: Response(json.dumps({"feeds": feeds}))
-    )
+    serve_json(httpserver, "/api/feeds", {"feeds": feeds})
     httpserver.expect_oneshot_request(
         f"/api/feeds/{route}/a/open", method="POST"
     ).respond_with_handler(open_feed)
@@ -307,9 +304,7 @@ def test_expiring_share_uses_private_slug(schema: Path, httpserver: HTTPServer) 
         }
         return Response(status=204)
 
-    httpserver.expect_request("/api/items/one", method="GET").respond_with_handler(
-        lambda _: Response(json.dumps(item))
-    )
+    serve_json(httpserver, "/api/items/one", item)
     httpserver.expect_oneshot_request(
         "/api/share/mediaitem",
         method="POST",

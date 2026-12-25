@@ -8,6 +8,7 @@ from werkzeug.wrappers import Request, Response
 from apinix.engine import Service
 from apinix.manifest import Manifest, load_collection, load_manifest
 from apinix.reconcile import Settings
+from apinix_http import serve_json
 
 
 def load_declaration(directory: Path, model: Settings, desired: Settings) -> Manifest:
@@ -82,9 +83,7 @@ def test_partial_update_and_restart(
         proxy.update(request.get_json()["proxy"])
         return Response(status=204)
 
-    httpserver.expect_request("/network", method="GET").respond_with_handler(
-        lambda _: Response(json.dumps({"proxy": proxy, "same": 1}))
-    )
+    serve_json(httpserver, "/network", {"proxy": proxy, "same": 1})
     expected = proxy | {"enabled": True} if replace else {"enabled": True}
     httpserver.expect_oneshot_request(
         "/network", method="POST", json={"proxy": expected}

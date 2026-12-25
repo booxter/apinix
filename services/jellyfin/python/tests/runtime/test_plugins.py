@@ -7,6 +7,7 @@ from werkzeug.wrappers import Request, Response
 
 from apinix.manifest import Manifest, load_collection
 from apinix.reconcile import Settings
+from apinix_http import replace_json, serve_json
 from apinix_jellyfin.runtime import run
 
 
@@ -59,16 +60,9 @@ def test_plugin_settings_preserve_defaults(
     path = "/Plugins/plugin/Configuration"
     options: Settings = {"other": 1}
 
-    def configure(request: Request) -> Response:
-        options.clear()
-        options.update(request.get_json())
-        return Response(status=204)
-
-    httpserver.expect_request(path, method="GET").respond_with_handler(
-        lambda _: Response(json.dumps(options))
-    )
+    serve_json(httpserver, path, options)
     httpserver.expect_oneshot_request(path, method="POST").respond_with_handler(
-        configure
+        replace_json(options)
     )
     url = httpserver.url_for("/")
     assert run(url, manifest, "key", None, preview=False) == (["plugins.plugin"], [])
@@ -90,9 +84,7 @@ def test_plugin_lifecycle_requires_restart(
         current[:] = [entry | {"Status": "Restart"}]
         return Response(status=204)
 
-    httpserver.expect_request("/Plugins", method="GET").respond_with_handler(
-        lambda _: Response(json.dumps(current))
-    )
+    serve_json(httpserver, "/Plugins", current)
     if action == "Install":
         httpserver.expect_oneshot_request(
             "/Packages/Installed/Example",

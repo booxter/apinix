@@ -69,12 +69,13 @@ python3.pkgs.buildPythonPackage {
     ruff check --config ${../ruff.toml} ${paths}
     # Empty values often mean the same as None. JSON containers retain
     # unknown element types after isinstance checks.
-    ty check --extra-search-path src --error all \
+    ty check --extra-search-path src --extra-search-path ${./testing/src} --error all \
       --ignore truthiness-test-of-none-union \
       --ignore unsound-return \
       ${paths}
   ''
   + lib.optionalString tests ''
+    export PYTHONPATH="${./testing/src}:$PYTHONPATH"
     pytest tests
   '';
 }

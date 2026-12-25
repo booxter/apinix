@@ -4,9 +4,9 @@ from typing import Protocol
 
 import pytest
 from pytest_httpserver import HTTPServer
-from werkzeug.wrappers import Request, Response
 
 from apinix.cli import main
+from apinix_http import replace_json, serve_json
 
 
 class Run(Protocol):
@@ -217,23 +217,16 @@ def test_empty_collection_needs_no_requests(run: Run, httpserver: HTTPServer) ->
 
 @pytest.fixture
 def source(httpserver: HTTPServer) -> dict[str, object]:
-    row = {"name": "one", "id": 3, "enabled": False, "other": 42}
-    httpserver.expect_request("/source", method="GET").respond_with_handler(
-        lambda _: Response(json.dumps([row]))
-    )
+    row: dict[str, object] = {"name": "one", "id": 3, "enabled": False, "other": 42}
+    serve_json(httpserver, "/source", [row])
     return row
 
 
 def test_update_existing_resource(
     run: Run, httpserver: HTTPServer, source: dict[str, object]
 ) -> None:
-    def replace(request: Request) -> Response:
-        source.clear()
-        source.update(request.get_json())
-        return Response(status=204)
-
     httpserver.expect_oneshot_request("/source/3", method="PUT").respond_with_handler(
-        replace
+        replace_json(source)
     )
     declaration = {"resources": {"source": {"one": {"enabled": True}}}}
     assert run(declaration, preview=True) == 0
