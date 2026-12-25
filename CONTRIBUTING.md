@@ -42,6 +42,29 @@ nix build -L --no-link --impure -f nix/ci docs
 For website changes, run `nix run .#docs-serve` and open
 [the local site](http://127.0.0.1:8000/).
 
+## Check declaration validation
+
+Run the shared cases against NixOS options, the CLI's offline manifest
+loader and the editor's Draft 7 JSON Schema. Each check compares its
+result with the expected outcome. Nix also checks that accepted values
+survive option evaluation unchanged.
+
+```sh
+nix build -L --no-link --impure -f nix/ci validation
+```
+
+To investigate a failure, find the reported case name in
+`<app>/<release>/<api>/cases.json` under the output path printed by
+
+```sh
+nix build --no-link --print-out-paths .#checks.x86_64-linux.validation-cases
+```
+
+The adjacent `model.json` contains the translated settings used by all
+three checks. Rerun a single check by replacing `validation-cases` with
+`validation-nixos`, `validation-cli` or `validation-json-schema`. Use your
+local system in place of `x86_64-linux` for a native build.
+
 ## Send a pull request
 
 Keep the patch focused. Review generated files for unexpected changes

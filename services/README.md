@@ -100,6 +100,21 @@ and [Jellyfin](jellyfin/README.md) examples.
 Run `nix run .#update` and review both diffs. Add a route inventory check
 for the [coverage requirements](../ARCHITECTURE.md#coverage).
 
+Add a `tests/validation.json` array to the service family. Give each case
+a unique `name`, a boolean `valid` and a `declaration` containing settings
+or resources. See [Servarr's examples](servarr/tests/validation.json).
+Choose examples that apply to every supported application and release
+in the family. Pair a realistic declaration with one small change that
+should make it invalid.
+
+The [generator](../nix/checks/validation/generate.py) derives cases from
+each translated model. Extend it for shared rules such as field bounds
+or collection shapes. Keep examples of service behavior and past bugs
+in the handwritten file so they can catch mistakes in the model itself.
+A second derivation combines both sets for the
+[declaration checks](../CONTRIBUTING.md#check-declaration-validation).
+These run offline. Test references that depend on live data in the adapter.
+
 Test shared reconciliation rules with a synthetic API in the
 [engine tests](../python/runtime/tests/test_engine.py). Keep service behavior
 in the adapter tests, such as Audiobookshelf deleting an empty playlist.
