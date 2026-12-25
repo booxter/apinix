@@ -9,7 +9,7 @@ import httpx
 from apinix.client import connect, retry_read
 from apinix.provision import (
     administrator_password,
-    begin_setup,
+    require_fresh,
     save_key,
     temporary_server,
 )
@@ -22,18 +22,13 @@ def setup(client: httpx.Client, administrator: str, password: str, state: Path) 
     info = retry_read(
         lambda: client.get("/System/Info/Public").raise_for_status()
     ).json()
-    begin_setup(state, info["Id"], initialized=info["StartupWizardCompleted"])
+    require_fresh(state, initialized=info["StartupWizardCompleted"])
 
-    if not info["StartupWizardCompleted"]:
-        print("Initializing administrator", flush=True)
-        retry_read(lambda: client.get("/Startup/FirstUser").raise_for_status())
-        response = client.post(
-            "/Startup/User", json={"Name": administrator, "Password": password}
-        )
-        # A restart after setting the password returns 403. Verify ownership
-        # by authenticating before completing an interrupted wizard.
-        if response.status_code != httpx.codes.FORBIDDEN:
-            response.raise_for_status()
+    print("Initializing administrator", flush=True)
+    retry_read(lambda: client.get("/Startup/FirstUser").raise_for_status())
+    client.post(
+        "/Startup/User", json={"Name": administrator, "Password": password}
+    ).raise_for_status()
 
     print("Authenticating administrator", flush=True)
     session = (
@@ -45,18 +40,12 @@ def setup(client: httpx.Client, administrator: str, password: str, state: Path) 
         .json()
     )
     client.headers["Authorization"] = authorization(session["AccessToken"])
-    if not info["StartupWizardCompleted"]:
-        client.post("/Startup/Complete").raise_for_status()
+    client.post("/Startup/Complete").raise_for_status()
 
-    def keys() -> dict[str, dict[str, object]]:
-        response = client.get("/Auth/Keys").raise_for_status()
-        return indexed(response.json()["Items"], "AppName")
-
-    existing = keys()
-    if "Apinix" not in existing:
-        client.post("/Auth/Keys", params={"app": "Apinix"}).raise_for_status()
-        existing = keys()
-    save_key(state, existing["Apinix"].get("AccessToken"))
+    client.post("/Auth/Keys", params={"app": "Apinix"}).raise_for_status()
+    response = client.get("/Auth/Keys").raise_for_status()
+    keys = indexed(response.json()["Items"], "AppName")
+    save_key(state, keys["Apinix"].get("AccessToken"))
 
 
 def wait_ready(client: httpx.Client) -> None:

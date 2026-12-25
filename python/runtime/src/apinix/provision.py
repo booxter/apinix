@@ -1,4 +1,4 @@
-"""Keep first-run credentials private across interrupted setup attempts."""
+"""Provision fresh servers and save their API keys privately."""
 
 import argparse
 import os
@@ -46,26 +46,23 @@ def provision(args: argparse.Namespace) -> Path:
     return key
 
 
-def begin_setup(state: Path, server_id: str, *, initialized: bool) -> None:
-    if not server_id:
-        raise ValueError("Missing server identity")
-    pending = state / "pending"
-    if pending.exists():
-        if pending.read_text() != server_id:
-            raise ValueError("Server changed during setup")
-    elif initialized:
-        raise ValueError("Server is already initialized. Supply apiKeyFile.")
-    else:
-        pending.write_text(server_id)
+def require_fresh(state: Path, *, initialized: object) -> None:
+    if (state / "api-key").exists():
+        raise ValueError("Refusing to overwrite the saved API key")
+    if not isinstance(initialized, bool):
+        raise TypeError("Invalid initialization state")
+    if initialized:
+        raise ValueError("Server is already initialized. Supply an API key instead.")
 
 
 def save_key(state: Path, key: object) -> None:
     if not isinstance(key, str) or not key:
         raise ValueError("Missing API key")
-    with NamedTemporaryFile(mode="w", dir=state, delete=False) as output:
+    # Publish the complete file atomically without replacing a concurrent key.
+    with NamedTemporaryFile(mode="w", dir=state) as output:
         output.write(key)
-    Path(output.name).replace(state / "api-key")
-    (state / "pending").unlink()
+        output.flush()
+        os.link(output.name, state / "api-key")
 
 
 @contextmanager

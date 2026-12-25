@@ -78,7 +78,8 @@ def test_provision(tmp_path: Path, httpserver: HTTPServer) -> None:
         "/Users/AuthenticateByName", method="POST"
     ).respond_with_json({"AccessToken": "session"})
     httpserver.expect_request("/Startup/Complete", method="POST").respond_with_json({})
-    httpserver.expect_request("/Auth/Keys").respond_with_json(
+    httpserver.expect_request("/Auth/Keys", method="POST").respond_with_data(status=204)
+    httpserver.expect_request("/Auth/Keys", method="GET").respond_with_json(
         {"Items": [{"AppName": "Apinix", "AccessToken": "saved"}]}
     )
     assert main(args) == 0

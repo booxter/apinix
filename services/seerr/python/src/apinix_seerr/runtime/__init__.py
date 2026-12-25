@@ -7,18 +7,22 @@ from apinix.engine import Service
 from apinix.manifest import Manifest
 
 
+def configure_csrf(client: httpx.Client) -> None:
+    def csrf(request: httpx.Request) -> None:
+        token = client.cookies.get("XSRF-TOKEN")
+        if request.method == "GET" or not token:
+            return
+        if "_csrf=" not in request.headers.get("cookie", ""):
+            raise ValueError("Seerr CSRF protection requires an HTTPS URL")
+        request.headers["X-XSRF-TOKEN"] = token
+
+    client.event_hooks["request"].append(csrf)
+
+
 class Seerr(Service):
     @override
     def configure_client(self, client: httpx.Client) -> None:
-        def csrf(request: httpx.Request) -> None:
-            token = client.cookies.get("XSRF-TOKEN")
-            if request.method == "GET" or not token:
-                return
-            if "_csrf=" not in request.headers.get("cookie", ""):
-                raise ValueError("Seerr CSRF protection requires an HTTPS URL")
-            request.headers["X-XSRF-TOKEN"] = token
-
-        client.event_hooks["request"].append(csrf)
+        configure_csrf(client)
 
 
 def run(
