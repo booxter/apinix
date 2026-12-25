@@ -76,21 +76,27 @@ def test_partial_update_and_restart(
     marker = tmp_path / "restart-required"
     service = Service(restart_marker=marker)
     url = httpserver.url_for("/")
-    for _ in range(2):
-        httpserver.expect_ordered_request("/network", method="GET").respond_with_json(
-            {"proxy": {"enabled": False, "password": "private"}, "same": 1}
-        )
-    proxy = {"enabled": True, "password": "private"} if replace else {"enabled": True}
-    httpserver.expect_ordered_request(
-        "/network", method="POST", json={"proxy": proxy}
-    ).respond_with_json({})
-    httpserver.expect_request("/network", method="GET").respond_with_json(
-        {"proxy": proxy, "same": 1}
+    proxy: Settings = {"enabled": False, "password": "private"}
+
+    def update(request: Request) -> Response:
+        if replace:
+            proxy.clear()
+        proxy.update(request.get_json()["proxy"])
+        return Response(status=204)
+
+    httpserver.expect_request("/network", method="GET").respond_with_handler(
+        lambda _: Response(json.dumps({"proxy": proxy, "same": 1}))
     )
+    expected = proxy | {"enabled": True} if replace else {"enabled": True}
+    httpserver.expect_oneshot_request(
+        "/network", method="POST", json={"proxy": expected}
+    ).respond_with_handler(update)
 
     assert service.run(url, {}, declaration, preview=True) == (["network.proxy"], [])
+    assert proxy["enabled"] is False
     assert not marker.exists()
     service.run(url, {}, declaration, preview=False)
+    assert proxy == {"enabled": True, "password": "private"}
     assert marker.exists()
     marker.unlink()
     assert service.run(url, {}, declaration, preview=False) == ([], [])
@@ -111,16 +117,23 @@ def test_wrapped_settings(httpserver: HTTPServer, tmp_path: Path) -> None:
     manifest = tmp_path / "manifest.json"
     manifest.write_text(json.dumps({"settings": {"server": {"enabled": True}}}))
     declaration = load_manifest(schema, manifest)
-    httpserver.expect_ordered_request("/authorize", method="POST").respond_with_json(
-        {"settings": {"enabled": False}, "user": "admin"}
+    settings = {"enabled": False}
+
+    def update(request: Request) -> Response:
+        settings.update(request.get_json())
+        return Response(status=204)
+
+    httpserver.expect_request("/authorize", method="POST").respond_with_handler(
+        lambda _: Response(json.dumps({"settings": settings, "user": "admin"}))
     )
-    httpserver.expect_ordered_request(
+    httpserver.expect_oneshot_request(
         "/settings", method="PATCH", json={"enabled": True}
-    ).respond_with_json({})
-    httpserver.expect_request("/authorize", method="POST").respond_with_json(
-        {"settings": {"enabled": True}}
-    )
-    Service().run(httpserver.url_for("/"), {}, declaration, preview=False)
+    ).respond_with_handler(update)
+    url = httpserver.url_for("/")
+    service = Service()
+    assert service.run(url, {}, declaration, preview=False) == (["server.enabled"], [])
+    assert settings == {"enabled": True}
+    assert service.run(url, {}, declaration, preview=False) == ([], [])
 
 
 def test_ordered_collection(httpserver: HTTPServer) -> None:
