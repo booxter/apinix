@@ -37,11 +37,13 @@
       packages = eachSystem (pkgs: (packagesFor pkgs).packages);
       checks = eachSystem (
         pkgs:
-        import ./nix/checks.nix {
-          inherit pkgs module services;
-          inherit (packagesFor pkgs) packages schemas;
-          inherit (dev pkgs) lint;
-        }
+        import ./nix/checks (
+          packagesFor pkgs
+          // {
+            inherit pkgs module services;
+            inherit (dev pkgs) lint;
+          }
+        )
       );
     };
 }

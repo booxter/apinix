@@ -17,11 +17,9 @@ let
       (builtins.attrValues (import ../services).configured);
 
   schema = (family.schemas pkgs pkgs).${service};
-  verify = import ./check-capture.nix {
-    inherit version;
-    compatibility = sources.pins.${service}.${version}.compatibility or { };
-    implementation = schema.implementation version;
-    inherit (schema.upstream) directory;
+  verify = import ./checks/capture.nix {
+    inherit schema version;
+    inherit (sources) pins;
     capture = schema.upstream.capture servicePkgs;
   };
   package = servicePkgs.${service};

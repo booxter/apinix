@@ -65,5 +65,5 @@ pkgs.runCommand "apinix-docs" { nativeBuildInputs = [ python ]; } ''
   } examples
   ${runtime}/bin/python ${./declarations.py} ${declarations}
   mkdocs build --strict --site-dir "$out"
-  python ${../tests/cli_reference.py} ${declarations} "$out"
+  python ${./tests/cli_reference.py} ${declarations} "$out"
 ''

@@ -22,14 +22,19 @@ let
       "${name}-schema" = schema.package;
     }
   ) schemas;
+  inherit (import ../releases/pins.nix { inherit pkgs; }) pins;
   inventory = import ../releases/compatibility.nix {
-    inherit lib schemas;
+    inherit lib schemas pins;
     services = catalog.configured;
-    inherit (import ../releases/pins.nix { inherit pkgs; }) pins;
   };
 in
 {
-  inherit schemas;
+  inherit
+    schemas
+    apis
+    inventory
+    pins
+    ;
   packages =
     generated
     // (import ./artifacts.nix { inherit pkgs; }).packages

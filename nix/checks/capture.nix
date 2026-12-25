@@ -1,11 +1,14 @@
 {
-  capture,
-  directory,
-  version,
-  implementation ? null,
-  compatibility,
+  schema,
+  pins,
+  version ? schema.packageVersion,
+  capture ? schema.upstream.package,
 }:
 let
+  inherit (schema.upstream) directory;
+  implementation = schema.implementation version;
+  compatibility = pins.${schema.name}.${version}.compatibility or { };
+
   # Use a fresh server state for a second independent capture.
   repeat = capture.overrideAttrs (old: {
     name = "${old.name}-repeat";
@@ -24,5 +27,5 @@ assert
       ''
   }
   diff -qr ${capture} ${repeat}
-  diff -qr ${../. + "/${directory}/${version}"} ${capture}/${version}
+  diff -qr ${../../. + "/${directory}/${version}"} ${capture}/${version}
 ''
