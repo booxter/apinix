@@ -53,8 +53,8 @@ class Plugins(HttpCollection):
             self.model.insert
             or self.model.write
             or self.model.parts
-            or self.model.children
-            or self.model.variant
+            or self.model.spec.get("children")
+            or self.model.spec.get("variant")
             or self.model.spec["identity"] != "Id"
         ):
             raise ValueError("Incompatible plugin lifecycle")

@@ -1,4 +1,4 @@
-from dataclasses import dataclass, replace
+from dataclasses import dataclass
 from typing import override
 
 import pytest
@@ -7,7 +7,6 @@ from apinix.client import MissingResourceError
 from apinix.collections import CollectionResource, Lookup, plan_collections
 from apinix.manifest import Collection, load_collection
 from apinix.reconcile import Settings, overlay
-from apinix_core.model import Reference
 
 
 @dataclass
@@ -61,29 +60,23 @@ def directory(
     optional: tuple[str, ...] = (),
     **references: Settings,
 ) -> Directory:
-    model = load_collection(
-        name,
-        {
-            "identity": identity,
-            "unorderedIdentity": list(unordered),
-            "optionalIdentity": list(optional),
-            "pattern": ".+",
-            "path": f"/{name}",
-            "create": True,
-            "update": True,
-            "settings": {"type": "object"},
-            "references": references,
-        },
-        entries,
-    )
-    return Directory(model, {})
+    spec: Settings = {
+        "identity": identity,
+        "unorderedIdentity": list(unordered),
+        "optionalIdentity": list(optional),
+        "pattern": ".+",
+        "path": f"/{name}",
+        "create": True,
+        "update": True,
+        "settings": {"type": "object"},
+        "references": references,
+        "remove": {"method": "DELETE", "path": f"/{name}/{{id}}"},
+    }
+    return Directory(load_collection(name, spec, entries), {})
 
 
 def test_removal_requires_explicit_intent() -> None:
     people = directory("people", {"old": {"absent": True}})
-    people.model = replace(
-        people.model, remove={"method": "DELETE", "path": "/people/{id}"}
-    )
     for key in ("old", "other"):
         people.records[key] = {"uid": key, "slug": key}
     plan = plan_collections([people])[0]
@@ -235,12 +228,13 @@ def test_nested_references_follow_new_and_existing_entries() -> None:
 
 def test_nested_reference_to_new_resource() -> None:
     libraries = directory("libraries", {"Movies": {}})
+    references = {
+        "policy.names": {"resource": "libraries", "field": "ids", "many": True}
+    }
     accounts = directory(
         "accounts",
         {"alice": {"policy": {"names": ["Movies"]}}},
-    )
-    accounts.model.references["policy.names"] = Reference(
-        resource="libraries", field="ids", many=True
+        **references,
     )
     for plan in plan_collections([accounts, libraries]):
         plan.apply()

@@ -83,57 +83,58 @@ class HttpCollection(CollectionResource):
         model = self.model
         spec = model.spec
         if spec["create"] != (model.insert is not None) or spec["update"] != bool(
-            model.write or model.parts or model.children
+            model.write or model.parts or spec.get("children")
         ):
             raise ValueError(f"{model.name}: incompatible write capabilities")
-        if self.check_field and not model.variant:
+        variant = spec.get("variant")
+        if self.check_field and not variant:
             raise ValueError(f"{model.name}: missing variant definition")
-        if model.variant:
-            if not model.template:
+        if variant:
+            if not spec.get("template"):
                 raise ValueError(f"{model.name}: missing template route")
-            if "secrets" in model.variant and (
-                "group" in model.variant or not self.credentials
-            ):
+            if "secrets" in variant and ("group" in variant or not self.credentials):
                 raise ValueError(f"{model.name}: unsupported variant credentials")
-        if model.children and (
+        if spec.get("children") and (
             not isinstance(spec["identity"], str)
-            or model.key_query
-            or model.identity_only
+            or spec.get("keyQuery")
+            or spec.get("identityOnly")
         ):
             raise ValueError(f"{model.name}: incompatible child read mode")
 
     @cached_property
     def template(self) -> object:
-        if not self.model.template:
+        path = self.model.spec.get("template")
+        if not path:
             raise ValueError(f"{self.model.name}: missing template route")
-        return self.client.get(self.model.template).raise_for_status().json()
+        return self.client.get(path).raise_for_status().json()
 
     @override
     def read(self) -> list[Settings]:
         model = self.model
         spec = model.spec
-        if model.key_query:
+        if query := spec.get("keyQuery"):
             result = []
             for key in model.entries:
-                response = self.client.get(spec["path"], params={model.key_query: key})
+                response = self.client.get(spec["path"], params={query: key})
                 if response.status_code != httpx.codes.NOT_FOUND:
                     result.append(mapping(response.raise_for_status().json(), key))
             return result
 
         entries = read_collection(
-            self.client, spec["path"], model.envelope, model.pagination
+            self.client, spec["path"], spec.get("envelope"), spec.get("pagination")
         )
-        if model.children or model.identity_only or model.read_parts:
+        children = spec.get("children", {})
+        if children or spec.get("identityOnly") or model.read_parts:
             identity = spec["identity"]
             if not isinstance(identity, str):
                 raise TypeError(f"{model.name}: expected a single identity field")
-            if model.identity_only:
+            if spec.get("identityOnly"):
                 # Discard sensitive values returned alongside the names.
                 return [{identity: item[identity]} for item in entries]
             for row in entries:
                 declared = model.entries.get(str(row[identity]), {})
                 self.read_parts(row, declared)
-                for field, child in model.children.items():
+                for field, child in children.items():
                     if field in declared:
                         row[field] = read_children(
                             self.client,
@@ -151,11 +152,13 @@ class HttpCollection(CollectionResource):
     @override
     def identifier(self, row: Settings) -> Identifier:
         return checked_identifier(
-            row.get(self.model.identifier), self.model.identifier_type, self.model.name
+            row.get(self.model.identifier),
+            self.model.spec.get("identifierType"),
+            self.model.name,
         )
 
     def new_row(self, key: str, desired: Settings) -> Settings:
-        variant = self.model.variant
+        variant = self.model.spec.get("variant")
         if variant:
             base = select_template(variant, self.template, desired, self.narrow)
         else:
@@ -176,7 +179,7 @@ class HttpCollection(CollectionResource):
         *,
         verify: bool,
     ) -> Settings:
-        variant = self.model.variant
+        variant = self.model.spec.get("variant")
         if not variant:
             return self.fields(key, current, desired)
         if "group" in variant:
@@ -234,7 +237,7 @@ class HttpCollection(CollectionResource):
 
     @override
     def remove(self, row: Settings) -> None:
-        operation = self.model.remove
+        operation = self.model.spec.get("remove")
         if not operation:
             raise ValueError(f"{self.model.name}: removal unsupported")
         path = bind_path(operation["path"], self.identifier(row))
@@ -243,7 +246,7 @@ class HttpCollection(CollectionResource):
     def finish_insert(self, row: Settings, response: httpx.Response) -> None:
         """Apply update-only fields without resending initial credentials."""
         model = self.model
-        if not (model.insert and model.partial and model.write):
+        if not (model.insert and model.spec.get("partial") and model.write):
             return
         pending = {
             key: row[key] for key in model.insert.spec.get("omit", []) if key in row
@@ -255,12 +258,11 @@ class HttpCollection(CollectionResource):
     @override
     def write(self, current: Settings | None, fields: Settings) -> None:
         model = self.model
-        children = {
-            key: mapping(fields[key], key) for key in model.children if key in fields
-        }
+        bindings = model.spec.get("children", {})
+        children = {key: mapping(fields[key], key) for key in bindings if key in fields}
         # Child snapshots and declarations never belong in a parent request.
         row = overlay(current or {}, fields)
-        for key in model.children:
+        for key in bindings:
             row.pop(key, None)
         created = current is None
         if current is None:
@@ -274,7 +276,9 @@ class HttpCollection(CollectionResource):
             self.read_parts(current, fields)
             row = overlay(current, row)
         elif model.write and any(row[key] != current.get(key) for key in row):
-            body = {key: row[key] for key in fields} if model.partial else row
+            body = (
+                {key: row[key] for key in fields} if model.spec.get("partial") else row
+            )
             model.write.send(self.client, body, self.identifier(current))
         elif not model.write and not model.parts and not children:
             raise ValueError(f"{model.name}: missing write operation")
@@ -286,7 +290,7 @@ class HttpCollection(CollectionResource):
             previous = None if created else mapping(current[name], name)
             write_children(
                 self.client,
-                model.children[name],
+                bindings[name],
                 desired,
                 self.identifier(current),
                 previous,

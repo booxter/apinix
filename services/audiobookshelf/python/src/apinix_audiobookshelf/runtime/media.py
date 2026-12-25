@@ -56,7 +56,7 @@ class Podcasts(HttpCollection):
 class Replaceable(HttpCollection):
     @override
     def validate(self) -> None:
-        if not self.model.remove:
+        if "remove" not in self.model.spec:
             raise ValueError(f"{self.model.name}: missing removal operation")
 
     @override

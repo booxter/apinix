@@ -6,9 +6,8 @@ from pathlib import Path
 from jsonschema import Draft7Validator
 
 from apinix_core import validation
-from apinix_core.contract import Child, IdentifierType, Pagination, Removal, Variant
+from apinix_core.contract import IdentifierType, Variant
 from apinix_core.model import Collection as CollectionSpec
-from apinix_core.model import Reference
 
 from .credentials import resolve_secrets
 from .declaration import read_config
@@ -53,37 +52,22 @@ class Collection:
     name: str
     spec: CollectionSpec
     entries: dict[str, Settings]
-    template: str | None
-    variant: Variant | None
-    references: dict[str, Reference]
     nested: dict[str, list[FieldReference]]
-    requires: dict[str, str]
     after: set[str]
-    kind: str | None
     identifier: str
     insert: Write | None
     write: Write | None
-    children: dict[str, Child]
     parts: dict[str, Write]
     read_parts: frozenset[str]
-    envelope: str | None
-    key_query: str | None
     unordered_identity: frozenset[str]
     optional_identity: frozenset[str]
-    ordered: bool
-    identity_only: bool
-    keyed: bool
-    partial: bool
-    pagination: Pagination | None
-    remove: Removal | None = None
-    identifier_type: IdentifierType | None = None
 
     def absent(self, key: str) -> bool:
-        return bool(self.remove and self.entries.get(key, {}).get("absent"))
+        return "remove" in self.spec and bool(self.entries.get(key, {}).get("absent"))
 
     def entry_schema(self, key: str) -> Settings:
         settings = self.spec["settings"]
-        if self.keyed:
+        if self.spec.get("keyed"):
             return mapping(mapping(settings["properties"], self.name)[key], key)
         return settings
 
@@ -91,13 +75,14 @@ class Collection:
     def dependencies(self) -> set[str]:
         fields = {key for entry in self.entries.values() for key in entry}
         targets = set()
-        for path, ref in self.references.items():
+        for path, ref in self.spec.get("references", {}).items():
             for entry in self.entries.values():
                 parent, alias = reference_parent(entry, path)
                 if alias in parent:
                     targets.add(ref["resource"])
         targets.update(ref.resource for refs in self.nested.values() for ref in refs)
-        return targets | {self.requires[key] for key in fields & self.requires.keys()}
+        requires = self.spec.get("requires", {})
+        return targets | {requires[key] for key in fields & requires.keys()}
 
 
 @dataclass(frozen=True)
@@ -136,10 +121,11 @@ def variant_items(
 
 
 def nested_references(
-    definition: CollectionSpec, entries: dict[str, Settings], variant: Variant | None
+    definition: CollectionSpec, entries: dict[str, Settings]
 ) -> dict[str, list[FieldReference]]:
     """Only declared names create dependencies. Numeric IDs pass through."""
     result: dict[str, list[FieldReference]] = {}
+    variant = definition.get("variant")
     if variant is None:
         return result
     selector = variant["discriminator"]
@@ -164,11 +150,10 @@ def load_collection(name: str, raw: object, value: object) -> Collection:
 
     entries = {}
     schema = entry_schema(definition)
-    ordered = definition.get("ordered", False)
     keyed = definition.get("keyed", False)
     if keyed:
         value = validate(schema, value, name)
-    if ordered:
+    if definition.get("ordered"):
         value = {str(index): row for index, row in enumerate(rows(value, name), 1)}
     for key, fields in mapping(value, name).items():
         if not re.fullmatch(pattern, key):
@@ -177,37 +162,21 @@ def load_collection(name: str, raw: object, value: object) -> Collection:
             mapping(fields, key) if keyed else validate(schema, fields, f"{name}.{key}")
         )
 
-    variant = definition.get("variant")
     return Collection(
         name=name,
         spec=definition,
-        ordered=ordered,
-        keyed=keyed,
-        partial=definition.get("partial", False),
         entries=entries,
-        template=definition.get("template"),
-        references=definition.get("references", {}),
-        variant=variant,
-        nested=nested_references(definition, entries, variant),
-        requires=definition.get("requires", {}),
+        nested=nested_references(definition, entries),
         after=set(definition.get("after", [])),
-        remove=definition.get("remove"),
-        kind=definition.get("kind"),
         identifier=str(definition.get("identifier", identity)),
         insert=Write(definition["insert"]) if "insert" in definition else None,
         write=Write(definition["write"]) if "write" in definition else None,
-        children=definition.get("children", {}),
         parts={
             field: Write(spec) for field, spec in definition.get("parts", {}).items()
         },
         read_parts=frozenset(definition.get("readParts", [])),
-        envelope=definition.get("envelope"),
-        key_query=definition.get("keyQuery"),
         unordered_identity=frozenset(definition.get("unorderedIdentity", [])),
         optional_identity=frozenset(definition.get("optionalIdentity", [])),
-        identity_only=definition.get("identityOnly", False),
-        pagination=definition.get("pagination"),
-        identifier_type=definition.get("identifierType"),
     )
 
 

@@ -118,11 +118,12 @@ class Service:
         """Configure service-specific HTTP hooks before any reads."""
 
     def collection(self, client: httpx.Client, model: Collection) -> HttpCollection:
-        if model.kind is None:
+        kind = model.spec.get("kind")
+        if kind is None:
             return HttpCollection(client, model, self.credentials)
-        adapter = self.adapters.get(model.kind)
+        adapter = self.adapters.get(kind)
         if adapter is None:
-            raise ValueError(f"{model.name}: unsupported adapter {model.kind}")
+            raise ValueError(f"{model.name}: unsupported adapter {kind}")
         return adapter(client, model, self.credentials)
 
     def finalizers(self, _plans: list[Plan], /) -> Finalizers:
@@ -132,7 +133,7 @@ class Service:
         resources = [
             self.collection(client, model)
             for model in declaration.collections
-            if not model.ordered
+            if not model.spec.get("ordered")
         ]
         for resource in resources:
             resource.validate()
@@ -140,7 +141,7 @@ class Service:
         settings = {
             model.name: OrderedResource(client, model).plan()
             for model in declaration.collections
-            if model.ordered
+            if model.spec.get("ordered")
         }
         for section in declaration.sections:
             try:

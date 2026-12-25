@@ -19,5 +19,7 @@ class Profiles(HttpCollection):
         verify: bool,
     ) -> Settings:
         base = self.new_row(key, desired) if current is None else current
-        fields = prepare_profile(base, desired, self.model.requires, lookup)
+        fields = prepare_profile(
+            base, desired, self.model.spec.get("requires", {}), lookup
+        )
         return fields if current is not None else base | fields

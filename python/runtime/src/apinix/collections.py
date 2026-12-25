@@ -73,7 +73,7 @@ def resolve_references(
     collection: Collection, desired: Settings, lookup: Lookup
 ) -> Settings:
     result = deepcopy(desired)
-    for path, ref in collection.references.items():
+    for path, ref in collection.spec.get("references", {}).items():
         parent, field = reference_parent(result, path)
         if field not in parent:
             continue
@@ -173,7 +173,7 @@ class Plan:
     ) -> Settings:
         model = self.resource.model
         desired = resolve_references(model, model.entries[key], lookup)
-        if model.remove:
+        if "remove" in model.spec:
             desired.pop("absent", None)
         # Re-resolve after dependencies have been created. Preview placeholders
         # must never replace the names in the original declaration.
