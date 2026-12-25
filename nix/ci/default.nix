@@ -4,6 +4,13 @@ let
   checks = flake.checks.x86_64-linux;
 
   shared = {
+    validation = [
+      "validation"
+      "validation-cases"
+      "validation-cli"
+      "validation-json-schema"
+      "validation-nixos"
+    ];
     lint = [
       "lint"
       "actions"
