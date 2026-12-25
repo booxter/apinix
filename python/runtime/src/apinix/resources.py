@@ -90,6 +90,7 @@ class HttpCollection(CollectionResource):
         self.update = Write(spec["write"]) if "write" in spec else None
         self.parts = {key: Write(part) for key, part in spec.get("parts", {}).items()}
         self.readable_parts = frozenset(spec.get("readParts", []))
+        self.children = spec.get("children", {})
 
     def validate(self) -> None:
         model = self.model
@@ -123,8 +124,7 @@ class HttpCollection(CollectionResource):
         entries = read_collection(
             self.client, spec["path"], spec.get("envelope"), spec.get("pagination")
         )
-        children = spec.get("children", {})
-        if children or spec.get("identityOnly") or self.readable_parts:
+        if self.children or spec.get("identityOnly") or self.readable_parts:
             identity = spec["identity"]
             if not isinstance(identity, str):
                 raise TypeError(f"{model.name}: expected a single identity field")
@@ -134,7 +134,7 @@ class HttpCollection(CollectionResource):
             for row in entries:
                 declared = model.entries.get(str(row[identity]), {})
                 self.read_parts(row, declared)
-                for field, child in children.items():
+                for field, child in self.children.items():
                     if field in declared:
                         row[field] = read_children(
                             self.client,
@@ -256,44 +256,61 @@ class HttpCollection(CollectionResource):
             created = mapping(response.json(), model.name)
             self.update.send(self.client, pending, self.identifier(created))
 
+    def create_row(self, fields: Settings) -> httpx.Response:
+        if not self.insert:
+            raise ValueError(f"{self.model.name}: missing creation operation")
+        response = self.insert.send(self.client, fields)
+        self.finish_insert(fields, response)
+        return response
+
+    def update_body(self, current: Settings, fields: Settings) -> Settings | None:
+        row = overlay(current, fields)
+        if not any(row[key] != current.get(key) for key in fields):
+            return None
+        if self.model.spec.get("partial"):
+            return {key: row[key] for key in fields}
+        # Full updates preserve unmanaged values but exclude child snapshots.
+        for key in self.children:
+            row.pop(key, None)
+        return row
+
+    def write_parts(self, current: Settings, fields: Settings) -> None:
+        row = overlay(current, fields)
+        for field, part in self.parts.items():
+            if field in fields and row[field] != current.get(field):
+                part.send(self.client, row, self.identifier(current))
+
     @override
     def write(self, current: Settings | None, fields: Settings) -> None:
-        model = self.model
-        bindings = model.spec.get("children", {})
-        children = {key: mapping(fields[key], key) for key in bindings if key in fields}
-        # Child snapshots and declarations never belong in a parent request.
-        parent = {key: value for key, value in fields.items() if key not in bindings}
-        row = overlay(current or {}, parent)
-        for key in bindings:
-            row.pop(key, None)
+        parent = fields.copy()
+        children = {}
+        for key in self.children:
+            if key in parent:
+                children[key] = mapping(parent.pop(key), key)
 
         created = current is None
         if current is None:
-            if not self.insert:
-                raise ValueError(f"{model.name}: missing creation operation")
-            response = self.insert.send(self.client, row)
-            self.finish_insert(row, response)
+            response = self.create_row(parent)
+            # Only follow-up writes need a row and its server-assigned ID.
             if not self.parts and not children:
                 return
-            current = mapping(response.json(), model.name)
+            current = mapping(response.json(), self.model.name)
             self.read_parts(current, parent)
-            row = overlay(current, row)
-        elif self.update and any(row[key] != current.get(key) for key in row):
-            body = (
-                {key: row[key] for key in parent} if model.spec.get("partial") else row
-            )
-            self.update.send(self.client, body, self.identifier(current))
-        elif not self.update and not self.parts and not children:
-            raise ValueError(f"{model.name}: missing write operation")
+        elif self.update:
+            body = self.update_body(current, parent)
+            if body is not None:
+                self.update.send(self.client, body, self.identifier(current))
+        elif not self.parts and not children:
+            raise ValueError(f"{self.model.name}: missing write operation")
 
-        for field, part in self.parts.items():
-            if field in parent and row[field] != current.get(field):
-                part.send(self.client, row, self.identifier(current))
+        if self.parts:
+            self.write_parts(current, parent)
+
         for name, desired in children.items():
             previous = None if created else mapping(current[name], name)
             write_children(
                 self.client,
-                bindings[name],
+                self.children[name],
                 desired,
                 self.identifier(current),
                 previous,
