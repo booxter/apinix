@@ -3,6 +3,7 @@ from pathlib import Path
 
 import pytest
 from pytest_httpserver import HTTPServer
+from werkzeug.wrappers import Request, Response
 
 from apinix.manifest import Manifest, load_collection
 from apinix.reconcile import Settings
@@ -56,18 +57,23 @@ def test_plugin_settings_preserve_defaults(
         [{"Id": "plugin", "Status": "Active"}]
     )
     path = "/Plugins/plugin/Configuration"
-    httpserver.expect_oneshot_request(path, method="GET").respond_with_json(
-        {"other": 1}
+    options: Settings = {"other": 1}
+
+    def configure(request: Request) -> Response:
+        options.clear()
+        options.update(request.get_json())
+        return Response(status=204)
+
+    httpserver.expect_request(path, method="GET").respond_with_handler(
+        lambda _: Response(json.dumps(options))
     )
-    updated = {"name": "New", "other": 1}
-    httpserver.expect_request(path, method="POST", json=updated).respond_with_data(
-        status=204
+    httpserver.expect_oneshot_request(path, method="POST").respond_with_handler(
+        configure
     )
-    httpserver.expect_request(path, method="GET").respond_with_json(updated)
-    assert run(httpserver.url_for("/"), manifest, "key", None, preview=False) == (
-        ["plugins.plugin"],
-        [],
-    )
+    url = httpserver.url_for("/")
+    assert run(url, manifest, "key", None, preview=False) == (["plugins.plugin"], [])
+    assert options == {"name": "New", "other": 1}
+    assert run(url, manifest, "key", None, preview=False) == ([], [])
 
 
 @pytest.mark.parametrize(
@@ -79,20 +85,24 @@ def test_plugin_lifecycle_requires_restart(
 ) -> None:
     entry = {"Id": "plugin", "Name": "Example", "Version": "1.0"}
     current = [entry | {"Status": status}] if status else []
-    httpserver.expect_oneshot_request("/Plugins").respond_with_json(current)
+
+    def require_restart(_: Request) -> Response:
+        current[:] = [entry | {"Status": "Restart"}]
+        return Response(status=204)
+
+    httpserver.expect_request("/Plugins", method="GET").respond_with_handler(
+        lambda _: Response(json.dumps(current))
+    )
     if action == "Install":
-        httpserver.expect_request(
+        httpserver.expect_oneshot_request(
             "/Packages/Installed/Example",
             method="POST",
             query_string={"assemblyGuid": "plugin"},
-        ).respond_with_data(status=204)
+        ).respond_with_handler(require_restart)
     else:
-        httpserver.expect_request(
+        httpserver.expect_oneshot_request(
             f"/Plugins/plugin/1.0/{action}", method="POST"
-        ).respond_with_data(status=204)
-    httpserver.expect_request("/Plugins").respond_with_json(
-        [entry | {"Status": "Restart"}]
-    )
+        ).respond_with_handler(require_restart)
     manifest = plugins({"name": "Example", "enabled": action != "Disable"})
     with pytest.raises(ValueError, match="restart Jellyfin"):
         run(httpserver.url_for("/"), manifest, "key", None, preview=False)

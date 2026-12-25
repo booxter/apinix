@@ -4,6 +4,7 @@ from pathlib import Path
 
 import pytest
 from pytest_httpserver import HTTPServer
+from werkzeug.wrappers import Request, Response
 
 from apinix.client import MissingResourceError
 from apinix.manifest import Manifest, Section, load_collection
@@ -74,39 +75,52 @@ def test_new_user_preserves_server_defaults(
     httpserver.expect_request("/system", method="GET").respond_with_json(
         {"Name": "Home"}
     )
-    initial = {
-        "Name": "alice",
-        "Id": "user",
-        "Policy": {"EnableAllFolders": True, "IsHidden": True},
-    }
+    users: list[dict[str, object]] = []
+    preferences = {"ShowSidebar": False, "Other": 42}
+
+    def create(request: Request) -> Response:
+        user = {
+            "Name": request.get_json()["Name"],
+            "Id": "user",
+            "Policy": {"EnableAllFolders": True, "IsHidden": True},
+        }
+        users.append(user)
+        return Response(json.dumps(user))
+
+    def set_policy(request: Request) -> Response:
+        users[0]["Policy"] = request.get_json()
+        return Response(status=204)
+
+    def set_preferences(request: Request) -> Response:
+        preferences.clear()
+        preferences.update(request.get_json())
+        return Response(status=204)
+
     policy = {"EnabledFolders": ["id"], "EnableAllFolders": False, "IsHidden": True}
-    httpserver.expect_oneshot_request("/Users", method="GET").respond_with_json([])
-    httpserver.expect_request(
-        "/Users/New", method="POST", json={"Name": "alice", "Password": "secret"}
-    ).respond_with_json(initial)
-    httpserver.expect_request(
-        "/Users/user/Policy", method="POST", json=policy
-    ).respond_with_data(status=204)
-    httpserver.expect_request("/Users", method="GET").respond_with_json(
-        [initial | {"Policy": policy}]
+    httpserver.expect_request("/Users", method="GET").respond_with_handler(
+        lambda _: Response(json.dumps(users))
     )
+    httpserver.expect_oneshot_request(
+        "/Users/New", method="POST", json={"Name": "alice", "Password": "secret"}
+    ).respond_with_handler(create)
+    httpserver.expect_oneshot_request(
+        "/Users/user/Policy", method="POST"
+    ).respond_with_handler(set_policy)
     path = "/DisplayPreferences/usersettings"
     params = {"client": "Browser", "userId": "user"}
-    original = {"ShowSidebar": False, "Other": 42}
-    updated = original | {"ShowSidebar": True}
-    httpserver.expect_oneshot_request(
-        path, method="GET", query_string=params
-    ).respond_with_json(original)
-    httpserver.expect_oneshot_request(
-        path, method="POST", query_string=params, json=updated
-    ).respond_with_data(status=204)
     httpserver.expect_request(
         path, method="GET", query_string=params
-    ).respond_with_json(updated)
+    ).respond_with_handler(lambda _: Response(json.dumps(preferences)))
+    httpserver.expect_oneshot_request(
+        path, method="POST", query_string=params
+    ).respond_with_handler(set_preferences)
     model = declaration(password)
     url = httpserver.url_for("/")
     assert run(url, model, "key", None, preview=False) == ([], ["users.alice"])
+    assert users == [{"Name": "alice", "Id": "user", "Policy": policy}]
+    assert preferences == {"ShowSidebar": True, "Other": 42}
     assert run(url, model, "key", None, preview=True) == ([], [])
+    assert run(url, model, "key", None, preview=False) == ([], [])
 
 
 def test_preview_server_resources(httpserver: HTTPServer) -> None:
