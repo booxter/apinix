@@ -22,34 +22,27 @@ def overlay(current: Settings, desired: Settings) -> Settings:
     return result
 
 
+def changed_fields(current: Settings, merged: Settings) -> list[str]:
+    return sorted(name for name, value in merged.items() if current.get(name) != value)
+
+
 def differences(current: Settings, desired: Settings) -> list[str]:
-    return sorted(
-        name
-        for name, value in overlay(current, desired).items()
-        if current.get(name) != value
-    )
+    return changed_fields(current, overlay(current, desired))
 
 
 @dataclass
 class SettingsPlan:
     resource: Resource
     desired: Settings
-    current: Settings
-    fields: Settings
+    changes: list[str]
+    body: Settings
     prepare: Callable[[Settings, Settings], Settings] | None
-    partial: bool
-
-    @property
-    def changes(self) -> list[str]:
-        return differences(self.current, self.fields)
 
     def apply(self) -> None:
         if not self.changes:
             return
-        if self.partial:
-            self.resource.write({key: self.fields[key] for key in self.changes})
-        else:
-            self.resource.write(overlay(self.current, self.fields))
+        self.resource.write(self.body)
+
         # Recalculate against server defaults for newly created list entries.
         actual = self.resource.read()
         expected = self.prepare(actual, self.desired) if self.prepare else self.desired
@@ -67,4 +60,8 @@ def plan_settings(
 ) -> SettingsPlan:
     current = resource.read()
     fields = prepare(current, desired) if prepare else desired
-    return SettingsPlan(resource, desired, current, fields, prepare, partial)
+    merged = overlay(current, fields)
+    changes = changed_fields(current, merged)
+    # Partial endpoints receive only managed values, including within nested objects.
+    body = {key: fields[key] for key in changes} if partial else merged
+    return SettingsPlan(resource, desired, changes, body, prepare)

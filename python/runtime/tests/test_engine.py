@@ -115,7 +115,7 @@ def test_partial_update_and_restart(
     assert service.run(url, {}, declaration, preview=True) == (["network.proxy"], [])
     assert proxy["enabled"] is False
     assert not marker.exists()
-    service.run(url, {}, declaration, preview=False)
+    assert service.run(url, {}, declaration, preview=False) == (["network.proxy"], [])
     assert proxy == {"enabled": True, "password": "private"}
     assert marker.exists()
     marker.unlink()
