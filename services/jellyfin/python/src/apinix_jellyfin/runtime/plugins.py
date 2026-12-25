@@ -55,7 +55,7 @@ class Plugins(HttpCollection):
             or self.model.parts
             or self.model.children
             or self.model.variant
-            or self.model.identity != "Id"
+            or self.model.spec["identity"] != "Id"
         ):
             raise ValueError("Incompatible plugin lifecycle")
 
@@ -73,7 +73,7 @@ class Plugins(HttpCollection):
 
             plugin["enabled"] = enabled(key, plugin["Status"])
             if "configurationFile" in desired and plugin["enabled"]:
-                path = f"{self.model.path}/{key}/Configuration"
+                path = f"{self.model.spec['path']}/{key}/Configuration"
                 config = self.client.get(path).raise_for_status()
                 plugin["configuration"] = mapping(config.json(), key)
             result.append(plugin)
@@ -101,6 +101,6 @@ class Plugins(HttpCollection):
 
     @override
     def write(self, current: Settings | None, fields: Settings) -> None:
-        path = f"{self.model.path}/{self.identifier(current or fields)}"
+        path = f"{self.model.spec['path']}/{self.identifier(current or fields)}"
         operation = command(path, current, fields)
         operation.send(self.client, overlay(current or {}, fields))

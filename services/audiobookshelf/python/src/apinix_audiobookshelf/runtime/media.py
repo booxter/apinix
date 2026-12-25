@@ -70,7 +70,7 @@ class Replaceable(HttpCollection):
 
 class Shares(Replaceable):
     def book(self, key: str) -> Settings:
-        path = bind_path(self.model.path, key)
+        path = bind_path(self.model.spec["path"], key)
         params = {"expanded": "1", "include": "share"}
         item = self.client.get(path, params=params).raise_for_status().json()
         if item["mediaType"] != "book" or "mediaItemShare" not in item:

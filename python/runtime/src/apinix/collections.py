@@ -60,7 +60,11 @@ class Catalog:
         model = self.resources[target].model
         if model.absent(key):
             raise ValueError(f"Reference to removed {target}.{key}")
-        if key not in self.rows[target] and model.create and key in model.entries:
+        if (
+            key not in self.rows[target]
+            and model.spec["create"]
+            and key in model.entries
+        ):
             return PendingReference(target, key)
         return self.lookup(target, key)
 
@@ -110,8 +114,9 @@ def identity_values(
 def snapshot(resource: CollectionResource, lookup: Lookup) -> dict[str, Settings]:
     model = resource.model
     records = resource.read()
-    if isinstance(model.identity, str):
-        return indexed(records, model.identity)
+    identity = model.spec["identity"]
+    if isinstance(identity, str):
+        return indexed(records, identity)
     entries = {
         key: resolve_references(model, entry, lookup)
         for key, entry in model.entries.items()
@@ -125,7 +130,7 @@ def match_rows(
 
     # For unnamed rows the declaration key is local. Only explicit identity
     # fields participate in matching, including references resolved to IDs.
-    fields = model.identity
+    fields = model.spec["identity"]
     if isinstance(fields, str):
         raise TypeError(f"{model.name}: expected a composite identity")
     result = {}
@@ -177,8 +182,9 @@ class Plan:
             for parent in ref.parents:
                 fields = mapping(fields[parent], parent)
             fields[ref.field] = lookup(ref.resource, ref.name)
-        if row is not None and isinstance(model.identity, list):
-            for field in model.identity:
+        identity = model.spec["identity"]
+        if row is not None and isinstance(identity, list):
+            for field in identity:
                 desired.pop(field, None)
         return self.resource.prepare(key, row, desired, lookup, verify=verify)
 
@@ -224,24 +230,25 @@ class Plan:
 def plan_collection(resource: CollectionResource, catalog: Catalog) -> Plan:
     model = resource.model
     plan = Plan(resource, catalog, [])
+    spec = model.spec
     for key in model.entries:
         label = f"{model.name}.{key}"
         row = plan.current.get(key)
         if model.absent(key):
-            identity = model.identity if isinstance(model.identity, list) else []
+            identity = spec["identity"] if isinstance(spec["identity"], list) else []
             if model.entries[key].keys() - {"absent", *identity}:
                 raise ValueError(f"{label}: removal takes only identity fields")
             if row is not None:
                 plan.removals.append(key)
             continue
-        if row is None and not model.create:
+        if row is None and not spec["create"]:
             raise MissingResourceError(f"{label}: missing and cannot be created")
 
         fields = plan.prepare(key, row, catalog.preview)
         if row is None:
             plan.changes.append(Change(key, None))
         elif differences(row, fields):
-            if not model.update:
+            if not spec["update"]:
                 raise ValueError(f"{label}: updates are unsupported")
             plan.changes.append(Change(key, resource.identifier(row)))
     return plan

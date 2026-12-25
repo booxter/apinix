@@ -81,7 +81,8 @@ class HttpCollection(CollectionResource):
 
     def validate(self) -> None:
         model = self.model
-        if model.create != (model.insert is not None) or model.update != bool(
+        spec = model.spec
+        if spec["create"] != (model.insert is not None) or spec["update"] != bool(
             model.write or model.parts or model.children
         ):
             raise ValueError(f"{model.name}: incompatible write capabilities")
@@ -95,7 +96,7 @@ class HttpCollection(CollectionResource):
             ):
                 raise ValueError(f"{model.name}: unsupported variant credentials")
         if model.children and (
-            not isinstance(model.identity, str)
+            not isinstance(spec["identity"], str)
             or model.key_query
             or model.identity_only
         ):
@@ -110,19 +111,20 @@ class HttpCollection(CollectionResource):
     @override
     def read(self) -> list[Settings]:
         model = self.model
+        spec = model.spec
         if model.key_query:
             result = []
             for key in model.entries:
-                response = self.client.get(model.path, params={model.key_query: key})
+                response = self.client.get(spec["path"], params={model.key_query: key})
                 if response.status_code != httpx.codes.NOT_FOUND:
                     result.append(mapping(response.raise_for_status().json(), key))
             return result
 
         entries = read_collection(
-            self.client, model.path, model.envelope, model.pagination
+            self.client, spec["path"], model.envelope, model.pagination
         )
         if model.children or model.identity_only or model.read_parts:
-            identity = model.identity
+            identity = spec["identity"]
             if not isinstance(identity, str):
                 raise TypeError(f"{model.name}: expected a single identity field")
             if model.identity_only:
@@ -159,8 +161,9 @@ class HttpCollection(CollectionResource):
         else:
             base = mapping(self.template, self.model.name).copy()
         base.pop(self.model.identifier, None)
-        if isinstance(self.model.identity, str):
-            base[self.model.identity] = key
+        identity = self.model.spec["identity"]
+        if isinstance(identity, str):
+            base[identity] = key
         return base
 
     @override
@@ -206,8 +209,9 @@ class HttpCollection(CollectionResource):
             validate(schema["onCreate"], desired, f"{model.name}.{key} creation")
         properties = mapping(schema.get("properties", {}), model.name)
         fields: Settings = {}
-        if current is None and isinstance(model.identity, str):
-            fields[model.identity] = key
+        identity = model.spec["identity"]
+        if current is None and isinstance(identity, str):
+            fields[identity] = key
         for name, declared in desired.items():
             spec = mapping(properties.get(name, {}), name)
             if current is not None and spec.get("createOnly"):

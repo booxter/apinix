@@ -51,11 +51,8 @@ def reference_parent(entry: Settings, path: str) -> tuple[Settings, str]:
 @dataclass(frozen=True)
 class Collection:
     name: str
-    path: str
-    identity: str | list[str]
+    spec: CollectionSpec
     entries: dict[str, Settings]
-    create: bool
-    update: bool
     template: str | None
     variant: Variant | None
     references: dict[str, Reference]
@@ -63,7 +60,6 @@ class Collection:
     requires: dict[str, str]
     after: set[str]
     kind: str | None
-    settings: Settings
     identifier: str
     insert: Write | None
     write: Write | None
@@ -86,9 +82,10 @@ class Collection:
         return bool(self.remove and self.entries.get(key, {}).get("absent"))
 
     def entry_schema(self, key: str) -> Settings:
+        settings = self.spec["settings"]
         if self.keyed:
-            return mapping(mapping(self.settings["properties"], self.name)[key], key)
-        return self.settings
+            return mapping(mapping(settings["properties"], self.name)[key], key)
+        return settings
 
     @property
     def dependencies(self) -> set[str]:
@@ -183,14 +180,11 @@ def load_collection(name: str, raw: object, value: object) -> Collection:
     variant = definition.get("variant")
     return Collection(
         name=name,
-        path=definition["path"],
-        identity=identity,
+        spec=definition,
         ordered=ordered,
         keyed=keyed,
         partial=definition.get("partial", False),
         entries=entries,
-        create=definition["create"],
-        update=definition["update"],
         template=definition.get("template"),
         references=definition.get("references", {}),
         variant=variant,
@@ -199,7 +193,6 @@ def load_collection(name: str, raw: object, value: object) -> Collection:
         after=set(definition.get("after", [])),
         remove=definition.get("remove"),
         kind=definition.get("kind"),
-        settings=definition["settings"],
         identifier=str(definition.get("identifier", identity)),
         insert=Write(definition["insert"]) if "insert" in definition else None,
         write=Write(definition["write"]) if "write" in definition else None,

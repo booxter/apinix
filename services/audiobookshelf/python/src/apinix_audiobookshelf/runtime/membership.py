@@ -38,7 +38,9 @@ class Membership(HttpCollection):
         previous = current[self.field]
         if not isinstance(previous, list) or not isinstance(desired, list):
             raise TypeError("Expected member lists")
-        base = bind_path(self.model.path + "/{id}/batch/", self.identifier(current))
+        base = bind_path(
+            self.model.spec["path"] + "/{id}/batch/", self.identifier(current)
+        )
         # Adding first keeps a playlist alive when replacing all its items.
         added = [item for item in desired if item not in previous]
         removed = [item for item in previous if item not in desired]

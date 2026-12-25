@@ -37,7 +37,7 @@ class Directory(CollectionResource):
         *,
         verify: bool,
     ) -> Settings:
-        if isinstance(self.model.identity, list):
+        if isinstance(self.model.spec["identity"], list):
             return desired
         return {"slug": key} | desired
 

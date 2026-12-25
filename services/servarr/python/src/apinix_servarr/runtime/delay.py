@@ -57,7 +57,7 @@ class DelayOrder:
         # Creation appends new profiles and can already satisfy the order.
         if not self.changed():
             return
-        path = self.plan.resource.model.path
+        path = self.plan.resource.model.spec["path"]
         current = self.plan.current
         ids = [self.plan.resource.identifier(current[key]) for key in self.keys]
         # Omitting the predecessor moves a profile to the front on every

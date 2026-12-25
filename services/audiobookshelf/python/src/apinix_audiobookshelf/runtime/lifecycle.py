@@ -85,7 +85,7 @@ class Providers(HttpCollection):
         if current and differences(current, fields):
             if not replace:
                 raise ValueError(f"{key}: provider changes require replace")
-            validate(self.model.settings["onCreate"], desired, key)
+            validate(self.model.spec["settings"]["onCreate"], desired, key)
             self.check_unused(current)
         return fields
 

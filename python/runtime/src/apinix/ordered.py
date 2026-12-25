@@ -19,7 +19,7 @@ class OrderedResource:
 
     def read(self) -> Settings:
         response = retry_read(
-            lambda: self.client.get(self.model.path).raise_for_status()
+            lambda: self.client.get(self.model.spec["path"]).raise_for_status()
         )
         return {"items": rows(response.json(), self.model.name)}
 
@@ -38,14 +38,13 @@ class OrderedResource:
         items = rows(current["items"], model.name)
         entries = {key: mapping(entry, key) for key, entry in desired.items()}
         matches = match_rows(model, items, entries)
+        schema = model.spec["settings"]
         result = []
         for key, fields in entries.items():
-            if key not in matches and "onCreate" in model.settings:
-                validate(
-                    model.settings["onCreate"], fields, f"{model.name}.{key} creation"
-                )
+            if key not in matches and "onCreate" in schema:
+                validate(schema["onCreate"], fields, f"{model.name}.{key} creation")
             result.append(
-                overlay(matches.get(key, {}), resolve_secrets(model.settings, fields))
+                overlay(matches.get(key, {}), resolve_secrets(schema, fields))
             )
         result.extend(item for item in items if item not in matches.values())
         return {"items": result}
