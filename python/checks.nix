@@ -40,10 +40,7 @@ let
         root = ../services + "/${name}";
       in
       [ (root + "/upstream") ]
-      ++ lib.optionals (component == "schema") [
-        (root + "/schemas")
-        (root + "/tests/validation.json")
-      ]
+      ++ lib.optional (component == "schema") (root + "/schemas")
       ++ lib.optional (component == "discovery") (
         lib.fileset.maybeMissing (root + "/tests/test_upstream.py")
       )

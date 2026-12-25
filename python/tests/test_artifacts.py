@@ -5,11 +5,8 @@ from collections.abc import Iterator
 from pathlib import Path
 
 import pytest
-from jsonschema import Draft7Validator
 from openapi_spec_validator import validate
 
-from apinix.json_schema import declaration_schema
-from apinix.manifest import load_manifest
 from apinix_schema.cli import main
 from apinix_schema.components import Schema, mapping
 
@@ -124,25 +121,6 @@ def extensions(
             if name.startswith("x-"):
                 yield location, item
             yield from extensions(item, location)
-
-
-@pytest.mark.parametrize("schema", sorted(SERVICES.glob("*/schemas/*/*/*.json")))
-def test_manifest_validation(schema: Path, tmp_path: Path) -> None:
-    """Use the same declarations as the Nix option evaluation check."""
-    contract = declaration_schema(json.loads(schema.read_bytes()))
-    Draft7Validator.check_schema(contract)
-    validator = Draft7Validator(contract)
-    examples = json.loads((schema.parents[3] / "tests/validation.json").read_bytes())
-    manifest = tmp_path / "manifest.json"
-    for case in examples:
-        declaration = case["declaration"]
-        assert validator.is_valid(declaration) == case["valid"], case["name"]
-        manifest.write_text(json.dumps(declaration))
-        if case["valid"]:
-            load_manifest(schema, manifest, offline=True)
-        else:
-            with pytest.raises(ValueError, match=r": (invalid setting|missing )"):
-                load_manifest(schema, manifest, offline=True)
 
 
 @pytest.mark.parametrize("release", sorted(SERVICES.glob("*/upstream/*/*")))

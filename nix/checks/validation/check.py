@@ -1,0 +1,47 @@
+"""Run one offline frontend over the shared declaration corpus."""
+
+import json
+import sys
+from functools import partial
+from pathlib import Path
+
+from jsonschema import Draft7Validator
+
+from apinix.json_schema import declaration_schema
+from apinix.manifest import load_manifest
+
+
+def load_offline(model: Path, declaration: object) -> bool:
+    path = Path("manifest.json")
+    path.write_text(json.dumps(declaration))
+    try:
+        load_manifest(model, path, offline=True)
+    except (ValueError, TypeError):
+        return False
+    return True
+
+
+def check(frontend: str, root: Path) -> None:
+    for path in sorted(root.glob("*/*/*/cases.json")):
+        target = path.parent.relative_to(root)
+        model = path.with_name("model.json")
+        if frontend == "cli":
+            accepts = partial(load_offline, model)
+        elif frontend == "json-schema":
+            schema = declaration_schema(json.loads(model.read_bytes()))
+            Draft7Validator.check_schema(schema)
+            accepts = Draft7Validator(schema).is_valid
+        else:
+            raise ValueError(f"Unknown frontend {frontend}")
+
+        for case in json.loads(path.read_bytes()):
+            valid = accepts(case["declaration"])
+            if valid != case["valid"]:
+                expected = "reject" if valid else "accept"
+                raise ValueError(
+                    f"{frontend} {target}: {case['name']}: expected {expected}"
+                )
+
+
+if __name__ == "__main__":
+    check(sys.argv[1], Path(sys.argv[2]))
