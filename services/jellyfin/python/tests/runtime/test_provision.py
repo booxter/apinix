@@ -39,11 +39,13 @@ def test_resume_after_key_created(httpserver: HTTPServer, tmp_path: Path) -> Non
 
 
 def test_wait_for_main_api_and_provision(
-    httpserver: HTTPServer, tmp_path: Path
+    httpserver: HTTPServer, tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
-    httpserver.expect_oneshot_request("/health").respond_with_data("Degraded")
-    httpserver.expect_request("/health").respond_with_data("Healthy")
-    httpserver.expect_request("/System/Info/Public").respond_with_json(
+    monkeypatch.setattr("apinix_jellyfin.runtime.provision.sleep", lambda _: None)
+
+    httpserver.expect_ordered_request("/health").respond_with_data("Degraded")
+    httpserver.expect_ordered_request("/health").respond_with_data("Healthy")
+    httpserver.expect_ordered_request("/System/Info/Public").respond_with_json(
         {"StartupWizardCompleted": False, "Id": "server"}
     )
     httpserver.expect_request("/Startup/FirstUser").respond_with_json(
