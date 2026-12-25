@@ -50,9 +50,9 @@ class Plugins(HttpCollection):
     def validate(self) -> None:
         # Installation and activation are commands, with no ordinary row write.
         if (
-            self.model.insert
-            or self.model.write
-            or self.model.parts
+            self.insert
+            or self.update
+            or self.parts
             or self.model.spec.get("children")
             or self.model.spec.get("variant")
             or self.model.spec["identity"] != "Id"

@@ -53,14 +53,6 @@ class Collection:
     spec: CollectionSpec
     entries: dict[str, Settings]
     nested: dict[str, list[FieldReference]]
-    after: set[str]
-    identifier: str
-    insert: Write | None
-    write: Write | None
-    parts: dict[str, Write]
-    read_parts: frozenset[str]
-    unordered_identity: frozenset[str]
-    optional_identity: frozenset[str]
 
     def absent(self, key: str) -> bool:
         return "remove" in self.spec and bool(self.entries.get(key, {}).get("absent"))
@@ -167,16 +159,6 @@ def load_collection(name: str, raw: object, value: object) -> Collection:
         spec=definition,
         entries=entries,
         nested=nested_references(definition, entries),
-        after=set(definition.get("after", [])),
-        identifier=str(definition.get("identifier", identity)),
-        insert=Write(definition["insert"]) if "insert" in definition else None,
-        write=Write(definition["write"]) if "write" in definition else None,
-        parts={
-            field: Write(spec) for field, spec in definition.get("parts", {}).items()
-        },
-        read_parts=frozenset(definition.get("readParts", [])),
-        unordered_identity=frozenset(definition.get("unorderedIdentity", [])),
-        optional_identity=frozenset(definition.get("optionalIdentity", [])),
     )
 
 

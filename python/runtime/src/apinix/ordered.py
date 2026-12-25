@@ -24,9 +24,8 @@ class OrderedResource:
         return {"items": rows(response.json(), self.model.name)}
 
     def write(self, settings: Settings) -> None:
-        if not self.model.write:
-            raise ValueError(f"{self.model.name}: missing bulk write")
-        spec = self.model.write.spec
+        # Ordered collections have one validated operation for the entire array.
+        spec = self.model.spec["write"]
         self.client.request(
             spec["method"], spec["path"], json=settings["items"]
         ).raise_for_status()

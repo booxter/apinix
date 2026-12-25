@@ -11,7 +11,7 @@ from .collections import CollectionResource, Identifier, Lookup
 from .credentials import resolve_secrets
 from .manifest import Collection, validate
 from .masked import Credentials, MaskedFields
-from .operations import bind_path, bindings, checked_identifier
+from .operations import Write, bind_path, bindings, checked_identifier
 from .reconcile import Settings, overlay
 from .records import mapping, merge_lists, rows
 from .variants import CheckField, Narrow, merge_fields, merge_group, select_template
@@ -79,11 +79,19 @@ class HttpCollection(CollectionResource):
     narrow: Narrow | None = None
     check_field: CheckField | None = None
 
+    def __post_init__(self) -> None:
+        spec = self.model.spec
+        self.id_field = str(spec.get("identifier", spec["identity"]))
+        self.insert = Write(spec["insert"]) if "insert" in spec else None
+        self.update = Write(spec["write"]) if "write" in spec else None
+        self.parts = {key: Write(part) for key, part in spec.get("parts", {}).items()}
+        self.readable_parts = frozenset(spec.get("readParts", []))
+
     def validate(self) -> None:
         model = self.model
         spec = model.spec
-        if spec["create"] != (model.insert is not None) or spec["update"] != bool(
-            model.write or model.parts or spec.get("children")
+        if spec["create"] != (self.insert is not None) or spec["update"] != bool(
+            self.update or self.parts or spec.get("children")
         ):
             raise ValueError(f"{model.name}: incompatible write capabilities")
         variant = spec.get("variant")
@@ -124,7 +132,7 @@ class HttpCollection(CollectionResource):
             self.client, spec["path"], spec.get("envelope"), spec.get("pagination")
         )
         children = spec.get("children", {})
-        if children or spec.get("identityOnly") or model.read_parts:
+        if children or spec.get("identityOnly") or self.readable_parts:
             identity = spec["identity"]
             if not isinstance(identity, str):
                 raise TypeError(f"{model.name}: expected a single identity field")
@@ -145,14 +153,14 @@ class HttpCollection(CollectionResource):
         return entries
 
     def read_parts(self, row: Settings, desired: Settings) -> None:
-        for field in sorted(self.model.read_parts.intersection(desired)):
-            path = bind_path(self.model.parts[field].spec["path"], self.identifier(row))
+        for field in sorted(self.readable_parts.intersection(desired)):
+            path = bind_path(self.parts[field].spec["path"], self.identifier(row))
             row[field] = mapping(self.client.get(path).raise_for_status().json(), path)
 
     @override
     def identifier(self, row: Settings) -> Identifier:
         return checked_identifier(
-            row.get(self.model.identifier),
+            row.get(self.id_field),
             self.model.spec.get("identifierType"),
             self.model.name,
         )
@@ -163,7 +171,7 @@ class HttpCollection(CollectionResource):
             base = select_template(variant, self.template, desired, self.narrow)
         else:
             base = mapping(self.template, self.model.name).copy()
-        base.pop(self.model.identifier, None)
+        base.pop(self.id_field, None)
         identity = self.model.spec["identity"]
         if isinstance(identity, str):
             base[identity] = key
@@ -193,7 +201,7 @@ class HttpCollection(CollectionResource):
             masked = MaskedFields(
                 credentials=self.credentials,
                 label=f"{self.model.name}.{key}",
-                identifier=base.get(self.model.identifier),
+                identifier=base.get(self.id_field),
                 verify=verify,
             )
         fields = merge_fields(
@@ -246,14 +254,14 @@ class HttpCollection(CollectionResource):
     def finish_insert(self, row: Settings, response: httpx.Response) -> None:
         """Apply update-only fields without resending initial credentials."""
         model = self.model
-        if not (model.insert and model.spec.get("partial") and model.write):
+        if not (self.insert and model.spec.get("partial") and self.update):
             return
         pending = {
-            key: row[key] for key in model.insert.spec.get("omit", []) if key in row
+            key: row[key] for key in self.insert.spec.get("omit", []) if key in row
         }
         if pending:
             created = mapping(response.json(), model.name)
-            model.write.send(self.client, pending, self.identifier(created))
+            self.update.send(self.client, pending, self.identifier(created))
 
     @override
     def write(self, current: Settings | None, fields: Settings) -> None:
@@ -266,24 +274,24 @@ class HttpCollection(CollectionResource):
             row.pop(key, None)
         created = current is None
         if current is None:
-            if not model.insert:
+            if not self.insert:
                 raise ValueError(f"{model.name}: missing creation operation")
-            response = model.insert.send(self.client, row)
+            response = self.insert.send(self.client, row)
             self.finish_insert(row, response)
-            if not model.parts and not children:
+            if not self.parts and not children:
                 return
             current = mapping(response.json(), model.name)
             self.read_parts(current, fields)
             row = overlay(current, row)
-        elif model.write and any(row[key] != current.get(key) for key in row):
+        elif self.update and any(row[key] != current.get(key) for key in row):
             body = (
                 {key: row[key] for key in fields} if model.spec.get("partial") else row
             )
-            model.write.send(self.client, body, self.identifier(current))
-        elif not model.write and not model.parts and not children:
+            self.update.send(self.client, body, self.identifier(current))
+        elif not self.update and not self.parts and not children:
             raise ValueError(f"{model.name}: missing write operation")
 
-        for field, part in model.parts.items():
+        for field, part in self.parts.items():
             if field in fields and row[field] != current.get(field):
                 part.send(self.client, row, self.identifier(current))
         for name, desired in children.items():

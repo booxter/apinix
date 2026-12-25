@@ -133,22 +133,24 @@ def match_rows(
     fields = model.spec["identity"]
     if isinstance(fields, str):
         raise TypeError(f"{model.name}: expected a composite identity")
+    required = set(fields).difference(model.spec.get("optionalIdentity", []))
+    unordered = frozenset(model.spec.get("unorderedIdentity", []))
     result = {}
     seen: list[Settings] = []
     for key, desired in entries.items():
         # An omitted optional condition matches absence, never a wildcard.
-        if set(fields) - model.optional_identity - desired.keys():
+        if required - desired.keys():
             raise ValueError(
                 f"{model.name}.{key}: required identity fields: {', '.join(fields)}"
             )
-        identity = identity_values(desired, fields, model.unordered_identity)
+        identity = identity_values(desired, fields, unordered)
         if identity in seen:
             raise ValueError(f"{model.name}.{key}: duplicate identity")
         seen.append(identity)
         matches = [
             row
             for row in available
-            if identity_values(row, fields, model.unordered_identity) == identity
+            if identity_values(row, fields, unordered) == identity
         ]
         if len(matches) > 1:
             raise ValueError(f"{model.name}.{key}: ambiguous identity")
@@ -258,7 +260,8 @@ def plan_collections(resources: Iterable[CollectionResource]) -> list[Plan]:
     models = {resource.model.name: resource for resource in resources}
     catalog = Catalog(models, {})
     dependencies = {
-        name: resource.model.dependencies | (resource.model.after & models.keys())
+        name: resource.model.dependencies
+        | (models.keys() & resource.model.spec.get("after", []))
         for name, resource in models.items()
     }
     order = TopologicalSorter(dependencies).static_order()
