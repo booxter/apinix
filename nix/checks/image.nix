@@ -14,6 +14,6 @@ pkgs.runCommand "check-apinix-image"
     umoci unpack --rootless --image layout:apinix bundle
     jq -e '.process.user.uid == 10001' bundle/config.json
     entrypoint=$(jq -r '.process.args[0]' bundle/config.json)
-    proot -r bundle/rootfs -w /state "$entrypoint" list-services | diff - <(${packages.apinix}/bin/apinix list-services)
+    proot -r bundle/rootfs -w /state "$entrypoint" list-services | diff - <(${pkgs.lib.getExe packages.apinix} list-services)
     touch "$out"
   ''

@@ -24,6 +24,6 @@ runCommand "jellyfin-upstream-${jellyfin.version}"
     chmod -R u+w discovery
     dotnet build discovery -p:JellyfinDir="$server" -o build
     dotnet build/Stores.dll "$server" stores.json
-    apinix-discovery --executable ${selection.server}/bin/jellyfin \
+    apinix-discovery --executable ${lib.getExe selection.server} \
       --output "$out/${jellyfin.version}" jellyfin stores.json
   ''

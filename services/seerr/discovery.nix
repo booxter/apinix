@@ -1,5 +1,6 @@
 {
   callPackage,
+  lib,
   runCommand,
   seerr,
   jq,
@@ -20,7 +21,7 @@ runCommand "seerr-upstream-${seerr.version}" { } ''
   mkdir -p "$out/${seerr.version}"
   cd "$out/${seerr.version}"
   ${capture.yaml "${seerr.src}/seerr-api.yml"}
-  api=$(${jq}/bin/jq -er '.servers[0].url | capture("/(?<version>v[0-9]+)$").version' openapi.json)
+  api=$(${lib.getExe jq} -er '.servers[0].url | capture("/(?<version>v[0-9]+)$").version' openapi.json)
   mkdir "$api"
   cd "$api"
   mkdir models
@@ -33,9 +34,9 @@ runCommand "seerr-upstream-${seerr.version}" { } ''
   ${model "interfaces/api/overrideRuleInterfaces" "OverrideRuleResultsResponse"}
   ${model "interfaces/api/userSettingsInterfaces" "UserSettingsNotificationsResponse"}
   ${model "constants/discover" "DiscoverSliderType"}
-  ${nodejs}/bin/node ${./inputs.cjs} ${seerr.src}/server \
+  ${lib.getExe nodejs} ${./inputs.cjs} ${seerr.src}/server \
     ${capture.compiler}
-  ${nodejs}/bin/node "$TMPDIR/validator.cjs" ${seerr}/share/node_modules/zod > models/blocklistAdd.json
-  ${capture.generator}/bin/ts-json-schema-generator --path "$TMPDIR/inputs.ts" \
+  ${lib.getExe nodejs} "$TMPDIR/validator.cjs" ${seerr}/share/node_modules/zod > models/blocklistAdd.json
+  ${lib.getExe capture.generator} --path "$TMPDIR/inputs.ts" \
     --type '*' --no-type-check --no-ref-encode --out models/inputs.json
 ''

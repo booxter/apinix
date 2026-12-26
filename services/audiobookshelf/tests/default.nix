@@ -5,7 +5,7 @@
 }:
 let
   audio = pkgs.runCommand "track.mp3" { } ''
-    ${pkgs.ffmpeg-headless}/bin/ffmpeg -loglevel error -f lavfi -i sine=duration=5 -f mp3 "$out"
+    ${pkgs.lib.getExe pkgs.ffmpeg-headless} -loglevel error -f lavfi -i sine=duration=5 -f mp3 "$out"
   '';
 in
 pkgs.testers.runNixOSTest {

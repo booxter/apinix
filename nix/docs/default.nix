@@ -63,7 +63,7 @@ pkgs.runCommand "apinix-docs" { nativeBuildInputs = [ python ]; } ''
       builtins.mapAttrs (_: service: service.docs + "/examples") services
     )
   } examples
-  ${runtime}/bin/python ${./declarations.py} ${declarations}
+  ${pkgs.lib.getExe' runtime "python"} ${./declarations.py} ${declarations}
   mkdocs build --strict --site-dir "$out"
   python ${./tests/cli_reference.py} ${declarations} "$out"
 ''

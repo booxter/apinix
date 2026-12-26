@@ -44,7 +44,7 @@ in
       docs-serve = pkgs.writeShellApplication {
         name = "docs-serve";
         text = ''
-          exec ${pkgs.python3}/bin/python -m http.server --bind 127.0.0.1 --directory ${docs} "$@"
+          exec ${lib.getExe' pkgs.python3 "python"} -m http.server --bind 127.0.0.1 --directory ${docs} "$@"
         '';
       };
     };

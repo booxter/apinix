@@ -86,7 +86,7 @@ let
       mainProgram = component.engine.pname;
       link = name: {
         name = "bin/${name}";
-        path = "${component.environment}/bin/${name}";
+        path = lib.getExe' component.environment name;
       };
     in
     (linkFarm mainProgram (map link ([ mainProgram ] ++ component.scripts))).overrideAttrs {

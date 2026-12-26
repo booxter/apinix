@@ -1,6 +1,7 @@
 {
   audiobookshelf,
   callPackage,
+  lib,
   nodejs,
   runCommand,
 }:
@@ -12,6 +13,6 @@ runCommand "audiobookshelf-upstream-${audiobookshelf.version}" { } ''
   dest="$out/${audiobookshelf.version}"
   mkdir -p "$dest"
   cp docs/openapi.json "$dest/"
-  ${nodejs}/bin/node ${./capture}/routes.cjs ${capture.compiler} ${capture.javascript} "$dest"
-  ${nodejs}/bin/node ${./capture}/models.cjs ${capture.compiler} ${capture.javascript} "$dest"
+  ${lib.getExe nodejs} ${./capture}/routes.cjs ${capture.compiler} ${capture.javascript} "$dest"
+  ${lib.getExe nodejs} ${./capture}/models.cjs ${capture.compiler} ${capture.javascript} "$dest"
 ''

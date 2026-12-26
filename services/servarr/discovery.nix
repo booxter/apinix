@@ -29,6 +29,6 @@ runCommand "${name}-upstream-${package.version}"
   ''
     export HOME="$TMPDIR"
     assembly=$(find ${package}/lib -name '${application}.dll')
-    apinix-discovery --executable ${package}/bin/${application} \
+    apinix-discovery --executable ${lib.getExe package} \
       --output "$out/${package.version}" servarr "$assembly"
   ''

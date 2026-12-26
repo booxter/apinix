@@ -67,7 +67,7 @@ pkgs.testers.runNixOSTest {
         wantedBy = [ "multi-user.target" ];
         serviceConfig = {
           DynamicUser = true;
-          ExecStart = "${pkgs.python3}/bin/python -m http.server 8000 --bind 127.0.0.1 --directory ${endpoints}";
+          ExecStart = "${lib.getExe' pkgs.python3 "python"} -m http.server 8000 --bind 127.0.0.1 --directory ${endpoints}";
         };
       };
     };

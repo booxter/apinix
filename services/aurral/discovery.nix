@@ -2,6 +2,7 @@
   aurral,
   aurralPlugins,
   callPackage,
+  lib,
   stdenvNoCC,
   nodejs,
   jq,
@@ -24,6 +25,6 @@ stdenvNoCC.mkDerivation {
     mkdir -p "$dest/models"
     node ${./capture}/hono.cjs ${capture.compiler} "$PWD/tsconfig.json" \
       "$dest/routes.json" "$dest/models/registry.json" ${capture.javascript}
-    ${jq}/bin/jq -sS . ${aurralPlugins.lidarr.src}/*/manifest.json > "$dest/models/plugins.json"
+    ${lib.getExe jq} -sS . ${aurralPlugins.lidarr.src}/*/manifest.json > "$dest/models/plugins.json"
   '';
 }

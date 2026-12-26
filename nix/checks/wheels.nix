@@ -14,7 +14,7 @@ pkgs.runCommand "check-apinix-wheels" { nativeBuildInputs = [ python ]; } ''
     --find-links ${packages.wheels} ${pkgs.lib.escapeShellArgs packages.wheels.requirements}
   export PYTHONPATH="$TMPDIR/site"
   export PATH="$TMPDIR/site/bin:$PATH"
-  apinix list-services | diff - <(${packages.apinix}/bin/apinix list-services)
+  apinix list-services | diff - <(${pkgs.lib.getExe packages.apinix} list-services)
   apinix schema jellyfin > schema.json
   echo 'settings: {ui: {showRelativeDates: false}}' > radarr.yaml
   apinix validate radarr --config radarr.yaml

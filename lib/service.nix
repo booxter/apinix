@@ -53,8 +53,8 @@ let
     set -eu
     marker=/var/lib/apinix-${name}/restart-required
     if test -f "$marker"; then
-      ${pkgs.systemd}/bin/systemctl restart ${name}.service
-      ${pkgs.coreutils}/bin/rm -f "$marker"
+      ${lib.getExe' pkgs.systemd "systemctl"} restart ${name}.service
+      ${lib.getExe' pkgs.coreutils "rm"} -f "$marker"
     fi
   '';
   collectionOption = import ./collection-option.nix {

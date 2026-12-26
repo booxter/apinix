@@ -14,7 +14,7 @@ let
     in
     ''
       ${lib.getExe cli} --help
-      ${selected.components.${component}.environment}/bin/python ${./tests/environment.py} \
+      ${lib.getExe' selected.components.${component}.environment "python"} ${./tests/environment.py} \
         ${cli}/bin ${component} ${lib.escapeShellArgs expected}
       ${lib.concatMapStringsSep "\n" (adapter: ''
         if grep -Fx "${adapter}" ${closure}/store-paths; then

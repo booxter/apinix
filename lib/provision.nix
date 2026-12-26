@@ -70,7 +70,7 @@ in
           LoadCredential = "password:${admin.passwordFile or "/dev/null"}";
           ExecStart = utils.escapeSystemdExecArgs (
             [
-              "${apinixRuntimes.${service}}/bin/apinix-${service}-provision"
+              (lib.getExe' apinixRuntimes.${service} "apinix-${service}-provision")
               name
               (lib.getExe server.package)
             ]
