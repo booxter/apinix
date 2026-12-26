@@ -4,6 +4,7 @@ from dataclasses import dataclass, field
 from pathlib import Path
 from tempfile import NamedTemporaryFile
 
+from .declaration import read_document
 from .reconcile import Settings
 from .records import mapping
 
@@ -38,6 +39,11 @@ def credential_path(source: str) -> Path:
         if directory
         else Path(source)
     )
+
+
+def read_runtime_file(spec: Settings) -> object:
+    path = credential_path(str(spec["path"]))
+    return read_document(path, yaml=spec.get("format", "yaml") == "yaml")
 
 
 def read_secret(source: object) -> str:

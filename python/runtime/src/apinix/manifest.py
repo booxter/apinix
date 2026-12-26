@@ -12,8 +12,8 @@ from apinix_core.contract import FieldLayout, IdentifierType
 from apinix_core.model import Collection as CollectionSpec
 
 from .choices import choice_names, resolve_choice
-from .credentials import credential_path, embed_secrets, resolve_secrets
-from .declaration import read_config, read_document
+from .credentials import embed_secrets, read_runtime_file, resolve_secrets
+from .declaration import read_config
 from .json_schema import RESOURCE_FILE, entry_schema, settings_schema
 from .operations import Write
 from .reconcile import Settings
@@ -352,10 +352,7 @@ def load_collections(
         if offline:
             continue
         with private_errors(f"Cannot load private collection {name}"):
-            value = read_document(
-                credential_path(str(spec["path"])),
-                yaml=spec.get("format", "yaml") == "yaml",
-            )
+            value = read_runtime_file(spec)
             collection = load_collection(name, resources[name], value, private=True)
             if collection.entries:
                 collections[name] = collection

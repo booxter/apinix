@@ -75,24 +75,7 @@ let
   omitEmptyCollections = lib.filterAttrs (_: values: values != { } && values != [ ]);
   inline = omitEmptyCollections cfg.resources;
   absolutePath = lib.types.strMatching "/.*";
-  resourceFile = lib.types.coercedTo absolutePath (path: { inherit path; }) (
-    lib.types.submodule {
-      options = {
-        path = lib.mkOption {
-          type = absolutePath;
-          description = "Absolute path to the private collection.";
-        };
-        format = lib.mkOption {
-          type = lib.types.enum [
-            "yaml"
-            "json"
-          ];
-          default = "yaml";
-          description = "Format of the collection file.";
-        };
-      };
-    }
-  );
+  runtimeFile = import ./runtime-file.nix { inherit lib; };
   configFile = (pkgs.formats.json { }).generate "${service}-settings.json" {
     settings = omitEmptyCollections cfg.settings;
     resources = inline;
@@ -172,7 +155,7 @@ in
         options = lib.mapAttrs (
           name: _:
           lib.mkOption {
-            type = lib.types.nullOr resourceFile;
+            type = lib.types.nullOr (runtimeFile "yaml");
             default = null;
             description = "Private ``${name}`` collection. A path alone selects YAML.";
           }
