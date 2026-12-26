@@ -10,14 +10,14 @@ from apinix.resources import HttpCollection
 
 from .collections import Profiles
 from .delay import DelayProfiles, plan_order
-from .providers import check_field, tracker_templates
+from .providers import Providers, check_field, tracker_templates
 
 
 class Servarr(Service):
     handlers: ClassVar[dict[str, Handler]] = {
         "profile": Profiles,
         "delay": DelayProfiles,
-        "provider": partial(HttpCollection, check_field=check_field),
+        "provider": partial(Providers, check_field=check_field),
         "specifications": partial(HttpCollection, check_field=check_field),
         "indexer": partial(
             HttpCollection, check_field=check_field, narrow=tracker_templates

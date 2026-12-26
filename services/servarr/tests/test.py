@@ -399,3 +399,30 @@ with subtest("settings and tags persist across restart"):
         check_root()
     for section, test in sections.items():
         check(section, drifted[section] | test["managed"])
+
+
+def apply_import_list(settings: Row) -> str:
+    body = json.dumps({"resources": {"importlist": {"Source": settings}}})
+    machine.succeed(f"echo {shlex.quote(body)} > /run/choice.json")
+    return machine.succeed(fixture["standalone"]).strip()
+
+
+if "importlist" in resources:
+    with subtest("import list filters use profiles and tags from the source"):
+        # Use this instance as the source for a disabled list.
+        source = resources["importlist"]["Apinix"] | {
+            "implementation": f"{name.capitalize()}Import",
+            "secretFiles": {"apiKey": fixture["keyFile"]},
+            "fields": {
+                "baseUrl": "http://127.0.0.1:8787",
+                "profileIds": ["Apinix", 1],
+                "tagIds": "unmanaged",
+            },
+        }
+        assert "Created" in apply_import_list(source)
+        assert apply_import_list(source) == "No changes"
+        fields = entry("importlist", "Source")["fields"]
+        filters = {field["name"]: field.get("value") for field in fields}
+        assert filters["profileIds"] == [profile["id"], 1], filters["profileIds"]
+        assert filters["tagIds"] == [restored["unmanaged"]], filters["tagIds"]
+        assert apply_import_list({"fields": {"tagIds": ["unmanaged"]}}) == "No changes"

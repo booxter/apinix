@@ -19,6 +19,8 @@ let
       "[`${field.reference}`](#resources-${field.reference}) name"
     else if field ? selectOptions then
       choices field.selectOptions
+    else if field ? dynamicChoices then
+      "name or list of names from the source server"
     else if field.type == "array" then
       if field.items.type == "any" then "list" else "list of ${label field.items}"
     else if field.type == "secret" then

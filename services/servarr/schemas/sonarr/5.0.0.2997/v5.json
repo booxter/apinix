@@ -4208,7 +4208,13 @@
           },
           "profileIds": {
             "description": "Quality Profiles from the source instance to import from",
-            "type": "any"
+            "dynamicChoices": {
+              "source": "getProfiles"
+            },
+            "items": {
+              "type": "integer"
+            },
+            "type": "array"
           },
           "rootFolderPaths": {
             "description": "Root Folders from the source instance to import from",
@@ -4220,7 +4226,13 @@
           },
           "tagIds": {
             "description": "Tags from the source instance to import from",
-            "type": "any"
+            "dynamicChoices": {
+              "source": "getTags"
+            },
+            "items": {
+              "type": "integer"
+            },
+            "type": "array"
           }
         },
         "TmdbAccountImport": {

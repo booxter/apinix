@@ -10,8 +10,11 @@ in
   inherit (registry) releases schemas;
   compatibility.swagger-cli = ./discovery/swagger;
   docs = ./docs;
-  python.root = ./python;
-  python.checkEnv.SERVARR_UPSTREAM = "${./upstream}";
+  python = {
+    root = ./python;
+    checkEnv.SERVARR_UPSTREAM = "${./upstream}";
+    checkEnv.SERVARR_SCHEMAS = "${./schemas}";
+  };
   module = { lib, ... }: {
     imports = lib.mapAttrsToList (import ./module.nix) applications;
   };

@@ -5,6 +5,10 @@ LANGUAGE_LISTS = {"language": "languages.json", "localization/options": "locales
 CHOICE_FIELDS = ("items", "primaryAlbumTypes", "secondaryAlbumTypes", "releaseStatuses")
 CHOICE_KEYS = ("quality", "albumType", "releaseStatus")
 
+# These import list actions return integer IDs from the source server.
+IMPORT_PROVIDERS = frozenset({"RadarrImport", "SonarrImport", "LidarrImport"})
+IMPORT_ACTIONS = {"profileIds": "getProfiles", "tagIds": "getTags"}
+
 
 def choice(item: dict[str, object]) -> dict[str, object]:
     for key in CHOICE_KEYS:

@@ -38,8 +38,13 @@ def discover_templates(
         kind = resource.get("kind")
         if kind in VARIANTS:
             item = array_item(api, response_model(api, route.get))
+            if (
+                name == "importlist"
+                and not api.paths[f"{prefix}{name}/action/{{name}}"].post
+            ):
+                raise ValueError("Missing import list action endpoint")
             resource["fieldsByImplementation"] = fields_by_implementation(
-                item.model_dump(by_alias=True, exclude_unset=True)
+                item.model_dump(by_alias=True, exclude_unset=True), resource=name
             )
         elif kind == "profile":
             resource["choices"] = profile_choices(response_media(route.get).example)

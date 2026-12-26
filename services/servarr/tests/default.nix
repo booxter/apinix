@@ -3,7 +3,7 @@ name:
 { apiVersion, schemaFile }:
 let
   schema = builtins.fromJSON (builtins.readFile schemaFile);
-  key = "apinix-${name}-test-key";
+  key = builtins.substring 0 32 (builtins.hashString "sha256" name);
   keyFile = pkgs.writeText "test-api-key" key;
   port = 8787;
 
@@ -69,6 +69,7 @@ pkgs.testers.runNixOSTest {
       };
     };
     environment.etc."test.json".text = builtins.toJSON {
+      keyFile = toString keyFile;
       standalone = pkgs.lib.concatStringsSep " " [
         "apinix apply ${name} --strict --package-version ${schema.version}"
         "--api-version ${toString apiVersion} --url http://127.0.0.1:${toString port}"

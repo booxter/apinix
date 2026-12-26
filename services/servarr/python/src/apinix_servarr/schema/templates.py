@@ -4,7 +4,7 @@ from apinix_core.model import FieldsByImplementation, FieldSchema
 from apinix_schema.components import mapping
 from apinix_schema.enrich import child
 from apinix_schema.fields import properties
-from apinix_servarr.shared import is_secret
+from apinix_servarr.shared import IMPORT_ACTIONS, IMPORT_PROVIDERS, is_secret
 
 
 class Choice(BaseModel):
@@ -140,11 +140,20 @@ def index_variants(model: FieldSchema, key: str) -> dict[str, FieldSchema]:
     return result
 
 
-def translate_field(fields: FieldSchema) -> FieldSchema:
+def translate_field(fields: FieldSchema, action: str | None = None) -> FieldSchema:
     value = child(fields, "value").copy()
     widget = single_enum_value(child(fields, "type"))
     if value.pop("format", None) == "password":
         value["type"] = "secret"
+    elif action:
+        provider = child(fields, "selectOptionsProviderAction")
+        if widget != "select" or single_enum_value(provider) != action:
+            raise ValueError(f"Expected a selector backed by {action}")
+        value.update(
+            type="array",
+            items={"type": "integer"},
+            dynamicChoices={"source": action},
+        )
     elif widget in REFERENCES:
         value["reference"] = REFERENCES[widget]
     value.setdefault("type", "any")
@@ -157,7 +166,9 @@ def translate_field(fields: FieldSchema) -> FieldSchema:
     return value
 
 
-def fields_by_implementation(model: FieldSchema) -> FieldsByImplementation:
+def fields_by_implementation(
+    model: FieldSchema, *, resource: str | None = None
+) -> FieldsByImplementation:
     result: FieldsByImplementation = {}
     for name, branch in index_variants(model, "implementation").items():
         fields = child(branch, "fields")
@@ -165,5 +176,13 @@ def fields_by_implementation(model: FieldSchema) -> FieldsByImplementation:
             result[name] = {}
             continue
         entries = index_variants(child(fields, "items"), "name")
-        result[name] = {key: translate_field(entry) for key, entry in entries.items()}
+        actions = (
+            IMPORT_ACTIONS
+            if resource == "importlist" and name in IMPORT_PROVIDERS
+            else {}
+        )
+        result[name] = {
+            key: translate_field(entry, actions.get(key))
+            for key, entry in entries.items()
+        }
     return result
