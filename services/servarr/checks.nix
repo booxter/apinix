@@ -19,7 +19,7 @@ let
           inherit apiVersion;
           schemaFile = versions.schemaFile apiVersion;
         };
-      }) versions.tested
+      }) versions.testedApis
     );
 in
 {

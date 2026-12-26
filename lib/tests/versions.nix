@@ -4,7 +4,7 @@
   pkgs,
 }:
 let
-  versions = import ../versions.nix { inherit lib; };
+  inherit (import ../versions.nix { inherit lib; }) select;
   release = {
     directory = ./fixtures/example;
     packageVersion = "1";
@@ -15,24 +15,24 @@ let
       packageVersion = builtins.head pair;
       result =
         builtins.tryEval
-          (versions (
+          (select (
             release
             // {
               inherit packageVersion;
-              strict = false;
+              strictVersions = false;
             }
           )).schemaVersion;
     in
     (if result.success then result.value else null) == builtins.elemAt pair 1;
-  all = versions release;
-  partial = versions (release // { untested = [ all.default ]; });
-  none = versions (release // { untested = all.available; });
-  single = versions (release // { packageVersion = "2"; });
-  missing = versions (release // { packageVersion = "missing"; });
+  all = select release;
+  partial = select (release // { untestedApis = [ all.defaultApi ]; });
+  none = select (release // { untestedApis = all.availableApis; });
+  single = select (release // { packageVersion = "2"; });
+  missing = select (release // { packageVersion = "missing"; });
   service =
-    name: untested:
+    name: untestedApis:
     import ../service.nix {
-      inherit name untested;
+      inherit name untestedApis;
       adapter = "servarr";
       inherit (release) directory;
       url = "http://127.0.0.1";
@@ -43,13 +43,13 @@ let
       version,
       sonarrVersion ? "3",
       policy ? { },
-      untested ? [ ],
+      untestedApis ? [ ],
       extra ? { },
     }:
     (import (pkgs.path + "/nixos/lib/eval-config.nix") {
       system = "x86_64-linux";
       modules = [
-        (service "radarr" untested)
+        (service "radarr" untestedApis)
         (service "sonarr" [ ])
         {
           system.stateVersion = lib.trivial.release;
@@ -98,7 +98,7 @@ let
   explicitUntested = system (
     silent
     // {
-      untested = [ 2 ];
+      untestedApis = [ 2 ];
       extra.apiVersion = 2;
     }
   );
@@ -161,13 +161,13 @@ assert !(accepts "" { });
 assert rejectsFallback { };
 assert rejectsFallback silent.policy;
 assert (evaluate "0" { }).sonarr.apinix.settings.ui.renamed;
-assert single.default == null;
+assert single.defaultApi == null;
 assert builtins.pathExists (single.schemaFile null);
 assert !(builtins.tryEval (single.schemaFile 1)).success;
-assert all.default == 10;
-assert partial.default < all.default;
-assert partial.schemaFile all.default == all.schemaFile all.default;
-assert !(builtins.tryEval none.default).success;
+assert all.defaultApi == 10;
+assert partial.defaultApi < all.defaultApi;
+assert partial.schemaFile all.defaultApi == all.schemaFile all.defaultApi;
+assert !(builtins.tryEval none.defaultApi).success;
 assert !(builtins.tryEval (all.schemaFile 99)).success;
-assert !(builtins.tryEval missing.default).success;
+assert !(builtins.tryEval missing.defaultApi).success;
 runCommand "check-api-versions" { } "touch $out"

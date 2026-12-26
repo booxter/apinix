@@ -33,7 +33,7 @@ in
         directory = ../../. + "/${schemaDirectory name}";
         select =
           packageVersion:
-          pkgs.callPackage ../../lib/versions.nix { } (
+          (pkgs.callPackage ../../lib/versions.nix { }).select (
             policy
             // {
               inherit directory packageVersion;
@@ -81,7 +81,7 @@ in
           ;
         inherit implementations family;
         implementation = implementation name;
-        versions = import ../../lib/package-versions.nix { inherit (pkgs) lib; } sourceDirectory;
+        versions = (import ../../lib/versions.nix { inherit (pkgs) lib; }).list sourceDirectory;
         directory = schemaDirectory name;
         package = translate packageVersion sourceDirectory;
         openapi = version: openapi version sourceDirectory;

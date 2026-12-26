@@ -5,15 +5,16 @@ let
   describe =
     _: release:
     let
-      packages = import ../lib/package-versions.nix { inherit lib; } release.directory;
+      packages = (import ../lib/versions.nix { inherit lib; }).list release.directory;
       version =
         packageVersion:
         let
           selected = release.select packageVersion;
         in
         {
-          inherit (selected) available tested;
-          default = if selected.tested == [ ] then null else selected.default;
+          available = selected.availableApis;
+          tested = selected.testedApis;
+          default = if selected.testedApis == [ ] then null else selected.defaultApi;
         };
     in
     {

@@ -39,10 +39,10 @@ let
       inherit name version;
       inherit packageVersion;
       inherit (meta) family;
-      tested = builtins.elem version release.tested;
-      defaultVersion = if release.tested == [ ] then null else release.default;
+      tested = builtins.elem version release.testedApis;
+      defaultVersion = if release.testedApis == [ ] then null else release.defaultApi;
       schema = builtins.fromJSON (builtins.readFile (release.schemaFile version));
       options = evaluate name packageVersion version;
-    }) release.available;
+    }) release.availableApis;
 in
 builtins.mapAttrs describe releases

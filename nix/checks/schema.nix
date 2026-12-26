@@ -5,7 +5,7 @@ let
     schema:
     let
       directory = ../../. + "/${schema.directory}";
-      versions = import ../../lib/package-versions.nix { inherit (pkgs) lib; } directory;
+      versions = (import ../../lib/versions.nix { inherit (pkgs) lib; }).list directory;
       compare = version: ''
         diff -ru ${directory}/${version} ${
           schema.translate version (../../. + "/${schema.upstream.directory}")

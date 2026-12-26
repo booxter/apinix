@@ -4,7 +4,7 @@
   directory,
   url,
   versioned ? false,
-  untested ? [ ],
+  untestedApis ? [ ],
 }:
 {
   apinixRuntimes,
@@ -18,9 +18,9 @@ let
   title = lib.strings.toSentenceCase name;
   cfg = server.apinix;
   server = config.services.${name};
-  versions = import ./versions.nix { inherit lib; } {
+  selectedSchema = (import ./versions.nix { inherit lib; }).select {
     inherit directory;
-    strict = cfg.strictVersions;
+    inherit (cfg) strictVersions;
     packageVersion =
       let
         version = server.package.version or null;
@@ -29,10 +29,10 @@ let
         version
       else
         throw "Apinix needs a version on services.${name}.package to choose its schema.";
-    inherit untested;
+    inherit untestedApis;
   };
-  inherit (versions) packageVersion schemaVersion;
-  schemaFile = versions.schemaFile (cfg.apiVersion or null);
+  inherit (selectedSchema) packageVersion schemaVersion;
+  schemaFile = selectedSchema.schemaFile (cfg.apiVersion or null);
   schema = builtins.fromJSON (builtins.readFile schemaFile);
   sectionOption =
     key: section:
@@ -121,7 +121,7 @@ in
   // lib.optionalAttrs versioned {
     apiVersion = lib.mkOption {
       type = lib.types.ints.positive;
-      inherit (versions) default;
+      default = selectedSchema.defaultApi;
       defaultText = "Highest tested API version";
       description = "API version used for ${title} settings and requests.";
     };
@@ -132,7 +132,7 @@ in
       lib.optional (cfg.warnOnVersionFallback && packageVersion != schemaVersion)
         "Apinix has no schema for ${title} ${packageVersion}. Using the schema for ${schemaVersion}. Compatibility is unverified."
       ++ lib.optional (
-        versioned && builtins.elem cfg.apiVersion untested
+        versioned && builtins.elem cfg.apiVersion untestedApis
       ) "Apinix has no integration test for ${title} ${schemaVersion} API v${toString cfg.apiVersion}.";
 
     assertions = [

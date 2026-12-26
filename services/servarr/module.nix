@@ -1,12 +1,12 @@
 name:
 {
-  untested ? [ ],
+  untestedApis ? [ ],
 }:
 { config, ... }:
 {
   imports = [
     (import ../../lib/service.nix {
-      inherit name untested;
+      inherit name untestedApis;
       versioned = true;
       adapter = "servarr";
       directory = ./schemas + "/${name}";

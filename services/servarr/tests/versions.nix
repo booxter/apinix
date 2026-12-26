@@ -14,7 +14,8 @@ let
     routes != [ ] && builtins.all (route: lib.hasPrefix prefix route.path) routes;
 
   checkRelease =
-    release: release.available != [ ] && builtins.all (matchesVersion release) release.available;
+    release:
+    release.availableApis != [ ] && builtins.all (matchesVersion release) release.availableApis;
 in
 assert builtins.all checkRelease (builtins.attrValues releases);
 runCommand "check-servarr-versions" { } "touch $out"

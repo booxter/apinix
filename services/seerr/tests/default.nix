@@ -4,7 +4,7 @@
   release,
 }:
 let
-  schema = builtins.fromJSON (builtins.readFile (release.schemaFile release.default));
+  schema = builtins.fromJSON (builtins.readFile (release.schemaFile release.defaultApi));
   libraries = pkgs.lib.mapAttrsToList (name: resource: {
     inherit name;
     inherit (resource) path;

@@ -31,7 +31,7 @@ let
         lib.mapAttrsToList (
           tool: directory:
           map (version: "${tool}/${version}") (
-            import ../../lib/package-versions.nix { inherit lib; } directory
+            (import ../../lib/versions.nix { inherit lib; }).list directory
           )
         ) (service.compatibility or { })
       );
