@@ -1,5 +1,6 @@
 import assert from "node:assert/strict";
 import { changes } from "./changes.js";
+import { operations } from "./operations.js";
 
 const old = {
   group: {},
@@ -18,4 +19,17 @@ assert.deepEqual(changes(old, current).map(({ path, status, differences }) =>
   ["group", "Removed", []],
   ["mode", "Changed", ["Constraints"]],
   ["port", "Added", ["Type"]],
+]);
+
+const v3 = operations({ paths: {
+  "/api/v3/items": { parameters: [], get: {}, post: {} },
+  "/api/v30/items": { get: {} },
+} }, 3);
+const v5 = operations({ paths: {
+  "/api/v5/items": { get: {}, delete: {} },
+  "/api/v30/items": { get: {} },
+} }, 5);
+assert.deepEqual(changes(v3, v5).map(item => [item.path, item.status]), [
+  ["DELETE /api/v…/items", "Added"],
+  ["POST /api/v…/items", "Removed"],
 ]);
