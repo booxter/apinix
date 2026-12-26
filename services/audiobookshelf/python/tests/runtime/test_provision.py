@@ -34,6 +34,13 @@ def test_initialize_root(
             login.respond_with_data(status=503)
             with pytest.raises(httpx.HTTPStatusError):
                 setup(client, tmp_path, "owner", "example")
+            # Initialization succeeded even though the key was never issued.
+            httpserver.expect_ordered_request(
+                "/status", method="GET"
+            ).respond_with_json({"isInit": True})
+            with pytest.raises(ValueError, match="already initialized"):
+                setup(client, tmp_path, "owner", "example")
+            httpserver.check_assertions()
             assert not key.exists()
             return
 

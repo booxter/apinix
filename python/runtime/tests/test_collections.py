@@ -106,17 +106,28 @@ def test_removal_requires_explicit_intent() -> None:
     assert not plan_collections([people])[0].removals
 
 
-def test_finalizers_run_before_removals_in_reverse_dependency_order() -> None:
+@pytest.mark.parametrize("failure", ["create", "finalize"])
+def test_retry_preserves_dependencies_until_finalizers_succeed(failure: str) -> None:
     events: list[str] = []
 
     class TrackedDirectory(Directory):
+        @override
+        def write(self, current: Settings | None, fields: Settings) -> None:
+            if failure == "create" and self.model.name == "people":
+                raise ValueError("creation failed")
+            super().write(current, fields)
+
         @override
         def remove(self, row: Settings) -> None:
             events.append(self.model.name)
             super().remove(row)
 
     users = directory("people", {"old": {"absent": True}, "new": {}})
-    groups = directory("teams", {"ops": {"absent": True}}, after=["people"])
+    groups = directory(
+        "teams",
+        {"ops": {"absent": True}, "docs": {"lead": "new"}},
+        references={"lead": {"resource": "people", "field": "owner", "many": False}},
+    )
     people = TrackedDirectory(users.model, {})
     teams = TrackedDirectory(groups.model, {})
     people.records["old"] = {"uid": "old", "slug": "old"}
@@ -125,14 +136,30 @@ def test_finalizers_run_before_removals_in_reverse_dependency_order() -> None:
     def finish(_: httpx.Client) -> None:
         assert {row["slug"] for row in people.records.values()} == {"old", "new"}
         assert "ops" in teams.records
+        if failure == "finalize":
+            raise ValueError("finalizer failed")
         events.append("finalize")
 
-    plans = plan_collections([teams, people])
-    with httpx.Client() as client:
+    def reconcile(client: httpx.Client) -> None:
+        plans = plan_collections([teams, people])
         Reconciliation({}, plans, {"finish": finish}).apply(client)
+
+    with httpx.Client() as client:
+        with pytest.raises(ValueError, match="failed"):
+            reconcile(client)
+        assert not events
+        assert "old" in people.records
+        assert "ops" in teams.records
+        if failure == "create":
+            assert set(teams.records) == {"ops"}
+
+        failure = ""
+        reconcile(client)
     assert events == ["finalize", "teams", "people"]
-    assert not teams.records
+    assert len(teams.records) == len(people.records) == 1
+    assert "ops" not in teams.records
     assert "old" not in people.records
+    assert not any(plan.changes for plan in plan_collections([teams, people]))
 
 
 def test_created_and_unmanaged_references() -> None:

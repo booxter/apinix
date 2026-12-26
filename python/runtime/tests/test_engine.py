@@ -1,6 +1,7 @@
 import json
 from pathlib import Path
 
+import httpx
 import pytest
 from pytest_httpserver import HTTPServer
 from werkzeug.wrappers import Request, Response
@@ -333,13 +334,19 @@ def test_read_part_after_creation(httpserver: HTTPServer) -> None:
     httpserver.expect_ordered_request(
         path, method="POST", json=prefs
     ).respond_with_json(prefs)
+    # Both writes succeeded. A failed readback must not cause a retry
+    # to create a second project or resend its preferences.
+    httpserver.expect_ordered_request("/projects", method="GET").respond_with_data(
+        status=500
+    )
     httpserver.expect_request("/projects", method="GET").respond_with_json(
         [project, {"name": "other", "id": 2}]
     )
     httpserver.expect_request(path, method="GET").respond_with_json(prefs)
     url = httpserver.url_for("/")
     declaration = Manifest([], [model])
-    assert Service().run(url, {}, declaration, preview=False) == ([], ["projects.docs"])
+    with pytest.raises(httpx.HTTPStatusError):
+        Service().run(url, {}, declaration, preview=False)
     assert Service().run(url, {}, declaration, preview=False) == ([], [])
 
 

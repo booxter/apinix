@@ -52,6 +52,65 @@ def test_standalone(tmp_path: Path, httpserver: HTTPServer) -> None:
     httpserver.check_assertions()
 
 
+def test_retry_masked_update_after_failed_readback(
+    tmp_path: Path, httpserver: HTTPServer
+) -> None:
+    key = tmp_path / "key"
+    key.write_text("test-key")
+    password = tmp_path / "password"
+    password.write_text("rotated")
+    state = tmp_path / "credentials.json"
+    previous = '{"existing": "digest"}'
+    state.write_text(previous)
+    config = tmp_path / "radarr.json"
+    client = {
+        "implementation": "QBittorrent",
+        "secretFiles": {"password": str(password)},
+    }
+    config.write_text(json.dumps({"resources": {"downloadclient": {"local": client}}}))
+    args = [
+        "radarr",
+        "--config",
+        str(config),
+        "--url",
+        httpserver.url_for("/"),
+        "--api-key-file",
+        str(key),
+        "--state-dir",
+        str(tmp_path),
+    ]
+    path = "/api/v3/downloadclient"
+    row = {"id": 1, "name": "local", "implementation": "QBittorrent", "priority": 42}
+    masked = row | {"fields": [{"name": "password", "value": "*****"}]}
+    update = row | {"fields": [{"name": "password", "value": "rotated"}]}
+
+    httpserver.expect_ordered_request(path, method="GET").respond_with_json([masked])
+    assert main(["preview", *args, "--check"]) == 3
+    assert state.read_text() == previous
+
+    def expect_rotation(status: int) -> None:
+        httpserver.expect_ordered_request(path, method="GET").respond_with_json(
+            [masked]
+        )
+        httpserver.expect_ordered_request(
+            path + "/1", method="PUT", json=update
+        ).respond_with_data(status=204)
+        httpserver.expect_ordered_request(path, method="GET").respond_with_json(
+            [masked], status=status
+        )
+
+    expect_rotation(500)
+    assert main(["apply", *args]) == 1
+    assert state.read_text() == previous
+    expect_rotation(200)
+    assert main(["apply", *args]) == 0
+    assert "rotated" not in state.read_text()
+
+    httpserver.expect_request(path, method="GET").respond_with_json([masked])
+    assert main(["apply", *args]) == 0
+    httpserver.check_assertions()
+
+
 def test_provision(tmp_path: Path, httpserver: HTTPServer) -> None:
     password = tmp_path / "password"
     password.write_text("private")
