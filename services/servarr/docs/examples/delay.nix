@@ -9,6 +9,8 @@
       tagNames = [ "priority" ];
       enableTorrent = true;
       enableUsenet = true;
+      torrentDelay = 0;
+      usenetDelay = 0;
       preferredProtocol = "usenet";
       order = 1;
     };

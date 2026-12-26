@@ -1,31 +1,43 @@
-## Score a custom format
+## Map a download folder
 
-This sets Radarr's **Any** profile to the movie’s original language and
-adds 42 points for releases with Ukrainian audio. Other scores stay as
-they are.
+If the client reports `/downloads/` but Radarr sees the same files at
+`/srv/downloads/`, map the two paths. Use the host from the download
+client settings.
+
+```nix
+--8<-- "examples/servarr/remote-path.nix"
+```
+
+## Prefer Ukrainian audio
+
+Give releases with Ukrainian audio 42 extra points in the **Any** profile.
+Keep the movie's original language as the default.
 
 ```nix
 --8<-- "examples/servarr/format.nix"
 ```
 
-Each specification is one condition. Expand a condition under
-`customformat` or `autotagging` in the options. Give it a unique name,
-such as `Ukrainian` above. The condition’s `fields.value` selects the
-audio language to match. The profile’s `language` sets the language
-Radarr looks for by default.
+## Tag movies by profile
 
-Use `settings.ui.movieInfoLanguage = "Ukrainian";` to choose the
-language for movie details independently of the profile.
-
-## Match a profile or tag
-
-Select a tag by its label or a profile by its name. For example, this
-condition matches Radarr’s **Any** profile.
+Apply the `general` tag to movies that use **Any**.
 
 ```nix
 --8<-- "examples/servarr/auto-tag.nix"
 ```
 
---8<-- "examples/servarr/quality.md"
+## Filter an existing import list
 
---8<-- "examples/servarr/imports.md"
+Replace `Archive` with your Radarr import list name. Use the exact profile
+name and tag label from the **source** Radarr server.
+
+```nix
+--8<-- "examples/servarr/movie-import.nix"
+```
+
+## Send a webhook when Radarr grabs a release
+
+Point the URL at your local webhook receiver.
+
+```nix
+--8<-- "examples/servarr/webhook.nix"
+```

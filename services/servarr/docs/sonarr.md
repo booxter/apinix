@@ -1,22 +1,26 @@
-## Choose a language
+## Upgrade to 1080p
 
-Set `resources.importlist.MyList.language = "Ukrainian";` to choose
-the language for an import list. In API v5 you can also set
-`settings.metadata.preferredMetadataLanguage = "Ukrainian";` for metadata.
+Allow 720p and 1080p web releases. Stop upgrading at **WEB 1080p**.
+For an existing profile, match its group names. Unlisted groups stay unchanged.
 
-## Choose which downloads wait
+```nix
+--8<-- "examples/servarr/tv-quality.nix"
+```
 
-An empty tag list selects the built-in delay profile. A tagged profile
-applies to entries with those tags.
+## Skip the wait for priority shows
+
+Wait 15 minutes for torrents by default. Assign the `priority` tag to
+shows that should download immediately.
 
 ```nix
 --8<-- "examples/servarr/delay.nix"
 ```
 
-To control priority, number the tagged profiles from 1 without gaps.
-Other profiles keep their relative order. The default stays last.
-Leave out `order` to keep the server's order.
+## Filter an existing import list
 
---8<-- "examples/servarr/quality.md"
+Replace `Archive` with your Sonarr import list name. Use tag labels
+from the **source** server. This also sets the language for imported shows.
 
---8<-- "examples/servarr/imports.md"
+```nix
+--8<-- "examples/servarr/tv-import.nix"
+```
