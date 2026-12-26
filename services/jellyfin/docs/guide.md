@@ -16,13 +16,12 @@ backups. If setup stops after creating the administrator, finish the wizard
 manually. Remove `provision.administrator` and supply `apiKeyFile` using
 a key from the dashboard.
 
-## Server settings
+## Limit trickplay processing
 
-Set just the options you want to manage. For example, this changes the
-number of threads Jellyfin uses for trickplay images.
+Use four threads to generate preview images for the seek bar.
 
 ```nix
-services.jellyfin.apinix.settings.system.TrickplayOptions.ProcessThreads = 4;
+--8<-- "examples/jellyfin/trickplay.nix"
 ```
 
 If you manage encoding settings here, leave
@@ -79,14 +78,10 @@ secret manager. Set `name` to the package name to install a missing plugin
 from your configured repositories. Use `enabled` to enable or disable it.
 If Jellyfin requests a restart, restart Jellyfin and reapply the settings.
 
-## Credentials
+## Create an API key for Seerr
 
-Use `network.CertificatePasswordFile` and
-`database.CustomProviderOptions.ConnectionStringFile` under `settings`.
-Give each entry in `settings.livetv.ListingProviders` and `TunerHosts`
-a stable `Id`. Include all entries you want to keep. Listing providers
-accept `PasswordFile` and `ChannelMappings`. Supply the password value
-in the format Jellyfin stores for that provider.
+```nix
+--8<-- "examples/jellyfin/key.nix"
+```
 
-Declare `resources.apiKeys.Example = { };` to create a key for Example.
-Retrieve the token in the dashboard. Apinix won't print or revoke it.
+Copy the token from the Jellyfin dashboard. Apinix won't print or revoke it.

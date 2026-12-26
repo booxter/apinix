@@ -5,7 +5,6 @@ the file you set with `apiKeyFile`.
 
 To skip the wizard, give Apinix the credentials of an existing Jellyfin
 administrator. Use HTTPS for a remote Jellyfin server.
-Apinix reads the key through Seerr's administrator API.
 
 ```nix
 --8<-- "examples/seerr/provision.nix"
@@ -17,48 +16,49 @@ and set `apiKeyFile` to use the key from **Settings → General**.
 
 ## Connect Radarr
 
-Use the connection name from Seerr to update an existing server.
-A new name creates a connection. Use the exact quality profile name and
-root folder from Radarr.
+Use the profile name and root folder from Radarr. Apinix needs direct
+access to look up profiles. Use HTTPS outside loopback.
 
 ```nix
 --8<-- "examples/seerr/radarr.nix"
 ```
 
-Apinix needs direct access to Radarr or Sonarr to look up profiles.
-Use HTTPS outside loopback. For Sonarr, set `activeAnimeProfileName`
-to choose a separate profile for anime.
-
-For an existing connection, you can set just the fields you want to change.
+To stop automatic searches, use the existing connection's name in
+place of `movies`. Leave the other settings out.
 
 ```nix
-services.seerr.apinix.resources.radarr.movies.preventSearch = true;
+--8<-- "examples/seerr/search.nix"
 ```
 
-## Override rules
+## Send anime to a separate Sonarr folder
 
-This sends animation requests to another folder on the Radarr connection
-named `movies`. Match the folder to your server.
+Use your Sonarr profile names and root folders. Omit the two `activeAnime`
+settings to use the same profile and folder for all shows.
+
+```nix
+--8<-- "examples/seerr/sonarr.nix"
+```
+
+## Route animation requests to another folder
+
+Use a folder from the `movies` connection above.
 
 ```nix
 --8<-- "examples/seerr/rule.nix"
 ```
 
-Apinix matches rules by server and conditions. Changing the folder updates
-the rule. Changing a condition can create a second rule and leave the old
-one in place. Use Seerr to remove rules you no longer want.
+Changing a condition can create a second rule. Remove obsolete rules in Seerr.
 
-## Users
+## Limit Alice to five movie requests a week
 
-Use the lowercase email address shown in Seerr. For a new local account,
-supply a password file. Existing passwords stay unchanged. This example
-gives Alice request permission and allows five movie requests per week.
+Use the lowercase email address shown in Seerr. The password file is
+only needed for a new local account.
 
 ```nix
 --8<-- "examples/seerr/account.nix"
 ```
 
-## Blocklist
+## Block a movie
 
 Replace the example TMDB ID and email before applying. Seerr marks the
 title as blocked. Removing this entry from Nix leaves the block in place.
@@ -77,17 +77,18 @@ Renaming a custom slider creates another one.
 --8<-- "examples/seerr/discover.nix"
 ```
 
-## Change a schedule
+## Check downloads every five minutes
 
-Use the job ID and a cron schedule with seconds first. This example
-checks downloads every five minutes.
+The first cron field is seconds.
 
 ```nix
-services.seerr.apinix.resources.jobs.download-sync.schedule = "0 */5 * * * *";
+--8<-- "examples/seerr/schedule.nix"
 ```
 
-## Network settings
+## Connect to Seerr over HTTPS
 
-Apinix restarts Seerr when it changes network settings.
-If CSRF protection is enabled, set `services.seerr.apinix.url` to
-your HTTPS address so Seerr's secure cookies can be sent.
+Use your HTTPS address if Seerr has CSRF protection enabled.
+
+```nix
+--8<-- "examples/seerr/network.nix"
+```
