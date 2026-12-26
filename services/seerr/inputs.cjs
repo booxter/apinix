@@ -5,6 +5,28 @@ const path = require('node:path');
 const [, , root, compiler] = process.argv;
 const ts = require(compiler);
 
+// The schema generator keeps numeric enum values but drops their names.
+// Let TypeScript evaluate initializers and implicit member values together.
+function numericEnum(file, name) {
+  const entry = path.join(root, file);
+  const program = ts.createProgram([entry], {noResolve: true, noLib: true});
+  const checker = program.getTypeChecker();
+  const declaration = program.getSourceFile(entry).statements
+    .find(node => ts.isEnumDeclaration(node) && node.name.text === name);
+  const values = {};
+  for (const member of declaration.members) {
+    const value = checker.getConstantValue(member);
+    if (!Number.isInteger(value)) {
+      throw new Error(`Expected a numeric constant in ${name}`);
+    }
+    values[member.name.text] = value;
+  }
+  return values;
+}
+
+const sliders = numericEnum('constants/discover.ts', 'DiscoverSliderType');
+fs.writeFileSync('models/DiscoverSliderType.json', JSON.stringify(sliders, null, 2) + '\n');
+
 function source(file) {
   const text = fs.readFileSync(path.join(root, file), 'utf8');
   return ts.createSourceFile(file, text, ts.ScriptTarget.Latest, true);

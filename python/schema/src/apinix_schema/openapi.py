@@ -132,6 +132,8 @@ def request_model(api: OpenAPI, operation: Operation) -> Schema:
 def normalize(field: Schema) -> dict[str, object]:
     # Null means unmanaged in Nix and never appears in the manifest.
     result = field.model_dump(by_alias=True, exclude_unset=True, exclude={"nullable"})
+    if "x-apinix-named-ids" in result:
+        result["namedIds"] = result.pop("x-apinix-named-ids")
     if field.schema_format == "int32":
         result.setdefault("minimum", -(2**31))
         result.setdefault("maximum", 2**31 - 1)

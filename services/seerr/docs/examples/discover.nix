@@ -1,11 +1,11 @@
 {
   services.seerr.apinix.resources.discoverSliders = [
     {
-      type = 4;
+      type = "TRENDING";
       enabled = true;
     }
     {
-      type = 17;
+      type = "TMDB_SEARCH";
       title = "Classics";
       data = "classics";
       enabled = true;

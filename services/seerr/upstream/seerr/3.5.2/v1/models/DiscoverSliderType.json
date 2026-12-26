@@ -1,32 +1,23 @@
 {
-  "$ref": "#/definitions/DiscoverSliderType",
-  "$schema": "http://json-schema.org/draft-07/schema#",
-  "definitions": {
-    "DiscoverSliderType": {
-      "enum": [
-        1,
-        2,
-        3,
-        4,
-        5,
-        6,
-        7,
-        8,
-        9,
-        10,
-        11,
-        12,
-        13,
-        14,
-        15,
-        16,
-        17,
-        18,
-        19,
-        20,
-        21
-      ],
-      "type": "number"
-    }
-  }
+  "RECENTLY_ADDED": 1,
+  "RECENT_REQUESTS": 2,
+  "PLEX_WATCHLIST": 3,
+  "TRENDING": 4,
+  "POPULAR_MOVIES": 5,
+  "MOVIE_GENRES": 6,
+  "UPCOMING_MOVIES": 7,
+  "STUDIOS": 8,
+  "POPULAR_TV": 9,
+  "TV_GENRES": 10,
+  "UPCOMING_TV": 11,
+  "NETWORKS": 12,
+  "TMDB_MOVIE_KEYWORD": 13,
+  "TMDB_MOVIE_GENRE": 14,
+  "TMDB_TV_KEYWORD": 15,
+  "TMDB_TV_GENRE": 16,
+  "TMDB_SEARCH": 17,
+  "TMDB_STUDIO": 18,
+  "TMDB_NETWORK": 19,
+  "TMDB_MOVIE_STREAMING_SERVICES": 20,
+  "TMDB_TV_STREAMING_SERVICES": 21
 }

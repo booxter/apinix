@@ -235,22 +235,29 @@ def named_choices(resource: str, definition: Field) -> Iterator[Field]:
 
 
 def named_ids(resource: str, definition: Field) -> Iterator[Field]:
+    def declaration(field: str, value: object) -> Field:
+        entry = minimal(definition) | {field: value}
+        entries = (
+            [entry] if definition.get("ordered") else {sample_key(definition): entry}
+        )
+        return {"resources": {resource: entries}}
+
     for field, model in definition["settings"].get("properties", {}).items():
         if "namedIds" not in model:
             continue
-        key = sample_key(definition)
         for name, identifier in model["namedIds"].items():
-            pair = {"name": name, "id": identifier}
-            for rule, value in (
-                ("shorthand", name),
-                ("name only", {"name": name}),
-                ("ID only", {"id": identifier}),
-            ):
+            expected = identifier
+            cases = {"shorthand": name}
+            if model["type"] == "object":
+                expected = {"name": name, "id": identifier}
+                cases["name only"] = {"name": name}
+                cases["ID only"] = {"id": identifier}
+            for rule, value in cases.items():
                 yield {
                     "name": f"{resource}.{field} {name} {rule}",
                     "valid": True,
-                    "declaration": {"resources": {resource: {key: {field: value}}}},
-                    "normalized": {"resources": {resource: {key: {field: pair}}}},
+                    "declaration": declaration(field, value),
+                    "normalized": declaration(field, expected),
                 }
 
 

@@ -26,7 +26,11 @@ def load_offline(model: Path, case: dict) -> bool:
         return False
     if "normalized" in case:
         settings = {s.name: s.desired for s in manifest.sections}
-        resources = {c.name: c.entries for c in manifest.collections if c.entries}
+        resources = {
+            c.name: list(c.entries.values()) if c.spec.get("ordered") else c.entries
+            for c in manifest.collections
+            if c.entries
+        }
         expected = case["normalized"]
         if settings != expected.get("settings", {}) or resources != expected.get(
             "resources", {}

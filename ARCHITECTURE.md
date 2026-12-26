@@ -184,6 +184,9 @@ Register it in the [artifact check](python/tests/test_artifacts.py).
 - `x-apinix-source` identifies the route, declaration or registry behind
   a discovered model. OpenAPI has no structured provenance field. Reviewers
   use it to trace definitions and enrichment checks for conflicting sources.
+- `x-apinix-named-ids` maps upstream names to wire values. OpenAPI 3.0
+  lists enum values without their names. Request field translation keeps
+  the mapping as `namedIds` for offline validation and normalization.
 
 ### Internal settings model
 

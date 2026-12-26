@@ -137,11 +137,11 @@ pkgs.testers.runNixOSTest {
           jobs.download-sync.schedule = "0 */7 * * * *";
           discoverSliders = [
             {
-              type = 4;
+              type = "TRENDING";
               enabled = false;
             }
             {
-              type = 17;
+              type = "TMDB_SEARCH";
               title = "Classics";
               data = "classics";
               enabled = true;
@@ -206,19 +206,28 @@ pkgs.testers.runNixOSTest {
     apply()
     assert after == invocation()
 
+    def standalone(action):
+        return machine.succeed(
+            f"apinix {action} seerr --url {api} --api-key-file {key} "
+            "--strict --package-version ${release.packageVersion} --state-dir /run/standalone --config /run/standalone.json"
+        )
+
+    # Numeric types must match the same built-in and custom sliders in order.
+    machine.succeed(
+        """echo '{"resources":{"discoverSliders":[{"type":4,"enabled":false},"""
+        """{"type":17,"title":"Classics","data":"classics","enabled":true}]}}' > /run/standalone.json"""
+    )
+    assert "No changes" in standalone("apply")
+
     # Library IDs are assigned at run time. Use the same schema and CLI as the unit.
     for library in ${builtins.toJSON libraries}:
         machine.succeed(
             f"curl -fsS -X POST -H @/run/header {api}{library['path']}/sync "
             f"| jq -e --arg name {library['name']} "
-            """'select(length == 1) | {resources:{($name):{(.[0].id):{enabled:true}}}}' > /run/library.json"""
+            """'select(length == 1) | {resources:{($name):{(.[0].id):{enabled:true}}}}' > /run/standalone.json"""
         )
-        command = (
-            f"apinix {{action}} seerr --url {api} --api-key-file {key} "
-            "--strict --package-version ${release.packageVersion} --state-dir /run/standalone --config /run/library.json"
-        )
-        assert "Updated" in machine.succeed(command.format(action="apply"))
-        assert "No changes" in machine.succeed(command.format(action="preview"))
+        assert "Updated" in standalone("apply")
+        assert "No changes" in standalone("preview")
 
     # Change a managed action and an unmanaged one on the same rule.
     curl = "curl -fsS -H @/run/header"

@@ -13,7 +13,7 @@ from apinix_schema.components import Schema, mapping
 SERVICES = Path(__file__).resolve().parents[2] / "services"
 
 # Each exception needs a rationale and consumer in ARCHITECTURE.md.
-APINIX_EXTENSIONS = {"x-apinix-source"}
+APINIX_EXTENSIONS = {"x-apinix-source", "x-apinix-named-ids"}
 
 # Review new keywords here before publishing an option that ignores them.
 OPTION_TYPES = {

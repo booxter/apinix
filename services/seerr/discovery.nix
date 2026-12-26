@@ -33,7 +33,6 @@ runCommand "seerr-upstream-${seerr.version}" { } ''
   }}
   ${model "interfaces/api/overrideRuleInterfaces" "OverrideRuleResultsResponse"}
   ${model "interfaces/api/userSettingsInterfaces" "UserSettingsNotificationsResponse"}
-  ${model "constants/discover" "DiscoverSliderType"}
   ${lib.getExe nodejs} ${./inputs.cjs} ${seerr.src}/server \
     ${capture.compiler}
   ${lib.getExe nodejs} "$TMPDIR/validator.cjs" ${seerr}/share/node_modules/zod > models/blocklistAdd.json

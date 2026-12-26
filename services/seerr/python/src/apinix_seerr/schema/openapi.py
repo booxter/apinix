@@ -68,11 +68,21 @@ def routes(api: Schema, source: Path) -> None:
         {"$ref": "#/components/schemas/DiscoveredBlocklistAdd"},
     )
 
-    slider = types("DiscoverSliderType", "constants/discover")
+    sliders = capture(source, "DiscoverSliderType")
+    schemas["DiscoveredDiscoverSliderType"] = {
+        "type": "number",
+        "enum": list(sliders.values()),
+        "x-apinix-named-ids": sliders,
+        "x-apinix-source": {
+            "kind": "typescript",
+            "entryPoint": "server/constants/discover.ts",
+            "symbol": "DiscoverSliderType",
+        },
+    }
     child(schemas, "DiscoverSlider", "properties", "isBuiltIn")["readOnly"] = True
-    child(schemas, "DiscoverSlider", "properties")["type"] = slider.reference(
-        "DiscoverSliderType"
-    )
+    child(schemas, "DiscoverSlider", "properties")["type"] = {
+        "$ref": "#/components/schemas/DiscoveredDiscoverSliderType"
+    }
     users = types(
         "UserSettingsNotificationsResponse", "interfaces/api/userSettingsInterfaces"
     )
