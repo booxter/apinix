@@ -33,6 +33,7 @@ pkgs.testers.runNixOSTest {
     services.audiobookshelf.apinix = {
       enable = true;
       apiKeyFile = "/run/key";
+      resourceFiles.users = "/run/readers";
       settings = {
         backups.backupLocation = "/var/lib/audiobookshelf/snapshots";
         sorting.sortingPrefixes = [
@@ -106,6 +107,18 @@ pkgs.testers.runNixOSTest {
     machine.wait_for_open_port(8000)
     url = "http://127.0.0.1:8000"
     key = "/run/key"
+    def declare_reader(password: str) -> None:
+        reader = {
+            "password": password,
+            "managePassword": True,
+            "isActive": True,
+            "permissions": {"accessAllLibraries": False},
+            "libraryNames": ["Books"],
+        }
+        contents = shlex.quote(json.dumps({"private-reader": reader}))
+        machine.succeed(f"umask 077; printf %s {contents} > /run/readers")
+
+    declare_reader("initial-password")
     machine.succeed(
         f"""curl -fsS --json '{{"newRoot":{{"username":"owner","password":"example"}}}}' {url}/init""",
         f"""umask 077; curl -fsS --json '{{"username":"owner","password":"example"}}' {url}/login | jq -er .user.accessToken > {key}""",
@@ -121,6 +134,13 @@ pkgs.testers.runNixOSTest {
     assert "No changes" in machine.succeed(preview)
     machine.succeed(f"umask 077; sed 's/^/Authorization: Bearer /' {key} > /run/header")
     api = f"curl -fsS -H @/run/header {url}/api"
+    declare_reader("rotated-password")
+    assert machine.succeed(preview).strip() == "Would update users (private: 1)"
+    machine.succeed(apply)
+    assert machine.succeed(preview).strip() == "No changes"
+    machine.succeed(
+        f"""curl -fsS --json '{{"username":"private-reader","password":"rotated-password"}}' {url}/login | jq -e '.user.accessToken != null'"""
+    )
     folder_id = f"""{api}/libraries | jq -er '.libraries[].folders[] | select(.fullPath == "/srv/books") | .id'"""
     original = machine.succeed(folder_id)
     rule = machine.succeed(f"{api}/notifications | jq -er '.settings.notifications[0].id'").strip()
@@ -152,6 +172,14 @@ pkgs.testers.runNixOSTest {
         assert expected == machine.succeed(command.format(action="preview"))
         machine.succeed(command.format(action="apply"))
         assert "No changes" in machine.succeed(command.format(action="preview"))
+
+    conflict = {
+        "resourceFiles": {"users": "/run/readers"},
+        "resources": {"libraries": {"Books": {"absent": True}}},
+    }
+    machine.succeed(f"printf %s {shlex.quote(json.dumps(conflict))} > /run/media.json")
+    error = machine.fail(command.format(action="apply") + " 2>&1")
+    assert "reference to removed" in error and "private-reader" not in error
 
     library = machine.succeed(f"""{api}/libraries | jq -er '.libraries[] | select(.name == "Books") | .id'""").strip()
     machine.succeed(f"{api}/libraries/{library}/scan -X POST")

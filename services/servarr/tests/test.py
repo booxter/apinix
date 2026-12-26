@@ -193,6 +193,21 @@ with subtest("declared providers keep their values"):
             assert values[field] == value, (resource, field)
 
 
+if name == "prowlarr":
+    with subtest("rotate the private indexer key without selecting a template"):
+        assert machine.succeed(preview).strip() == "No changes"
+        partial = {"HiddenTracker": {"fields": {"apiKey": "second-test-credential"}}}
+        machine.succeed(f"printf %s {shlex.quote(json.dumps(partial))} > /run/indexers")
+        assert machine.succeed(preview).strip() == "Would update indexer (private: 1)"
+        apply_and_check()
+        output = machine.succeed(
+            "journalctl -b -u apinix-prowlarr --no-pager; "
+            "cat /var/lib/apinix-prowlarr/credentials.json"
+        )
+        assert "HiddenTracker" not in output
+        assert "test-credential" not in output
+
+
 def condition_field(custom_format: Row, label: str) -> Row:
     (condition,) = [s for s in custom_format["specifications"] if s["name"] == label]
     (field,) = [f for f in condition["fields"] if f["name"] == "value"]

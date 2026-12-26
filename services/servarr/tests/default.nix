@@ -20,7 +20,21 @@ let
     supported = resource: builtins.intersectAttrs schema.resources.${resource}.settings.properties;
   };
   providers = import ./fixtures/providers.nix resourceFixtures;
-  resources = providers // import ./fixtures/resources.nix resourceFixtures;
+  private = name == "prowlarr";
+  indexer = providers.indexer.Apinix;
+  resources =
+    providers
+    // import ./fixtures/resources.nix resourceFixtures
+    // pkgs.lib.optionalAttrs private {
+      indexer.HiddenTracker = removeAttrs indexer [ "secretFiles" ];
+    };
+  indexers = pkgs.writeText "test-indexers" (
+    builtins.toJSON {
+      HiddenTracker = pkgs.lib.recursiveUpdate resources.indexer.HiddenTracker {
+        fields.apiKey = "first-test-credential";
+      };
+    }
+  );
 in
 assert builtins.attrNames resources == builtins.attrNames schema.resources;
 pkgs.testers.runNixOSTest {
@@ -31,6 +45,7 @@ pkgs.testers.runNixOSTest {
     systemd.tmpfiles.rules = [
       "C /run/apinix-password 0600 root root - /etc/machine-id"
     ]
+    ++ pkgs.lib.optional private "C /run/indexers 0600 root root - ${indexers}"
     ++ pkgs.lib.optional (
       resources ? rootfolder || resources ? remotepathmapping
     ) "d ${root} 0755 ${name} - -";
@@ -44,7 +59,13 @@ pkgs.testers.runNixOSTest {
         enable = true;
         apiKeyFile = toString keyFile;
         settings = builtins.mapAttrs (_: test: test.managed) sections;
-        inherit resources;
+        resources = removeAttrs resources (pkgs.lib.optional private "indexer");
+        resourceFiles = pkgs.lib.optionalAttrs private {
+          indexer = {
+            path = "/run/indexers";
+            format = "json";
+          };
+        };
       };
     };
     environment.etc."test.json".text = builtins.toJSON {
