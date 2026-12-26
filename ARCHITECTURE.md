@@ -4,6 +4,44 @@ Apinix turns a packaged service's API into NixOS options and standalone
 declaration schemas. Both frontends produce the same settings and resources
 for one reconciler. Users can validate their configuration offline.
 
+## Vocabulary
+
+Radarr is a **service**. It shares code with Sonarr and other services in
+the Servarr **family**. A **release** is a packaged version of a service.
+For example, Radarr 7.0.3.10918 uses **API version** 3.
+
+A **capture** records evidence from a release, such as its OpenAPI document
+or the templates returned by its API. A **schema** describes the settings
+and resources Apinix can manage. A **declaration** says which values the
+user wants Apinix to manage.
+
+```nix
+services.radarr.apinix.resources.notification.local = {
+  implementation = "Webhook";
+  onGrab = true;
+  fields.url = "https://example.org/events";
+  secretFiles.password = "/run/secrets/webhook";
+};
+```
+
+- A **section** holds one group of settings. A **resource** such as
+  `notification` can have many **entries**. Here we declare one named `local`.
+- The **identity** tells Apinix how to match an entry, here by name.
+  The **identifier** is the server's ID for that entry.
+- The **implementation** selects a type of notification. Webhook and Email
+  have different **fields**. A **template** supplies the server's starting
+  values for a new entry. Several templates can share an implementation.
+- A **handler** is the code that manages a particular kind of resource.
+  Keep **provider** specific to the service that uses the term. Servarr
+  calls integrations like Webhook providers. Audiobookshelf metadata
+  providers supply book information.
+- **Provisioning** initializes a new server. **Reconciliation** brings a
+  running server into agreement with the declaration.
+
+Name values for what they contain and functions for what they do. For
+example, distinguish a template path from a template, and credential paths
+from credential contents. Keep upstream names and public configuration keys.
+
 ## From a package to options
 
 1. **Capture** the original OpenAPI, if available, and any additional
