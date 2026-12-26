@@ -19,8 +19,10 @@ for (const directory of globSync(root + "/compare/*")) {
   const versions = read(directory + "/versions.json");
   const service = basename(directory);
   const releases = {};
-  for (const { path, packageVersion, version, original } of versions) {
+  for (const item of versions) {
+    const { path, packageVersion, version, original } = item;
     const id = path.slice(service.length + 1);
+    item.id = id;
     releases[id] = { packageVersion, apiVersion: version, upstream: original };
   }
   const index = { service, releases };
@@ -29,17 +31,25 @@ for (const directory of globSync(root + "/compare/*")) {
     views.push("options", "declarations");
   }
   for (const view of views) {
-    const releases = versions.filter(item => view !== "upstream" || item.original);
+    const sources = versions.filter(item => view !== "upstream" || item.original);
     const available = new Map();
-    for (const item of releases) {
+    for (const item of sources) {
       for (const key of keys(view, item)) {
         if (!available.has(key)) {
           available.set(key, []);
         }
-        available.get(key).push(item.path);
+        available.get(key).push(item.id);
       }
     }
-    const specific = [...available].filter(([, paths]) => paths.length < releases.length);
+    if (view === "discovered") {
+      index.operations = Object.fromEntries(available);
+    }
+    if (view === "upstream" && sources.length) {
+      index.upstreamOperations = Object.fromEntries(available);
+    }
+    const specific = [...available]
+      .filter(([, ids]) => ids.length < sources.length)
+      .map(([key, ids]) => [key, ids.map(id => service + "/" + id)]);
     writeFileSync(`${directory}/${view}.json`, JSON.stringify(Object.fromEntries(specific)));
   }
   writeFileSync(`${root}/api/${service}/availability.json`, JSON.stringify(index));

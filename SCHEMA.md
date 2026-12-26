@@ -44,6 +44,12 @@ in every release. A missing member is unknown across the indexed documents.
 A release without an upstream document provides no evidence of absence.
 Membership describes the captured releases only and implies no version range.
 
+`operations` covers the discovered API. `upstreamOperations` covers the
+original documents and is omitted when none exist. Keys combine the uppercase
+HTTP method, a space and the path. The selected API prefix becomes the literal
+`/api/v…` so clients can match an operation across numbered APIs. Other
+prefixes stay unchanged.
+
 ## Settings model
 
 The files under `services/<family>/schemas/` use the

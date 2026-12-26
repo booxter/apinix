@@ -4,6 +4,29 @@ import json
 import sys
 from pathlib import Path
 
+METHODS = {"get", "put", "post", "delete", "options", "head", "patch", "trace"}
+
+
+def check_operations(index: dict, folder: Path, identity: str) -> None:
+    version = index["releases"][identity]["apiVersion"]
+    for key, directory in (
+        ("operations", folder / "discovered"),
+        ("upstreamOperations", folder),
+    ):
+        spec = directory / "openapi.json"
+        routes = json.loads(spec.read_bytes())["paths"] if spec.exists() else {}
+        expected = {
+            (method.upper(), path)
+            for path, resource in routes.items()
+            for method in METHODS.intersection(resource)
+        }
+        actual = set()
+        for operation, members in index.get(key, {}).items():
+            if identity in members:
+                method, path = operation.split(" ", 1)
+                actual.add((method, path.replace("/api/v…", f"/api/v{version}", 1)))
+        assert actual == expected, (spec, actual ^ expected)
+
 
 def check_service(directory: Path) -> None:
     index = json.loads((directory / "availability.json").read_bytes())
@@ -18,6 +41,7 @@ def check_service(directory: Path) -> None:
         identity = package if version is None else f"{package}/v{version}"
         folder = path.parent.parent
         if folder == directory / identity:
+            check_operations(index, folder, identity)
             expected[identity] = {
                 "packageVersion": package,
                 "apiVersion": version,
@@ -25,6 +49,11 @@ def check_service(directory: Path) -> None:
             }
     assert expected, directory
     assert index["releases"] == expected, directory
+    for key in ("operations", "upstreamOperations"):
+        for members in index.get(key, {}).values():
+            assert members
+            assert len(members) == len(set(members))
+            assert set(members) <= expected.keys()
 
 
 for service in (Path(sys.argv[1]) / "api").iterdir():
