@@ -4,7 +4,8 @@ from apinix_core import validation
 from apinix_core.contract import FieldLayout
 from apinix_core.model import Collection, FieldsByImplementation, FieldSchema
 
-from .records import choice_names, mapping, rows
+from .choices import choice_names
+from .records import mapping, rows
 
 
 def closed[T](properties: dict[str, T]) -> FieldSchema:

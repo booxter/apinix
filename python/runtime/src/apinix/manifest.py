@@ -11,12 +11,13 @@ from apinix_core import validation
 from apinix_core.contract import FieldLayout, IdentifierType
 from apinix_core.model import Collection as CollectionSpec
 
+from .choices import choice_names, resolve_choice
 from .credentials import credential_path, embed_secrets, resolve_secrets
 from .declaration import read_config, read_document
 from .json_schema import RESOURCE_FILE, entry_schema, settings_schema
 from .operations import Write
 from .reconcile import Settings
-from .records import choice_names, mapping, rows
+from .records import mapping, rows
 
 
 @dataclass(frozen=True)
@@ -133,13 +134,6 @@ def implementation_entries(
     ]
 
 
-def resolve_choice(options: object, value: object) -> object:
-    names = choice_names(rows(options, "choices"))
-    if isinstance(value, list):
-        return [names[item] if isinstance(item, str) else item for item in value]
-    return names[value] if isinstance(value, str) else value
-
-
 def resolve_fields(
     definition: CollectionSpec, entries: dict[str, Settings]
 ) -> dict[str, list[FieldReference]]:
@@ -164,7 +158,8 @@ def resolve_fields(
             for field, value in inline.items():
                 model = selected_fields.get(field, {})
                 if "selectOptions" in model:
-                    inline[field] = resolve_choice(model["selectOptions"], value)
+                    names = choice_names(rows(model["selectOptions"], field))
+                    inline[field] = resolve_choice(field, value, names)
                 target = model.get("reference")
                 if isinstance(target, str) and isinstance(value, str):
                     result.setdefault(key, []).append(

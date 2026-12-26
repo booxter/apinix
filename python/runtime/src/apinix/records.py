@@ -1,5 +1,3 @@
-from collections import Counter
-
 from .reconcile import Settings, overlay
 
 
@@ -13,15 +11,6 @@ def rows(value: object, field: str) -> list[Settings]:
     if not isinstance(value, list):
         raise TypeError(f"{field}: expected an array")
     return [mapping(row, field) for row in value]
-
-
-def choice_names(options: list[Settings]) -> Settings:
-    counts = Counter(str(item["name"]) for item in options)
-    return {
-        str(item["name"]): item["value"]
-        for item in options
-        if counts[str(item["name"])] == 1
-    }
 
 
 def indexed(value: object, identity: str = "name") -> dict[str, Settings]:
