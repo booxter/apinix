@@ -210,6 +210,12 @@ def validate(
 ) -> None:
     for name, section in sections.items():
         validation.section(name, section)
+        for key, field in properties(section["settings"]).items():
+            if "reference" not in field:
+                continue
+            target = resources.get(str(field["reference"]))
+            if not target or target.get("ordered") or field.get("type") != "integer":
+                raise ValueError(f"{name}: invalid settings reference {key}")
         path, route = route_for(api, section["path"])
         read = route.post if section.get("readMethod") == "POST" else route.get
         if not read:

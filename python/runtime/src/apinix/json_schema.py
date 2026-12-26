@@ -17,6 +17,10 @@ def standard_keywords(field: FieldSchema) -> FieldSchema:
     result = {key: value for key, value in field.items() if key in KEYWORDS}
     if "example" in field:
         result["examples"] = [field["example"]]
+    # Draft 7 treats int32 as an annotation, including on array items.
+    if field.get("format") == "int32":
+        result.setdefault("minimum", -(2**31))
+        result.setdefault("maximum", 2**31 - 1)
     return result
 
 
@@ -35,7 +39,9 @@ def choice_schema(field: FieldSchema) -> FieldSchema:
 
 
 def field_schema(field: FieldSchema) -> FieldSchema:
-    if "reference" in field or "dynamicChoices" in field:
+    if "reference" in field:
+        return settings_schema(field)
+    if "dynamicChoices" in field:
         return choice_schema(field)
     if "selectOptions" in field:
         options = rows(field["selectOptions"], "choices")
@@ -191,10 +197,8 @@ def settings_schema(
     if "dynamicChoices" in schema:
         return choice_schema(schema)
     result = standard_keywords(schema)
-    # Draft 7 treats int32 as an annotation, including on array items.
-    if schema.get("format") == "int32":
-        result.setdefault("minimum", -(2**31))
-        result.setdefault("maximum", 2**31 - 1)
+    if "reference" in schema:
+        return {"anyOf": [result, {"type": "string", "minLength": 1}]}
     if "properties" in schema:
         properties = {}
         for key, raw in mapping(schema["properties"], "properties").items():

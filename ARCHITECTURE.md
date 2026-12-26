@@ -269,6 +269,10 @@ list of distinct names. Nix and the manifest loader combine their values
 with bitwise OR. An empty list sets zero. Omission leaves the field
 unmanaged. The service interprets the resulting mask.
 
+A settings field with `reference` accepts a collection entry name or its
+numeric ID. Resolve names during planning. If the declaration creates the
+entry, preview the change and wait for its ID before writing the section.
+
 A **dynamic choice** selects a value from a live inventory. The field's
 `dynamicChoices.source` names a lookup supplied by the family. When
 `dynamicChoices.field` names a companion ID field, retain the name and

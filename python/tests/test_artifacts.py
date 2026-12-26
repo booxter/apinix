@@ -85,7 +85,7 @@ def check_constraints(field: Schema) -> None:
     unknown = field.keys() - OPTION_TYPES - MERGED_CHECKS - RUNTIME_ONLY - ANNOTATIONS
     assert not unknown, f"Unclassified settings constraints: {sorted(unknown)}"
     # These selectors replace the ordinary scalar type in the module.
-    if field.keys() & {"enum", "reference", "selectOptions"}:
+    if field.keys() & {"enum", "selectOptions"}:
         assert not field.keys() & {"minimum", "maximum", "minLength", "pattern"}
     if field.keys() & {"minimum", "maximum"}:
         assert field.get("type") in ("number", "integer")

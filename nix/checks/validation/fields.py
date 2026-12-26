@@ -18,7 +18,8 @@ def scalar(field: Field) -> Iterator[Example]:
         yield "reference ID", True, 1
         yield "reference name", True, "sample"
         yield "empty reference", False, ""
-        yield "fractional reference", False, 1.5
+        yield "boolean reference", False, True
+        yield from numbers(field)
         return
     if "selectOptions" in field:
         value = field["selectOptions"][0]["value"]

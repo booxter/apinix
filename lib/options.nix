@@ -35,7 +35,7 @@ let
   fieldType =
     field:
     if field ? reference then
-      lib.types.either lib.types.int lib.types.nonEmptyStr
+      lib.types.either (numericType field) lib.types.nonEmptyStr
     else if field ? dynamicChoices && (field.type == "array" || field.dynamicChoices.many or false) then
       let
         choice = lib.types.either lib.types.int lib.types.nonEmptyStr;
