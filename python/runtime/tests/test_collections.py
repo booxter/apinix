@@ -95,6 +95,24 @@ def test_reject_conflicting_child_bindings(options: Settings, error: str) -> Non
         load_collection("users", spec | options, {"alice": {}})
 
 
+def test_plan_keeps_selected_ids_through_apply_and_verification() -> None:
+    choices = iter([42, 43])
+
+    class Connections(Directory):
+        @override
+        def resolve_choices(
+            self, _key: str, _current: Settings | None, desired: Settings, /
+        ) -> Settings:
+            return desired | {"profileId": next(choices)}
+
+    model = directory("servers", {"movies": {"profile": "HD"}}).model
+    servers = Connections(model, {})
+    for expected in (42, 43):
+        plan = plan_collections([servers])[0]
+        plan.apply()
+        assert plan.current["movies"]["profileId"] == expected
+
+
 def test_removal_requires_explicit_intent() -> None:
     people = directory("people", {"old": {"absent": True}})
     for key in ("old", "other"):

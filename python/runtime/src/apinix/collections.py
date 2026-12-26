@@ -29,6 +29,12 @@ class CollectionResource(Protocol):
     def identifier(self, row: Settings) -> Identifier: ...
     def write(self, current: Settings | None, fields: Settings) -> None: ...
     def remove(self, row: Settings) -> None: ...
+    def resolve_choices(
+        self, _key: str, _current: Settings | None, desired: Settings, /
+    ) -> Settings:
+        """Bind live choices once, before resolving pending local references."""
+        return desired
+
     def prepare(
         self,
         key: str,
@@ -142,7 +148,8 @@ def match_rows(
 class Plan:
     resource: CollectionResource
     catalog: Catalog
-    changes: list[Change]
+    entries: dict[str, Settings] = data_field(default_factory=dict)
+    changes: list[Change] = data_field(default_factory=list)
     removals: list[str] = data_field(default_factory=list)
 
     @property
@@ -153,7 +160,7 @@ class Plan:
         # Always resolve a fresh copy. IDs may replace preview placeholders
         # after dependencies are created, including inside provider fields.
         model = self.resource.model
-        desired = resolve_references(model, model.entries[key], lookup)
+        desired = resolve_references(model, self.entries[key], lookup)
         for ref in model.nested.get(key, []):
             fields = desired
             for parent in ref.parents:
@@ -222,7 +229,7 @@ class Plan:
 
 def plan_collection(resource: CollectionResource, catalog: Catalog) -> Plan:
     model = resource.model
-    plan = Plan(resource, catalog, [])
+    plan = Plan(resource, catalog)
     spec = model.spec
     for key in model.entries:
         label = f"{model.name}.{key}"
@@ -234,6 +241,7 @@ def plan_collection(resource: CollectionResource, catalog: Catalog) -> Plan:
         if row is None and not spec["create"]:
             raise MissingResourceError(f"{label}: missing and cannot be created")
 
+        plan.entries[key] = resource.resolve_choices(key, row, model.entries[key])
         fields = plan.prepare(key, row, catalog.preview)
         if row is None:
             plan.changes.append(Change(key, None))
