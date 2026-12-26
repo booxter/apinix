@@ -31,6 +31,16 @@ class CollectionResource(Protocol):
     model: Collection
 
     def read(self) -> object: ...
+
+    def match(
+        self, records: list[Settings], entries: dict[str, Settings]
+    ) -> dict[str, Settings]:
+        """Index live rows after resolving references in composite identities."""
+        identity = self.model.spec["identity"]
+        if isinstance(identity, str):
+            return indexed(records, identity)
+        return match_rows(self.model, records, entries)
+
     def identifier(self, row: Settings) -> Identifier: ...
     def write(self, current: Settings | None, fields: Settings) -> None: ...
     def remove(self, row: Settings) -> None: ...
@@ -136,40 +146,43 @@ class Change:
 
 def snapshot(resource: CollectionResource, lookup: Lookup) -> dict[str, Settings]:
     model = resource.model
-    records = resource.read()
-    identity = model.spec["identity"]
-    if isinstance(identity, str):
-        return indexed(records, identity)
-    entries = {
-        key: resolve_references(model, entry, lookup)
-        for key, entry in model.entries.items()
-    }
-    return match_rows(model, rows(records, model.name), entries)
+    records = rows(resource.read(), model.name)
+    entries = model.entries
+    if isinstance(model.spec["identity"], list):
+        entries = {
+            key: resolve_references(model, entry, lookup)
+            for key, entry in entries.items()
+        }
+    return resource.match(records, entries)
 
 
 def match_rows(
-    model: Collection, available: list[Settings], entries: dict[str, Settings]
+    model: Collection,
+    available: list[Settings],
+    entries: dict[str, Settings],
+    *,
+    normalize: Callable[[Settings], Settings] | None = None,
 ) -> dict[str, Settings]:
-
     # For unnamed rows the declaration key is local. Only explicit identity
     # fields participate in matching, including references resolved to IDs.
     fields = model.spec["identity"]
     if isinstance(fields, str):
         raise TypeError(f"{model.name}: expected a composite identity")
     unordered = frozenset(model.spec.get("unorderedIdentity", []))
+
+    def identity_of(row: Settings) -> Settings:
+        # Compare normalized values but keep the original row for updates.
+        return identity_values(normalize(row) if normalize else row, fields, unordered)
+
     result = {}
     seen: list[Settings] = []
     for key, desired in entries.items():
         # A name and a numeric ID can identify the same row after lookup.
-        identity = identity_values(desired, fields, unordered)
+        identity = identity_of(desired)
         if identity in seen:
             raise ValueError(f"{model.name}.{key}: duplicate identity")
         seen.append(identity)
-        matches = [
-            row
-            for row in available
-            if identity_values(row, fields, unordered) == identity
-        ]
+        matches = [row for row in available if identity_of(row) == identity]
         if len(matches) > 1:
             raise ValueError(f"{model.name}.{key}: ambiguous identity")
         if matches:
