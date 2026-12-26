@@ -2,8 +2,10 @@
 pkgs.testers.runNixOSTest {
   name = "apinix-audiobookshelf-provision";
   containers.machine = {
-    imports = [ module ];
-    environment.systemPackages = [ pkgs.jq ];
+    imports = [
+      module
+      (import ../../../nix/checks/service.nix ./provision.py)
+    ];
     systemd.tmpfiles.rules = [
       "C /run/password 0600 root root - /etc/machine-id"
       "d /srv/audio 0755 audiobookshelf audiobookshelf -"
@@ -43,21 +45,8 @@ pkgs.testers.runNixOSTest {
     };
   };
   testScript = ''
-    start_all()
     machine.wait_for_unit("multi-user.target")
-    key = "/var/lib/apinix-audiobookshelf-setup/api-key"
-    machine.succeed(
-        f"test $(stat -c %a {key}) = 600",
-        f"umask 077; sed 's/^/Authorization: Bearer /' {key} > /run/header",
-        "systemctl start apinix-audiobookshelf",
-    )
-    api = "curl -fsS -H @/run/header http://127.0.0.1:8000/api"
-    machine.succeed(
-        f"{api}/users | jq -e " +
-        """'any(.users[]; .username == "listener" and (.permissions.accessAllLibraries | not) and (.librariesAccessible | length) == 1)'""",
-        f"{api}/api-keys | jq -e '.apiKeys | length == 2'",
-        "test $(stat -c %a /var/lib/apinix-audiobookshelf/keys/reader) = 600",
-    )
-    assert "No changes" in machine.succeed("apinix-audiobookshelf-preview")
+    machine.succeed("systemctl start apinix-audiobookshelf")
+    machine.succeed("python /etc/apinix-test/test.py")
   '';
 }

@@ -6,8 +6,10 @@
 pkgs.testers.runNixOSTest {
   name = "apinix-aurral-provision";
   containers.machine = {
-    imports = [ module ];
-    environment.systemPackages = [ pkgs.jq ];
+    imports = [
+      module
+      (import ../../../nix/checks/service.nix ./provision.py)
+    ];
     systemd.tmpfiles.rules = [
       "C /run/password 0600 root root - /etc/machine-id"
       "d /srv/music 0755 aurral aurral -"
@@ -47,25 +49,9 @@ pkgs.testers.runNixOSTest {
     };
   };
   testScript = ''
-    start_all()
     machine.wait_for_unit("multi-user.target")
     machine.succeed("systemctl start apinix-aurral")
     assert "No changes" in machine.succeed("apinix-aurral-preview")
-    key = "/var/lib/apinix-aurral-setup/api-key"
-    machine.succeed(
-        f"test $(stat -c %a {key}) = 600",
-        f"umask 077; sed 's/^/X-Api-Key: /' {key} > /run/header",
-    )
-    api = "http://127.0.0.1:3001/api"
-    curl = "curl -fsS -H @/run/header"
-    machine.succeed(
-        f"{curl} {api}/users | jq -e " +
-        """'length == 2 and any(.[]; .username == "listener" and .status == "disabled" and .permissions.addAlbum == false)'""",
-        f"{curl} {api}/plugins | jq -e --rawfile key /run/password " +
-        """'.plugins[] | select(.id == "lidarr") | .priority == 12 and .settings.apiKey == ($key|rtrimstr("\\n"))'""",
-        "systemctl restart aurral",
-        "systemctl start apinix-aurral",
-    )
-    assert "No changes" in machine.succeed("apinix-aurral-preview")
+    machine.succeed("python /etc/apinix-test/test.py")
   '';
 }
