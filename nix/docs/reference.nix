@@ -62,7 +62,7 @@ let
           example = values: "`${syntax.example values}`";
         in
         "Examples for `${field}` include " + lib.concatMapStringsSep ", " example examples + ".";
-      dependency = field: target: "`${field}` uses names from [`${target}`](#resources-${target}).";
+      dependency = field: target: "`${field}` refers to [`${target}`](#resources-${target}).";
     in
     lib.concatStringsSep "\n\n" (
       [

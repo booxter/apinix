@@ -30,11 +30,19 @@ def rules(fields: RequestFields) -> Collection:
         for name in ("radarr", "sonarr")
     }
     add_references(options, links)
+    options["profileName"] = {
+        "type": "string",
+        "minLength": 1,
+        "dynamicChoices": {"source": "qualityProfiles", "field": "profileId"},
+        "description": "Quality profile name on the selected Radarr or Sonarr server.",
+    }
     return collection(
         path,
         identity,
         model,
         optionalIdentity=identity,
+        kind="overrideRule",
+        requires={link["field"]: link["resource"] for link in links.values()},
         identifier="id",
         references=links,
         insert=insert,

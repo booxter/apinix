@@ -180,6 +180,7 @@ pkgs.testers.runNixOSTest {
           overrideRules.anime = {
             radarr = "movies";
             genre = "16";
+            profileName = "Anime";
             rootFolder = "/anime";
           };
           blocklist.film = {
@@ -331,6 +332,15 @@ pkgs.testers.runNixOSTest {
 
     # Change a managed action and an unmanaged one on the same rule.
     rule = machine.succeed(f"{curl} {api}/overrideRule | jq -er 'select(length==1) | .[0].id'").strip()
+    def override(**actions):
+        entry = {"radarr": "movies", "genre": "16", **actions}
+        reconcile({"resources": {"overrideRules": {"anime": entry}}})
+
+    override(profileName="Any")
+    machine.succeed(
+        f"{curl} {api}/overrideRule | jq -e --argjson id {rule} " +
+        """'length == 1 and .[0].id == $id and .[0].profileId == 42 and .[0].rootFolder == "/anime"'"""
+    )
     machine.succeed(
         f"{curl} {api}/overrideRule | jq " +
         """'.[0] | .rootFolder = "/changed" | .tags = "7"' """ +
@@ -342,7 +352,8 @@ pkgs.testers.runNixOSTest {
     apply()
     machine.succeed(
         f"{curl} {api}/overrideRule | jq -e --argjson id {rule} " +
-        """'length == 1 and .[0].id == $id and .[0].rootFolder == "/anime" and .[0].tags == "7"'"""
+        """'length == 1 and .[0].id == $id and .[0].profileId == 67 and .[0].rootFolder == "/anime" and .[0].tags == "7"'""",
+        f"{curl} {api}/settings/radarr | jq -e '.[0].activeProfileId == 42'",
     )
 
     # Rotate the secret, forcing replacement of existing connections by ID.

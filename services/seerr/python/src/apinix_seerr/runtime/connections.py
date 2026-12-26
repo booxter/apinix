@@ -38,11 +38,21 @@ def server_url(settings: Settings) -> str:
     )
 
 
-def inventory(source: str, settings: Settings) -> list[Settings]:
+def inventory(source: str, current: Settings, planned: Settings) -> list[Settings]:
     if source not in INVENTORIES:
         raise ValueError(f"Unsupported choice source: {source}")
     endpoint, label = INVENTORIES[source]
-    token = settings.get("apiKey")
+    settings = current | planned
+    if "apiKeyFile" in planned:
+        token = read_secret(planned["apiKeyFile"])
+    else:
+        # Never send a saved key to a different destination.
+        if any(
+            settings.get(name) != current.get(name)
+            for name in ("hostname", "port", "useSsl", "baseUrl")
+        ):
+            raise ValueError("Supply an API key for lookup on a new server")
+        token = current.get("apiKey")
     if not isinstance(token, str) or not token:
         raise ValueError("Server lookup requires an API key")
     # Seerr's connection test caches profiles even after the target IDs change.
@@ -74,16 +84,45 @@ class Connections(HttpCollection):
             entry["apiKeyFile"] = Embedded(read_secret(entry["apiKeyFile"]))
 
         def load(source: str) -> list[Settings]:
-            if (
-                current
-                and "apiKeyFile" not in entry
-                and any(
-                    name in entry and entry[name] != current.get(name)
-                    for name in ("hostname", "port", "useSsl", "baseUrl")
-                )
-            ):
-                raise ValueError("Supply an API key for lookup on a new server")
-            settings = (current or {}) | self.fields(key, current, entry)
-            return inventory(source, settings)
+            return inventory(source, current or {}, entry)
 
         return resolve_choices(fields, entry, load)
+
+
+def rule_server(rule: Settings) -> tuple[str, str | int]:
+    targets = [
+        (server, rule[field])
+        for server in ("radarr", "sonarr")
+        for field in (server, f"{server}ServiceId")
+        if field in rule
+    ]
+    if len(targets) != 1:
+        raise ValueError(
+            "Named override actions require exactly one Radarr or Sonarr connection"
+        )
+    server, selector = targets[0]
+    if not isinstance(selector, (str, int)):
+        raise TypeError("Expected a connection name or integer ID")
+    return server, selector
+
+
+class OverrideRules(HttpCollection):
+    @override
+    def resolve_choices(
+        self,
+        key: str,
+        _current: Settings | None,
+        desired: Settings,
+        catalog: Catalog,
+        /,
+    ) -> Settings:
+        fields = mapping(self.model.entry_schema(key)["properties"], key)
+
+        def load(source: str) -> list[Settings]:
+            server, selector = rule_server(desired)
+            return inventory(source, *catalog.settings(server, selector))
+
+        entry = resolve_choices(fields, desired, load)
+        # Unlike a connection's activeProfileName, the rule stores only the ID.
+        entry.pop("profileName", None)
+        return entry

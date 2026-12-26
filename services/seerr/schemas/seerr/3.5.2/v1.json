@@ -244,6 +244,7 @@
         "method": "POST",
         "path": "/overrideRule"
       },
+      "kind": "overrideRule",
       "optionalIdentity": [
         "radarrServiceId",
         "sonarrServiceId",
@@ -266,6 +267,10 @@
           "resource": "sonarr"
         }
       },
+      "requires": {
+        "radarrServiceId": "radarr",
+        "sonarrServiceId": "sonarr"
+      },
       "settings": {
         "additionalProperties": false,
         "properties": {
@@ -280,6 +285,15 @@
           },
           "profileId": {
             "type": "number"
+          },
+          "profileName": {
+            "description": "Quality profile name on the selected Radarr or Sonarr server.",
+            "dynamicChoices": {
+              "field": "profileId",
+              "source": "qualityProfiles"
+            },
+            "minLength": 1,
+            "type": "string"
           },
           "radarr": {
             "type": "string"

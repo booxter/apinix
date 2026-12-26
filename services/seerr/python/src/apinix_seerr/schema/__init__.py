@@ -119,6 +119,11 @@ def extract(api: OpenAPI, release: str, _version: int = 1) -> dict[str, object]:
     sections = settings(fields)
     collections = resources(fields)
     identify(api, sections, collections)
-    validate(api, sections, collections, handler_kinds=frozenset({"connection"}))
+    validate(
+        api,
+        sections,
+        collections,
+        handler_kinds=frozenset({"connection", "overrideRule"}),
+    )
     check_routes(api, sections, collections)
     return {"version": release, "sections": sections, "resources": collections}

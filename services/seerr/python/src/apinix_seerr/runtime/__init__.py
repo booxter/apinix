@@ -6,7 +6,7 @@ import httpx
 from apinix.engine import Handler, Service
 from apinix.manifest import Manifest
 
-from .connections import Connections
+from .connections import Connections, OverrideRules
 
 
 def configure_csrf(client: httpx.Client) -> None:
@@ -22,7 +22,10 @@ def configure_csrf(client: httpx.Client) -> None:
 
 
 class Seerr(Service):
-    handlers: ClassVar[dict[str, Handler]] = {"connection": Connections}
+    handlers: ClassVar[dict[str, Handler]] = {
+        "connection": Connections,
+        "overrideRule": OverrideRules,
+    }
 
     @override
     def configure_client(self, client: httpx.Client) -> None:

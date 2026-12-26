@@ -42,7 +42,9 @@ the same profile and folder for all shows.
 
 ## Route animation requests to another folder
 
-Use a folder from the `movies` connection above.
+Choose a folder and quality profile from the `movies` connection above.
+The rule's profile applies independently of the connection default.
+Omit `profileName` to leave the rule's profile unmanaged.
 
 ```nix
 --8<-- "examples/seerr/rule.nix"
