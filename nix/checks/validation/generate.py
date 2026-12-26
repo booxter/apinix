@@ -144,7 +144,19 @@ def duplicate_identities(name: str, definition: Field) -> Iterator[Field]:
         f"{name}: duplicate identity", {name: {first: entry, second: entry}}
     )
     for key in definition.get("unorderedIdentity", []):
-        if definition["settings"]["properties"][key]["type"] == "array":
+        field = definition["settings"]["properties"][key]
+        if field.get("dynamicChoices", {}).get("many"):
+            mixed = entry | {key: ["a", 2]}
+            yield {
+                "name": f"{name}: mixed {key}",
+                "valid": True,
+                "declaration": {"resources": {name: {first: mixed}}},
+            }
+            yield beyond_draft7(
+                f"{name}: reordered mixed {key}",
+                {name: {first: mixed, second: entry | {key: [2, "a"]}}},
+            )
+        elif field["type"] == "array":
             yield beyond_draft7(
                 f"{name}: reordered {key}",
                 {name: {first: entry | {key: [1, 2]}, second: entry | {key: [2, 1]}}},

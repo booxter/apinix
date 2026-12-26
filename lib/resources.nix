@@ -26,7 +26,8 @@ let
       value = entry.${source} or null;
       normalized =
         if builtins.isList value && builtins.elem field (resourceSchema.unorderedIdentity or [ ]) then
-          builtins.sort builtins.lessThan value
+          # Compare mixed names and IDs without equating "16" with 16.
+          builtins.sort builtins.lessThan (map builtins.toJSON value)
         else
           value;
     in
