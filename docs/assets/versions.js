@@ -13,3 +13,7 @@ for (const group of document.querySelectorAll(".version-choice")) {
   select.addEventListener("change", () => location.assign(select.value));
   group.replaceChildren(`${group.dataset.label} `, select);
 }
+
+if (document.querySelector("#comparison")) {
+  import("./compare.js");
+}

@@ -213,6 +213,18 @@ def check_options(page: Page) -> None:
     expect(page.get_by_text(plugin_key, exact=True)).to_have_count(1)
 
 
+def check_comparison(page: Page) -> None:
+    page.goto(BASE + "options/aurral/")
+    page.get_by_role("link", name="Compare", exact=True).click()
+    result = page.locator("article section")
+    expect(result).to_contain_text("4 added")
+    expect(result).to_contain_text("integrations.slskd.managedPort")
+    page.get_by_role("button", name="Swap versions").click()
+    expect(result).to_contain_text("4 removed")
+    page.get_by_label("Reference", exact=True).select_option(label="CLI config")
+    expect(result).to_contain_text("4 removed")
+
+
 def check_palette(page: Page, spec: Path) -> None:
     docs = page.context.new_page()
     docs.route("**/*", serve)
@@ -220,6 +232,7 @@ def check_palette(page: Page, spec: Path) -> None:
     check_versions(docs)
     check_cli_reference(docs)
     check_options(docs)
+    check_comparison(docs)
     check_examples(docs)
     check_standalone(docs)
     for mode in ("dark", "light"):

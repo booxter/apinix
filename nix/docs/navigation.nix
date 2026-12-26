@@ -19,6 +19,7 @@ let
   declarationPath = api: "${declarationDir api}/index.md";
   apiPath = api: "${apiDirectory api}/index.md";
   discoveredPath = api: "${apiDirectory api}/discovered/index.md";
+  comparePath = name: "compare/${name}/index.md";
 
   versionsFor =
     current: builtins.filter (api: location api == location current) documents.${current.name};
@@ -89,7 +90,11 @@ let
           (tab "CLI config" declarationPath)
         ]
         ++ lib.optional api.original (tab "Upstream API" apiPath)
-        ++ [ (tab "Discovered API" discoveredPath) ];
+        ++ [ (tab "Discovered API" discoveredPath) ]
+        ++ lib.optional (options ? ${api.name} && builtins.length (lib.concatLists (releasesFor api)) > 1)
+          "[Compare](/${comparePath api.name}?to=${target}&view=${view})";
+      target = versionPath (api // { alias = false; });
+      view = if active api == declarationPath api then "declarations" else "options";
     in
     ''
       <nav class="service-nav" aria-label="Service" markdown="1">
@@ -124,6 +129,7 @@ in
     versionsFor
     releasesFor
     versionPath
+    comparePath
     serviceTabs
     ;
 }

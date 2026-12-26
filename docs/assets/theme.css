@@ -40,6 +40,22 @@
   height: 2rem;
 }
 
+.compare-controls {
+  display: flex;
+  flex-wrap: wrap;
+  gap: .6em;
+  align-items: center;
+}
+
+#comparison details {
+  overflow-wrap: anywhere;
+}
+
+#comparison details p {
+  white-space: pre-line;
+}
+
+.compare-controls :is(select, button, input),
 .version-choice select {
   font: inherit;
   border: 1px solid currentColor;

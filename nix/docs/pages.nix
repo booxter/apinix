@@ -259,6 +259,15 @@ in
       lib.optionalAttrs (builtins.length versions > 1) {
         "compare/${name}/versions.json" = builtins.toJSON (map describe versions);
       }
+      // lib.optionalAttrs (options ? ${name} && builtins.length versions > 1) {
+        "${nav.comparePath name}" = ''
+          # Compare ${title name} versions
+
+          [${title name} overview](/${nav.servicePath name})
+
+          <div id="comparison">Enable JavaScript to compare versions.</div>
+        '';
+      }
     ) documents
     // lib.mergeAttrsList (
       map (
