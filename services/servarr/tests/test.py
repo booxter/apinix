@@ -114,6 +114,19 @@ def read(section: str) -> Row:
     return json.loads(machine.succeed(shlex.join([*curl, urls[section]])))
 
 
+def standalone(declaration: Row) -> str:
+    body = json.dumps(declaration)
+    machine.succeed(f"echo {shlex.quote(body)} > /run/choice.json")
+    return machine.succeed(fixture["standalone"]).strip()
+
+
+def check_choice(section: str, field: str, choice: str, identifier: int) -> None:
+    standalone({"settings": {section: {field: choice}}})
+    assert read(section)[field] == identifier, (section, field, choice)
+    numeric = {"settings": {section: {field: identifier}}}
+    assert standalone(numeric) == "No changes"
+
+
 def update(section: str, changes: Row) -> None:
     current = read(section)
     target = f"{urls[section]}/{current['id']}"
@@ -240,9 +253,7 @@ if name in language_ids:
             if name == "radarr":
                 language = {"id": value} if isinstance(value, int) else value
                 declared["qualityprofile"] = {"Apinix": {"language": language}}
-            body = json.dumps({"resources": declared})
-            machine.succeed(f"echo {shlex.quote(body)} > /run/choice.json")
-            assert machine.succeed(fixture["standalone"]).strip() == "No changes"
+            assert standalone({"resources": declared}) == "No changes"
 
 
 if "autotagging" in resources:
@@ -402,9 +413,7 @@ with subtest("settings and tags persist across restart"):
 
 
 def apply_import_list(settings: Row) -> str:
-    body = json.dumps({"resources": {"importlist": {"Source": settings}}})
-    machine.succeed(f"echo {shlex.quote(body)} > /run/choice.json")
-    return machine.succeed(fixture["standalone"]).strip()
+    return standalone({"resources": {"importlist": {"Source": settings}}})
 
 
 if "importlist" in resources:
@@ -431,3 +440,16 @@ if "importlist" in resources:
         if name == "sonarr":
             assert filters["languageProfileIds"] == [1], filters["languageProfileIds"]
         assert apply_import_list({"fields": {"tagIds": ["unmanaged"]}}) == "No changes"
+
+with subtest("the first day of the week follows the .NET weekday numbering"):
+    days = [
+        "Sunday",
+        "Monday",
+        "Tuesday",
+        "Wednesday",
+        "Thursday",
+        "Friday",
+        "Saturday",
+    ]
+    for number, day in enumerate(days):
+        check_choice("ui", "firstDayOfWeek", day, number)

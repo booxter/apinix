@@ -5503,6 +5503,15 @@
             "format": "int32",
             "maximum": 2147483647,
             "minimum": -2147483648,
+            "namedIds": {
+              "Friday": 5,
+              "Monday": 1,
+              "Saturday": 6,
+              "Sunday": 0,
+              "Thursday": 4,
+              "Tuesday": 2,
+              "Wednesday": 3
+            },
             "type": "integer"
           },
           "longDateFormat": {

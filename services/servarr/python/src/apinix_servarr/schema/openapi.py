@@ -73,6 +73,23 @@ def annotate(api: Schema, templates: Schema) -> None:
             raise ValueError(f"Unclassified template: {path}")
 
 
+def settings_choices(api: Schema, source: Path) -> None:
+    choices = TypeAdapter(dict[str, dict[str, int]]).validate_json(
+        (source / "choices.json").read_bytes(), strict=True
+    )
+    schemas = child(api, "components", "schemas")
+    # Sonarr v5 renamed its config resources to settings resources.
+    suffix = "SettingsResource" if "UiSettingsResource" in schemas else "ConfigResource"
+
+    def bind(section: str, field: str, enum: str) -> None:
+        option = child(schemas, section + suffix, "properties", field)
+        if option.get("type") != "integer" or "enum" in option:
+            raise ValueError(f"Expected an integer setting for {section}.{field}")
+        option["x-apinix-named-ids"] = choices[enum]
+
+    bind("Ui", "firstDayOfWeek", "DayOfWeek")
+
+
 def discover(source: Path) -> Schema:
     api = original(source)
     # StaticResource's catch-all parameter cannot be bound on the literal root.
@@ -86,6 +103,7 @@ def discover(source: Path) -> Schema:
             if (parameter.get("in"), parameter.get("name")) != ("path", "path")
         ]
     annotate(api, mapping(json.loads((source / "templates.json").read_bytes())))
+    settings_choices(api, source)
     for route, filename in LANGUAGE_LISTS.items():
         path = f"/api/{source.name}/{route}"
         if not (source / filename).exists():
