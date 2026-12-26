@@ -143,6 +143,8 @@ def test_private_partial_update_uses_live_privacy(tmp_path: Path) -> None:
     assert update("first") == "first"
     assert update("first") == "*****"
     assert update("second") == "second"
+    assert "test" not in state.read_text()
+    assert "second" not in state.read_text()
 
 
 def test_masked_credentials_and_rotation(tmp_path: Path) -> None:

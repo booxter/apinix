@@ -1,6 +1,7 @@
 import json
 import re
 from collections.abc import Iterator
+from contextlib import contextmanager
 from dataclasses import dataclass
 from pathlib import Path
 
@@ -91,6 +92,15 @@ class Collection:
 class Manifest:
     sections: list[Section]
     collections: list[Collection]
+
+
+@contextmanager
+def private_errors(message: str) -> Iterator[None]:
+    # Even an unrelated handler can quote a private reference or an HTTP URL.
+    try:
+        yield
+    except Exception:  # noqa: BLE001 - third-party errors may also contain private data
+        raise ValueError(message) from None
 
 
 def validate(settings: object, desired: object, name: str) -> Settings:

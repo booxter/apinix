@@ -26,6 +26,8 @@ class ApiKeys(HttpCollection):
             raise ValueError("Key issuance requires a private state directory")
         if not re.fullmatch(r"[A-Za-z0-9_-][A-Za-z0-9_.-]*", key):
             raise ValueError("Use a simple filename for an issued key")
+        if self.model.private:
+            key = self.credentials.private_name(key)
         return self.credentials.path.parent / "keys" / key
 
     def protect_active(self, row: Settings) -> None:

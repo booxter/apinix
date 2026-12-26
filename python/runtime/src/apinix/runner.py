@@ -1,6 +1,7 @@
 """Shared reconciliation entry point for installed service families."""
 
 import os
+from contextlib import nullcontext
 from dataclasses import dataclass
 from hashlib import sha256
 from importlib.metadata import entry_points
@@ -9,7 +10,7 @@ from pathlib import Path
 import httpx
 
 from .client import connect
-from .manifest import Manifest
+from .manifest import Manifest, private_errors
 
 RUNTIMES = entry_points(group="apinix.runtime")
 
@@ -50,7 +51,10 @@ class Target:
     ) -> tuple[list[str], list[str]]:
         if not declaration.sections and not declaration.collections:
             return [], []
-        runtime = RUNTIMES[self.family].load()
-        return runtime.run(
-            self.url, declaration, self.api_key(), self.state, preview=preview
-        )
+        private = any(collection.private for collection in declaration.collections)
+        guard = private_errors("Private reconciliation failed")
+        with guard if private else nullcontext():
+            runtime = RUNTIMES[self.family].load()
+            return runtime.run(
+                self.url, declaration, self.api_key(), self.state, preview=preview
+            )

@@ -81,13 +81,21 @@ class Reconciliation:
         updated.extend(self.finalizers)
         created: list[str] = []
         for collection in self.collections:
+            model = collection.resource.model
+            if model.private:
+                new = sum(change.identifier is None for change in collection.changes)
+                changed = len(collection.changes) - new + len(collection.removals)
+                if new:
+                    created.append(f"{model.name} (private: {new})")
+                if changed:
+                    updated.append(f"{model.name} (private: {changed})")
+                continue
             updated.extend(
-                f"{collection.resource.model.name}.{key} (remove)"
-                for key in collection.removals
+                f"{model.name}.{key} (remove)" for key in collection.removals
             )
             for change in collection.changes:
                 labels = created if change.identifier is None else updated
-                labels.append(f"{collection.resource.model.name}.{change.key}")
+                labels.append(f"{model.name}.{change.key}")
         return updated, created
 
     def apply(self, client: httpx.Client) -> None:

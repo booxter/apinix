@@ -32,11 +32,16 @@ class Credentials:
             self.values[source] = read_secret(source)
         return self.values[source]
 
+    def private_name(self, name: str) -> str:
+        return hmac.new(self.key, name.encode(), "sha256").hexdigest()
+
     def changed(self, resource: str, identifier: object, name: str, value: str) -> bool:
         identity = json.dumps([resource, identifier, name])
         digest = hmac.new(self.key, (identity + value).encode(), "sha256").hexdigest()
-        self.pending[identity] = digest
-        return self.previous.get(identity) != digest
+        key = self.private_name(identity)
+        self.pending[key] = digest
+        # Migrate existing state without forcing a credential rotation.
+        return self.previous.get(key, self.previous.get(identity)) != digest
 
     def save(self) -> None:
         if not self.path or self.pending == self.previous:

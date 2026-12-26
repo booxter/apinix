@@ -1,4 +1,5 @@
 import json
+from dataclasses import replace
 from pathlib import Path
 
 import httpx
@@ -111,6 +112,11 @@ def test_ignored_removal_reports_remaining_entry(httpserver: HTTPServer) -> None
         {"old": {"absent": True}},
     )
     serve_json(httpserver, "/people", [{"name": "old", "id": 1}])
+    private = Manifest([], [replace(model, private=True)])
+    assert Service().run(httpserver.url_for("/"), {}, private, preview=True) == (
+        ["people (private: 1)"],
+        [],
+    )
     httpserver.expect_oneshot_request("/people/1", method="DELETE").respond_with_data(
         status=204
     )
