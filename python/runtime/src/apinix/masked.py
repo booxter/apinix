@@ -40,8 +40,7 @@ class Credentials:
         digest = hmac.new(self.key, (identity + value).encode(), "sha256").hexdigest()
         key = self.private_name(identity)
         self.pending[key] = digest
-        # Migrate existing state without forcing a credential rotation.
-        return self.previous.get(key, self.previous.get(identity)) != digest
+        return self.previous.get(key) != digest
 
     def save(self) -> None:
         if not self.path or self.pending == self.previous:
