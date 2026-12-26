@@ -49,12 +49,24 @@ def minimal(definition: Field) -> Field:
     return {key: sample(field["properties"][key]) for key in field.get("required", [])}
 
 
+def removals(definition: Field) -> Iterator[Example]:
+    entry = {**minimal(definition), "absent": True}
+    yield "remove", True, entry
+    identity = definition["identity"]
+    for key, field in definition["settings"]["properties"].items():
+        if key not in entry:
+            allowed = isinstance(identity, list) and key in identity
+            yield f"remove with {key}", allowed, entry | {key: sample(field)}
+
+
 def entries(definition: Field) -> Iterator[Example]:
     field = entry_field(definition)
     complete = sample(field)
     if isinstance(complete, dict):
         yield from reference_cases(definition, complete)
     yield "complete", True, complete
+    if "remove" in definition:
+        yield from removals(definition)
     for rule, valid, value in examples(field):
         # A name can supply a required identity in place of its ID.
         if isinstance(value, dict):
@@ -151,6 +163,27 @@ def generated(model: Field) -> Iterator[Field]:
                 }
 
     for name, definition in model["resources"].items():
+        for path, ref in definition.get("references", {}).items():
+            target = ref["resource"]
+            other = model["resources"][target]
+            if "remove" not in other:
+                continue
+            key = sample_key(other)
+            value = [key] if ref["many"] else key
+            entry = minimal(definition)
+            entry.pop(ref["field"], None)
+            *parents, alias = path.split(".")
+            parent = entry
+            for part in parents:
+                parent = parent.setdefault(part, {})
+            parent[alias] = value
+            yield beyond_draft7(
+                f"{name}: {path} references removed {target}",
+                {
+                    name: {sample_key(definition): entry},
+                    target: {key: minimal(other) | {"absent": True}},
+                },
+            )
         if isinstance(definition["identity"], list):
             yield from duplicate_identities(name, definition)
         layout = definition.get("fieldLayout", {})

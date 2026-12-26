@@ -1,5 +1,6 @@
 import json
 import re
+from collections.abc import Iterator
 from dataclasses import dataclass
 from pathlib import Path
 
@@ -63,16 +64,23 @@ class Collection:
             return mapping(mapping(settings["properties"], self.name)[key], key)
         return settings
 
-    @property
-    def dependencies(self) -> set[str]:
-        fields = {key for entry in self.entries.values() for key in entry}
-        targets = set()
+    def references(self) -> Iterator[tuple[str, str]]:
         for path, ref in self.spec.get("references", {}).items():
             for entry in self.entries.values():
                 parent, alias = reference_parent(entry, path)
-                if alias in parent:
-                    targets.add(ref["resource"])
-        targets.update(ref.resource for refs in self.nested.values() for ref in refs)
+                if alias not in parent:
+                    continue
+                value = parent[alias]
+                for key in value if isinstance(value, list) else [value]:
+                    yield ref["resource"], str(key)
+        for refs in self.nested.values():
+            for field in refs:
+                yield field.resource, field.name
+
+    @property
+    def dependencies(self) -> set[str]:
+        fields = {key for entry in self.entries.values() for key in entry}
+        targets = {target for target, _ in self.references()}
         requires = self.spec.get("requires", {})
         return targets | {requires[key] for key in fields & requires.keys()}
 
@@ -219,6 +227,7 @@ def load_manifest(schema: Path, manifest: Path, *, offline: bool = False) -> Man
     if declared.keys() - {"settings", "resources"}:
         raise ValueError("Expected settings and resources in manifest")
 
+    collections = load_collections(model, declared)
     sections = []
     definitions = mapping(model.get("sections"), "sections")
     for name, value in mapping(declared.get("settings", {}), "settings").items():
@@ -243,6 +252,10 @@ def load_manifest(schema: Path, manifest: Path, *, offline: bool = False) -> Man
                 )
             )
 
+    return Manifest(sections, collections)
+
+
+def load_collections(model: Settings, declared: Settings) -> list[Collection]:
     resources = mapping(model.get("resources", {}), "resources")
     collections = {}
     dependencies = set()
@@ -257,4 +270,11 @@ def load_manifest(schema: Path, manifest: Path, *, offline: bool = False) -> Man
         collections[target] = load_collection(
             target, mapping(resources.get(target), target), {}
         )
-    return Manifest(sections, list(collections.values()))
+    for collection in collections.values():
+        for target, key in collection.references():
+            if collections[target].absent(key):
+                raise ValueError(
+                    f"{collection.name}: reference to removed {target}.{key}"
+                )
+
+    return list(collections.values())

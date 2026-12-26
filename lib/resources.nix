@@ -60,6 +60,44 @@ let
       throw "${resource}: choose ${name} or ${ref.field}"
     else
       true;
+  removalFields = [
+    "absent"
+  ]
+  ++ lib.optionals (builtins.isList resourceSchema.identity) resourceSchema.identity;
+  checkEntry =
+    key: fields:
+    let
+      values = validate (path ++ [ key ]) resourceSchema.settings fields;
+      implementation = values.${layout.selector} or null;
+      inlineFields = values.${layout.fields} or { };
+      inlineSecrets =
+        if
+          layout ? secrets && (implementation == null || !(fieldsByImplementation ? ${implementation}))
+        then
+          builtins.attrNames (builtins.intersectAttrs secretFields inlineFields)
+        else
+          [ ];
+      conflictingFields =
+        if layout ? secrets then
+          builtins.intersectAttrs inlineFields (values.${layout.secrets} or { })
+        else
+          { };
+    in
+    if builtins.match resourceSchema.pattern key == null then
+      throw "Invalid ${resource} ${identity} '${key}', expected ${resourceSchema.pattern}"
+    else if
+      resourceSchema ? remove && values.absent or false && removeAttrs values removalFields != { }
+    then
+      throw "${resource}.${key}: removal takes only identity fields"
+    else if inlineSecrets != [ ] then
+      throw "${resource}.${key}: use ${layout.secrets} for ${lib.concatStringsSep ", " inlineSecrets}"
+    else if conflictingFields != { } then
+      throw "${resource}.${key}: choose ${layout.fields} or ${layout.secrets} for ${lib.concatStringsSep ", " (builtins.attrNames conflictingFields)}"
+    else
+      builtins.deepSeq (lib.mapAttrsToList (checkReference values) (
+        resourceSchema.references or { }
+      )) values;
+
   entryOption = import ./options.nix {
     inherit
       lib
@@ -87,38 +125,5 @@ else
     type = lib.types.attrsOf entryOption.type;
     default = { };
     description = "Manage ${resource} entries by ${identity}.";
-    apply =
-      entries:
-      checkIdentities (
-        lib.mapAttrs (
-          key: fields:
-          let
-            values = validate (path ++ [ key ]) resourceSchema.settings fields;
-            implementation = values.${layout.selector} or null;
-            inlineFields = values.${layout.fields} or { };
-            inlineSecrets =
-              if
-                layout ? secrets && (implementation == null || !(fieldsByImplementation ? ${implementation}))
-              then
-                builtins.attrNames (builtins.intersectAttrs secretFields inlineFields)
-              else
-                [ ];
-            conflictingFields =
-              if layout ? secrets then
-                builtins.intersectAttrs inlineFields (values.${layout.secrets} or { })
-              else
-                { };
-          in
-          if builtins.match resourceSchema.pattern key == null then
-            throw "Invalid ${resource} ${identity} '${key}', expected ${resourceSchema.pattern}"
-          else if inlineSecrets != [ ] then
-            throw "${resource}.${key}: use ${layout.secrets} for ${lib.concatStringsSep ", " inlineSecrets}"
-          else if conflictingFields != { } then
-            throw "${resource}.${key}: choose ${layout.fields} or ${layout.secrets} for ${lib.concatStringsSep ", " (builtins.attrNames conflictingFields)}"
-          else
-            builtins.deepSeq (lib.mapAttrsToList (checkReference values) (
-              resourceSchema.references or { }
-            )) values
-        ) entries
-      );
+    apply = entries: checkIdentities (lib.mapAttrs checkEntry entries);
   }

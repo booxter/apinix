@@ -228,9 +228,6 @@ def plan_collection(resource: CollectionResource, catalog: Catalog) -> Plan:
         label = f"{model.name}.{key}"
         row = plan.current.get(key)
         if model.absent(key):
-            identity = spec["identity"] if isinstance(spec["identity"], list) else []
-            if model.entries[key].keys() - {"absent", *identity}:
-                raise ValueError(f"{label}: removal takes only identity fields")
             if row is not None:
                 plan.removals.append(key)
             continue

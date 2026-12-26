@@ -112,6 +112,7 @@ in
       type = lib.types.submodule {
         options = lib.mapAttrs resourceOption schema.resources;
       };
+      apply = import ./references.nix { inherit lib; } schema.resources;
       default = { };
     };
   }

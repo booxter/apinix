@@ -133,6 +133,17 @@ def identity_rules(definition: Collection) -> list[FieldSchema]:
 def entry_schema(definition: Collection) -> FieldSchema:
     schema = definition["settings"]
     rules = identity_rules(definition)
+    if "remove" in definition:
+        identity = definition["identity"]
+        allowed = identity if isinstance(identity, list) else []
+        rules.append(
+            {
+                "anyOf": [
+                    {"properties": {"absent": {"const": False}}},
+                    {"propertyNames": {"enum": ["absent", *allowed]}},
+                ]
+            }
+        )
     if "fieldLayout" in definition:
         rules.append(implementation_schema(definition))
     return {**schema, "allOf": rules} if rules else schema
