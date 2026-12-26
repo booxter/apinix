@@ -162,7 +162,9 @@ test also provisions Jellyfin, so it needs both runtimes.
 Keep all family packages available in the standalone CLI, development shell
 and aggregate coverage tests.
 
-## OpenAPI extensions
+## Schema boundaries
+
+### OpenAPI extensions
 
 Prefer standard keywords. Describe variants with `oneOf` and distinct
 property values. Put examples on the corresponding response or field.
@@ -176,6 +178,27 @@ Register it in the [artifact check](python/tests/test_artifacts.py).
 - `x-apinix-source` identifies the route, declaration or registry behind
   a discovered model. OpenAPI has no structured provenance field. Reviewers
   use it to trace definitions and enrichment checks for conflicting sources.
+
+### Internal settings model
+
+The files under `services/*/schemas/` use Apinix vocabulary. Document
+new keywords here and classify them in the
+[artifact check](python/tests/test_artifacts.py) by how they affect Nix
+options, validation, reconciliation or documentation. The OpenAPI
+extension prefix applies only to OpenAPI documents.
+
+### Declaration JSON Schema
+
+The CLI and website publish the same JSON Schema. Emit only keywords
+from the declared dialect (currently Draft 7). Translate constraints
+and annotations where possible, such as `example` into `examples`.
+Keep runtime instructions and discovery metadata out of the result.
+For example, a profile name can require a nonempty string offline.
+Only the reconciler needs to know where to look it up.
+
+The [declaration check](nix/checks/validation/check.py) enforces this
+for every release. Restrict keywords only at schema positions. Preserve
+user-defined property names and data in defaults and examples.
 
 ## Versions
 
