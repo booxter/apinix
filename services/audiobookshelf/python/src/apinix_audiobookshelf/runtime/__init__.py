@@ -35,7 +35,7 @@ class Users(HttpCollection):
         if result.pop("managePassword", False):
             if not self.credentials or "passwordFile" not in desired:
                 raise ValueError(f"{key}: managePassword requires passwordFile")
-            value = self.credentials.read(str(desired["passwordFile"]))
+            value = self.credentials.read(desired["passwordFile"])
             if current and self.credentials.changed(
                 "users", self.identifier(current), "password", value
             ):

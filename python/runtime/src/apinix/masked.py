@@ -23,12 +23,12 @@ class Credentials:
                 json.loads(self.path.read_bytes()), "credential state"
             )
 
-    def read(self, source: str) -> str:
+    def read(self, source: object) -> str:
+        if not self.path:
+            raise ValueError("Masked credentials need a state file")
+        if not isinstance(source, str):
+            return read_secret(source)
         if source not in self.values:
-            if not self.path or not Path(source).is_absolute():
-                raise ValueError(
-                    "Masked credentials need an absolute path and a state file"
-                )
             self.values[source] = read_secret(source)
         return self.values[source]
 
@@ -52,7 +52,7 @@ class MaskedFields:
     verify: bool
 
     def update(
-        self, key: str, source: str, record: dict[str, object], value_field: str
+        self, key: str, source: object, record: dict[str, object], value_field: str
     ) -> None:
         secret = self.credentials.read(source)
         changed = self.identifier is None or self.credentials.changed(

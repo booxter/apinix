@@ -3,7 +3,7 @@ from typing import TYPE_CHECKING
 
 import pytest
 
-from apinix.credentials import resolve_secrets, write_private
+from apinix.credentials import Embedded, resolve_secrets, write_private
 
 if TYPE_CHECKING:
     from apinix.reconcile import Settings
@@ -42,12 +42,14 @@ def test_failed_replacement_cleans_up(tmp_path: Path) -> None:
     assert list(tmp_path.iterdir()) == [path]
 
 
-def test_nested_credential_files(tmp_path: Path) -> None:
+@pytest.mark.parametrize("embedded", [False, True])
+def test_nested_credentials(tmp_path: Path, *, embedded: bool) -> None:
     path = tmp_path / "password"
     path.write_text("secret\n")
     options = {"properties": {"PasswordFile": {"secretFor": "Password"}}}
     model: Settings = {"properties": {"Server": options, "Hosts": {"items": options}}}
-    entry = {"PasswordFile": str(path), "Name": "first"}
+    source = Embedded("secret") if embedded else str(path)
+    entry = {"PasswordFile": source, "Name": "first"}
     result = resolve_secrets(model, {"Server": entry, "Hosts": [entry]})
     expected = {"Password": "secret", "Name": "first"}
     assert result == {"Server": expected, "Hosts": [expected]}

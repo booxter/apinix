@@ -1,5 +1,6 @@
 import hashlib
 import os
+from dataclasses import dataclass, field
 from pathlib import Path
 from tempfile import NamedTemporaryFile
 
@@ -23,16 +24,30 @@ def write_private(path: Path, contents: str, *, replace: bool = False) -> None:
             path.hardlink_to(temporary)
 
 
-def read_secret(source: str) -> str:
+@dataclass(frozen=True)
+class Embedded:
+    value: str = field(repr=False)
+
+
+def credential_path(source: str) -> Path:
     if not Path(source).is_absolute():
         raise ValueError("Credentials need an absolute path")
     directory = os.environ.get("CREDENTIALS_DIRECTORY")
-    path = (
+    return (
         Path(directory) / hashlib.sha256(source.encode()).hexdigest()
         if directory
         else Path(source)
     )
-    value = path.read_text().rstrip("\r\n")
+
+
+def read_secret(source: object) -> str:
+    if isinstance(source, Embedded):
+        value = source.value
+    elif isinstance(source, str):
+        value = credential_path(source).read_text()
+    else:
+        raise TypeError("Expected a credential source")
+    value = value.rstrip("\r\n")
     if not value:
         raise ValueError("Empty credential")
     return value
@@ -45,8 +60,6 @@ def resolve_secrets(model: Settings, desired: Settings) -> Settings:
         field = mapping(properties.get(name, {}), name)
         target = field.get("secretFor")
         if isinstance(target, str):
-            if not isinstance(value, str):
-                raise TypeError(f"{name} requires a file path")
             result[target] = read_secret(value)
         elif isinstance(value, dict) and "properties" in field:
             result[name] = resolve_secrets(field, value)
