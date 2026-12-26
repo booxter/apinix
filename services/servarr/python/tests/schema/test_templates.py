@@ -25,14 +25,23 @@ def test_template_responses(capture: Path) -> None:
 
 
 @pytest.mark.parametrize(
-    "capture",
-    sorted(Path(os.environ["SERVARR_UPSTREAM"]).glob("*/*/v*/languages.json")),
+    ("capture", "route"),
+    [
+        (capture, route)
+        for filename, route in (
+            ("languages.json", "language"),
+            ("locales.json", "localization/options"),
+        )
+        for capture in sorted(
+            Path(os.environ["SERVARR_UPSTREAM"]).glob(f"*/*/v*/{filename}")
+        )
+    ],
 )
-def test_language_response(capture: Path) -> None:
+def test_language_response(capture: Path, route: str) -> None:
     api = discover(capture.parent)
     paths = api["paths"]
     assert isinstance(paths, dict)
-    operation = paths[f"/api/{capture.parent.name}/language"]["get"]
+    operation = paths[f"/api/{capture.parent.name}/{route}"]["get"]
     media = operation["responses"]["200"]["content"]["application/json"]
     assert media["example"] == json.loads(capture.read_bytes())
     OAS30Validator({"components": api["components"], **media["schema"]}).validate(

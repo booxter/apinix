@@ -8,7 +8,7 @@ from pydantic import TypeAdapter
 from apinix_schema.components import Schema, mapping
 from apinix_schema.documents import original
 from apinix_schema.enrich import child
-from apinix_servarr.shared import VARIANTS
+from apinix_servarr.shared import LANGUAGE_LISTS, VARIANTS
 
 from .collections import COLLECTIONS
 from .templates import describe_templates
@@ -86,15 +86,13 @@ def discover(source: Path) -> Schema:
             if (parameter.get("in"), parameter.get("name")) != ("path", "path")
         ]
     annotate(api, mapping(json.loads((source / "templates.json").read_bytes())))
-    languages = source / "languages.json"
-    if languages.exists():
-        path = f"/api/{source.name}/language"
+    for route, filename in LANGUAGE_LISTS.items():
+        path = f"/api/{source.name}/{route}"
+        if not (source / filename).exists():
+            continue
         operation = child(api, "paths", path, "get")
-        response_example(operation, path, json.loads(languages.read_bytes()))
+        response_example(operation, path, json.loads((source / filename).read_bytes()))
         operation["x-apinix-source"] = path
-        description = str(operation.get("description", ""))
-        note = "Quality profiles use the language IDs and names listed here."
-        operation["description"] = f"{description}\n\n{note}".strip()
 
     info = child(api, "info")
     info["title"] = f"{info['title']} (discovered)"

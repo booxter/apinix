@@ -2,7 +2,7 @@ from collections.abc import Iterator
 from pathlib import Path
 
 from apinix_discovery.server import Server
-from apinix_servarr.shared import is_secret
+from apinix_servarr.shared import LANGUAGE_LISTS, is_secret
 
 from .server import serve
 from .swagger import documents
@@ -22,31 +22,28 @@ def public_template(value: object) -> object:
     }
 
 
-def templates(
-    server: Server, document: dict[str, object], version: int
-) -> dict[str, object]:
-    paths = document["paths"]
-    if not isinstance(paths, dict):
-        raise TypeError("Expected OpenAPI paths")
-    return {
-        path: public_template(server.get(path))
-        for path, route in paths.items()
-        if path.startswith(f"/api/v{version}/")
-        and path.endswith("/schema")
-        and "get" in route
-    }
-
-
 def capture(
     server: Server, document: dict[str, object], version: int
 ) -> Iterator[tuple[str, object]]:
+    paths = document["paths"]
+    if not isinstance(paths, dict):
+        raise TypeError("Expected OpenAPI paths")
     yield f"v{version}/openapi.json", document
-    captured = templates(server, document, version)
-    yield f"v{version}/templates.json", captured
+    yield (
+        f"v{version}/templates.json",
+        {
+            path: public_template(server.get(path))
+            for path, route in paths.items()
+            if path.startswith(f"/api/v{version}/")
+            and path.endswith("/schema")
+            and "get" in route
+        },
+    )
 
-    profile = captured.get(f"/api/v{version}/qualityprofile/schema")
-    if isinstance(profile, dict) and "language" in profile:
-        yield f"v{version}/languages.json", server.get(f"/api/v{version}/language")
+    for route, filename in LANGUAGE_LISTS.items():
+        path = f"/api/v{version}/{route}"
+        if "get" in paths.get(path, {}):
+            yield f"v{version}/{filename}", server.get(path)
 
 
 def discover(executable: Path, assembly: Path) -> Iterator[tuple[str, object]]:

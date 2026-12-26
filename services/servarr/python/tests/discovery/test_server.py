@@ -7,7 +7,7 @@ from pytest_httpserver import HTTPServer
 
 from apinix_discovery.process import running
 from apinix_discovery.server import Server
-from apinix_servarr.discovery import capture, templates
+from apinix_servarr.discovery import capture
 from apinix_servarr.discovery.server import serve
 
 
@@ -24,26 +24,24 @@ def test_authenticated_templates(httpserver: HTTPServer) -> None:
         "/api/v1/action/schema": {"post": {}},
     }
     server = Server(httpserver.port, headers)
-    assert templates(server, {"paths": paths}, 1) == {path: [{"name": "Webhook"}]}
+    files = dict(capture(server, {"paths": paths}, 1))
+    assert files["v1/templates.json"] == {path: [{"name": "Webhook"}]}
     with pytest.raises(TypeError, match="paths"):
-        templates(server, {"paths": []}, 1)
+        dict(capture(server, {"paths": []}, 1))
 
 
-def test_capture_profile_languages(httpserver: HTTPServer) -> None:
+def test_capture_languages(httpserver: HTTPServer) -> None:
     server = Server(httpserver.port)
-    profile = "/api/v3/qualityprofile/schema"
     languages = "/api/v3/language"
-    paths = {profile: {"get": {}}, languages: {"get": {}}}
+    locales = "/api/v1/localization/options"
+    paths = {locales: {"get": {}}, languages: {"get": {}}}
     document: dict[str, object] = {"paths": paths}
-    original = {"id": -2, "name": "Original"}
-    choices = [original, {"id": 32, "name": "Ukrainian"}]
-    httpserver.expect_oneshot_request(profile).respond_with_json({"language": original})
+    choices = [{"id": 30, "name": "Ukrainian"}]
+    options = [{"value": "en", "name": "English"}]
     httpserver.expect_request(languages).respond_with_json(choices)
+    httpserver.expect_request(locales).respond_with_json(options)
     assert dict(capture(server, document, 3))["v3/languages.json"] == choices
-
-    # Sonarr exposes the same route but its quality profiles have no language.
-    httpserver.expect_request(profile).respond_with_json({"items": []})
-    assert "v3/languages.json" not in dict(capture(server, document, 3))
+    assert dict(capture(server, document, 1))["v1/locales.json"] == options
 
 
 def test_reject_reflected_credentials(httpserver: HTTPServer) -> None:
