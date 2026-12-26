@@ -17,6 +17,9 @@ def main(argv: list[str] | None = None) -> None:
     parser.add_argument("driver", choices=sorted(DRIVERS.names))
     parser.add_argument("source", type=Path)
     parser.add_argument("--output", required=True, type=Path)
+    parser.add_argument(
+        "--service", help="Application name when discovering from a store path"
+    )
     stage = parser.add_mutually_exclusive_group(required=True)
     stage.add_argument("--discover", action="store_true")
     stage.add_argument("--release")
@@ -33,6 +36,13 @@ def main(argv: list[str] | None = None) -> None:
                 )
                 target.parent.mkdir(exist_ok=True)
                 document = driver.discover(directory)
+                document["x-apinix-release"] = {
+                    "service": args.service or args.source.parent.name,
+                    "packageVersion": args.source.name,
+                    "apiVersion": None
+                    if directory == args.source
+                    else int(directory.name[1:]),
+                }
                 OpenAPI.model_validate(document)
                 target.write_text(json.dumps(document, indent=2) + "\n")
             return

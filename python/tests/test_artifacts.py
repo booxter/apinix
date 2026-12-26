@@ -13,7 +13,12 @@ from apinix_schema.components import Schema, mapping
 SERVICES = Path(__file__).resolve().parents[2] / "services"
 
 # Each exception needs a rationale and consumer in SCHEMA.md.
-APINIX_EXTENSIONS = {"x-apinix-source", "x-apinix-named-ids", "x-apinix-named-flags"}
+APINIX_EXTENSIONS = {
+    "x-apinix-source",
+    "x-apinix-named-ids",
+    "x-apinix-named-flags",
+    "x-apinix-release",
+}
 
 # Review new keywords here before publishing an option that ignores them.
 OPTION_TYPES = {
@@ -140,6 +145,13 @@ def test_translate_release(release: Path, tmp_path: Path) -> None:
         assert file.name == "openapi.json"
         document = json.loads(file.read_bytes())
         validate(document)
+        assert document["x-apinix-release"] == {
+            "service": application.name,
+            "packageVersion": release.name,
+            "apiVersion": None
+            if file.parent == documents
+            else int(file.parent.name[1:]),
+        }
         source = release / file.relative_to(documents)
         upstream = json.loads(source.read_bytes()) if source.is_file() else {}
         actual = dict(extensions(document))

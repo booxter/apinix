@@ -20,6 +20,7 @@ and values intact.
 
 | Extension | Why it exists | Consumer |
 | --- | --- | --- |
+| `x-apinix-release` | Upstream `info.version` need not identify the package or numbered API. | Clients match a downloaded document to its service, package version and API version (`null` for unnumbered APIs). |
 | `x-apinix-source` | OpenAPI has no structured provenance field for the route, declaration or registry behind a model. | Reviewers trace definitions and enrichment checks for conflicting sources. |
 | `x-apinix-named-ids` | OpenAPI 3.0 lists enum values without their names. | Request translation preserves the mapping as `namedIds`. |
 | `x-apinix-named-flags` | OpenAPI cannot describe combinations of bits in a numeric mask. | Request translation preserves the mapping as `namedFlags`. |

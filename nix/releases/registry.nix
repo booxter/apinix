@@ -49,7 +49,7 @@ in
         openapi =
           version: source:
           pkgs.runCommand "${name}-openapi-${version}" { nativeBuildInputs = tools; } ''
-            apinix-schema ${family} "${source}/${version}" --discover --output "$out"
+            apinix-schema ${family} "${source}/${version}" --discover --service ${name} --output "$out"
           '';
         translate =
           version: source:
