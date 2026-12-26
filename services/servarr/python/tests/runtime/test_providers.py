@@ -1,7 +1,10 @@
+import json
+import os
 from pathlib import Path
 
 import pytest
 
+from apinix.manifest import load_collection
 from apinix.masked import Credentials, MaskedFields
 from apinix.reconcile import Settings
 from apinix.templates import merge_fields, select_template
@@ -19,6 +22,17 @@ layout: FieldLayout = {
     "value": "value",
     "secrets": "secretFiles",
 }
+
+
+@pytest.mark.parametrize(
+    "path", sorted(Path(os.environ["SERVARR_SCHEMAS"]).glob("prowlarr/*/v1.json"))
+)
+@pytest.mark.parametrize("label", ["Other", "Other/Misc", "Other/Hashed", "Unknown"])
+def test_download_client_requires_unique_category_names(path: Path, label: str) -> None:
+    spec = json.loads(path.read_bytes())["resources"]["downloadclient"]
+    group = {"categories": ["Movies", label], "clientCategory": "films"}
+    with pytest.raises(ValueError, match=r"categories\.0\.categories\.1"):
+        load_collection("downloadclient", spec, {"local": {"categories": [group]}})
 
 
 def provider_settings(

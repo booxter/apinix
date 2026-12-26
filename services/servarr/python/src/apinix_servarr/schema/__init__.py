@@ -13,7 +13,7 @@ from apinix_servarr.shared import HANDLER_KINDS, VARIANTS
 
 from .collections import COLLECTIONS, collections
 from .discovery import discover as discover_sections
-from .languages import language_choices
+from .inventories import category_choices, language_choices
 from .openapi import discover as discover
 from .profiles import profile_choices, protocols
 from .templates import fields_by_implementation
@@ -60,6 +60,7 @@ def extract(api: OpenAPI, release: str, version: int) -> dict[str, object]:
     discover_templates(api, version, resources)
     sections = discover_sections(api, version)
     language_choices(api, version, sections, resources)
+    category_choices(api, version, resources)
     identify(api, sections, resources)
     validate(api, sections, resources, handler_kinds=HANDLER_KINDS)
     return {

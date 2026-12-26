@@ -1,9 +1,13 @@
+from collections import Counter
+from collections.abc import Iterator
+
 from openapi_pydantic.v3.v3_0 import OpenAPI
-from pydantic import BaseModel, TypeAdapter
+from pydantic import BaseModel, Field, TypeAdapter
 
 from apinix_core.model import Collection, Section
+from apinix_schema.enrich import child
 from apinix_schema.fields import properties
-from apinix_schema.openapi import response_media
+from apinix_schema.openapi import inline_references, response_media
 
 SONARR_V5 = 5
 
@@ -23,6 +27,41 @@ def inventory(api: OpenAPI, path: str) -> object:
     if not operation:
         raise ValueError(f"Missing GET {path}")
     return response_media(operation).example
+
+
+class Category(BaseModel):
+    id: int
+    name: str
+    children: list["Category"] = Field(alias="subCategories")
+
+    def walk(self) -> Iterator["Category"]:
+        yield self
+        for category in self.children:
+            yield from category.walk()
+
+
+def category_choices(
+    api: OpenAPI, version: int, resources: dict[str, Collection]
+) -> None:
+    path = f"/api/v{version}/indexer/categories"
+    if path not in api.paths:
+        return
+
+    roots = TypeAdapter(list[Category]).validate_python(
+        inventory(api, path), strict=True
+    )
+    categories = [category for root in roots for category in root.walk()]
+    counts = Counter(category.name for category in categories)
+    names = {c.name: c.id for c in categories if counts[c.name] == 1}
+    if not names:
+        raise ValueError("No unambiguous download client categories")
+
+    fields = properties(resources["downloadclient"]["settings"])
+    groups = fields["categories"]
+    groups["items"] = inline_references(api, groups["items"])
+    item = child(groups, "items", "properties", "categories", "items")
+    # Prowlarr also retains custom IDs and both IDs labelled Other.
+    item.update(namedIds=names, allowOtherIds=True)
 
 
 def locale_codes(data: object) -> dict[str, str]:

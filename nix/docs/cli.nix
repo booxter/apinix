@@ -19,6 +19,10 @@ let
       "name or ID, or list of both"
     else if field ? namedFlags then
       "list of names or ${field.type}"
+    else if field.items.allowOtherIds or false then
+      "list of names and IDs"
+    else if field.allowOtherIds or false then
+      "name or ID"
     else if field ? namedIds then
       "name"
     else if field.type or null == "array" then

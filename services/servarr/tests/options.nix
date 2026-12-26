@@ -22,6 +22,21 @@ let
       }
     ];
   };
+  categories =
+    values:
+    let
+      configured = system.extendModules {
+        modules = [
+          {
+            services.prowlarr.apinix.resources.downloadclient.local.categories = [
+              { categories = values; }
+            ];
+          }
+        ];
+      };
+      client = configured.config.services.prowlarr.apinix.resources.downloadclient.local;
+    in
+    (builtins.head client.categories).categories;
   accepts =
     files:
     let
@@ -32,6 +47,21 @@ let
     (builtins.tryEval (builtins.deepSeq configured.config.services.prowlarr.apinix.resourceFiles true))
     .success;
 in
+assert
+  categories [
+    "Movies"
+    "Movies/HD"
+    0
+    8000
+    99999
+  ] == [
+    2000
+    2040
+    0
+    8000
+    99999
+  ];
+assert !(builtins.tryEval (builtins.deepSeq (categories [ "Other" ]) true)).success;
 assert !(accepts { indexer = "/run/indexers"; });
 assert !(accepts { notification = "relative"; });
 assert

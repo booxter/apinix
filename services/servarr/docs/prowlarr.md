@@ -24,3 +24,11 @@ for Cardigann indexers too. You can leave the connection settings alone.
 ```nix
 --8<-- "examples/servarr/books-indexer.nix"
 ```
+
+## Map categories to a download client
+
+Use a parent name such as `Movies` or a full child name such as `Movies/HD`
+in each mapping's `categories` list. Set `clientCategory` to the label your
+download client uses. Names and numeric IDs can appear in the same list.
+Use IDs for custom categories and for the ambiguous names `Other`,
+`Other/Misc` and `Other/Hashed`.
