@@ -10301,9 +10301,11 @@
             "type": "string"
           },
           "listSyncTag": {
+            "description": "Tag label for keepAndTag. Zero clears it in other modes.",
             "format": "int32",
             "maximum": 2147483647,
             "minimum": -2147483648,
+            "reference": "tag",
             "type": "integer"
           }
         },

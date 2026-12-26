@@ -3,7 +3,7 @@ from dataclasses import dataclass
 from openapi_pydantic.v3.v3_0 import OpenAPI, Operation, Schema
 
 from apinix_core.model import Section
-from apinix_schema.fields import object_schema
+from apinix_schema.fields import Fields, object_schema
 from apinix_schema.openapi import response_model, writable_fields
 from apinix_schema.resources import collection_item, section
 
@@ -61,6 +61,18 @@ def collection_route(api: OpenAPI, path: str) -> CollectionRoute | None:
     )
 
 
+def settings_fields(api: OpenAPI, name: str, update: Operation) -> Fields:
+    fields = writable_fields(api, update)
+    # The ID comes from the live resource and selects the PUT target.
+    fields.pop("id", None)
+    if name == "importlist" and "listSyncTag" in fields:
+        fields["listSyncTag"].update(
+            reference="tag",
+            description="Tag label for keepAndTag. Zero clears it in other modes.",
+        )
+    return fields
+
+
 def discover(api: OpenAPI, version: int) -> dict[str, Section]:
     prefix = f"/api/v{version}/"
     sections: dict[str, Section] = {}
@@ -81,12 +93,10 @@ def discover(api: OpenAPI, version: int) -> dict[str, Section]:
             continue
 
         try:
-            fields = writable_fields(api, update.put)
+            fields = settings_fields(api, name, update.put)
         except (TypeError, ValueError) as error:
             raise ValueError(f"PUT {update_path}: {error}") from error
 
-        # The ID comes from the live resource and selects the PUT target.
-        fields.pop("id", None)
         if not fields:
             continue
         if name in sections:

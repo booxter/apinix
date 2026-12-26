@@ -47,6 +47,25 @@ shows that should download immediately.
 --8<-- "examples/servarr/delay.nix"
 ```
 
+## Tag shows that leave your import lists
+
+Keep the shows in your library and mark them with the `archived` tag.
+Sonarr assigns the tag when a show disappears from your lists.
+
+```nix
+services.sonarr.apinix = {
+  resources.tag.archived = { };
+  settings.importlist = {
+    listSyncLevel = "keepAndTag";
+    listSyncTag = "archived";
+  };
+};
+```
+
+If the tag already exists, you can omit `resources.tag.archived`.
+To clear the selection, set `listSyncLevel = "disabled";` and
+`listSyncTag = 0;` together. Omitting the setting leaves it unchanged.
+
 ## Filter an existing import list
 
 Replace `Archive` with your Sonarr import list name. Use tag labels
