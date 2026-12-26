@@ -20,7 +20,7 @@ class Servarr(Service):
         "provider": partial(Providers, check_field=check_field),
         "specifications": partial(HttpCollection, check_field=check_field),
         "indexer": partial(
-            HttpCollection, check_field=check_field, narrow=tracker_templates
+            Providers, check_field=check_field, narrow=tracker_templates
         ),
     }
 

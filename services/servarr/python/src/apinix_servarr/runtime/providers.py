@@ -5,7 +5,7 @@ from apinix.collections import Catalog
 from apinix.reconcile import Settings
 from apinix.records import indexed, mapping, rows
 from apinix.resources import HttpCollection
-from apinix_servarr.shared import IMPORT_ACTIONS, is_secret
+from apinix_servarr.shared import choice_actions, is_secret
 
 
 def named_fields(resource: Settings) -> dict[str, Settings]:
@@ -22,11 +22,13 @@ class Providers(HttpCollection):
         _catalog: Catalog,
         /,
     ) -> Settings:
-        if self.model.name != "importlist":
-            return desired
         implementation = str(
             desired.get("implementation", (current or {}).get("implementation"))
         )
+        actions = choice_actions(self.model.name, implementation)
+        if not actions:
+            return desired
+
         definitions = self.model.spec["fieldsByImplementation"].get(implementation, {})
         files = mapping(desired.get("secretFiles", {}), "secretFiles")
         for name in files:
@@ -37,7 +39,7 @@ class Providers(HttpCollection):
         fields = mapping(desired["fields"], "fields")
 
         def load(action: str) -> list[Settings]:
-            if action not in IMPORT_ACTIONS.get(implementation, {}).values():
+            if action not in actions.values():
                 raise ValueError(f"Unsupported choice action: {action}")
             path = f"{self.model.spec['path']}/action/{action}"
             body = self.action_body(key, current, desired)
@@ -58,8 +60,9 @@ class Providers(HttpCollection):
         fields = selected("fields")
         files = selected("secretFiles")
         connection: Settings = {"fields": fields, "secretFiles": files}
-        if "implementation" in desired:
-            connection["implementation"] = desired["implementation"]
+        for selector in ("implementation", "templateName"):
+            if selector in desired:
+                connection[selector] = desired[selector]
 
         changes = self.prepare_fields(key, current, connection, verify=False)
         body = (current or {}) | changes

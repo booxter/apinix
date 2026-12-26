@@ -4,7 +4,7 @@ from apinix_core.model import FieldsByImplementation, FieldSchema
 from apinix_schema.components import mapping
 from apinix_schema.enrich import child
 from apinix_schema.fields import properties
-from apinix_servarr.shared import IMPORT_ACTIONS, is_secret
+from apinix_servarr.shared import choice_actions, is_secret
 
 
 class Choice(BaseModel):
@@ -167,7 +167,7 @@ def translate_field(fields: FieldSchema, action: str | None = None) -> FieldSche
 
 
 def fields_by_implementation(
-    model: FieldSchema, *, resource: str | None = None
+    model: FieldSchema, *, resource: str = ""
 ) -> FieldsByImplementation:
     result: FieldsByImplementation = {}
     for name, branch in index_variants(model, "implementation").items():
@@ -176,7 +176,7 @@ def fields_by_implementation(
             result[name] = {}
             continue
         entries = index_variants(child(fields, "items"), "name")
-        actions = IMPORT_ACTIONS.get(name, {}) if resource == "importlist" else {}
+        actions = choice_actions(resource, name)
         result[name] = {
             key: translate_field(entry, actions.get(key))
             for key, entry in entries.items()
