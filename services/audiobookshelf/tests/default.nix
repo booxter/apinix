@@ -34,6 +34,13 @@ pkgs.testers.runNixOSTest {
       enable = true;
       apiKeyFile = "/run/key";
       resourceFiles.users = "/run/readers";
+      settingsFiles.email = {
+        user = "/run/smtp-user";
+        ereaderDevices = {
+          path = "/run/devices";
+          format = "json";
+        };
+      };
       settings = {
         backups.backupLocation = "/var/lib/audiobookshelf/snapshots";
         sorting.sortingPrefixes = [
@@ -49,14 +56,6 @@ pkgs.testers.runNixOSTest {
         email = {
           host = "mail.example.org";
           passFile = "/run/password";
-          ereaderDevices = [
-            {
-              name = "Reader";
-              email = "reader@example.org";
-              availabilityOption = "adminOrUp";
-              users = [ ];
-            }
-          ];
         };
         notifications.maxNotificationQueue = 25;
       };
@@ -119,7 +118,10 @@ pkgs.testers.runNixOSTest {
         machine.succeed(f"umask 077; printf %s {contents} > /run/readers")
 
     declare_reader("initial-password")
+    devices = [{"name": "Reader", "email": "reader@example.org", "availabilityOption": "adminOrUp", "users": []}]
     machine.succeed(
+        "umask 077; echo books@example.org > /run/smtp-user",
+        f"umask 077; printf %s {shlex.quote(json.dumps(devices))} > /run/devices",
         f"""curl -fsS --json '{{"newRoot":{{"username":"owner","password":"example"}}}}' {url}/init""",
         f"""umask 077; curl -fsS --json '{{"username":"owner","password":"example"}}' {url}/login | jq -er .user.accessToken > {key}""",
     )
@@ -134,6 +136,9 @@ pkgs.testers.runNixOSTest {
     assert "No changes" in machine.succeed(preview)
     machine.succeed(f"umask 077; sed 's/^/Authorization: Bearer /' {key} > /run/header")
     api = f"curl -fsS -H @/run/header {url}/api"
+    machine.succeed(
+        f"""{api}/emails/settings | jq -e '.settings | .user == "books@example.org" and .ereaderDevices[0].email == "reader@example.org"'"""
+    )
     declare_reader("rotated-password")
     assert machine.succeed(preview).strip() == "Would update users (private: 1)"
     machine.succeed(apply)

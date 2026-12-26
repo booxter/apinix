@@ -52,6 +52,65 @@ def test_standalone(tmp_path: Path, httpserver: HTTPServer) -> None:
     httpserver.check_assertions()
 
 
+def test_private_email_settings(
+    tmp_path: Path, httpserver: HTTPServer, capsys: pytest.CaptureFixture[str]
+) -> None:
+    source = tmp_path / "devices"
+    config = tmp_path / "settings.json"
+    config.write_text(
+        json.dumps({"settingsFiles": {"email": {"ereaderDevices": str(source)}}})
+    )
+    args = ["audiobookshelf", "--config", str(config)]
+    assert main(["validate", *args, "--json"]) == 0
+    assert json.loads(capsys.readouterr().out)["skippedSettingsFiles"] == [
+        "email.ereaderDevices"
+    ]
+
+    key = tmp_path / "key"
+    key.write_text("test.e30.signature")
+    args.extend(
+        [
+            "--url",
+            httpserver.url_for("/"),
+            "--api-key-file",
+            str(key),
+            "--state-dir",
+            str(tmp_path),
+        ]
+    )
+    private = "private-reader@example.org"
+    source.write_text(f"- email: {private}\n  availabilityOption: specificUsers")
+    assert main(["apply", *args]) == 1
+    output = capsys.readouterr()
+    assert "Cannot load private settings" in output.err
+    assert private not in output.out + output.err
+
+    device = {
+        "name": "Reader",
+        "email": private,
+        "availabilityOption": "adminOrUp",
+        "users": [],
+    }
+    source.write_text(json.dumps([device]))
+    path = "/api/emails/settings"
+    httpserver.expect_request(path, method="GET").respond_with_json(
+        {"settings": {"ereaderDevices": []}}
+    )
+    assert main(["preview", *args, "--json"]) == 0
+    output = capsys.readouterr()
+    assert json.loads(output.out)["updated"] == ["email.ereaderDevices"]
+    assert private not in output.out + output.err
+
+    httpserver.expect_oneshot_request(
+        path, method="PATCH", json={"ereaderDevices": [device]}
+    ).respond_with_data(private, status=400)
+    assert main(["apply", *args]) == 1
+    output = capsys.readouterr()
+    assert "Private reconciliation failed" in output.err
+    assert private not in output.out + output.err
+    httpserver.check_assertions()
+
+
 def test_retry_masked_update_after_failed_readback(
     tmp_path: Path, httpserver: HTTPServer
 ) -> None:

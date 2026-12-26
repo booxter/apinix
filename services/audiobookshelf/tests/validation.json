@@ -1,5 +1,40 @@
 [
   {
+    "name": "private email fields alongside inline settings",
+    "valid": true,
+    "declaration": {
+      "settings": {"email": {"host": "smtp.example.org", "passFile": "/run/password"}},
+      "settingsFiles": {"email": {"user": "/run/user", "ereaderDevices": {"path": "/run/devices", "format": "json"}}}
+    },
+    "normalized": {
+      "settings": {"email": {"host": "smtp.example.org", "passFile": "/run/password"}},
+      "settingsFiles": {"email": {"user": {"path": "/run/user", "format": "text"}, "ereaderDevices": {"path": "/run/devices", "format": "json"}}}
+    }
+  },
+  {
+    "name": "email field declared twice",
+    "valid": false,
+    "declaration": {
+      "settings": {"email": {"user": "books"}},
+      "settingsFiles": {"email": {"user": "/run/user"}}
+    }
+  },
+  {
+    "name": "credential path inside settingsFiles",
+    "valid": false,
+    "declaration": {"settingsFiles": {"email": {"passFile": "/run/password"}}}
+  },
+  {
+    "name": "relative private email path",
+    "valid": false,
+    "declaration": {"settingsFiles": {"email": {"fromAddress": "relative"}}}
+  },
+  {
+    "name": "plain text device list",
+    "valid": false,
+    "declaration": {"settingsFiles": {"email": {"ereaderDevices": {"path": "/run/devices", "format": "text"}}}}
+  },
+  {
     "name": "partial library",
     "valid": true,
     "declaration": {"resources": {"libraries": {"Books": {}}}}
