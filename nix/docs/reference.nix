@@ -92,9 +92,16 @@ let
 
   indexRows =
     prefix: rows:
-    builtins.listToAttrs (
-      lib.concatMap (row: map (path: lib.nameValuePair "${prefix}.${path}" row.facts) row.paths) rows
-    );
+    let
+      entries = lib.concatMap (
+        row: map (path: lib.nameValuePair "${prefix}.${path}" row.facts) row.paths
+      ) rows;
+      indexed = builtins.listToAttrs entries;
+    in
+    assert lib.assertMsg (
+      builtins.length entries == builtins.length (builtins.attrNames indexed)
+    ) "Duplicate field in ${prefix}";
+    indexed;
 
   itemPath =
     kind: definition:

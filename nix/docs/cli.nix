@@ -37,10 +37,10 @@ let
 
   constraints =
     field:
-    if field ? namedFlags then
-      [ "Distinct flags ${choices (builtins.attrNames field.namedFlags)}. An empty list sets zero." ]
-    else if field ? namedIds then
-      [ "Names ${choices (builtins.attrNames field.namedIds)}" ]
+    if field ? flags then
+      [ "Distinct flags ${choices field.flags}. An empty list sets zero." ]
+    else if field ? choices then
+      [ "Names ${choices field.choices}" ]
     else
       fieldConstraints field;
 
@@ -158,7 +158,7 @@ let
           // lib.optionalAttrs (builtins.elem name (field.required or [ ])) { required = true; }
           // lib.optionalAttrs (create != { }) { onCreate = create; };
           notes =
-            requirement facts ++ constraints spec ++ map (rule: "On creation · ${rule}") (constraints onCreate);
+            requirement facts ++ constraints facts ++ map (rule: "On creation · ${rule}") (constraints create);
           label = fieldLabel path (spec.description or null);
         in
         [
@@ -176,7 +176,7 @@ let
       )
     )
     ++ lib.optionals (field ? items) (
-      if constraints field.items != [ ] || field.items ? description then
+      if constraints (rules field.items) != [ ] || field.items ? description then
         child "*" field.items (creation.items or { })
       else
         rows "${prefix}*." field.items (creation.items or { }) { }

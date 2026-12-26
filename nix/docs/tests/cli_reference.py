@@ -66,6 +66,8 @@ def check_group(heading: html.HtmlElement, model: dict, location: str) -> None:
 
 def check_page(directory: Path) -> None:
     schema = json.loads((directory / "schema.json").read_bytes())
+    inventory = json.loads((directory / "fields.json").read_bytes())
+    unquoted = {key.replace('"', "") for key in inventory}
     document = html.fromstring((directory / "index.html").read_bytes())
     for kind, groups in schema["properties"].items():
         if kind in ("resourceFiles", "settingsFiles"):
@@ -87,6 +89,16 @@ def check_page(directory: Path) -> None:
                 model = group["additionalProperties"]
                 path += ".<name>"
             assert heading.getnext().findtext("code") == path, (directory, path)
+            prefix = f"{kind}.{name}"
+            expected = {f"{prefix}.{key}" for key in fields(model)}
+            assert expected <= inventory.keys(), (
+                directory,
+                expected - inventory.keys(),
+            )
+            for selector, keys in implementation_fields(model):
+                for key in keys:
+                    path = f"{prefix} [{selector}].{key}"
+                    assert path in unquoted, (directory, path)
             check_group(heading, model, f"{directory}#{anchor}")
 
 
