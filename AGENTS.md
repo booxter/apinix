@@ -12,3 +12,5 @@
   the relevant Linux checks on a configured builder.
 - Review captures for secrets and generated settings for option changes.
 - Make focused local commits. Do not push or deploy without permission.
+- When a commit resolves a GitHub issue, add `Fixes #<number>` on its own
+  line in the commit body.
