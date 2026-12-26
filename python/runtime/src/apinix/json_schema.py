@@ -132,6 +132,8 @@ def identity_rules(definition: Collection) -> list[FieldSchema]:
 
 def named_id_schema(field: FieldSchema) -> FieldSchema:
     ids = mapping(field["namedIds"], "namedIds")
+    if field["type"] != "object":
+        return {"enum": [*ids, *ids.values()]}
     # Each partial object must agree with at least one complete pair.
     pairs = [
         {"properties": {"name": {"const": name}, "id": {"const": identifier}}}
@@ -141,16 +143,18 @@ def named_id_schema(field: FieldSchema) -> FieldSchema:
     return {"anyOf": [{"enum": list(ids)}, {**model, "anyOf": pairs}]}
 
 
-def entry_schema(definition: Collection) -> FieldSchema:
-    schema = definition["settings"]
+def settings_schema(schema: FieldSchema) -> FieldSchema:
     properties = mapping(schema.get("properties", {}), "properties")
     named = {
         key: named_id_schema(field)
         for key, field in properties.items()
         if isinstance(field, dict) and "namedIds" in field
     }
-    if named:
-        schema = {**schema, "properties": properties | named}
+    return {**schema, "properties": properties | named} if named else schema
+
+
+def entry_schema(definition: Collection) -> FieldSchema:
+    schema = settings_schema(definition["settings"])
     rules = identity_rules(definition)
     if "remove" in definition:
         identity = definition["identity"]
@@ -188,7 +192,9 @@ def declaration_schema(model: FieldSchema) -> FieldSchema:
             {
                 "settings": closed(
                     {
-                        name: validation.section(name, spec)["settings"]
+                        name: settings_schema(
+                            validation.section(name, spec)["settings"]
+                        )
                         for name, spec in sections.items()
                     }
                 ),

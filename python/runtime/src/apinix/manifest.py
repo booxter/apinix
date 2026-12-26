@@ -12,7 +12,7 @@ from apinix_core.model import Collection as CollectionSpec
 
 from .credentials import resolve_secrets
 from .declaration import read_config
-from .json_schema import entry_schema
+from .json_schema import entry_schema, settings_schema
 from .operations import Write
 from .reconcile import Settings
 from .records import choice_names, mapping, rows
@@ -223,13 +223,17 @@ def ranked_entries(
     return [key for _, key in ranked]
 
 
-def resolve_named_ids(definition: CollectionSpec, entry: Settings) -> None:
-    properties = mapping(definition["settings"].get("properties", {}), "properties")
+def resolve_named_ids(schema: Settings, entry: Settings) -> None:
+    properties = mapping(schema.get("properties", {}), "properties")
     for key, value in entry.items():
         field = properties.get(key)
         if not isinstance(field, dict) or "namedIds" not in field or value == {}:
             continue
         ids = mapping(field["namedIds"], key)
+        if field["type"] != "object":
+            if isinstance(value, str):
+                entry[key] = ids.get(value, value)
+            continue
         selected = {"name": value} if isinstance(value, str) else mapping(value, key)
         # Validation guarantees that the supplied fields match a single pair.
         for name, identifier in ids.items():
@@ -259,7 +263,7 @@ def load_collection(name: str, raw: object, value: object) -> Collection:
             if fixed_keys
             else validate(schema, fields, f"{name}.{key}")
         )
-        resolve_named_ids(definition, entries[key])
+        resolve_named_ids(definition["settings"], entries[key])
 
     check_identities(name, definition, entries)
     return Collection(
@@ -283,7 +287,8 @@ def load_manifest(schema: Path, manifest: Path, *, offline: bool = False) -> Man
     definitions = mapping(model.get("sections"), "sections")
     for name, value in mapping(declared.get("settings", {}), "settings").items():
         definition = validation.section(name, definitions.get(name))
-        desired = validate(definition.get("settings"), value, name)
+        desired = validate(settings_schema(definition["settings"]), value, name)
+        resolve_named_ids(definition["settings"], desired)
         if desired:
             if not offline:
                 desired = resolve_secrets(definition["settings"], desired)

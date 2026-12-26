@@ -18,9 +18,13 @@ def load_offline(model: Path, case: dict) -> bool:
     except (ValueError, TypeError):
         return False
     if "normalized" in case:
-        actual = {c.name: c.entries for c in manifest.collections if c.entries}
-        if actual != case["normalized"]["resources"]:
-            raise AssertionError(f"{model}: {case['name']}: unexpected resource values")
+        settings = {s.name: s.desired for s in manifest.sections}
+        resources = {c.name: c.entries for c in manifest.collections if c.entries}
+        expected = case["normalized"]
+        if settings != expected.get("settings", {}) or resources != expected.get(
+            "resources", {}
+        ):
+            raise AssertionError(f"{model}: {case['name']}: unexpected resolved values")
     return True
 
 

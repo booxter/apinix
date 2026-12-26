@@ -8,6 +8,12 @@ type Example = tuple[str, bool, object]
 
 
 def scalar(field: Field) -> Iterator[Example]:
+    if "namedIds" in field:
+        yield "identifier", True, next(iter(field["namedIds"].values()))
+        yield "unknown name", False, "outside-enum"
+        yield "unknown ID", False, -999
+        yield "multiple choices", False, list(field["namedIds"])
+        return
     if "reference" in field:
         yield "reference ID", True, 1
         yield "reference name", True, "sample"
@@ -66,7 +72,7 @@ def numbers(field: Field) -> Iterator[Example]:
 
 def sample(field: Field) -> object:
     """Populate the full record once. Individual probes use smaller parents."""
-    if "namedIds" in field:
+    if "namedIds" in field and field["type"] == "object":
         name, identifier = next(iter(field["namedIds"].items()))
         return {"id": identifier, "name": name}
     if field.get("type") == "array":

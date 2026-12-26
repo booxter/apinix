@@ -36,6 +36,10 @@ let
     field:
     if field ? reference then
       lib.types.either lib.types.int lib.types.nonEmptyStr
+    else if field ? namedIds && field.type != "object" then
+      lib.types.coercedTo (lib.types.enum (builtins.attrNames field.namedIds)) (
+        name: field.namedIds.${name}
+      ) (lib.types.enum (builtins.attrValues field.namedIds))
     else if field ? namedIds then
       lib.types.coercedTo (lib.types.enum (builtins.attrNames field.namedIds)) (name: { inherit name; }) (
         objectType { } field.properties
@@ -110,7 +114,7 @@ let
     lib.mkOption {
       type = lib.types.nullOr type;
       default = null;
-      apply = if field ? namedIds then namedValue name field else lib.id;
+      apply = if field ? namedIds && field.type == "object" then namedValue name field else lib.id;
       description = field.description or "Manage the ``${name}`` setting.";
     };
   objectType =

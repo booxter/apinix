@@ -25,8 +25,14 @@ let
 
   constraints =
     field:
+    if field ? namedIds then
+      [ "Names ${choices (builtins.attrNames field.namedIds)}" ]
+    else
+      fieldConstraints field;
+
+  fieldConstraints =
+    field:
     lib.optional (field ? enum) "One of ${choices field.enum}"
-    ++ lib.optional (field ? namedIds) "Names ${choices (builtins.attrNames field.namedIds)}"
     ++ lib.optional (field ? const) "Must equal ${code field.const}"
     ++ lib.optional (field ? minimum) "Minimum ${code field.minimum}"
     ++ lib.optional (field ? maximum) "Maximum ${code field.maximum}"

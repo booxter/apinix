@@ -254,6 +254,18 @@ def named_ids(resource: str, definition: Field) -> Iterator[Field]:
                 }
 
 
+def named_settings(sections: Field) -> Iterator[Field]:
+    for section, definition in sections.items():
+        for field, spec in definition["settings"].get("properties", {}).items():
+            for name, value in spec.get("namedIds", {}).items():
+                yield {
+                    "name": f"{section}.{field} {name}",
+                    "valid": True,
+                    "declaration": {"settings": {section: {field: name}}},
+                    "normalized": {"settings": {section: {field: value}}},
+                }
+
+
 def generated(model: Field) -> Iterator[Field]:
     for group, definitions, probes in (
         ("settings", model["sections"], entries),
@@ -279,6 +291,7 @@ def generated(model: Field) -> Iterator[Field]:
                     "declaration": {group: {name: value}},
                 }
 
+    yield from named_settings(model["sections"])
     yield from removed_targets(model["resources"])
     for name, definition in model["resources"].items():
         yield from named_ids(name, definition)
