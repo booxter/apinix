@@ -5,6 +5,7 @@
   url,
   hasApiVersions ? false,
   untestedApis ? [ ],
+  resumeAfterRestart ? false,
 }:
 {
   apinixRuntimes,
@@ -47,14 +48,16 @@ let
         key
       ];
     } section.settings;
-  mayRestart = lib.any (key: schema.sections.${key}.restart or false) (
+  restartAfterApply = lib.any (key: schema.sections.${key}.restart or false) (
     builtins.attrNames (omitEmptyCollections cfg.settings)
   );
+  mayRestart = restartAfterApply || resumeAfterRestart;
+  restart = "${lib.getExe' pkgs.systemd "systemctl"} restart ${service}.service";
   restartScript = pkgs.writeShellScript "apinix-restart-${service}" ''
     set -eu
     marker=/var/lib/apinix-${service}/restart-required
     if test -f "$marker"; then
-      ${lib.getExe' pkgs.systemd "systemctl"} restart ${service}.service
+      ${restart}
       ${lib.getExe' pkgs.coreutils "rm"} -f "$marker"
     fi
   '';
@@ -112,6 +115,30 @@ let
     "--api-key-file"
   ];
   preview = apinixCommand "preview" ++ [ cfg.apiKeyFile ];
+  apply = utils.escapeSystemdExecArgs (apinixCommand "apply") + " %d/api-key";
+  marker = "/run/apinix-${service}/resume";
+  restartIfRequested = pkgs.writeShellScript "apinix-restart-if-requested" ''
+    if test -f ${marker}; then
+      exec ${restart}
+    fi
+  '';
+  resume = pkgs.writeShellScript "apinix-resume" ''
+    set -eu
+    if test -f ${marker}; then
+      ${lib.getExe' pkgs.coreutils "rm"} ${marker}
+      exec "$@"
+    fi
+  '';
+  # Only systemctl runs as root. Allow installation and activation to each
+  # need a restart. The final apply must converge or fail the oneshot.
+  resumableApply = "${apply} --restart-marker ${marker}";
+  attempts = [
+    resumableApply
+    "+${restartIfRequested}"
+    "${resume} ${resumableApply}"
+    "+${restartIfRequested}"
+    "${resume} ${apply}"
+  ];
 in
 {
   imports = [ sharedOptions.global ];
@@ -217,8 +244,9 @@ in
           "api-key:${cfg.apiKeyFile}"
         ]
         ++ map (path: "${builtins.hashString "sha256" path}:${path}") credentialPaths;
-        ExecStart = utils.escapeSystemdExecArgs (apinixCommand "apply") + " %d/api-key";
-        ExecStartPost = lib.optional mayRestart "+${restartScript}";
+        RuntimeDirectory = lib.optional resumeAfterRestart "apinix-${service}";
+        ExecStart = if resumeAfterRestart then attempts else apply;
+        ExecStartPost = lib.optional restartAfterApply "+${restartScript}";
       };
     };
   };

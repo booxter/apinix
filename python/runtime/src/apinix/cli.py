@@ -8,7 +8,7 @@ import httpx
 from .catalog import select
 from .inventory import inventory
 from .json_schema import declaration_schema
-from .manifest import load_manifest
+from .manifest import RestartRequiredError, load_manifest
 from .provision import provision, provision_command
 from .report import Report
 from .runner import Target, state_directory
@@ -51,6 +51,8 @@ def parser() -> argparse.ArgumentParser:
             state.add_argument("--state-dir", type=Path)
         if name == "preview":
             command.add_argument("--check", action="store_true", help="Exit 3 on drift")
+        if name == "apply":
+            command.add_argument("--restart-marker", type=Path, help=argparse.SUPPRESS)
     return root
 
 
@@ -115,10 +117,21 @@ def execute(args: argparse.Namespace) -> int:
     return 0
 
 
+def run(args: argparse.Namespace) -> int:
+    try:
+        return execute(args)
+    except RestartRequiredError:
+        if args.command != "apply" or not args.restart_marker:
+            raise
+        args.restart_marker.touch()
+        print("Restart required before continuing")
+        return 0
+
+
 def main(argv: list[str] | None = None) -> int:
     args = parser().parse_args(argv)
     try:
-        return execute(args)
+        return run(args)
     except (
         KeyError,
         OSError,

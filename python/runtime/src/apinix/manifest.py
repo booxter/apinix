@@ -96,11 +96,17 @@ class Manifest:
     skipped: tuple[str, ...] = ()
 
 
+class RestartRequiredError(ValueError):
+    """The server must restart before reconciliation can continue."""
+
+
 @contextmanager
 def private_errors(message: str) -> Generator[None]:
     # Even an unrelated handler can quote a private reference or an HTTP URL.
     try:
         yield
+    except RestartRequiredError:
+        raise RestartRequiredError("Restart the service and reapply") from None
     except Exception:  # noqa: BLE001 - third-party errors may also contain private data
         raise ValueError(message) from None
 
