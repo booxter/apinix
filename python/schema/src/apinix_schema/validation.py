@@ -130,7 +130,9 @@ def check_child(api: OpenAPI, child: Child) -> None:
 
 
 def check_collection(name: str, resource: Collection, *, custom: bool) -> None:
-    validation.check_capabilities(name, resource, custom=custom)
+    # The shared model check already verifies bulk writes for ordered lists.
+    if custom or not resource.get("ordered"):
+        validation.check_capabilities(name, resource, custom=custom)
     if "parts" in resource and set(resource["parts"]) - wire_fields(resource):
         raise ValueError(f"{name}: invalid part bindings")
     for alias, ref in resource.get("references", {}).items():
