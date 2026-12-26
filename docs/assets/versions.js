@@ -17,3 +17,8 @@ for (const group of document.querySelectorAll(".version-choice")) {
 if (document.querySelector("#comparison")) {
   import("./compare.js");
 }
+
+const compareLink = document.querySelector("article .compare-link");
+if (compareLink && document.querySelector("article :is(#setup, #settings, #resources)")) {
+  import("./availability.js").then(module => module.annotate(new URL(compareLink.href)));
+}

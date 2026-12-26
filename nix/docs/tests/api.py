@@ -211,6 +211,9 @@ def check_options(page: Page) -> None:
     expect(row).to_have_count(1)
     expect(row).to_contain_text("Absolute path")
     expect(page.get_by_text(plugin_key, exact=True)).to_have_count(1)
+    port = page.get_by_role("row").filter(has_text="slskd.managedPort")
+    expect(port).to_contain_text("3.4.0 only")
+    expect(row).not_to_contain_text("only")
 
 
 def check_comparison(page: Page) -> None:

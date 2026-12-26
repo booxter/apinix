@@ -2,6 +2,7 @@
 
 import json
 import sys
+from collections import defaultdict
 from pathlib import Path
 
 from lxml import html
@@ -47,12 +48,24 @@ def inventory(page: Path) -> dict:
 
 def publish(root: Path) -> None:
     for manifest in root.glob("compare/*/versions.json"):
-        for release in json.loads(manifest.read_bytes()):
-            if release["configured"]:
-                for view in ("options", "declarations"):
-                    directory = root / view / release["path"]
-                    fields = inventory(directory / "index.html")
-                    (directory / "fields.json").write_text(json.dumps(fields))
+        releases = json.loads(manifest.read_bytes())
+        if not releases[0]["configured"]:
+            continue
+        for view in ("options", "declarations"):
+            available = defaultdict(list)
+            for release in releases:
+                directory = root / view / release["path"]
+                fields = inventory(directory / "index.html")
+                (directory / "fields.json").write_text(json.dumps(fields))
+                for key in fields:
+                    available[key].append(release["path"])
+
+            specific = {
+                key: paths
+                for key, paths in available.items()
+                if len(paths) < len(releases)
+            }
+            manifest.with_name(f"{view}.json").write_text(json.dumps(specific))
 
 
 if __name__ == "__main__":

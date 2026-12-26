@@ -40,6 +40,16 @@
   height: 2rem;
 }
 
+.availability {
+  display: inline-block;
+  margin-inline-start: .5em;
+  padding: .1em .5em;
+  font: 500 .7rem/1.5 system-ui, sans-serif;
+  border-radius: .4em;
+  background: var(--md-code-bg-color);
+  color: var(--md-primary-fg-color);
+}
+
 .compare-controls {
   display: flex;
   flex-wrap: wrap;
