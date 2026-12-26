@@ -30,6 +30,7 @@ OPTION_TYPES = {
     "selectOptions",
     "dynamicChoices",
     "namedIds",
+    "allowOtherIds",
     "namedFlags",
     "reference",
 }

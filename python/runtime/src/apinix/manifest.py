@@ -263,14 +263,23 @@ def resolve_static_choices(schema: Settings, entry: Settings) -> None:
     properties = mapping(schema.get("properties", {}), "properties")
     for key, value in entry.items():
         field = properties.get(key)
-        if not isinstance(field, dict) or value == {}:
-            continue
-        if "namedFlags" in field and isinstance(value, list):
-            entry[key] = flag_mask(mapping(field["namedFlags"], key), value)
-        elif "namedIds" in field:
-            entry[key] = named_id(field, key, value)
-        elif isinstance(value, dict) and "properties" in field:
-            resolve_static_choices(field, value)
+        if isinstance(field, dict):
+            entry[key] = resolve_static_value(field, key, value)
+
+
+def resolve_static_value(field: Settings, key: str, value: object) -> object:
+    if value == {}:
+        return value
+    if "namedFlags" in field and isinstance(value, list):
+        return flag_mask(mapping(field["namedFlags"], key), value)
+    if "namedIds" in field:
+        return named_id(field, key, value)
+    if isinstance(value, list) and "items" in field:
+        item = mapping(field["items"], key)
+        return [resolve_static_value(item, key, element) for element in value]
+    if isinstance(value, dict) and "properties" in field:
+        resolve_static_choices(field, value)
+    return value
 
 
 def named_id(field: Settings, key: str, value: object) -> object:

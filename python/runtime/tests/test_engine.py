@@ -134,6 +134,18 @@ def test_private_settings_target(tmp_path: Path, owner_model: Settings) -> None:
     ("choice", "selected", "saved"),
     [
         ({"namedIds": {"High": 4}}, "High", 4),
+        (
+            {
+                "type": "array",
+                "items": {
+                    "type": "integer",
+                    "namedIds": {"High": 4},
+                    "allowOtherIds": True,
+                },
+            },
+            [7, "High", 4],
+            [7, 4, 4],
+        ),
         ({"namedFlags": {"Read": 1, "Write": 2}}, ["Read", "Write"], 3),
         ({"namedFlags": {"Read": 1}}, [], 0),
         ({"namedFlags": {"Read": 1}}, 8, 8),
@@ -144,7 +156,7 @@ def test_nested_choice_matches_numeric_setting(
     tmp_path: Path,
     choice: Settings,
     selected: object,
-    saved: int,
+    saved: int | list[int],
 ) -> None:
     setting = {"type": "number", **choice}
     options = {"type": "object", "properties": {"value": setting}}

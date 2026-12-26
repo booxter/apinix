@@ -177,7 +177,10 @@ def identity_rules(definition: Collection) -> list[FieldSchema]:
     return rules
 
 
-def named_id_schema(field: FieldSchema, ids: FieldSchema) -> FieldSchema:
+def named_id_schema(field: FieldSchema, schema: FieldSchema) -> FieldSchema:
+    ids = mapping(schema["namedIds"], "namedIds")
+    if schema.get("allowOtherIds"):
+        return {"anyOf": [field, {"enum": list(ids)}]}
     if field["type"] != "object":
         return {"enum": [*ids, *ids.values()]}
     # Each partial object must agree with at least one complete pair.
@@ -218,7 +221,7 @@ def settings_schema(
         if isinstance(child, dict):
             result[key] = settings_schema(child, embedded=embedded)
     if "namedIds" in schema:
-        return named_id_schema(result, mapping(schema["namedIds"], "namedIds"))
+        return named_id_schema(result, schema)
     if "namedFlags" in schema:
         names = list(mapping(schema["namedFlags"], "namedFlags"))
         flags = {"type": "array", "uniqueItems": True, "items": {"enum": names}}

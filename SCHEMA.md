@@ -47,7 +47,7 @@ The source of the names determines when a declaration can be resolved.
 | Field metadata | Source | Resolution |
 | --- | --- | --- |
 | `selectOptions` | Choices published by the release | Match a unique name to its value, including inside lists. |
-| `namedIds` | Release mapping | A scalar name selects a numeric ID or string code. For an object, a name or partial pair selects a complete `id` and `name`. Reject conflicting pairs. |
+| `namedIds` | Release mapping | A scalar name selects a numeric ID or string code, including in array items. With `allowOtherIds`, accept any integer within the field's bounds. For an object, a name or partial pair selects a complete `id` and `name`. Reject conflicting pairs. |
 | `namedFlags` | Release mapping | Accept the numeric mask or combine distinct flag names with bitwise OR. An empty list sets zero. |
 | `reference` | Local collection | Accept an entry name or numeric ID. A name can refer to an entry created by the same declaration. |
 | `dynamicChoices` | Live inventory supplied by a family | Match exact names to existing choices during planning. Explicit IDs need no lookup. |

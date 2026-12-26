@@ -53,9 +53,14 @@ let
       in
       lib.types.coercedTo distinct mask (numericType field)
     else if field ? namedIds && field.type != "object" then
-      lib.types.coercedTo (lib.types.enum (builtins.attrNames field.namedIds)) (
-        name: field.namedIds.${name}
-      ) (lib.types.enum (builtins.attrValues field.namedIds))
+      lib.types.coercedTo (lib.types.enum (builtins.attrNames field.namedIds))
+        (name: field.namedIds.${name})
+        (
+          if field.allowOtherIds or false then
+            numericType field
+          else
+            lib.types.enum (builtins.attrValues field.namedIds)
+        )
     else if field ? namedIds then
       lib.types.coercedTo (lib.types.enum (builtins.attrNames field.namedIds)) (name: { inherit name; }) (
         objectType { } field.properties
