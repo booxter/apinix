@@ -1,5 +1,21 @@
 [
   {
+    "name": "ntfy priority by label",
+    "valid": true,
+    "declaration": {"settings": {"notificationsNtfy": {"options": {"priority": "High"}}}},
+    "normalized": {"settings": {"notificationsNtfy": {"options": {"priority": 4}}}}
+  },
+  {
+    "name": "Gotify accepts numeric priorities outside the ntfy range",
+    "valid": true,
+    "declaration": {"settings": {"notificationsGotify": {"options": {"priority": 7}}}}
+  },
+  {
+    "name": "Gotify does not use ntfy labels",
+    "valid": false,
+    "declaration": {"settings": {"notificationsGotify": {"options": {"priority": "High"}}}}
+  },
+  {
     "name": "profile selected by name",
     "valid": true,
     "declaration": {"resources": {"radarr": {"movies": {"activeProfileName": "HD"}}}}

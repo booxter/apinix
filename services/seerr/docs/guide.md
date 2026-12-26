@@ -77,6 +77,15 @@ Renaming a custom slider creates another one.
 --8<-- "examples/seerr/discover.nix"
 ```
 
+## Set the priority of ntfy notifications
+
+Use the priority label from Seerr's ntfy settings or its number from 1 to 5.
+Gotify takes a numeric priority. Omit either priority to keep the saved value.
+
+```nix
+--8<-- "examples/seerr/priority.nix"
+```
+
 ## Check downloads every five minutes
 
 The first cron field is seconds.

@@ -1484,7 +1484,22 @@
                 "type": "string"
               },
               "priority": {
-                "type": "number"
+                "enum": [
+                  1,
+                  2,
+                  3,
+                  4,
+                  5
+                ],
+                "namedIds": {
+                  "Default": 3,
+                  "High": 4,
+                  "Low": 2,
+                  "Minimum": 1,
+                  "Urgent": 5
+                },
+                "type": "number",
+                "x-apinix-source": "src/components/Settings/Notifications/NotificationsNtfy/index.tsx"
               },
               "tags": {
                 "type": "string"

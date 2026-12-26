@@ -32,6 +32,41 @@ function source(file) {
   return ts.createSourceFile(file, text, ts.ScriptTarget.Latest, true);
 }
 
+function attribute(element, name) {
+  return element.openingElement.attributes.properties
+    .find(attr => attr.name?.text === name)?.initializer;
+}
+
+function priorityField(node) {
+  if (ts.isJsxElement(node) && node.openingElement.tagName.getText() === 'Field' &&
+      attribute(node, 'name')?.text === 'priority') {
+    return node;
+  }
+  return ts.forEachChild(node, priorityField);
+}
+
+// Only the ntfy settings form publishes names for its numeric priorities.
+function ntfyPriorities() {
+  const form = source('../src/components/Settings/Notifications/NotificationsNtfy/index.tsx');
+  const options = priorityField(form)?.children.filter(ts.isJsxElement);
+  if (!options?.length) {
+    throw new Error('Missing ntfy priority choices');
+  }
+
+  const priorities = {};
+  for (const option of options) {
+    const value = attribute(option, 'value')?.expression;
+    const [label] = option.children;
+    if (!value || !ts.isNumericLiteral(value) || !ts.isJsxText(label) || label.text in priorities) {
+      throw new Error('Unexpected ntfy priority option');
+    }
+    priorities[label.text] = Number(value.text);
+  }
+  return priorities;
+}
+
+fs.writeFileSync('models/NtfyPriority.json', JSON.stringify(ntfyPriorities(), null, 2) + '\n');
+
 function route(file, method, url) {
   const matches = source(file).statements
     .filter(ts.isExpressionStatement)

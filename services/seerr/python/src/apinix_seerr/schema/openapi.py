@@ -21,6 +21,11 @@ def capture(source: Path, name: str) -> Schema:
     return mapping(json.loads((source / "models" / f"{name}.json").read_bytes()))
 
 
+def choices(source: Path, name: str) -> Schema:
+    ids = capture(source, name)
+    return {"enum": list(ids.values()), "x-apinix-named-ids": ids}
+
+
 def routes(api: Schema, source: Path) -> None:
     paths = child(api, "paths")
     schemas = child(api, "components", "schemas")
@@ -68,11 +73,9 @@ def routes(api: Schema, source: Path) -> None:
         {"$ref": "#/components/schemas/DiscoveredBlocklistAdd"},
     )
 
-    sliders = capture(source, "DiscoverSliderType")
     schemas["DiscoveredDiscoverSliderType"] = {
         "type": "number",
-        "enum": list(sliders.values()),
-        "x-apinix-named-ids": sliders,
+        **choices(source, "DiscoverSliderType"),
         "x-apinix-source": {
             "kind": "typescript",
             "entryPoint": "server/constants/discover.ts",
@@ -141,7 +144,14 @@ def discover(source: Path) -> Schema:
     bind(child(metadata, "put", "responses", "200"), model)
 
     routes(api, source)
-    enrich_inputs(paths, child(api, "components", "schemas"))
+    schemas = child(api, "components", "schemas")
+    ntfy = child(schemas, "DiscoveredNotificationAgentNtfy", "properties", "options")
+    priority = child(ntfy, "properties", "priority")
+    priority.update(choices(source, "NtfyPriority"))
+    priority["x-apinix-source"] = (
+        "src/components/Settings/Notifications/NotificationsNtfy/index.tsx"
+    )
+    enrich_inputs(paths, schemas)
     info = child(api, "info")
     info["title"] = f"{info['title']} (discovered)"
     info["description"] = (

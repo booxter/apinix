@@ -79,7 +79,9 @@ pkgs.testers.runNixOSTest {
         wantedBy = [ "multi-user.target" ];
         serviceConfig = {
           DynamicUser = true;
-          ExecStart = "${lib.getExe' pkgs.python3 "python"} -m http.server 8000 --bind 127.0.0.1 --directory ${endpoints}";
+          RuntimeDirectory = "media-endpoints";
+          WorkingDirectory = endpoints;
+          ExecStart = "${lib.getExe' pkgs.python3 "python"} ${./endpoints.py}";
         };
       };
     };
@@ -125,6 +127,15 @@ pkgs.testers.runNixOSTest {
           # A provider change requires external network access.
           metadata.tv = "tmdb";
           notificationsTelegram.options.botAPIFile = "/run/connection";
+          notificationsNtfy.options = {
+            url = "http://127.0.0.1:8000";
+            topic = "requests";
+            priority = "High";
+          };
+          notificationsGotify.options = {
+            url = "http://127.0.0.1:8000";
+            tokenFile = "/run/connection";
+          };
         };
         resources = {
           radarr.movies = connection // {
@@ -205,6 +216,23 @@ pkgs.testers.runNixOSTest {
     machine.wait_until_succeeds("apinix-seerr-preview | grep 'No changes'")
     apply()
     assert after == invocation()
+
+    def check_priority(agent, expected, change="."):
+        url = f"{api}/settings/notifications/{agent}"
+        received = "/run/media-endpoints/priority"
+        machine.succeed(
+            f"rm -f {received}",
+            f"curl -fsS -H @/run/header {url} | jq '.types = 32 | {change}' "
+            f"| curl -fsS -H @/run/header -H 'Content-Type: application/json' -d @- {url}/test",
+            f"test $(cat {received}) = {expected}",
+        )
+
+    # Send the saved priority, then exercise each sender's missing-field fallback.
+    check_priority("ntfy", 4)
+    check_priority("ntfy", 3, "del(.options.priority)")
+    check_priority("gotify", 0)
+    check_priority("gotify", 7, ".options.priority = 7")
+    check_priority("gotify", 1, "del(.options.priority)")
 
     def standalone(action):
         return machine.succeed(
