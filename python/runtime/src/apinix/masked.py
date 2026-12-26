@@ -1,5 +1,6 @@
 import hmac
 import json
+import re
 from dataclasses import dataclass, field
 from pathlib import Path
 
@@ -43,9 +44,18 @@ class Credentials:
         return self.previous.get(key) != digest
 
     def save(self) -> None:
-        if not self.path or self.pending == self.previous:
+        if not self.path:
             return
-        write_private(self.path, json.dumps(self.pending), replace=True)
+
+        # Partial declarations leave other credentials alone. Keep only private keys.
+        updated = {
+            key: digest
+            for key, digest in self.previous.items()
+            if re.fullmatch(r"[0-9a-f]{64}", key)
+        }
+        updated.update(self.pending)
+        if updated != self.previous:
+            write_private(self.path, json.dumps(updated), replace=True)
 
 
 @dataclass(frozen=True, kw_only=True)

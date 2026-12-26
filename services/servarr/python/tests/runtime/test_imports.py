@@ -6,14 +6,15 @@ import pytest
 from pytest_httpserver import HTTPServer
 from werkzeug.wrappers import Request, Response
 
-from apinix.manifest import Manifest, load_collection
+from apinix.manifest import Manifest, load_collection, load_manifest
 from apinix.reconcile import Settings
 from apinix_http import replace_json, serve_json
 from apinix_servarr.runtime import run
 from apinix_servarr.runtime.providers import named_fields
 
 directory = Path(os.environ["SERVARR_SCHEMAS"])
-schema = json.loads(next(directory.glob("radarr/*/v3.json")).read_bytes())
+schema_path = next(directory.glob("radarr/*/v3.json"))
+schema = json.loads(schema_path.read_bytes())
 spec = schema["resources"]["importlist"]
 path = spec["path"]
 
@@ -38,6 +39,33 @@ def source(httpserver: HTTPServer) -> Settings:
 def declaration(**settings: object) -> Manifest:
     lists = load_collection("importlist", spec, {"Source": settings})
     return Manifest([], [lists])
+
+
+def test_masked_key_survives_settings_apply(
+    httpserver: HTTPServer, source: Settings, tmp_path: Path
+) -> None:
+    key = tmp_path / "source-key"
+    desired = declaration(secretFiles={"apiKey": str(key)})
+    config = tmp_path / "ui.json"
+    config.write_text('{"settings": {"ui": {"showRelativeDates": true}}}')
+    ui = load_manifest(schema_path, config)
+    serve_json(httpserver, "/api/v3/config/ui", {"id": 1, "showRelativeDates": True})
+
+    def apply(manifest: Manifest) -> list[str]:
+        updated, _ = run(
+            httpserver.url_for("/"), manifest, "key", tmp_path / "state", preview=False
+        )
+        return updated
+
+    for value in ("first", "rotated"):
+        key.write_text(value)
+        httpserver.expect_oneshot_request(f"{path}/1", method="PUT").respond_with_json(
+            source
+        )
+        assert apply(desired) == ["importlist.Source"]
+        assert apply(desired) == []
+        assert apply(ui) == []
+        assert apply(desired) == []
 
 
 @pytest.mark.usefixtures("source")
