@@ -6,7 +6,12 @@ from graphlib import TopologicalSorter
 from typing import Protocol
 
 from .client import MissingResourceError, retry_read
-from .manifest import Collection, identity_values, reference_parent
+from .manifest import (
+    Collection,
+    RestartRequiredError,
+    identity_values,
+    reference_parent,
+)
 from .reconcile import Settings, differences
 from .records import indexed, mapping, rows
 
@@ -29,6 +34,9 @@ class CollectionResource(Protocol):
     def identifier(self, row: Settings) -> Identifier: ...
     def write(self, current: Settings | None, fields: Settings) -> None: ...
     def remove(self, row: Settings) -> None: ...
+    def defer_until_restart(self, _key: str, _catalog: "Catalog", /) -> bool:
+        return False
+
     def resolve_choices(
         self, _key: str, _current: Settings | None, desired: Settings, /
     ) -> Settings:
@@ -151,6 +159,7 @@ class Plan:
     entries: dict[str, Settings] = data_field(default_factory=dict)
     changes: list[Change] = data_field(default_factory=list)
     removals: list[str] = data_field(default_factory=list)
+    deferred: list[str] = data_field(default_factory=list)
 
     @property
     def current(self) -> dict[str, Settings]:
@@ -200,6 +209,8 @@ class Plan:
             )
 
     def apply(self) -> None:
+        if self.deferred:
+            raise RestartRequiredError("Restart the service and reapply")
         if not self.changes:
             return
 
@@ -237,6 +248,9 @@ def plan_collection(resource: CollectionResource, catalog: Catalog) -> Plan:
         if model.absent(key):
             if row is not None:
                 plan.removals.append(key)
+            continue
+        if resource.defer_until_restart(key, catalog):
+            plan.deferred.append(key)
             continue
         if row is None and not spec["create"]:
             raise MissingResourceError(f"{label}: missing and cannot be created")

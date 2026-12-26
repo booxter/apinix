@@ -82,6 +82,14 @@ class Reconciliation:
         created: list[str] = []
         for collection in self.collections:
             model = collection.resource.model
+            if collection.deferred:
+                if model.private:
+                    updated.append(f"{model.name} (private, pending restart)")
+                else:
+                    updated.extend(
+                        f"{model.name}.{key} (pending restart)"
+                        for key in collection.deferred
+                    )
             if model.private:
                 new = sum(change.identifier is None for change in collection.changes)
                 changed = len(collection.changes) - new + len(collection.removals)

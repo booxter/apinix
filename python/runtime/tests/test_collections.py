@@ -5,9 +5,9 @@ import httpx
 import pytest
 
 from apinix.client import MissingResourceError
-from apinix.collections import CollectionResource, Lookup, plan_collections
+from apinix.collections import Catalog, CollectionResource, Lookup, plan_collections
 from apinix.engine import Reconciliation
-from apinix.manifest import Collection, load_collection
+from apinix.manifest import Collection, RestartRequiredError, load_collection
 from apinix.reconcile import Settings, overlay
 
 
@@ -342,6 +342,30 @@ def test_nested_reference_to_new_resource() -> None:
         plan.apply()
     assert accounts.records["uid-0"]["policy"] == {"ids": ["uid-0"]}
     assert not any(plan.changes for plan in plan_collections([accounts, libraries]))
+
+
+def test_deferred_entry_does_not_hide_other_missing_entries() -> None:
+    class PendingDirectory(Directory):
+        @override
+        def defer_until_restart(self, key: str, catalog: Catalog) -> bool:
+            return key == "pending" and key not in catalog.rows["tasks"]
+
+    model = directory("tasks", {"pending": {}, "other": {}}, create=False).model
+    tasks = PendingDirectory(model, {})
+    with pytest.raises(MissingResourceError, match=r"tasks\.other"):
+        plan_collections([tasks])
+
+    tasks.records["1"] = {"uid": "1", "slug": "other"}
+    plans = plan_collections([tasks])
+    assert Reconciliation({}, plans, {}).report() == (
+        ["tasks.pending (pending restart)"],
+        [],
+    )
+    with pytest.raises(RestartRequiredError):
+        plans[0].apply()
+
+    tasks.records["2"] = {"uid": "2", "slug": "pending"}
+    assert Reconciliation({}, plan_collections([tasks]), {}).report() == ([], [])
 
 
 def test_top_level_implementation_references() -> None:
