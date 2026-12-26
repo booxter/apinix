@@ -37,6 +37,7 @@ class TemplateField(BaseModel):
     privacy: str = "normal"
     is_float: bool = Field(default=False, alias="isFloat")
     choices: list[Choice] | None = Field(None, alias="selectOptions")
+    action: str | None = Field(None, alias="selectOptionsProviderAction")
     help_text: str | None = Field(None, alias="helpText")
     help_link: str | None = Field(None, alias="helpLink")
 
@@ -50,6 +51,11 @@ class TemplateField(BaseModel):
             "type": {"type": "string", "enum": [self.type]},
             "value": value,
         }
+        if self.action:
+            fields["selectOptionsProviderAction"] = {
+                "type": "string",
+                "enum": [self.action],
+            }
         if self.choices and not is_secret(self.type, self.privacy):
             # The same selector can accept one ID or many. Publish the choices
             # on the actual selectOptions property without constraining value.

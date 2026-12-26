@@ -93,6 +93,15 @@ def test_presets_share_one_contract() -> None:
         project([first | {"fields": [field, field]}])
 
 
+def test_select_action_is_part_of_the_template_contract() -> None:
+    field = {"name": "tags", "type": "select", "selectOptionsProviderAction": "lookup"}
+    provider = {"implementation": "Test", "fields": [field]}
+    schema = OAS30Validator(describe_templates([provider]))
+    assert schema.is_valid(provider)
+    changed = field | {"selectOptionsProviderAction": "other"}
+    assert not schema.is_valid(provider | {"fields": [changed]})
+
+
 def test_choices_do_not_infer_cardinality_from_defaults() -> None:
     choices = [{"name": "Enabled", "value": 1}, {"name": "Off", "value": 3}]
     select = {"type": "select", "selectOptions": choices}
