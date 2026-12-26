@@ -242,13 +242,13 @@ def check_comparison(page: Page) -> None:
     expect(result).to_contain_text("4 removed")
     page.get_by_label("Reference", exact=True).select_option(label="CLI config")
     expect(result).to_contain_text("4 removed")
-    page.get_by_label("Change type").select_option(label="Removed")
+    result.get_by_role("button", name="4 removed").click()
     page.get_by_label("Search changes").fill("managedPort")
     expect(result).not_to_contain_text("promptDismissed")
     page.reload()
     expect(result).to_contain_text("managedPort")
     expect(result).not_to_contain_text("promptDismissed")
-    page.get_by_label("Change type").select_option(label="Added")
+    result.get_by_role("button", name="0 added").click()
     expect(result).to_contain_text("No changes match")
 
     page.goto(BASE + "compare/sonarr/?view=declarations&to=sonarr/5.0.0.2997/v5")
@@ -269,7 +269,7 @@ def check_operation_changes(page: Page) -> None:
     result.get_by_role("link", name="View in API reference").click()
     expect(page.get_by_text("Available in 5.0.0.2997 · v5 only").first).to_be_visible()
     link = page.get_by_role("link", name="Compare versions").first
-    expect(link).to_have_attribute("href", re.compile(r"view=upstream.*q="))
+    expect(link).to_have_attribute("href", re.compile(r"view=upstream.*search="))
     page.go_back()
     page.get_by_label("Reference", exact=True).select_option(label="Discovered API")
     expect(result).to_contain_text("GET /api/v…/config/downloadclient")
@@ -286,13 +286,19 @@ def check_operation_changes(page: Page) -> None:
     expect(response.get_by_role("rowheader")).to_have_text(["users[].isOldToken"])
     expect(response.get_by_role("cell")).to_have_text(["Available", "—"])
 
-    page.goto(BASE + "compare/aurral/?view=discovered")
-    page.get_by_label("Search changes").fill("queue/batch")
-    result.get_by_text("POST /lounge/{id}/queue/batch", exact=True).click()
+    page.goto(BASE + "compare/aurral/?view=discovered&q=queue/batch")
+    batch = result.get_by_text("POST /lounge/{id}/queue/batch", exact=True)
+    batch.click()
     expect(result).to_contain_text("id (path, required)")
     expect(result).to_contain_text("application/json")
     expect(result).to_contain_text("201, 400")
     expect(result).not_to_contain_text("albumId")
+    result.get_by_role("link", name="Link to change").click()
+    page.reload()
+    expect(result.get_by_text("201, 400", exact=True)).to_be_visible()
+    page.get_by_label("Search changes").fill("")
+    result.get_by_role("button", name=re.compile(r"\d+ added")).click()
+    expect(batch).to_be_visible()
 
 
 def check_palette(page: Page, spec: Path) -> None:

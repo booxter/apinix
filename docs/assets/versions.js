@@ -15,7 +15,15 @@ for (const group of document.querySelectorAll(".version-choice")) {
 }
 
 if (document.querySelector("#comparison")) {
-  import("./compare.js");
+  // Material opens site search for q. Migrate older shared comparisons.
+  const url = new URL(location.href);
+  if (url.searchParams.has("q")) {
+    url.searchParams.set("search", url.searchParams.get("q"));
+    url.searchParams.delete("q");
+    location.replace(url);
+  } else {
+    import("./compare.js");
+  }
 }
 
 const compareLink = document.querySelector("article .compare-link");

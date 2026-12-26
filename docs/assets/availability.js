@@ -29,7 +29,7 @@ export function matrix(compare, versions, paths, key) {
     if (item.path !== compare.searchParams.get("to")) {
       const url = new URL(compare);
       url.searchParams.set("from", item.path);
-      url.searchParams.set("q", key);
+      url.searchParams.set("search", key);
       const link = document.createElement("a");
       link.href = url;
       link.textContent = "Compare";

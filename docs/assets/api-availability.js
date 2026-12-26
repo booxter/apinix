@@ -20,7 +20,7 @@ export async function annotatedDocument(compare) {
     const other = releases.find(item => !paths.includes(item.id));
     const url = new URL(compare);
     url.searchParams.set("from", other.path);
-    url.searchParams.set("q", key);
+    url.searchParams.set("search", key);
     const note = `**Available in ${names.join(", ")} only** · [Compare versions](${url})`;
     operation.description = note + "\n\n" + (operation.description ?? "");
   }

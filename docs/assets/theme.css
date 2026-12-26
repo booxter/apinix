@@ -88,9 +88,37 @@
   cursor: text;
 }
 
+.change-links, .change-counts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: .4em 1em;
+}
+
+.change-links a:last-child {
+  margin-inline-start: auto;
+}
+
+.change-counts {
+  gap: .3em;
+  font-size: .72rem;
+}
+
+.change-counts button {
+  cursor: pointer;
+  border-radius: .4em;
+  padding: .35em .6em;
+  background-color: var(--md-code-bg-color);
+}
+
+.change-counts button[aria-pressed="true"] {
+  background: var(--md-primary-fg-color);
+  color: var(--md-primary-bg-color);
+}
+
 #comparison details {
   overflow-wrap: anywhere;
-  margin-block: .5em;
+  margin-block: .35em;
+  scroll-margin-top: 4rem;
   font-size: .72rem;
   border-color: color-mix(in srgb, var(--change) 50%, transparent);
 }
@@ -126,6 +154,13 @@
 #comparison summary code {
   font-weight: 400;
   background: transparent;
+}
+
+@media (max-width: 500px) {
+  #comparison summary code {
+    display: block;
+    padding: 0;
+  }
 }
 
 #comparison dl {
@@ -171,6 +206,28 @@
 
 #comparison td:last-child {
   background: color-mix(in srgb, #239565 7%, transparent);
+}
+
+@media (max-width: 650px) {
+  #comparison :is(table, caption, tbody, tr, th, td) {
+    display: block;
+  }
+
+  #comparison thead {
+    position: absolute;
+    clip-path: inset(100%);
+  }
+
+  #comparison td::before {
+    content: attr(data-version);
+    display: block;
+    font-size: .85em;
+    font-weight: 600;
+  }
+
+  .change-links a:last-child {
+    margin-inline-start: 0;
+  }
 }
 
 .compare-controls :is(select, button, input),
