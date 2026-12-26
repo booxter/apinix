@@ -3,15 +3,15 @@ from typing import Literal, NotRequired, TypedDict
 from apinix_core.contract import (
     ApiPath,
     Child,
+    FieldLayout,
     IdentifierType,
     Pagination,
     Removal,
-    Variant,
     Write,
 )
 
 type FieldSchema = dict[str, object]
-type Implementations = dict[str, dict[str, FieldSchema]]
+type FieldsByImplementation = dict[str, dict[str, FieldSchema]]
 
 
 class Section(TypedDict):
@@ -34,7 +34,7 @@ class Reference(TypedDict):
 
 
 class CollectionOptions(TypedDict, total=False):
-    keyed: bool
+    fixedKeys: bool
     identifier: str
     insert: Write
     remove: Removal
@@ -47,10 +47,10 @@ class CollectionOptions(TypedDict, total=False):
     ordered: bool
     identityOnly: bool
     pagination: Pagination
-    template: ApiPath
+    templatePath: ApiPath
     kind: str
-    implementations: Implementations
-    variant: Variant
+    fieldsByImplementation: FieldsByImplementation
+    fieldLayout: FieldLayout
     choices: dict[str, list[str]]
     examples: dict[str, list[dict[str, str]]]
     references: dict[str, Reference]

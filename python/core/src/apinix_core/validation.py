@@ -53,21 +53,19 @@ def check_capabilities(name: str, spec: Collection, *, custom: bool = False) -> 
         raise ValueError(f"{name}: capabilities disagree with operations")
 
 
-def check_variant(name: str, result: Collection) -> None:
-    if "variant" not in result:
-        if "implementations" in result:
-            raise ValueError(f"{name}: missing variant")
+def check_field_layout(name: str, result: Collection) -> None:
+    if "fieldLayout" not in result:
+        if "fieldsByImplementation" in result:
+            raise ValueError(f"{name}: missing fieldLayout")
         return
-    variant = result["variant"]
-    if variant["name"] == variant["value"] or ("group" in variant) != (
-        "member" in variant
-    ):
-        raise ValueError(f"{name}: invalid variant storage")
-    if not result.get("implementations"):
+    layout = result["fieldLayout"]
+    if layout["name"] == layout["value"] or ("group" in layout) != ("member" in layout):
+        raise ValueError(f"{name}: invalid fieldLayout name/value or group/member pair")
+    if not result.get("fieldsByImplementation"):
         raise ValueError(f"{name}: missing implementations")
-    if not result.get("template"):
+    if not result.get("templatePath"):
         raise ValueError(f"{name}: missing template route")
-    if "group" in variant and "secrets" in variant:
+    if "group" in layout and "secrets" in layout:
         raise ValueError(f"{name}: unsupported grouped credentials")
 
 
@@ -90,7 +88,7 @@ def check_identity(name: str, result: Collection) -> None:
 def check_read_mode(name: str, result: Collection) -> None:
     if result.get("readMethod", "GET") != "GET":
         raise ValueError(f"{name}: collections require GET")
-    if result.get("keyed") and (
+    if result.get("fixedKeys") and (
         result.get("ordered") or not isinstance(result["identity"], str)
     ):
         raise ValueError(f"{name}: keyed entries require a single named identity")
@@ -140,7 +138,7 @@ def collection(name: str, value: object) -> Collection:
     result = decode(name, value, Collection)
     check_identity(name, result)
     check_read_mode(name, result)
-    check_variant(name, result)
+    check_field_layout(name, result)
     check_bindings(name, result)
     # Ordered collections always use the bulk endpoint and bypass resource handlers.
     if result.get("ordered"):

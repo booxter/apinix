@@ -2,10 +2,18 @@
   "resources": {
     "autotagging": {
       "create": true,
-      "identifier": "id",
-      "identifierType": "integer",
-      "identity": "name",
-      "implementations": {
+      "fieldLayout": {
+        "fields": "fields",
+        "group": "specifications",
+        "member": "name",
+        "name": "name",
+        "omit": [
+          "presets"
+        ],
+        "selector": "implementation",
+        "value": "value"
+      },
+      "fieldsByImplementation": {
         "GenreSpecification": {
           "value": {
             "items": {
@@ -322,6 +330,9 @@
           }
         }
       },
+      "identifier": "id",
+      "identifierType": "integer",
+      "identity": "name",
       "insert": {
         "method": "POST",
         "path": "/api/v3/autotagging"
@@ -386,19 +397,8 @@
         },
         "type": "object"
       },
-      "template": "/api/v3/autotagging/schema",
+      "templatePath": "/api/v3/autotagging/schema",
       "update": true,
-      "variant": {
-        "discriminator": "implementation",
-        "fields": "fields",
-        "group": "specifications",
-        "member": "name",
-        "name": "name",
-        "omit": [
-          "presets"
-        ],
-        "value": "value"
-      },
       "write": {
         "method": "PUT",
         "path": "/api/v3/autotagging/{id}"
@@ -445,10 +445,18 @@
     },
     "customformat": {
       "create": true,
-      "identifier": "id",
-      "identifierType": "integer",
-      "identity": "name",
-      "implementations": {
+      "fieldLayout": {
+        "fields": "fields",
+        "group": "specifications",
+        "member": "name",
+        "name": "name",
+        "omit": [
+          "presets"
+        ],
+        "selector": "implementation",
+        "value": "value"
+      },
+      "fieldsByImplementation": {
         "IndexerFlagSpecification": {
           "value": {
             "selectOptions": [
@@ -851,6 +859,9 @@
           }
         }
       },
+      "identifier": "id",
+      "identifierType": "integer",
+      "identity": "name",
       "insert": {
         "method": "POST",
         "path": "/api/v3/customformat"
@@ -1037,19 +1048,8 @@
         },
         "type": "object"
       },
-      "template": "/api/v3/customformat/schema",
+      "templatePath": "/api/v3/customformat/schema",
       "update": true,
-      "variant": {
-        "discriminator": "implementation",
-        "fields": "fields",
-        "group": "specifications",
-        "member": "name",
-        "name": "name",
-        "omit": [
-          "presets"
-        ],
-        "value": "value"
-      },
       "write": {
         "method": "PUT",
         "path": "/api/v3/customformat/{id}"
@@ -1153,10 +1153,14 @@
     },
     "downloadclient": {
       "create": true,
-      "identifier": "id",
-      "identifierType": "integer",
-      "identity": "name",
-      "implementations": {
+      "fieldLayout": {
+        "fields": "fields",
+        "name": "name",
+        "secrets": "secretFiles",
+        "selector": "implementation",
+        "value": "value"
+      },
+      "fieldsByImplementation": {
         "Aria2": {
           "directory": {
             "description": "Optional location to put downloads in, leave blank to use the default Aria2 location",
@@ -2206,6 +2210,9 @@
           }
         }
       },
+      "identifier": "id",
+      "identifierType": "integer",
+      "identity": "name",
       "insert": {
         "method": "POST",
         "path": "/api/v3/downloadclient"
@@ -2494,15 +2501,8 @@
         },
         "type": "object"
       },
-      "template": "/api/v3/downloadclient/schema",
+      "templatePath": "/api/v3/downloadclient/schema",
       "update": true,
-      "variant": {
-        "discriminator": "implementation",
-        "fields": "fields",
-        "name": "name",
-        "secrets": "secretFiles",
-        "value": "value"
-      },
       "write": {
         "method": "PUT",
         "path": "/api/v3/downloadclient/{id}"
@@ -2513,10 +2513,14 @@
         "rootfolder"
       ],
       "create": true,
-      "identifier": "id",
-      "identifierType": "integer",
-      "identity": "name",
-      "implementations": {
+      "fieldLayout": {
+        "fields": "fields",
+        "name": "name",
+        "secrets": "secretFiles",
+        "selector": "implementation",
+        "value": "value"
+      },
+      "fieldsByImplementation": {
         "AniListImport": {
           "accessToken": {
             "type": "any"
@@ -4041,6 +4045,9 @@
           }
         }
       },
+      "identifier": "id",
+      "identifierType": "integer",
+      "identity": "name",
       "insert": {
         "method": "POST",
         "path": "/api/v3/importlist"
@@ -4483,15 +4490,8 @@
         },
         "type": "object"
       },
-      "template": "/api/v3/importlist/schema",
+      "templatePath": "/api/v3/importlist/schema",
       "update": true,
-      "variant": {
-        "discriminator": "implementation",
-        "fields": "fields",
-        "name": "name",
-        "secrets": "secretFiles",
-        "value": "value"
-      },
       "write": {
         "method": "PUT",
         "path": "/api/v3/importlist/{id}"
@@ -4533,10 +4533,15 @@
     },
     "indexer": {
       "create": true,
-      "identifier": "id",
-      "identifierType": "integer",
-      "identity": "name",
-      "implementations": {
+      "fieldLayout": {
+        "fields": "fields",
+        "name": "name",
+        "secrets": "secretFiles",
+        "selector": "implementation",
+        "templateSelector": "templateName",
+        "value": "value"
+      },
+      "fieldsByImplementation": {
         "BroadcastheNet": {
           "apiKey": {
             "type": "secret"
@@ -7571,6 +7576,9 @@
           }
         }
       },
+      "identifier": "id",
+      "identifierType": "integer",
+      "identity": "name",
       "insert": {
         "method": "POST",
         "path": "/api/v3/indexer"
@@ -7904,16 +7912,8 @@
         },
         "type": "object"
       },
-      "template": "/api/v3/indexer/schema",
+      "templatePath": "/api/v3/indexer/schema",
       "update": true,
-      "variant": {
-        "discriminator": "implementation",
-        "fields": "fields",
-        "name": "name",
-        "secrets": "secretFiles",
-        "templateSelector": "templateName",
-        "value": "value"
-      },
       "write": {
         "method": "PUT",
         "path": "/api/v3/indexer/{id}"
@@ -7991,10 +7991,14 @@
     },
     "metadata": {
       "create": true,
-      "identifier": "id",
-      "identifierType": "integer",
-      "identity": "name",
-      "implementations": {
+      "fieldLayout": {
+        "fields": "fields",
+        "name": "name",
+        "secrets": "secretFiles",
+        "selector": "implementation",
+        "value": "value"
+      },
+      "fieldsByImplementation": {
         "PlexMetadata": {
           "episodeMappings": {
             "description": "Include episode mappings for all files in .plexmatch file",
@@ -8076,6 +8080,9 @@
           }
         }
       },
+      "identifier": "id",
+      "identifierType": "integer",
+      "identity": "name",
       "insert": {
         "method": "POST",
         "path": "/api/v3/metadata"
@@ -8326,15 +8333,8 @@
         },
         "type": "object"
       },
-      "template": "/api/v3/metadata/schema",
+      "templatePath": "/api/v3/metadata/schema",
       "update": true,
-      "variant": {
-        "discriminator": "implementation",
-        "fields": "fields",
-        "name": "name",
-        "secrets": "secretFiles",
-        "value": "value"
-      },
       "write": {
         "method": "PUT",
         "path": "/api/v3/metadata/{id}"
@@ -8342,10 +8342,14 @@
     },
     "notification": {
       "create": true,
-      "identifier": "id",
-      "identifierType": "integer",
-      "identity": "name",
-      "implementations": {
+      "fieldLayout": {
+        "fields": "fields",
+        "name": "name",
+        "secrets": "secretFiles",
+        "selector": "implementation",
+        "value": "value"
+      },
+      "fieldsByImplementation": {
         "Apprise": {
           "authPassword": {
             "description": "HTTP Basic Auth Password",
@@ -9368,6 +9372,9 @@
           }
         }
       },
+      "identifier": "id",
+      "identifierType": "integer",
+      "identity": "name",
       "insert": {
         "method": "POST",
         "path": "/api/v3/notification"
@@ -9788,15 +9795,8 @@
         },
         "type": "object"
       },
-      "template": "/api/v3/notification/schema",
+      "templatePath": "/api/v3/notification/schema",
       "update": true,
-      "variant": {
-        "discriminator": "implementation",
-        "fields": "fields",
-        "name": "name",
-        "secrets": "secretFiles",
-        "value": "value"
-      },
       "write": {
         "method": "PUT",
         "path": "/api/v3/notification/{id}"
@@ -9981,7 +9981,7 @@
         },
         "type": "object"
       },
-      "template": "/api/v3/qualityprofile/schema",
+      "templatePath": "/api/v3/qualityprofile/schema",
       "update": true,
       "write": {
         "method": "PUT",

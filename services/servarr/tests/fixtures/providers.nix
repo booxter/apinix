@@ -92,4 +92,4 @@ lib.mapAttrs (
   {
     ${key} = fixtures.${resource};
   }
-) (lib.filterAttrs (_: spec: spec ? variant.secrets) schema.resources)
+) (lib.filterAttrs (_: spec: spec ? fieldLayout.secrets) schema.resources)

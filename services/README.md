@@ -83,6 +83,10 @@ Keep credentials out of generated files.
   stores each field's name and value. For a group of conditions such as
   custom format specifications, also record how to match each condition.
   See the [Radarr example](../ARCHITECTURE.md#vocabulary).
+  In the generated schema, `fieldLayout.selector` names the field that
+  chooses the implementation. `fieldsByImplementation.Webhook` describes
+  the available fields. `templatePath` tells the runtime where to fetch
+  the server's defaults when creating a notification.
 - Use `parts` for fields read with the parent but written separately. Use
   `children` for individually addressed objects. The last key selects the
   path, and the parent ID and optional outer key become query parameters.

@@ -372,14 +372,14 @@ def test_reconcile_project_with_owner_and_preferences(
             "update": True,
             "insert": {"method": "POST", "path": "/projects"},
             "write": {"method": "PUT", "path": "/projects/{uid}"},
-            "template": "/templates",
-            "variant": {
-                "discriminator": "kind",
+            "templatePath": "/templates",
+            "fieldLayout": {
+                "selector": "kind",
                 "fields": "options",
                 "name": "key",
                 "value": "data",
             },
-            "implementations": {"Team": {"lead": {"reference": "people"}}},
+            "fieldsByImplementation": {"Team": {"lead": {"reference": "people"}}},
             "children": {
                 "preferences": {
                     "path": "/preferences/{key}",

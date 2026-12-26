@@ -7,19 +7,19 @@ from collections.abc import Iterator
 from pathlib import Path
 
 from fields import Example, Field, examples, sample
-from providers import providers
+from implementations import implementation_cases
 
 
 def entries(definition: Field) -> Iterator[Example]:
     field = definition["settings"]
     yield "complete", True, sample(field)
     yield from examples(field)
-    if "variant" in definition:
-        yield from providers(definition)
+    if "fieldLayout" in definition:
+        yield from implementation_cases(definition)
 
 
 def collections(definition: Field) -> Iterator[Example]:
-    if definition.get("keyed"):
+    if definition.get("fixedKeys"):
         yield from entries(definition)
         return
     if definition.get("ordered"):

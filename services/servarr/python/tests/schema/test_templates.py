@@ -5,7 +5,7 @@ from pathlib import Path
 import pytest
 from openapi_schema_validator import OAS30Validator
 
-from apinix_core.model import Implementations
+from apinix_core.model import FieldsByImplementation
 from apinix_servarr.schema.openapi import discover
 from apinix_servarr.schema.templates import describe_templates, fields_by_implementation
 
@@ -24,7 +24,7 @@ def test_template_responses(capture: Path) -> None:
         OAS30Validator({"components": api["components"], **schema}).validate(response)
 
 
-def project(data: object) -> Implementations:
+def project(data: object) -> FieldsByImplementation:
     return fields_by_implementation(describe_templates(data))
 
 

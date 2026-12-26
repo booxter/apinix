@@ -255,16 +255,16 @@ def test_nested_references_follow_new_and_existing_entries() -> None:
             "settings": {"type": "object"},
             "create": True,
             "update": False,
-            "template": "/templates",
-            "variant": {
+            "templatePath": "/templates",
+            "fieldLayout": {
                 "group": "rules",
                 "name": "key",
                 "value": "data",
                 "member": "title",
-                "discriminator": "kind",
+                "selector": "kind",
                 "fields": "parameters",
             },
-            "implementations": {"Owner": {"value": {"reference": "people"}}},
+            "fieldsByImplementation": {"Owner": {"value": {"reference": "people"}}},
         },
         {"ops": {"rules": rules}},
     )
@@ -296,7 +296,7 @@ def test_nested_reference_to_new_resource() -> None:
     assert not any(plan.changes for plan in plan_collections([accounts, libraries]))
 
 
-def test_top_level_variant_references() -> None:
+def test_top_level_implementation_references() -> None:
     people = directory("people", {"sam": {}})
     model = load_collection(
         "teams",
@@ -307,14 +307,14 @@ def test_top_level_variant_references() -> None:
             "settings": {"type": "object"},
             "create": True,
             "update": False,
-            "template": "/templates",
-            "variant": {
-                "discriminator": "kind",
+            "templatePath": "/templates",
+            "fieldLayout": {
+                "selector": "kind",
                 "fields": "parameters",
                 "name": "key",
                 "value": "data",
             },
-            "implementations": {"Owner": {"lead": {"reference": "people"}}},
+            "fieldsByImplementation": {"Owner": {"lead": {"reference": "people"}}},
         },
         {"ops": {"kind": "Owner", "parameters": {"lead": "sam"}}},
     )

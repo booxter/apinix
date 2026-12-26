@@ -1,8 +1,8 @@
 """Project the translated model into the declaration format used by editors."""
 
 from apinix_core import validation
-from apinix_core.contract import Variant
-from apinix_core.model import Collection, FieldSchema, Implementations
+from apinix_core.contract import FieldLayout
+from apinix_core.model import Collection, FieldsByImplementation, FieldSchema
 
 from .records import mapping, rows
 
@@ -26,15 +26,17 @@ def field_schema(field: FieldSchema) -> FieldSchema:
     return field
 
 
-def variant_rules(variant: Variant, templates: Implementations) -> list[FieldSchema]:
-    selector = variant["discriminator"]
-    fields = variant["fields"]
+def implementation_rules(
+    layout: FieldLayout, fields_by_implementation: FieldsByImplementation
+) -> list[FieldSchema]:
+    selector = layout["selector"]
+    fields = layout["fields"]
     rules: list[FieldSchema] = []
     sensitive = set()
-    for name, template in templates.items():
+    for name, selected_fields in fields_by_implementation.items():
         public = {}
         private = {}
-        for key, field in template.items():
+        for key, field in selected_fields.items():
             if field.get("type") == "secret":
                 sensitive.add(key)
             else:
@@ -42,8 +44,8 @@ def variant_rules(variant: Variant, templates: Implementations) -> list[FieldSch
             if field.get("type") in {"secret", "string", "any"}:
                 private[key] = {"type": "string", "pattern": "^/"}
         constraints = {fields: closed(public)}
-        if "secrets" in variant:
-            constraints[variant["secrets"]] = closed(private)
+        if "secrets" in layout:
+            constraints[layout["secrets"]] = closed(private)
         rules.append(
             {
                 "if": {
@@ -53,14 +55,14 @@ def variant_rules(variant: Variant, templates: Implementations) -> list[FieldSch
                 "then": {"properties": constraints},
             }
         )
-    if sensitive and "secrets" in variant:
-        # Unknown implementations may be supplied by plugins. Keep them open,
-        # but never accept a known secret inline without a matching template.
+    if sensitive and "secrets" in layout:
+        # Plugins can add implementations. Allow unknown fields, but keep any
+        # field marked secret by a known implementation out of inline settings.
         rules.append(
             {
                 "if": {
                     "required": [selector],
-                    "properties": {selector: {"enum": list(templates)}},
+                    "properties": {selector: {"enum": list(fields_by_implementation)}},
                 },
                 "else": {
                     "properties": {
@@ -74,14 +76,16 @@ def variant_rules(variant: Variant, templates: Implementations) -> list[FieldSch
 
 def entry_schema(definition: Collection) -> FieldSchema:
     schema = definition["settings"]
-    variant = definition.get("variant")
-    templates = definition.get("implementations")
-    if not variant or not templates:
+    layout = definition.get("fieldLayout")
+    fields_by_implementation = definition.get("fieldsByImplementation")
+    if not layout or not fields_by_implementation:
         return schema
-    condition: FieldSchema = {"allOf": variant_rules(variant, templates)}
-    if "group" in variant:
+    condition: FieldSchema = {
+        "allOf": implementation_rules(layout, fields_by_implementation)
+    }
+    if "group" in layout:
         condition = {
-            "properties": {variant["group"]: {"additionalProperties": condition}}
+            "properties": {layout["group"]: {"additionalProperties": condition}}
         }
     return {**schema, "allOf": [condition]}
 
@@ -91,7 +95,7 @@ def collection_schema(definition: Collection) -> FieldSchema:
     if definition.get("ordered"):
         return {"type": "array", "items": item}
     names = {"pattern": f"^(?:{definition['pattern']})$"}
-    if definition.get("keyed"):
+    if definition.get("fixedKeys"):
         return {"allOf": [item, {"propertyNames": names}]}
     return {"type": "object", "propertyNames": names, "additionalProperties": item}
 

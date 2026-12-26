@@ -74,12 +74,12 @@ let
           additionalProperties.type = "string";
         };
       };
-      variant = {
-        discriminator = "implementation";
+      fieldLayout = {
+        selector = "implementation";
         fields = "fields";
         secrets = "secretFiles";
       };
-      implementations = {
+      fieldsByImplementation = {
         Webhook = {
           url.type = "string";
           password.type = "secret";
@@ -111,7 +111,7 @@ let
         inherit lib;
         layout = {
           group = "rules";
-          discriminator = "kind";
+          selector = "kind";
           fields = "parameters";
         };
         fieldsByImplementation.Range.min.type = "integer";

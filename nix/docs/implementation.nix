@@ -1,5 +1,5 @@
 { lib, text }:
-syntax: variant:
+syntax: layout:
 let
   inherit (import ../../lib/credentials.nix { inherit lib; }) splitFields;
   choices =
@@ -24,11 +24,11 @@ let
     options: name: field:
     let
       key = syntax.key name;
-      file = "${variant.secrets}.${key}";
+      file = "${layout.secrets}.${key}";
       alternative = lib.optionalString (
-        variant ? secrets && options.optionalFiles ? ${name}
+        layout ? secrets && options.optionalFiles ? ${name}
       ) "<br>or `${file}`";
-      option = if options.fileOnly ? ${name} then file else "${variant.fields}.${key}";
+      option = if options.fileOnly ? ${name} then file else "${layout.fields}.${key}";
       help = text (field.description or "");
       link = lib.optionalString (field ? helpLink) " [Help](<${field.helpLink}>)";
     in
@@ -40,7 +40,7 @@ let
 in
 ''
   ??? example "${implementation}"
-      `${syntax.assignment variant.discriminator implementation}`
+      `${syntax.assignment layout.selector implementation}`
 
   ${lib.optionalString (fields != { }) ''
         | ${syntax.heading} | Type or choices | Description |

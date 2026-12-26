@@ -69,7 +69,7 @@ let
         (
           if resource.ordered or false then
             "Declare a list in display order. Apinix matches by ${identity} and keeps other entries after yours."
-          else if resource.keyed or false then
+          else if resource.fixedKeys or false then
             "Use the named entries listed below."
           else if builtins.isList resource.identity then
             "The key is a local label. Apinix matches entries by ${identity}."
@@ -88,7 +88,7 @@ let
 
   itemPath =
     kind: definition:
-    lib.optionalString (kind == "resources" && !(definition.keyed or false)) (
+    lib.optionalString (kind == "resources" && !(definition.fixedKeys or false)) (
       if definition.ordered or false then ".*" else ".<name>"
     );
 
@@ -114,27 +114,27 @@ let
           ${lib.optionalString (kind == "resources") (resourceInfo syntax definition)}
 
           ${fields parent path definition}
-          ${lib.optionalString (kind == "resources" && definition ? implementations) ''
+          ${lib.optionalString (kind == "resources" && definition ? fieldsByImplementation) ''
             **${
-              if definition.variant ? group then
+              if definition.fieldLayout ? group then
                 "Settings for each condition type"
               else
                 "Settings for each `${key}` type"
             }**
 
-            Expand a type to see its `${definition.variant.discriminator}` value and the fields it accepts.
+            Expand a type to see its `${definition.fieldLayout.selector}` value and the fields it accepts.
 
-            ${lib.optionalString (definition.variant ? secrets) ''
-              Use an absolute file path under `${definition.variant.secrets}`. When two paths
+            ${lib.optionalString (definition.fieldLayout ? secrets) ''
+              Use an absolute file path under `${definition.fieldLayout.secrets}`. When two paths
               are shown, choose one. A quoted key includes the dots inside its quotes.
             ''}
 
             ${lib.optionalString (
-              definition.variant ? group
-            ) "Set these options under `${definition.variant.group}.<name>`."}
+              definition.fieldLayout ? group
+            ) "Set these options under `${definition.fieldLayout.group}.<name>`."}
 
             ${lib.concatStringsSep "\n" (
-              lib.mapAttrsToList (implementation syntax definition.variant) definition.implementations
+              lib.mapAttrsToList (implementation syntax definition.fieldLayout) definition.fieldsByImplementation
             )}
           ''}
         '';

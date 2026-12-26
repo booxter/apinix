@@ -5,8 +5,8 @@
 resource: resourceSchema:
 let
   identity = lib.concatStringsSep " and " (lib.toList resourceSchema.identity);
-  layout = resourceSchema.variant or { };
-  fieldsByImplementation = resourceSchema.implementations or { };
+  layout = resourceSchema.fieldLayout or { };
+  fieldsByImplementation = resourceSchema.fieldsByImplementation or { };
   inherit (import ./credentials.nix { inherit lib; }) splitFields;
   # A partial update may omit its implementation. Protect every field
   # that could be a secret until a specific implementation is selected.
@@ -22,7 +22,7 @@ let
       ;
   } resourceSchema.settings;
 in
-if resourceSchema.keyed or false then
+if resourceSchema.fixedKeys or false then
   entryOption
 else if resourceSchema.ordered or false then
   lib.mkOption {
@@ -40,7 +40,7 @@ else
       key: fields:
       let
         values = validate (path ++ [ key ]) resourceSchema.settings fields;
-        implementation = values.${layout.discriminator} or null;
+        implementation = values.${layout.selector} or null;
         inlineFields = values.${layout.fields} or { };
         inlineSecrets =
           if

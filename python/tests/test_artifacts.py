@@ -103,7 +103,7 @@ def test_evaluation_coverage(schema: Path) -> None:
     for group in ("sections", "resources"):
         for definition in model[group].values():
             check_constraints(definition["settings"])
-            for fields in definition.get("implementations", {}).values():
+            for fields in definition.get("fieldsByImplementation", {}).values():
                 for field in fields.values():
                     check_constraints(field)
 

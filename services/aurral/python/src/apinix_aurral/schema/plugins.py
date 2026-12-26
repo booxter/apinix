@@ -67,7 +67,7 @@ def plugins(fields: RequestFields, write: Write) -> Collection:
         "/plugins",
         "id",
         object_schema(entries),
-        keyed=True,
+        fixedKeys=True,
         partial=True,
         kind="plugins",
         write=write,

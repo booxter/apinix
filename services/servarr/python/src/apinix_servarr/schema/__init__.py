@@ -37,7 +37,7 @@ def discover_templates(
         kind = resource.get("kind")
         if kind in VARIANTS:
             item = array_item(api, response_model(api, route.get))
-            resource["implementations"] = fields_by_implementation(
+            resource["fieldsByImplementation"] = fields_by_implementation(
                 item.model_dump(by_alias=True, exclude_unset=True)
             )
         elif kind == "profile":

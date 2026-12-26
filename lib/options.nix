@@ -94,8 +94,8 @@ let
       let
         # Keep the selector's own type independent of its value. An existing
         # entry or plugin may have no known fields at evaluation time.
-        hasSelector = layout ? discriminator && !(layout ? group);
-        implementation = if hasSelector then config.${layout.discriminator} or null else null;
+        hasSelector = layout ? selector && !(layout ? group);
+        implementation = if hasSelector then config.${layout.selector} or null else null;
         selectedFields =
           if implementation == null then null else fieldsByImplementation.${implementation} or null;
         fieldOptions = splitFields selectedFields;

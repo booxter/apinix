@@ -248,7 +248,7 @@ def test_profiles_use_named_choices() -> None:
         {"items": {"type": "array", "items": item}, "cutoff": {"type": "integer"}},
     )
     model = collections(OpenAPI.model_validate(document(paths)), 1)["qualityprofile"]
-    assert model["template"] == "/api/v1/qualityprofile/schema"
+    assert model["templatePath"] == "/api/v1/qualityprofile/schema"
     fields = model["settings"]["properties"]
     assert isinstance(fields, dict)
     assert fields["cutoff"]["type"] == "string"
@@ -316,7 +316,7 @@ def test_provider_fields_are_keyed_by_name() -> None:
         },
     )
     resource = collections(OpenAPI.model_validate(document(paths)), 1)["indexer"]
-    assert resource["template"] == "/api/v1/indexer/schema"
+    assert resource["templatePath"] == "/api/v1/indexer/schema"
     assert resource["references"]["tagNames"] == {
         "resource": "tag",
         "field": "tags",

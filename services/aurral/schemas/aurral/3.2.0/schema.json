@@ -22,9 +22,9 @@
     "plugins": {
       "create": false,
       "envelope": "plugins",
+      "fixedKeys": true,
       "identifierType": "string",
       "identity": "id",
-      "keyed": true,
       "kind": "plugins",
       "partial": true,
       "path": "/plugins",

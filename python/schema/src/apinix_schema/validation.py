@@ -91,29 +91,29 @@ def check_write(
 
 
 def check_sensitivity(name: str, resource: Collection) -> None:
-    variant = resource["variant"]
-    for implementation, fields in resource["implementations"].items():
+    layout = resource["fieldLayout"]
+    for implementation, fields in resource["fieldsByImplementation"].items():
         for key, field in fields.items():
-            if field["type"] == "secret" and "secrets" not in variant:
+            if field["type"] == "secret" and "secrets" not in layout:
                 raise ValueError(
                     f"{name}.{implementation}: no secret binding for {key}"
                 )
 
 
-def check_variant(name: str, resource: Collection) -> None:
-    if "variant" not in resource:
+def check_field_layout(name: str, resource: Collection) -> None:
+    if "fieldLayout" not in resource:
         return
-    variant = resource["variant"]
+    layout = resource["fieldLayout"]
     check_sensitivity(name, resource)
     fields = properties(resource["settings"])
-    if "group" in variant:
-        group = fields.get(variant["group"], {})
+    if "group" in layout:
+        group = fields.get(layout["group"], {})
         fields = properties(group.get("additionalProperties", {}))
-    names = [variant["discriminator"], variant["fields"]]
-    if "secrets" in variant:
-        names.append(variant["secrets"])
+    names = [layout["selector"], layout["fields"]]
+    if "secrets" in layout:
+        names.append(layout["secrets"])
     if len(set(names)) != len(names) or set(names) - fields.keys():
-        raise ValueError(f"{name}: invalid variant fields")
+        raise ValueError(f"{name}: unknown or duplicate fieldLayout keys")
 
 
 def check_child(api: OpenAPI, child: Child) -> None:
@@ -143,8 +143,8 @@ def check_collection(name: str, resource: Collection, *, custom: bool) -> None:
 
 
 def check_reads(api: OpenAPI, name: str, resource: Collection, *, custom: bool) -> None:
-    if "template" in resource:
-        path = resource["template"]
+    if "templatePath" in resource:
+        path = resource["templatePath"]
         template = api.paths.get(path)
         if not template or not template.get:
             raise ValueError(f"{name}: missing template GET {path}")
@@ -222,11 +222,13 @@ def validate(
             raise ValueError(f"{name}: unsupported handler {kind}")
         check_operations(api, name, resource, custom=kind in custom_writes)
         targets = {ref["resource"] for ref in resource.get("references", {}).values()}
-        check_variant(name, resource)
+        check_field_layout(name, resource)
         targets.update(
             str(field["reference"])
-            for template in resource.get("implementations", {}).values()
-            for field in template.values()
+            for implementation_fields in resource.get(
+                "fieldsByImplementation", {}
+            ).values()
+            for field in implementation_fields.values()
             if "reference" in field
         )
         targets.update(resource.get("after", []))

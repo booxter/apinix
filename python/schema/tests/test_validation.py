@@ -28,7 +28,7 @@ if TYPE_CHECKING:
         ({"write": {"method": "PUT", "path": "/rows"}}, "Missing PUT"),
         ({"write": {"method": "POST", "path": "/missing"}}, "Missing route"),
         ({"kind": "unknown"}, "unsupported handler"),
-        ({"template": "/missing"}, "missing template GET"),
+        ({"templatePath": "/missing"}, "missing template GET"),
         ({"keyQuery": "unbound"}, "unknown parameters"),
         ({"requires": {"key": "missing"}}, "unknown reference targets"),
         ({"create": True}, "capabilities"),
@@ -56,19 +56,19 @@ if TYPE_CHECKING:
             "duplicate query binding",
         ),
         ({"after": ["rows"]}, "cycle"),
-        ({"implementations": {"Type": {}}}, "missing variant"),
+        ({"fieldsByImplementation": {"Type": {}}}, "missing fieldLayout"),
         (
             {
-                "implementations": {"Type": {}},
-                "variant": {
-                    "discriminator": "type",
+                "fieldsByImplementation": {"Type": {}},
+                "fieldLayout": {
+                    "selector": "type",
                     "fields": "values",
                     "name": "key",
                     "value": "data",
                 },
-                "template": "/rows",
+                "templatePath": "/rows",
             },
-            "invalid variant fields",
+            "unknown or duplicate fieldLayout keys",
         ),
     ],
 )
@@ -136,7 +136,7 @@ def test_path_parameter_must_match_route() -> None:
         )
 
 
-def test_grouped_variant_requires_member_identity() -> None:
+def test_grouped_layout_requires_member_identity() -> None:
     api = OpenAPI.model_validate(
         {
             "openapi": "3.0.4",
@@ -158,25 +158,25 @@ def test_grouped_variant_requires_member_identity() -> None:
                 }
             }
         },
-        "template": "/rows",
-        "variant": {
+        "templatePath": "/rows",
+        "fieldLayout": {
             "group": "items",
-            "discriminator": "type",
+            "selector": "type",
             "fields": "values",
             "name": "key",
             "value": "data",
         },
-        "implementations": {"A": {}},
+        "fieldsByImplementation": {"A": {}},
     }
-    with pytest.raises(ValueError, match="variant storage"):
+    with pytest.raises(ValueError, match="group/member pair"):
         validate(api, {}, {"rows": row})
-    row["variant"]["member"] = "key"
+    row["fieldLayout"]["member"] = "key"
     validate(api, {}, {"rows": row})
-    row["variant"]["secrets"] = "files"
+    row["fieldLayout"]["secrets"] = "files"
     with pytest.raises(ValueError, match="grouped credentials"):
         validate(api, {}, {"rows": row})
-    del row["variant"]["secrets"]
-    del row["template"]
+    del row["fieldLayout"]["secrets"]
+    del row["templatePath"]
     with pytest.raises(ValueError, match="missing template"):
         validate(api, {}, {"rows": row})
 

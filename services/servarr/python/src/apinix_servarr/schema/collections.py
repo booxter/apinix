@@ -3,7 +3,7 @@ from typing import Literal
 
 from openapi_pydantic.v3.v3_0 import OpenAPI
 
-from apinix_core.contract import Variant, Write
+from apinix_core.contract import FieldLayout, Write
 from apinix_core.model import Collection, CollectionOptions, Reference
 from apinix_schema.fields import Fields, add_references, object_schema
 from apinix_schema.openapi import request_model, writable_fields
@@ -119,9 +119,9 @@ def add_provider_fields(fields: Fields) -> None:
     }
 
 
-def variant() -> Variant:
+def field_layout() -> FieldLayout:
     return {
-        "discriminator": "implementation",
+        "selector": "implementation",
         "fields": "fields",
         "name": "name",
         "value": "value",
@@ -132,24 +132,24 @@ def add_template(
     api: OpenAPI, resource: Collection, route: CollectionRoute, fields: Fields
 ) -> None:
     kind = resource["kind"]
-    resource["template"] = resource["path"] + "/schema"
+    resource["templatePath"] = resource["path"] + "/schema"
     model = request_model(api, route.write)
     if kind == "specifications":
-        resource["variant"] = {
-            **variant(),
+        resource["fieldLayout"] = {
+            **field_layout(),
             "group": "specifications",
             "member": "name",
             "omit": ["presets"],
         }
         fields["specifications"] = specification_fields(api, model)
     elif kind in {"provider", "indexer"}:
-        resource["variant"] = {
-            **variant(),
+        resource["fieldLayout"] = {
+            **field_layout(),
             "secrets": "secretFiles",
         }
         add_provider_fields(fields)
         if kind == "indexer":
-            resource["variant"]["templateSelector"] = "templateName"
+            resource["fieldLayout"]["templateSelector"] = "templateName"
             fields["templateName"] = {
                 "type": "string",
                 "description": "Template name for a new indexer.",

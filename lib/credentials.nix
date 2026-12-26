@@ -44,13 +44,13 @@
         name: entries:
         let
           model = schema.resources.${name};
-          variant = model.variant or { };
+          layout = model.fieldLayout or { };
           entryPaths =
             entry:
             paths model.settings entry
-            ++ lib.optionals (variant ? secrets) (builtins.attrValues (entry.${variant.secrets} or { }));
+            ++ lib.optionals (layout ? secrets) (builtins.attrValues (entry.${layout.secrets} or { }));
         in
-        if model.keyed or false then
+        if model.fixedKeys or false then
           paths model.settings entries
         else
           lib.concatMap entryPaths (if builtins.isList entries then entries else builtins.attrValues entries);

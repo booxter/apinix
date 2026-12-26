@@ -52,7 +52,7 @@ class Plugins(HttpCollection):
     @override
     def validate(self) -> None:
         super().validate()
-        if self.model.spec.get("variant") or self.model.spec["identity"] != "Id":
+        if self.model.spec.get("fieldLayout") or self.model.spec["identity"] != "Id":
             raise ValueError("Incompatible plugin lifecycle")
 
     @override

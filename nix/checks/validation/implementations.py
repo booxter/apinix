@@ -7,9 +7,9 @@ from fields import Example, Field, examples, sample
 PATH = "/run/example"
 
 
-def template(variant: Field, fields: Field) -> Iterator[Example]:
-    public = variant["fields"]
-    private = variant.get("secrets")
+def field_cases(layout: Field, fields: Field) -> Iterator[Example]:
+    public = layout["fields"]
+    private = layout.get("secrets")
     inline = {}
     files = {}
     for key, field in fields.items():
@@ -33,20 +33,20 @@ def template(variant: Field, fields: Field) -> Iterator[Example]:
     yield "unknown field", False, {public: {"unknownField": 1}}
 
 
-def providers(definition: Field) -> Iterator[Example]:
-    variant = definition["variant"]
-    selector = variant["discriminator"]
+def implementation_cases(definition: Field) -> Iterator[Example]:
+    layout = definition["fieldLayout"]
+    selector = layout["selector"]
     sensitive = set()
-    for name, fields in definition["implementations"].items():
+    for name, fields in definition["fieldsByImplementation"].items():
         sensitive.update(k for k, f in fields.items() if f["type"] == "secret")
-        for rule, valid, values in template(variant, fields):
+        for rule, valid, values in field_cases(layout, fields):
             entry = {selector: name, **values}
-            if "group" in variant:
-                entry = {variant["group"]: {"sample": entry}}
+            if "group" in layout:
+                entry = {layout["group"]: {"sample": entry}}
             yield f"{name}: {rule}", valid, entry
 
     # Partial declarations cannot rely on a selected implementation for privacy.
     for key in sorted(sensitive):
-        inline = {variant["fields"]: {key: "inline"}}
+        inline = {layout["fields"]: {key: "inline"}}
         yield f"unselected {key}", False, inline
         yield f"unknown plugin {key}", False, {selector: "UnknownPlugin", **inline}

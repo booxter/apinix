@@ -6,7 +6,7 @@ from pathlib import Path
 from jsonschema import Draft7Validator
 
 from apinix_core import validation
-from apinix_core.contract import IdentifierType, Variant
+from apinix_core.contract import FieldLayout, IdentifierType
 from apinix_core.model import Collection as CollectionSpec
 
 from .credentials import resolve_secrets
@@ -59,7 +59,7 @@ class Collection:
 
     def entry_schema(self, key: str) -> Settings:
         settings = self.spec["settings"]
-        if self.spec.get("keyed"):
+        if self.spec.get("fixedKeys"):
             return mapping(mapping(settings["properties"], self.name)[key], key)
         return settings
 
@@ -100,12 +100,12 @@ def validate(settings: object, desired: object, name: str) -> Settings:
     return desired
 
 
-def variant_items(
-    entry: Settings, variant: Variant
+def implementation_entries(
+    entry: Settings, layout: FieldLayout
 ) -> list[tuple[tuple[str, ...], Settings]]:
-    if "group" not in variant:
+    if "group" not in layout:
         return [((), entry)]
-    group = variant["group"]
+    group = layout["group"]
     return [
         ((group, member), mapping(item, member))
         for member, item in mapping(entry.get(group, {}), group).items()
@@ -117,17 +117,17 @@ def nested_references(
 ) -> dict[str, list[FieldReference]]:
     """Only declared names create dependencies. Numeric IDs pass through."""
     result: dict[str, list[FieldReference]] = {}
-    variant = definition.get("variant")
-    if variant is None:
+    layout = definition.get("fieldLayout")
+    if layout is None:
         return result
-    selector = variant["discriminator"]
-    fields = variant["fields"]
-    templates = definition["implementations"]
+    selector = layout["selector"]
+    fields = layout["fields"]
+    fields_by_implementation = definition["fieldsByImplementation"]
     for key, entry in entries.items():
-        for parents, item in variant_items(entry, variant):
-            template = templates.get(str(item.get(selector)), {})
+        for parents, item in implementation_entries(entry, layout):
+            selected_fields = fields_by_implementation.get(str(item.get(selector)), {})
             for field, value in mapping(item.get(fields, {}), key).items():
-                target = template.get(field, {}).get("reference")
+                target = selected_fields.get(field, {}).get("reference")
                 if isinstance(target, str) and isinstance(value, str):
                     result.setdefault(key, []).append(
                         FieldReference((*parents, fields), field, target, value)
@@ -142,8 +142,8 @@ def load_collection(name: str, raw: object, value: object) -> Collection:
 
     entries = {}
     schema = entry_schema(definition)
-    keyed = definition.get("keyed", False)
-    if keyed:
+    fixed_keys = definition.get("fixedKeys", False)
+    if fixed_keys:
         value = validate(schema, value, name)
     if definition.get("ordered"):
         value = {str(index): row for index, row in enumerate(rows(value, name), 1)}
@@ -151,7 +151,9 @@ def load_collection(name: str, raw: object, value: object) -> Collection:
         if not re.fullmatch(pattern, key):
             raise ValueError(f"{name}: invalid {identity} {key!r}")
         entries[key] = (
-            mapping(fields, key) if keyed else validate(schema, fields, f"{name}.{key}")
+            mapping(fields, key)
+            if fixed_keys
+            else validate(schema, fields, f"{name}.{key}")
         )
 
     return Collection(

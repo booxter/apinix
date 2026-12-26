@@ -1,13 +1,13 @@
 from typing import TYPE_CHECKING
 
-from apinix.variants import merge_group
-from apinix_core.contract import Variant
+from apinix.templates import merge_group
+from apinix_core.contract import FieldLayout
 
 if TYPE_CHECKING:
     from apinix.reconcile import Settings
 
-variant: Variant = {
-    "discriminator": "implementation",
+layout: FieldLayout = {
+    "selector": "implementation",
     "fields": "fields",
     "name": "name",
     "value": "value",
@@ -22,7 +22,7 @@ def test_merge_specifications() -> None:
     current: Settings = {"specifications": [{"name": "other", "fields": []}]}
     spec = {"implementation": "Title", "fields": {"value": "match"}}
     desired: Settings = {"specifications": {"rule": spec}}
-    result = merge_group(variant, current, desired, [template])
+    result = merge_group(layout, current, desired, [template])
     assert result == {
         "specifications": [
             {"name": "other", "fields": []},
@@ -33,4 +33,4 @@ def test_merge_specifications() -> None:
             },
         ]
     }
-    assert merge_group(variant, result, desired, []) == result
+    assert merge_group(layout, result, desired, []) == result

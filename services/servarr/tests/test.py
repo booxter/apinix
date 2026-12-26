@@ -149,13 +149,15 @@ if "qualityprofile" in resources:
         profile = check_profile()
 
 with subtest("implementation fields match the installed service"):
-    for resource, implementations in fixture["implementations"].items():
+    for resource, fields_by_implementation in fixture["fieldsByImplementation"].items():
         url = collections[resource] + "/schema"
         templates = json.loads(machine.succeed(shlex.join([*curl, url])))
-        assert {item["implementation"] for item in templates} == implementations.keys()
+        assert {
+            item["implementation"] for item in templates
+        } == fields_by_implementation.keys()
         for template in templates:
             implementation = template["implementation"]
-            fields = implementations[implementation]
+            fields = fields_by_implementation[implementation]
             assert {item["name"] for item in template["fields"]} == fields.keys(), (
                 resource,
                 implementation,
@@ -206,9 +208,9 @@ if "autotagging" in resources:
             implementation = condition["implementation"]
             assert actual[key]["implementation"] == implementation
             if "fields" in condition:
-                field = fixture["implementations"]["autotagging"][implementation][
-                    "value"
-                ]
+                field = fixture["fieldsByImplementation"]["autotagging"][
+                    implementation
+                ]["value"]
                 target = entry(field["reference"], condition["fields"]["value"])
                 (value,) = actual[key]["fields"]
                 assert value["value"] == target["id"], key

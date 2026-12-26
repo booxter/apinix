@@ -15,7 +15,7 @@ from .masked import Credentials, MaskedFields
 from .operations import Write, bind_path, bindings, checked_identifier
 from .reconcile import Settings, overlay
 from .records import mapping, merge_lists, rows
-from .variants import CheckField, Narrow, merge_fields, merge_group, select_template
+from .templates import CheckField, Narrow, merge_fields, merge_group, select_template
 
 
 def read_collection(
@@ -96,15 +96,15 @@ class HttpCollection(CollectionResource):
         model = self.model
         spec = model.spec
         check_capabilities(model.name, spec, custom=self.custom_writes)
-        variant = spec.get("variant")
-        if self.check_field and not variant:
-            raise ValueError(f"{model.name}: missing variant definition")
-        if variant and "secrets" in variant and not self.credentials:
-            raise ValueError(f"{model.name}: unsupported variant credentials")
+        layout = spec.get("fieldLayout")
+        if self.check_field and not layout:
+            raise ValueError(f"{model.name}: missing fieldLayout")
+        if layout and "secrets" in layout and not self.credentials:
+            raise ValueError(f"{model.name}: no credential store for secret fields")
 
     @cached_property
     def template(self) -> object:
-        path = self.model.spec.get("template")
+        path = self.model.spec.get("templatePath")
         if not path:
             raise ValueError(f"{self.model.name}: missing template route")
         return self.client.get(path).raise_for_status().json()
@@ -158,9 +158,9 @@ class HttpCollection(CollectionResource):
         )
 
     def new_row(self, key: str, desired: Settings) -> Settings:
-        variant = self.model.spec.get("variant")
-        if variant:
-            base = select_template(variant, self.template, desired, self.narrow)
+        layout = self.model.spec.get("fieldLayout")
+        if layout:
+            base = select_template(layout, self.template, desired, self.narrow)
         else:
             base = mapping(self.template, self.model.name).copy()
         base.pop(self.id_field, None)
@@ -179,23 +179,23 @@ class HttpCollection(CollectionResource):
         *,
         verify: bool,
     ) -> Settings:
-        if "variant" not in self.model.spec:
+        if "fieldLayout" not in self.model.spec:
             return self.fields(key, current, desired)
-        return self.prepare_variant(key, current, desired, verify=verify)
+        return self.prepare_fields(key, current, desired, verify=verify)
 
-    def prepare_variant(
+    def prepare_fields(
         self, key: str, current: Settings | None, desired: Settings, *, verify: bool
     ) -> Settings:
-        variant = self.model.spec["variant"]
-        if "group" in variant:
+        layout = self.model.spec["fieldLayout"]
+        if "group" in layout:
             grouped = merge_group(
-                variant, current or {}, desired, self.template, self.check_field
+                layout, current or {}, desired, self.template, self.check_field
             )
             return self.fields(key, current, grouped)
 
         base = self.new_row(key, desired) if current is None else current
         masked = None
-        if self.credentials and "secrets" in variant:
+        if self.credentials and "secrets" in layout:
             masked = MaskedFields(
                 credentials=self.credentials,
                 label=f"{self.model.name}.{key}",
@@ -203,7 +203,7 @@ class HttpCollection(CollectionResource):
                 verify=verify,
             )
 
-        fields = merge_fields(variant, base, desired, self.check_field, masked=masked)
+        fields = merge_fields(layout, base, desired, self.check_field, masked=masked)
         return fields if current is not None else base | fields
 
     def fields(self, key: str, current: Settings | None, desired: Settings) -> Settings:

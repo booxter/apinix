@@ -23,8 +23,10 @@ class Write(TypedDict):
     omit: NotRequired[list[FieldName]]
 
 
-class Variant(TypedDict):
-    discriminator: FieldName
+class FieldLayout(TypedDict):
+    """Map declared fields.url to an API record like {"name": "url", "value": ...}."""
+
+    selector: FieldName
     fields: FieldName
     name: FieldName
     value: FieldName

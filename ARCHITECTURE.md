@@ -47,7 +47,7 @@ from credential contents. Keep upstream names and public configuration keys.
 1. **Capture** the original OpenAPI, if available, and any additional
    evidence from that release. Keep the documents separate in `upstream/`.
 2. **Enrich** a copy or build a discovered OpenAPI from the captures.
-   This is the only stage that reads auxiliary files such as provider
+   This is the only stage that reads auxiliary files such as captured
    templates. The website publishes the discovered API alongside the
    original when available.
 3. **Translate** that same published API offline into the settings model
@@ -83,8 +83,8 @@ the operator supplies an API key and continues with normal reconciliation.
 ## Configuration references
 
 Generate both references for each supported package and API. Share the
-section layout, resource matching rules and implementation field tables. Use evaluated
-NixOS options for module paths, types and defaults. Use the translated
+section layout, resource matching rules and implementation field tables.
+Use evaluated NixOS options for module paths, types and defaults. Use the translated
 model for CLI fields and constraints, with examples in YAML. Keep unknown
 types unspecified and distinguish requirements for creating an entry from
 requirements for every declaration.
@@ -162,8 +162,8 @@ to find packages. Consumers supply their own packages.
 
 Use the available read and write operations to decide which resources a
 release supports. Resolve contract differences during enrichment.
-Keep dependency fixes in the affected
-family and scope them to the dependency version.
+Keep dependency fixes in the affected family and scope them to the
+dependency version.
 
 ## When validation runs
 

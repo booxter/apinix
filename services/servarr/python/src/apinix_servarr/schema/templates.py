@@ -1,6 +1,6 @@
 from pydantic import BaseModel, Field, TypeAdapter
 
-from apinix_core.model import FieldSchema, Implementations
+from apinix_core.model import FieldsByImplementation, FieldSchema
 from apinix_schema.components import mapping
 from apinix_schema.enrich import child
 from apinix_schema.fields import properties
@@ -151,8 +151,8 @@ def translate_field(fields: FieldSchema) -> FieldSchema:
     return value
 
 
-def fields_by_implementation(model: FieldSchema) -> Implementations:
-    result: Implementations = {}
+def fields_by_implementation(model: FieldSchema) -> FieldsByImplementation:
+    result: FieldsByImplementation = {}
     for name, branch in index_variants(model, "implementation").items():
         fields = child(branch, "fields")
         if fields.get("maxItems") == 0:

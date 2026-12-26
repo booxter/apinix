@@ -1,7 +1,7 @@
 from collections.abc import Callable
 from copy import deepcopy
 
-from apinix_core.contract import Variant
+from apinix_core.contract import FieldLayout
 
 from .masked import MaskedFields
 from .reconcile import Settings
@@ -11,21 +11,24 @@ type Narrow = Callable[[list[Settings], Settings], list[Settings]]
 
 
 def select_template(
-    variant: Variant, templates: object, desired: Settings, narrow: Narrow | None = None
+    layout: FieldLayout,
+    templates: object,
+    desired: Settings,
+    narrow: Narrow | None = None,
 ) -> Settings:
-    selector = variant["discriminator"]
-    choice = desired.get(selector)
+    selector = layout["selector"]
+    implementation = desired.get(selector)
     candidates = [
         item
         for item in rows(templates, "templates")
-        if choice is not None and item.get(selector) == choice
+        if implementation is not None and item.get(selector) == implementation
     ]
     if narrow:
         candidates = narrow(candidates, desired)
     if len(candidates) != 1:
-        raise ValueError(f"Missing or ambiguous template for {choice}")
+        raise ValueError(f"Missing or ambiguous template for {implementation}")
     result = deepcopy(candidates[0])
-    for key in variant.get("omit", []):
+    for key in layout.get("omit", []):
         result.pop(key, None)
     return result
 
@@ -34,7 +37,7 @@ type CheckField = Callable[[str, Settings, object], None]
 
 
 def merge_fields(
-    variant: Variant,
+    layout: FieldLayout,
     current: Settings,
     desired: Settings,
     check: CheckField | None = None,
@@ -42,27 +45,27 @@ def merge_fields(
     masked: MaskedFields | None = None,
 ) -> Settings:
     result = desired.copy()
-    if "templateSelector" in variant:
-        result.pop(variant["templateSelector"], None)
-    selector = variant["discriminator"]
+    if "templateSelector" in layout:
+        result.pop(layout["templateSelector"], None)
+    selector = layout["selector"]
     if selector in desired and desired[selector] != current.get(selector):
         raise ValueError(f"{selector} differs")
-    field = variant["fields"]
+    field = layout["fields"]
     public = mapping(result.pop(field, {}), field)
     private: Settings = {}
-    if "secrets" in variant:
-        private = mapping(result.pop(variant["secrets"], {}), variant["secrets"])
+    if "secrets" in layout:
+        private = mapping(result.pop(layout["secrets"], {}), layout["secrets"])
     if not public and not private:
         return result
 
     records = deepcopy(current.get(field))
-    fields = indexed(records, variant["name"])
+    fields = indexed(records, layout["name"])
     for key, value in public.items():
         if key not in fields:
             raise ValueError(f"Unknown {field} entry: {key}")
         if check:
             check(key, fields[key], value)
-        fields[key][variant["value"]] = value
+        fields[key][layout["value"]] = value
     for key, source in private.items():
         if (
             key in public
@@ -71,21 +74,21 @@ def merge_fields(
             or masked is None
         ):
             raise ValueError(f"Invalid credential field {key}")
-        masked.update(key, source, fields[key], variant["value"])
+        masked.update(key, source, fields[key], layout["value"])
     result[field] = records
     return result
 
 
 def merge_group(
-    variant: Variant,
+    layout: FieldLayout,
     current: Settings,
     desired: Settings,
     templates: object,
     check: CheckField | None = None,
 ) -> Settings:
-    group = variant["group"]
-    member = variant["member"]
-    selector = variant["discriminator"]
+    group = layout["group"]
+    member = layout["member"]
+    selector = layout["selector"]
     if group not in desired:
         return desired
     existing = indexed(current.get(group, []), member)
@@ -95,7 +98,7 @@ def merge_group(
         if base is None or declaration.get(selector, base.get(selector)) != base.get(
             selector
         ):
-            base = select_template(variant, templates, declaration)
+            base = select_template(layout, templates, declaration)
             base[member] = name
-        existing[name] = base | merge_fields(variant, base, declaration, check)
+        existing[name] = base | merge_fields(layout, base, declaration, check)
     return desired | {group: list(existing.values())}
