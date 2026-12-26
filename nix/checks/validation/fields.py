@@ -95,6 +95,16 @@ def sample(field: Field) -> object:
 
 
 def arrays(field: Field) -> Iterator[Example]:
+    if "dynamicChoices" in field:
+        yield "single name", True, "sample"
+        yield "single ID", True, 3
+        yield "names and IDs", True, ["sample", 3]
+        yield "empty selection", True, []
+        yield "empty name", False, ""
+        yield "empty list name", False, [""]
+        yield "fractional ID", False, [1.5]
+        yield "boolean ID", False, True
+        return
     item = field["items"]
     yield "wrong array type", False, {}
     yield "empty list", not field.get("minItems"), []

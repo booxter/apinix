@@ -36,6 +36,11 @@ let
     field:
     if field ? reference then
       lib.types.either lib.types.int lib.types.nonEmptyStr
+    else if field ? dynamicChoices && field.type == "array" then
+      let
+        choice = lib.types.either lib.types.int lib.types.nonEmptyStr;
+      in
+      lib.types.either choice (lib.types.listOf choice)
     else if field ? namedIds && field.type != "object" then
       lib.types.coercedTo (lib.types.enum (builtins.attrNames field.namedIds)) (
         name: field.namedIds.${name}

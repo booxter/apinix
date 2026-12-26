@@ -28,6 +28,7 @@ OPTION_TYPES = {
     "minLength",
     "pattern",
     "selectOptions",
+    "dynamicChoices",
     "namedIds",
     "reference",
 }

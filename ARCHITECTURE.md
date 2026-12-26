@@ -223,6 +223,18 @@ ID or string code. For an object with `namedIds`, a name or partial pair selects
 the complete `id` and `name`. Reject conflicting pairs. These choices need
 no server lookup and create no resource dependencies.
 
+A **dynamic choice** selects a value from a live inventory. The field's
+`dynamicChoices.source` names a lookup supplied by the family. When
+`dynamicChoices.field` names a companion ID field, retain the name and
+supply the ID only if omitted. An array selector accepts names and IDs
+in order, including a single selection. Resolve names exactly and reject
+missing or ambiguous matches before writing. Explicit IDs need no lookup.
+
+Read each inventory once per entry during planning. Keep the resolved
+values for apply and verification, and fetch fresh choices on the next
+run. The selected entries must already exist. Dynamic choices do not
+schedule creation on another server.
+
 Planning reads live state to resolve references and determine which
 resources need creation. Creation requirements apply only to new entries.
 Preview stops after planning. Apply skips unchanged values, preserves

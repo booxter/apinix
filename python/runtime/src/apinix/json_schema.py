@@ -13,8 +13,11 @@ def closed[T](properties: dict[str, T]) -> FieldSchema:
 
 
 def field_schema(field: FieldSchema) -> FieldSchema:
-    if "reference" in field:
-        return {"anyOf": [{"type": "integer"}, {"type": "string", "minLength": 1}]}
+    if "reference" in field or "dynamicChoices" in field:
+        choice = {"anyOf": [{"type": "integer"}, {"type": "string", "minLength": 1}]}
+        if field.get("type") == "array":
+            return {"anyOf": [choice, {"type": "array", "items": choice}]}
+        return choice
     if "selectOptions" in field:
         options = rows(field["selectOptions"], "choices")
         values = [item["value"] for item in options]
