@@ -22,6 +22,45 @@ def reconcile(server: HTTPServer, rules: Settings, **connections: object) -> Non
     )
 
 
+@pytest.mark.parametrize("condition", [{}, {"userEmails": []}, {"users": "3,7"}])
+def test_match_user_condition(httpserver: HTTPServer, condition: Settings) -> None:
+    serve_json(
+        httpserver,
+        "/api/v1/overrideRule",
+        [
+            {"id": 10, "users": "7,3", "profileId": 5},
+            {"id": 11, "users": None, "profileId": 6},
+        ],
+    )
+    profile = 5 if "users" in condition else 6
+    reconcile(httpserver, {"rule": condition | {"profileId": profile}})
+
+
+def test_user_references_fail_before_writing(
+    httpserver: HTTPServer, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    monkeypatch.setattr("apinix.client.sleep", lambda _: None)
+    serve_json(
+        httpserver,
+        "/api/v1/user",
+        {
+            "pageInfo": {"page": 1, "results": 1},
+            "results": [{"id": 3, "email": "alice@example.org"}],
+        },
+    )
+    serve_json(httpserver, "/api/v1/overrideRule", [])
+    rules: Settings = {
+        "first": {"users": "3"},
+        "second": {"userEmails": ["alice@example.org"]},
+    }
+    with pytest.raises(ValueError, match="duplicate identity"):
+        reconcile(httpserver, rules)
+    rules["second"] = {"userEmails": ["missing@example.org"]}
+    with pytest.raises(ValueError, match="Unknown users"):
+        reconcile(httpserver, rules)
+    assert all(request.method == "GET" for request, _ in httpserver.log)
+
+
 @pytest.fixture
 def servers(httpserver: HTTPServer) -> None:
     connection = {

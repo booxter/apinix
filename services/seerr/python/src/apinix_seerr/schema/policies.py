@@ -30,6 +30,11 @@ def rules(fields: RequestFields) -> Collection:
         for name in ("radarr", "sonarr")
     }
     add_references(options, links)
+    users = {"userEmails": Reference(resource="users", field="users", many=True)}
+    add_references(options, users, nonempty=True, unique=True)
+    options["userEmails"]["description"] = (
+        "Seerr user emails. Omit or use an empty list for all users."
+    )
     options["tags"].update(
         dynamicChoices={"source": "tags", "many": True},
         description="Tag labels or IDs on the selected server, or comma-separated IDs.",
@@ -45,10 +50,11 @@ def rules(fields: RequestFields) -> Collection:
         identity,
         model,
         optionalIdentity=identity,
+        unorderedIdentity=["users"],
         kind="overrideRule",
         requires={link["field"]: link["resource"] for link in links.values()},
         identifier="id",
-        references=links,
+        references=links | users,
         insert=insert,
         write=write,
     )

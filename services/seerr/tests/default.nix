@@ -180,6 +180,10 @@ pkgs.testers.runNixOSTest {
           ];
           overrideRules.anime = {
             radarr = "movies";
+            userEmails = [
+              "alice@example.org"
+              "bob@example.org"
+            ];
             genre = "16";
             profileName = "Anime";
             rootFolder = "/anime";
@@ -190,6 +194,7 @@ pkgs.testers.runNixOSTest {
             userEmail = "alice@example.org";
             title = "Example";
           };
+          users."bob@example.org".passwordFile = "/run/admin";
           users."alice@example.org" = {
             passwordFile = "/run/admin";
             general = {

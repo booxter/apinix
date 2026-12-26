@@ -53,7 +53,10 @@ passed through as a comma-separated list of IDs.
 --8<-- "examples/seerr/rule.nix"
 ```
 
-Changing a condition can create a second rule. Remove obsolete rules in Seerr.
+Use lowercase Seerr emails to limit the rule to specific users. Their order
+doesn't matter. Omit `userEmails` or set it to `[ ]` for all users. You can
+also supply comma-separated IDs in `users` instead. Changing a condition
+can create a second rule. Remove obsolete rules in Seerr.
 
 ## Limit Alice to five movie requests a week
 

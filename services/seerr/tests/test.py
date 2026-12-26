@@ -145,16 +145,24 @@ for library in json.loads(Path("/etc/libraries.json").read_text()):
 
 # Change a managed action and an unmanaged one on the same rule.
 (original,) = api.get("overrideRule").json()
+(bob,) = [user for user in users if user["email"] == "bob@example.org"]
+assert original["users"] == f"{alice['id']},{bob['id']}"
 
 
 def override(**actions: object) -> None:
-    entry = {"radarr": "movies", "genre": "16", **actions}
+    entry = {
+        "radarr": "movies",
+        "genre": "16",
+        "userEmails": [bob["email"], alice["email"]],
+        **actions,
+    }
     reconcile({"resources": {"overrideRules": {"anime": entry}}})
 
 
 def check_rule(profile: int, tags: str | None) -> dict:
     (rule,) = api.get("overrideRule").json()
     assert rule["id"] == original["id"]
+    assert rule["users"] == original["users"]
     assert rule["profileId"] == profile
     assert rule.get("tags") == tags
     assert rule["rootFolder"] == "/anime"

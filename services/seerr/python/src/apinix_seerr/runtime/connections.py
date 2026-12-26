@@ -4,7 +4,7 @@ import httpx
 
 from apinix.choices import resolve_choices
 from apinix.client import connect
-from apinix.collections import Catalog
+from apinix.collections import Catalog, Lookup, match_rows
 from apinix.credentials import Embedded, read_secret
 from apinix.reconcile import Settings
 from apinix.records import mapping, rows
@@ -106,7 +106,38 @@ def rule_server(rule: Settings) -> tuple[str, str | int]:
     return server, selector
 
 
+def rule_conditions(rule: Settings) -> Settings:
+    users = rule.get("users")
+    if isinstance(users, str) and users:
+        # Seerr tests membership, so the order of IDs is immaterial.
+        return rule | {"users": [int(value) for value in users.split(",")]}
+    return rule | {"users": users or None}
+
+
 class OverrideRules(HttpCollection):
+    @override
+    def match(
+        self, records: list[Settings], entries: dict[str, Settings]
+    ) -> dict[str, Settings]:
+        return match_rows(self.model, records, entries, normalize=rule_conditions)
+
+    @override
+    def prepare(
+        self,
+        key: str,
+        current: Settings | None,
+        desired: Settings,
+        lookup: Lookup,
+        *,
+        verify: bool,
+    ) -> Settings:
+        fields = super().prepare(key, current, desired, lookup, verify=verify)
+        users = fields.get("users")
+        # New users may still await IDs during preview. Encode only real IDs.
+        if isinstance(users, list) and all(isinstance(user, int) for user in users):
+            fields["users"] = ",".join(map(str, users)) or None
+        return fields
+
     @override
     def resolve_choices(
         self,

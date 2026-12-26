@@ -1,5 +1,19 @@
 [
   {
+    "name": "override users by email",
+    "valid": true,
+    "declaration": {"resources": {"overrideRules": {"anime": {
+      "radarr": "movies", "userEmails": ["alice@example.org", "bob@example.org"]
+    }}}}
+  },
+  {
+    "name": "conflicting override user selectors",
+    "valid": false,
+    "declaration": {"resources": {"overrideRules": {"anime": {
+      "radarr": "movies", "userEmails": ["alice@example.org"], "users": "3"
+    }}}}
+  },
+  {
     "name": "named override actions validate offline",
     "valid": true,
     "declaration": {"resources": {"overrideRules": {"anime": {

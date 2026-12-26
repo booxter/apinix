@@ -265,6 +265,11 @@
           "field": "sonarrServiceId",
           "many": false,
           "resource": "sonarr"
+        },
+        "userEmails": {
+          "field": "users",
+          "many": true,
+          "resource": "users"
         }
       },
       "requires": {
@@ -318,12 +323,24 @@
             },
             "type": "string"
           },
+          "userEmails": {
+            "description": "Seerr user emails. Omit or use an empty list for all users.",
+            "items": {
+              "minLength": 1,
+              "type": "string"
+            },
+            "type": "array",
+            "uniqueItems": true
+          },
           "users": {
             "type": "string"
           }
         },
         "type": "object"
       },
+      "unorderedIdentity": [
+        "users"
+      ],
       "update": true,
       "write": {
         "method": "PUT",
