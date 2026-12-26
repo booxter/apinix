@@ -60,6 +60,29 @@ from credential contents. Keep upstream names and public configuration keys.
    Keep credentials out of captures, the Nix store, command lines and logs.
    Pass file paths through Nix and read credentials at runtime.
 
+## Sensitive information
+
+Treat credentials as sensitive even when the server displays them in plain
+text. A **private collection** also protects every entry name and value,
+including URLs and references. Keep this decision separate from how we
+compare a field with the server's response.
+
+Pass absolute runtime paths as strings through Nix. Paths are public.
+Never read private files during evaluation or a build. Review captures,
+generated schemas and examples before publishing them. Use synthetic
+values in tests.
+
+Keep private data out of arguments, environment variables, reports and
+errors. Check preview and apply, including JSON output, failed requests,
+validation errors and references from other collections. Test failures
+with recognizable private values and check both output streams.
+
+Preserve masked values on unrelated writes. Remember a fingerprint only
+after successful reconciliation. Keep state private and avoid identifying
+private entries in it. Respect creation-only fields and explicit opt-ins
+for password changes. Apinix cannot control what the managed service
+stores or logs.
+
 ## Standalone declarations
 
 Package each family's translated models and version index in its Python package.
