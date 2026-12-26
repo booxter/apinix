@@ -4,13 +4,13 @@ let
   cases = builtins.fromJSON (builtins.readFile (directory + "/cases.json"));
   evaluate = import ./evaluate.nix { inherit lib; };
   option = import ../options.nix { inherit lib; };
-  collection = import ../collection-option.nix { inherit lib; };
+  resourceOption = import ../resources.nix { inherit lib; };
 
   evaluateDeclaration = declaration: {
     settings = lib.mapAttrs (name: evaluate (option model.sections.${name}.settings)) (
       declaration.settings or { }
     );
-    resources = lib.mapAttrs (name: evaluate (collection name model.resources.${name})) (
+    resources = lib.mapAttrs (name: evaluate (resourceOption name model.resources.${name})) (
       declaration.resources or { }
     );
   };

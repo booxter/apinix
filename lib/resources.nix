@@ -1,0 +1,67 @@
+{
+  lib,
+  prefix ? [ ],
+}:
+resource: resourceSchema:
+let
+  identity = lib.concatStringsSep " and " (lib.toList resourceSchema.identity);
+  layout = resourceSchema.variant or { };
+  fieldsByImplementation = resourceSchema.implementations or { };
+  inherit (import ./credentials.nix { inherit lib; }) splitFields;
+  # A partial update may omit its implementation. Protect every field
+  # that could be a secret until a specific implementation is selected.
+  secretFields = lib.concatMapAttrs (_: fields: (splitFields fields).fileOnly) fieldsByImplementation;
+  path = prefix ++ [ resource ];
+  validate = import ./validate.nix { inherit lib; };
+  entryOption = import ./options.nix {
+    inherit
+      lib
+      path
+      layout
+      fieldsByImplementation
+      ;
+  } resourceSchema.settings;
+in
+if resourceSchema.keyed or false then
+  entryOption
+else if resourceSchema.ordered or false then
+  lib.mkOption {
+    type = lib.types.listOf entryOption.type;
+    default = [ ];
+    description = "Manage ${resource} in order, matching by ${identity}.";
+    apply = lib.imap0 (i: validate (path ++ [ (toString i) ]) resourceSchema.settings);
+  }
+else
+  lib.mkOption {
+    type = lib.types.attrsOf entryOption.type;
+    default = { };
+    description = "Manage ${resource} entries by ${identity}.";
+    apply = lib.mapAttrs (
+      key: fields:
+      let
+        values = validate (path ++ [ key ]) resourceSchema.settings fields;
+        implementation = values.${layout.discriminator} or null;
+        inlineFields = values.${layout.fields} or { };
+        inlineSecrets =
+          if
+            layout ? secrets && (implementation == null || !(fieldsByImplementation ? ${implementation}))
+          then
+            builtins.attrNames (builtins.intersectAttrs secretFields inlineFields)
+          else
+            [ ];
+        conflictingFields =
+          if layout ? secrets then
+            builtins.intersectAttrs inlineFields (values.${layout.secrets} or { })
+          else
+            { };
+      in
+      if builtins.match resourceSchema.pattern key == null then
+        throw "Invalid ${resource} ${identity} '${key}', expected ${resourceSchema.pattern}"
+      else if inlineSecrets != [ ] then
+        throw "${resource}.${key}: use ${layout.secrets} for ${lib.concatStringsSep ", " inlineSecrets}"
+      else if conflictingFields != { } then
+        throw "${resource}.${key}: choose ${layout.fields} or ${layout.secrets} for ${lib.concatStringsSep ", " (builtins.attrNames conflictingFields)}"
+      else
+        values
+    );
+  }

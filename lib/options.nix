@@ -1,8 +1,8 @@
 {
   lib,
   path ? [ "settings" ],
-  variant ? { },
-  implementations ? { },
+  layout ? { },
+  fieldsByImplementation ? { },
 }:
 schema:
 let
@@ -72,11 +72,13 @@ let
       throw "Unsupported Apinix field: ${builtins.toJSON field}";
 
   option =
-    scope: name: field:
+    layout: name: field:
     let
       type =
-        if scope.group or null == name then
-          lib.types.attrsOf (objectType (removeAttrs scope [ "group" ]) field.additionalProperties.properties)
+        if layout.group or null == name then
+          lib.types.attrsOf (
+            objectType (removeAttrs layout [ "group" ]) field.additionalProperties.properties
+          )
         else
           fieldType field;
     in
@@ -86,34 +88,35 @@ let
       description = field.description or "Manage the ``${name}`` setting.";
     };
   objectType =
-    scope: properties:
+    layout: properties:
     lib.types.submodule (
       { config, ... }:
       let
         # Keep the selector's own type independent of its value. An existing
-        # entry or plugin may have no template at evaluation time.
-        hasSelector = scope ? discriminator && !(scope ? group);
-        selected = if hasSelector then config.${scope.discriminator} or null else null;
-        template = if selected == null then null else implementations.${selected} or null;
-        fieldOptions = splitFields template;
+        # entry or plugin may have no known fields at evaluation time.
+        hasSelector = layout ? discriminator && !(layout ? group);
+        implementation = if hasSelector then config.${layout.discriminator} or null else null;
+        selectedFields =
+          if implementation == null then null else fieldsByImplementation.${implementation} or null;
+        fieldOptions = splitFields selectedFields;
       in
       {
-        options = lib.mapAttrs (option scope) (
+        options = lib.mapAttrs (option layout) (
           properties
           // lib.optionalAttrs hasSelector {
-            ${scope.fields} =
-              if template == null then properties.${scope.fields} else fieldOptions.inlineFields;
+            ${layout.fields} =
+              if selectedFields == null then properties.${layout.fields} else fieldOptions.inlineFields;
           }
-          // lib.optionalAttrs (hasSelector && scope ? secrets) {
-            ${scope.secrets} =
-              if template == null then properties.${scope.secrets} else fieldOptions.fileFields;
+          // lib.optionalAttrs (hasSelector && layout ? secrets) {
+            ${layout.secrets} =
+              if selectedFields == null then properties.${layout.secrets} else fieldOptions.fileFields;
           }
         );
       }
     );
 in
 lib.mkOption {
-  type = objectType variant schema.properties;
+  type = objectType layout schema.properties;
   default = { };
   # Only null means unmanaged. Empty strings, zero and false are explicit.
   apply = import ./validate.nix { inherit lib; } path schema;

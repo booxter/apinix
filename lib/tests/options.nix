@@ -40,7 +40,7 @@ let
       ];
     }).config.settings;
   evaluateLabels = evaluateOption (
-    import ../collection-option.nix { inherit lib; } "labels" {
+    import ../resources.nix { inherit lib; } "labels" {
       identity = "label";
       pattern = "[a-z0-9-]+";
       settings.properties = { };
@@ -60,7 +60,7 @@ let
     };
   };
   evaluateProvider = evaluateOption (
-    import ../collection-option.nix { inherit lib; } "provider" {
+    import ../resources.nix { inherit lib; } "provider" {
       identity = "name";
       pattern = ".+";
       settings.properties = {
@@ -109,12 +109,12 @@ let
     import ../options.nix
       {
         inherit lib;
-        variant = {
+        layout = {
           group = "rules";
           discriminator = "kind";
           fields = "parameters";
         };
-        implementations.Range.min.type = "integer";
+        fieldsByImplementation.Range.min.type = "integer";
       }
       {
         properties.rules = {

@@ -58,7 +58,7 @@ let
       ${lib.getExe' pkgs.coreutils "rm"} -f "$marker"
     fi
   '';
-  collectionOption = import ./collection-option.nix {
+  resourceOption = import ./resources.nix {
     inherit lib;
     prefix = [
       "services"
@@ -110,7 +110,7 @@ in
     };
     resources = lib.mkOption {
       type = lib.types.submodule {
-        options = lib.mapAttrs collectionOption schema.resources;
+        options = lib.mapAttrs resourceOption schema.resources;
       };
       default = { };
     };
