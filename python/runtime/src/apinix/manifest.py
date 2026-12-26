@@ -1,6 +1,6 @@
 import json
 import re
-from collections.abc import Iterator
+from collections.abc import Generator, Iterator
 from contextlib import contextmanager
 from dataclasses import dataclass
 from pathlib import Path
@@ -13,7 +13,7 @@ from apinix_core.model import Collection as CollectionSpec
 
 from .credentials import credential_path, embed_secrets, resolve_secrets
 from .declaration import read_config, read_document
-from .json_schema import entry_schema, settings_schema
+from .json_schema import RESOURCE_FILE, entry_schema, settings_schema
 from .operations import Write
 from .reconcile import Settings
 from .records import choice_names, mapping, rows
@@ -96,7 +96,7 @@ class Manifest:
 
 
 @contextmanager
-def private_errors(message: str) -> Iterator[None]:
+def private_errors(message: str) -> Generator[None]:
     # Even an unrelated handler can quote a private reference or an HTTP URL.
     try:
         yield
@@ -343,17 +343,17 @@ def load_collections(
         collection = load_collection(name, mapping(resources.get(name), name), value)
         if collection.entries:
             collections[name] = collection
-    for name, path in files.items():
+    for name, source in files.items():
         if name not in resources:
             raise ValueError(f"Unknown resourceFiles collection: {name}")
-        if not isinstance(path, str) or not Path(path).is_absolute():
-            raise ValueError(f"resourceFiles.{name}: expected an absolute path")
+        options = {"path": source} if isinstance(source, str) else source
+        spec = validate(RESOURCE_FILE, options, f"resourceFiles.{name}")
         if offline:
             continue
         with private_errors(f"Cannot load private collection {name}"):
-            # Systemd names credentials by digest. Use the original suffix.
             value = read_document(
-                credential_path(path), yaml=Path(path).suffix.lower() != ".json"
+                credential_path(str(spec["path"])),
+                yaml=spec.get("format", "yaml") == "yaml",
             )
             collection = load_collection(name, resources[name], value, private=True)
             if collection.entries:

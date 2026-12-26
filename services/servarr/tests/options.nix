@@ -34,6 +34,19 @@ let
 in
 assert !(accepts { indexer = "/run/indexers"; });
 assert !(accepts { notification = "relative"; });
+assert
+  !(accepts {
+    notification = {
+      path = "/run/notifications";
+      format = "xml";
+    };
+  });
+assert accepts {
+  notification = {
+    path = "/run/notifications";
+    format = "json";
+  };
+};
 assert !(accepts { unknown = "/run/unknown"; });
 assert accepts { notification = "/run/notifications"; };
 assert

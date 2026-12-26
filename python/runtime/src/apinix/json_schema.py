@@ -208,6 +208,15 @@ def collection_schema(definition: Collection) -> FieldSchema:
     return {"type": "object", "propertyNames": names, "additionalProperties": item}
 
 
+FILE_PATH = {"type": "string", "pattern": "^/"}
+RESOURCE_FILE = {
+    **closed(
+        {"path": FILE_PATH, "format": {"enum": ["yaml", "json"], "default": "yaml"}}
+    ),
+    "required": ["path"],
+}
+
+
 def declaration_schema(model: FieldSchema) -> FieldSchema:
     sections = mapping(model["sections"], "sections")
     resources = mapping(model["resources"], "resources")
@@ -235,7 +244,7 @@ def declaration_schema(model: FieldSchema) -> FieldSchema:
                     }
                 ),
                 "resourceFiles": closed(
-                    {name: {"type": "string", "pattern": "^/"} for name in resources}
+                    {name: {"oneOf": [FILE_PATH, RESOURCE_FILE]} for name in resources}
                 ),
             }
         ),

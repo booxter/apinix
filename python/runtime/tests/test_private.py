@@ -32,15 +32,20 @@ USERS = {
     ("files", "inline", "valid"),
     [
         ({"users": "/missing"}, {}, True),
+        ({"users": {"path": "/missing"}}, {}, True),
+        ({"users": {"path": "/missing", "format": "json"}}, {}, True),
+        ({"users": {"format": "json"}}, {}, False),
+        ({"users": {"path": "/missing", "format": "xml"}}, {}, False),
+        ({"users": {"path": "relative"}}, {}, False),
         ({"users": "relative"}, {}, False),
         ({"unknown": "/missing"}, {}, False),
         ({"users": "/missing"}, {"users": {"alice": {}}}, False),
     ],
 )
 def test_offline_validation(
-    tmp_path: Path, files: dict[str, str], inline: dict[str, object], *, valid: bool
+    tmp_path: Path, files: dict[str, object], inline: dict[str, object], *, valid: bool
 ) -> None:
-    model = {"sections": {}, "resources": {"users": USERS}}
+    model: dict[str, object] = {"sections": {}, "resources": {"users": USERS}}
     schema = tmp_path / "model.json"
     schema.write_text(json.dumps(model))
     value = {"resourceFiles": files, "resources": inline}
@@ -52,6 +57,22 @@ def test_offline_validation(
     else:
         with pytest.raises(ValueError, match="resourceFiles"):
             load_manifest(schema, manifest, offline=True)
+
+
+def test_format_is_independent_of_filename(tmp_path: Path) -> None:
+    schema = tmp_path / "model.json"
+    schema.write_text(json.dumps({"sections": {}, "resources": {"users": USERS}}))
+    source = tmp_path / "users.json"
+    source.write_text("alice: {}")
+    manifest = tmp_path / "manifest.json"
+    manifest.write_text(json.dumps({"resourceFiles": {"users": str(source)}}))
+    assert load_manifest(schema, manifest).collections[0].entries == {"alice": {}}
+    spec = {"path": str(source), "format": "json"}
+    manifest.write_text(json.dumps({"resourceFiles": {"users": spec}}))
+    with pytest.raises(ValueError, match="Cannot load private collection users"):
+        load_manifest(schema, manifest)
+    source.write_text('{"bob": {}}')
+    assert load_manifest(schema, manifest).collections[0].entries == {"bob": {}}
 
 
 def test_ordered_and_fixed_collections(tmp_path: Path) -> None:

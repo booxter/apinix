@@ -65,6 +65,6 @@
     lib.unique (
       collect sectionPaths settings
       ++ collect collectionPaths resources
-      ++ builtins.attrValues resourceFiles
+      ++ lib.mapAttrsToList (_: file: file.path) resourceFiles
     );
 }

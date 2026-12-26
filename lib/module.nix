@@ -71,6 +71,25 @@ let
   # An empty entry declares existence. Only omit empty collections.
   omitEmptyCollections = lib.filterAttrs (_: values: values != { } && values != [ ]);
   inline = omitEmptyCollections cfg.resources;
+  absolutePath = lib.types.strMatching "/.*";
+  resourceFile = lib.types.coercedTo absolutePath (path: { inherit path; }) (
+    lib.types.submodule {
+      options = {
+        path = lib.mkOption {
+          type = absolutePath;
+          description = "Absolute path to the private collection.";
+        };
+        format = lib.mkOption {
+          type = lib.types.enum [
+            "yaml"
+            "json"
+          ];
+          default = "yaml";
+          description = "Format of the collection file.";
+        };
+      };
+    }
+  );
   configFile = (pkgs.formats.json { }).generate "${service}-settings.json" {
     settings = omitEmptyCollections cfg.settings;
     resources = inline;
@@ -100,7 +119,7 @@ in
   options.services.${service}.apinix = {
     enable = lib.mkEnableOption "declarative ${title} settings";
     apiKeyFile = lib.mkOption {
-      type = lib.types.strMatching "/.*";
+      type = absolutePath;
       description = "Absolute path to a runtime file containing ${title}'s API key.";
     };
     # Defer section options until the package and API version are known.
@@ -123,9 +142,9 @@ in
         options = lib.mapAttrs (
           name: _:
           lib.mkOption {
-            type = lib.types.nullOr (lib.types.strMatching "/.*");
+            type = lib.types.nullOr resourceFile;
             default = null;
-            description = "Absolute path to the private ``${name}`` collection.";
+            description = "Private ``${name}`` collection. A path alone selects YAML.";
           }
         ) schema.resources;
       };
