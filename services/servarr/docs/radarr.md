@@ -1,3 +1,10 @@
+## Select indexer categories
+
+Set `resources.indexer.Archive.fields.categories = [ "Movies" ];` for
+an existing Newznab or Torznab indexer named `Archive`. Use the exact
+names shown by Radarr. Unknown or duplicate names stop planning.
+Radarr can return cached or default categories when the indexer is offline.
+
 ## Map a download folder
 
 If the client reports `/downloads/` but Radarr sees the same files at

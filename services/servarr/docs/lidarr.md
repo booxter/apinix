@@ -1,3 +1,16 @@
+## Select indexer categories
+
+Set `resources.indexer.Archive.fields.categories = [ "Lossless" ];` for
+an existing Newznab or Torznab indexer named `Archive`. Use the exact
+names shown by Lidarr. Unknown or duplicate names stop planning.
+Lidarr can return cached or default categories when the indexer is offline.
+
+## Replace colons in filenames
+
+Enable `settings.naming.replaceIllegalCharacters` and set
+`settings.naming.colonReplacementFormat = "Smart";` to turn `Artist: Title`
+into `Artist - Title` and `12:30` into `12-30`.
+
 ## Connect qBittorrent
 
 Use the local qBittorrent Web UI on port 8080. The `music` category

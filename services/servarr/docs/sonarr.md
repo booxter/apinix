@@ -1,3 +1,28 @@
+## Select indexer categories
+
+Use the exact names shown for a Newznab or Torznab indexer. You can
+also set `fields.animeCategories` for anime searches.
+
+```nix
+services.sonarr.apinix.resources.indexer.Archive = {
+  implementation = "Newznab";
+  fields.baseUrl = "https://news.example.org";
+  secretFiles.apiKey = "/run/secrets/news-api-key";
+  fields.categories = [ "TV" ];
+};
+```
+
+Preview and apply ask Sonarr for that indexer's choices. Sonarr can
+return cached or default categories when the indexer is offline. Unknown
+or duplicate names stop planning.
+
+## Replace colons in filenames
+
+Enable `settings.naming.replaceIllegalCharacters` and set
+`settings.naming.colonReplacementFormat = "Smart";` to turn `Show: Title`
+into `Show - Title` and `12:30` into `12-30`. Choose `"Custom"`
+to supply your own text in `settings.naming.customColonReplacementFormat`.
+
 ## Name files containing several episodes
 
 Enable `settings.naming.renameEpisodes` and use season and episode numbers
