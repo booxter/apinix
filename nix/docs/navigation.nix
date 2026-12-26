@@ -91,10 +91,18 @@ let
         ]
         ++ lib.optional api.original (tab "Upstream API" apiPath)
         ++ [ (tab "Discovered API" discoveredPath) ]
-        ++ lib.optional (options ? ${api.name} && builtins.length (lib.concatLists (releasesFor api)) > 1)
+        ++ lib.optional (builtins.length (lib.concatLists (releasesFor api)) > 1)
           "[Compare](/${comparePath api.name}?to=${target}&view=${view}){ .compare-link }";
       target = versionPath (api // { alias = false; });
-      view = if active api == declarationPath api then "declarations" else "options";
+      view =
+        if active api == declarationPath api then
+          "declarations"
+        else if active api == discoveredPath api then
+          "discovered"
+        else if active api == apiPath api then
+          "upstream"
+        else
+          "options";
     in
     ''
       <nav class="service-nav" aria-label="Service" markdown="1">

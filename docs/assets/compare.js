@@ -1,5 +1,6 @@
 import { changes } from "./changes.js";
 import { versionLabel } from "./availability.js";
+import { operations } from "./operations.js";
 
 const panel = document.querySelector("#comparison");
 const root = new URL("../", import.meta.url);
@@ -28,12 +29,20 @@ async function read(url) {
   return response.json();
 }
 
-function group(path) {
+function group(path, api) {
+  if (api) {
+    return path.split(" ")[0];
+  }
   return path.split(" [")[0].split(".").slice(0, 2).join(".").replace(/^setup\..*/, "setup");
 }
 
-function reference(version, view) {
-  return new URL(`${view}/${version}/`, root);
+async function reference(version, view) {
+  const api = view === "upstream" || view === "discovered";
+  const folder = api ? "api" : view;
+  const suffix = view === "discovered" ? "discovered/" : "";
+  const url = new URL(`${folder}/${version.path}/${suffix}`, root);
+  const data = await read(new URL(api ? "openapi.json" : "fields.json", url));
+  return { url, version, api, fields: api ? operations(data, version.version) : data };
 }
 
 function link(label, url) {
@@ -42,10 +51,28 @@ function link(label, url) {
   return anchor;
 }
 
-function render(output, entries, urls, search, filter) {
+function describe(row, item, refs, name) {
+  for (const [index, side] of [item.left, item.right].entries()) {
+    if (!side) {
+      continue;
+    }
+    const { url, api, version } = refs[index];
+    const anchor = api ? "" : "#" + name.replace(".", "-");
+    const label = (index ? "To " : "From ") + versionLabel(version);
+    const body = element("p", link(label, url + anchor));
+    for (const key of item.differences) {
+      body.append(element("br"), element("strong", key), " ", side[key] || "—");
+    }
+    row.append(body);
+  }
+}
+
+function render(output, entries, refs, search, filter) {
+  const api = refs[0].api;
   output.replaceChildren();
   if (!entries.length) {
-    output.append("No configuration changes between these versions.");
+    output.append(api ? "No operation changes between these versions."
+      : "No configuration changes between these versions.");
     return;
   }
   const counts = ["Added", "Removed", "Changed"].map(status =>
@@ -54,25 +81,18 @@ function render(output, entries, urls, search, filter) {
 
   const term = search.trim().toLowerCase();
   const matches = entries.filter(item =>
-    (!filter || item.status === filter) && item.path.toLowerCase().includes(term));
+    (!filter || item.status === filter) &&
+    (item.path.toLowerCase().includes(term) || item.differences.some(key => key.toLowerCase().includes(term))));
   if (!matches.length) {
     output.append("No changes match these filters.");
   }
-  for (const [name, items] of Object.entries(Object.groupBy(matches, item => group(item.path)))) {
+  const groups = Object.groupBy(matches, item => group(item.path, api));
+  for (const [name, items] of Object.entries(groups)) {
     output.append(element("h3", name));
-    for (const { path, status, left, right, differences } of items) {
-      const row = element("details", element("summary", status, " ", element("code", path)));
-      for (const [index, side] of [left, right].entries()) {
-        if (!side) {
-          continue;
-        }
-        const anchor = name.replace(".", "-");
-        const body = element("p", link(index ? "To" : "From", urls[index] + "#" + anchor));
-        for (const key of differences) {
-          body.append(element("br"), element("strong", key), " ", side[key] || "—");
-        }
-        row.append(body);
-      }
+    for (const item of items) {
+      const row = element("details", element("summary", item.status, " ", element("code", item.path)));
+      // A single response can contain hundreds of nested fields.
+      row.addEventListener("toggle", () => describe(row, item, refs, name), { once: true });
       output.append(row);
     }
   }
@@ -86,9 +106,15 @@ async function start() {
   const from = choice("From", items, query.get("from") ?? fallback);
   const swap = element("button", "⇄");
   swap.setAttribute("aria-label", "Swap versions");
-  const view = choice("Reference", [
-    ["options", "NixOS options"], ["declarations", "CLI config"],
-  ], query.get("view"));
+  const views = [];
+  if (versions[0].configured) {
+    views.push(["options", "NixOS options"], ["declarations", "CLI config"]);
+  }
+  if (versions.some(item => item.original)) {
+    views.push(["upstream", "Upstream API"]);
+  }
+  views.push(["discovered", "Discovered API"]);
+  const view = choice("Reference", views, query.get("view"));
   const controls = element("div", element("label", "From ", from), swap,
     element("label", "To ", to), view);
   controls.className = "compare-controls";
@@ -109,13 +135,17 @@ async function start() {
   let revision = 0;
   async function update() {
     const current = ++revision;
-    const urls = [from, to].map(select => reference(select.value, view.value));
+    const pair = [from, to].map(select => versions[select.selectedIndex]);
     filters.oninput = null;
+    if (view.value === "upstream" && pair.some(item => !item.original)) {
+      output.textContent = "Upstream API unavailable for this pair. Choose Discovered API.";
+      return;
+    }
     output.textContent = "Comparing…";
     try {
-      const fields = await Promise.all(urls.map(url => read(new URL("fields.json", url))));
+      const refs = await Promise.all(pair.map(item => reference(item, view.value)));
       if (current === revision) {
-        const entries = changes(...fields);
+        const entries = changes(...refs.map(ref => ref.fields));
         function display() {
           const params = new URLSearchParams({ from: from.value, to: to.value, view: view.value });
           if (search.value) {
@@ -125,7 +155,7 @@ async function start() {
             params.set("status", filter.value);
           }
           history.replaceState(null, "", "?" + params);
-          render(output, entries, urls, search.value, filter.value);
+          render(output, entries, refs, search.value, filter.value);
         }
         filters.oninput = display;
         display();

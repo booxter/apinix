@@ -5,6 +5,7 @@ export function versionLabel(item) {
 export function matrix(compare, versions, paths, key) {
   const dialog = document.createElement("dialog");
   dialog.className = "version-matrix";
+  dialog.setAttribute("aria-label", "Version availability");
   const title = document.createElement("strong");
   title.textContent = key;
   dialog.append(title);

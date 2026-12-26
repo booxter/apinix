@@ -33,6 +33,21 @@ This changes the options you can use and the requests Apinix sends.
 It doesn't change the installed version of Sonarr. A version marked
 **Untested** requires an explicit choice and produces a warning.
 
+## Compare versions before upgrading
+
+Open **Compare** from a service with multiple releases or APIs. Set **From**
+to the version you run and **To** to the version you plan to use. Choose
+**NixOS options** or **CLI config** and filter for removed or changed fields.
+Expand a change to see both values. Copy the page URL to share your filters.
+
+For a single setting, select its availability badge in the reference.
+The list covers documented versions only.
+
+**Upstream API** compares the published service documents. **Discovered API**
+includes what Apinix learned from captures. Both compare operations, parameters
+and request and response schemas. A change to a response may leave your
+configuration untouched. Matching schemas alone cannot guarantee compatibility.
+
 ## If your package doesn't match
 
 If your package version is missing, Apinix warns and uses the closest

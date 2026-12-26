@@ -217,7 +217,7 @@ def check_options(page: Page) -> None:
     page.get_by_label("Show only version-specific fields").check()
     expect(row).to_be_hidden()
     port.get_by_role("button").click()
-    dialog = page.get_by_role("dialog")
+    dialog = page.get_by_role("dialog", name="Version availability")
     expect(dialog).to_contain_text("3.2.0 · Absent")
     dialog.get_by_role("link", name="Compare").click()
     expect(page.get_by_label("Search changes")).to_have_value(
@@ -243,6 +243,13 @@ def check_comparison(page: Page) -> None:
     expect(result).not_to_contain_text("promptDismissed")
     page.get_by_label("Change type").select_option(label="Added")
     expect(result).to_contain_text("No changes match")
+
+    page.goto(BASE + "api/sonarr/v5/")
+    page.get_by_role("link", name="Compare", exact=True).click()
+    expect(page.get_by_label("Reference", exact=True)).to_have_value("upstream")
+    expect(result).to_contain_text("GET /api/v…/config/downloadclient")
+    page.get_by_label("Reference", exact=True).select_option(label="Discovered API")
+    expect(result).to_contain_text("GET /api/v…/config/downloadclient")
 
 
 def check_palette(page: Page, spec: Path) -> None:
