@@ -1,7 +1,10 @@
 # Working on Apinix
 
-- Read [the architecture and principles](ARCHITECTURE.md) before changing
-  code. Follow the [integration guide](services/README.md) for service work
+- Read [ARCHITECTURE.md](ARCHITECTURE.md) in full before making changes,
+  even when continuing an earlier task. Treat its principles as requirements
+  for code, tests, documentation and examples. Before committing, review the
+  actual diff against the relevant sections and correct any violations.
+- Follow the [integration guide](services/README.md) for service work
   and the [maintenance guide](MAINTAINING.md) for releases and regeneration.
 - Follow the [shared vocabulary](ARCHITECTURE.md#vocabulary) in filenames,
   code, tests and documentation. Use the same terms in Nix and Python.
