@@ -73,6 +73,8 @@ def check_quality() -> None:
 
 def check_profile() -> Row:
     profile = entry("qualityprofile", "Apinix")
+    if "language" in resources["qualityprofile"]["Apinix"]:
+        assert profile["language"] == {"id": 32, "name": "Ukrainian"}, profile
     (selected,) = [
         item
         for item in profile["items"]
@@ -186,16 +188,41 @@ with subtest("declared providers keep their values"):
             assert values[field] == value, (resource, field)
 
 
-def title_field(custom_format: Row) -> Row:
-    (title,) = [s for s in custom_format["specifications"] if s["name"] == "Title"]
-    (field,) = [f for f in title["fields"] if f["name"] == "value"]
+def condition_field(custom_format: Row, label: str) -> Row:
+    (condition,) = [s for s in custom_format["specifications"] if s["name"] == label]
+    (field,) = [f for f in condition["fields"] if f["name"] == "value"]
     return field
 
 
+def check_format() -> Row:
+    row = entry("customformat", "Preferred")
+    assert condition_field(row, "Title")["value"] == "apinix"
+    if "Ukrainian" in resources["customformat"]["Preferred"]["specifications"]:
+        assert condition_field(row, "Ukrainian")["value"] == language_ids[name]
+    return row
+
+
+language_ids = {"radarr": 32, "sonarr": 30}
 if "customformat" in resources:
-    with subtest("custom format keeps the declared title condition"):
-        custom_format = entry("customformat", "Preferred")
-        assert title_field(custom_format)["value"] == "apinix"
+    with subtest("custom format keeps the declared conditions"):
+        custom_format = check_format()
+
+if name in language_ids:
+    with subtest("equivalent standalone language declarations need no writes"):
+        for value in (language_ids[name], "Ukrainian"):
+            spec = {
+                "implementation": "LanguageSpecification",
+                "fields": {"value": value},
+            }
+            declared: Row = {
+                "customformat": {"Preferred": {"specifications": {"Ukrainian": spec}}}
+            }
+            if name == "radarr":
+                language = {"id": value} if isinstance(value, int) else value
+                declared["qualityprofile"] = {"Apinix": {"language": language}}
+            body = json.dumps({"resources": declared})
+            machine.succeed(f"echo {shlex.quote(body)} > /run/choice.json")
+            assert machine.succeed(fixture["standalone"]).strip() == "No changes"
 
 
 if "autotagging" in resources:
@@ -255,7 +282,9 @@ with subtest("preview reports all drift without writing"):
         expected_changes.add(f"rootfolder.{root['path']}")
 
     if "customformat" in resources:
-        title_field(custom_format)["value"] = "drift"
+        condition_field(custom_format, "Title")["value"] = "drift"
+        if name in language_ids:
+            condition_field(custom_format, "Ukrainian")["value"] = 1
         target = f"{collections['customformat']}/{custom_format['id']}"
         machine.succeed(
             shlex.join(
@@ -269,6 +298,8 @@ with subtest("preview reports all drift without writing"):
             item for item in profile["formatItems"] if item["name"] == "Preferred"
         ]
         score["score"] = 3
+        if "language" in resources["qualityprofile"]["Apinix"]:
+            profile["language"] = {"id": -2, "name": "Original"}
         target = f"{collections['qualityprofile']}/{profile['id']}"
         machine.succeed(
             shlex.join([*curl, "-X", "PUT", "--json", json.dumps(profile), target])
@@ -307,7 +338,7 @@ with subtest("preview reports all drift without writing"):
 with subtest("reconciliation preserves unmanaged fields"):
     apply_and_check()
     if "customformat" in resources:
-        assert title_field(entry("customformat", "Preferred"))["value"] == "apinix"
+        check_format()
     if "delayprofile" in resources:
         assert entry("delayprofile", "priority")["order"] == 1
         assert entry("delayprofile", "tagged")["order"] == 2

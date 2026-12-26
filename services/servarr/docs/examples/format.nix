@@ -1,9 +1,12 @@
 {
   services.radarr.apinix.resources = {
-    customformat.Preferred.specifications.Title = {
-      implementation = "ReleaseTitleSpecification";
-      fields.value = "REMASTERED";
+    customformat.Preferred.specifications.Ukrainian = {
+      implementation = "LanguageSpecification";
+      fields.value = "Ukrainian";
     };
-    qualityprofile.Any.scores.Preferred = 42;
+    qualityprofile.Any = {
+      language = "Original";
+      scores.Preferred = 42;
+    };
   };
 }

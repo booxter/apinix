@@ -1,7 +1,8 @@
 ## Score a custom format
 
-This adds 42 points to Radarr's **Any** profile for releases whose title
-matches `REMASTERED`. Other scores stay as they are.
+This sets Radarr's **Any** profile to the movie’s original language and
+adds 42 points for releases with Ukrainian audio. Other scores stay as
+they are.
 
 ```nix
 --8<-- "examples/servarr/format.nix"
@@ -9,8 +10,11 @@ matches `REMASTERED`. Other scores stay as they are.
 
 Each specification is one condition. Expand a condition under
 `customformat` or `autotagging` in the options. Give it a unique name,
-such as `Title` above. For a list of choices, use the numbers shown beside
-the labels.
+such as `Ukrainian` above. The language name resolves to ID 32 in
+Radarr and 30 in Sonarr for this condition.
+
+You can also write `language = { id = -2; name = "Original"; };` for
+the profile. If you supply both fields, they must agree.
 
 ## Match a profile or tag
 

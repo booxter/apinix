@@ -4,6 +4,7 @@ name:
 let
   schema = builtins.fromJSON (builtins.readFile schemaFile);
   key = "apinix-${name}-test-key";
+  keyFile = pkgs.writeText "test-api-key" key;
   port = 8787;
 
   root = "/srv/apinix";
@@ -24,8 +25,9 @@ in
 assert builtins.attrNames resources == builtins.attrNames schema.resources;
 pkgs.testers.runNixOSTest {
   name = "apinix-${name}-v${toString apiVersion}";
-  containers.machine = {
+  containers.machine = { apinixRuntimes, ... }: {
     imports = [ module ];
+    environment.systemPackages = [ apinixRuntimes.servarr ];
     systemd.tmpfiles.rules = [
       "C /run/apinix-password 0600 root root - /etc/machine-id"
     ]
@@ -40,12 +42,17 @@ pkgs.testers.runNixOSTest {
       apinix = {
         inherit apiVersion;
         enable = true;
-        apiKeyFile = toString (pkgs.writeText "test-api-key" key);
+        apiKeyFile = toString keyFile;
         settings = builtins.mapAttrs (_: test: test.managed) sections;
         inherit resources;
       };
     };
     environment.etc."test.json".text = builtins.toJSON {
+      standalone = pkgs.lib.concatStringsSep " " [
+        "apinix apply ${name} --strict --package-version ${schema.version}"
+        "--api-version ${toString apiVersion} --url http://127.0.0.1:${toString port}"
+        "--api-key-file ${keyFile} --state-dir /run/standalone --config /run/choice.json"
+      ];
       inherit
         name
         key

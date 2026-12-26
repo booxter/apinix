@@ -131,15 +131,28 @@ builtins.intersectAttrs schema.resources {
     priority = { };
   };
   qualitydefinition.${quality}.title = "Apinix";
-  customformat.Preferred.specifications.Title = {
-    implementation = "ReleaseTitleSpecification";
-    fields.value = "apinix";
-  };
+  customformat.Preferred.specifications = {
+    Title = {
+      implementation = "ReleaseTitleSpecification";
+      fields.value = "apinix";
+    };
+  }
+  //
+    lib.optionalAttrs (schema.resources.customformat.fieldsByImplementation ? LanguageSpecification)
+      {
+        Ukrainian = {
+          implementation = "LanguageSpecification";
+          fields.value = "Ukrainian";
+        };
+      };
   qualityprofile.Apinix = {
     inherit cutoff;
     items = choice cutoff;
   }
-  // supported "qualityprofile" { scores.Preferred = 42; };
+  // supported "qualityprofile" {
+    scores.Preferred = 42;
+    language = "Ukrainian";
+  };
   rootfolder.${root} = supported "rootfolder" {
     name = "Music";
     defaultMetadataProfile = "Apinix";
