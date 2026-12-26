@@ -1,6 +1,16 @@
 { lib }:
 let
   withDefaults = defaults: {
+    reconcileInterval = lib.mkOption {
+      type = lib.types.nullOr lib.types.nonEmptyStr;
+      default = defaults.reconcileInterval;
+      example = "15min";
+      description = ''
+        Systemd time span to wait after reconciliation finishes before running
+        again. Set to null to disable periodic reconciliation.
+      '';
+    };
+
     strictVersions = lib.mkOption {
       type = lib.types.bool;
       default = defaults.strictVersions;
@@ -19,6 +29,7 @@ in
   global = {
     key = toString ./shared-options.nix;
     options.apinix = withDefaults {
+      reconcileInterval = null;
       strictVersions = false;
       warnOnVersionFallback = true;
     };

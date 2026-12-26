@@ -151,6 +151,11 @@ in
       '')
     ];
 
+    systemd.timers."apinix-${service}" = lib.mkIf (cfg.reconcileInterval != null) {
+      wantedBy = [ "timers.target" ];
+      timerConfig.OnUnitInactiveSec = cfg.reconcileInterval;
+    };
+
     systemd.services."apinix-${service}" = {
       description = "Apply ${title} settings";
       after = [ "${service}.service" ];
