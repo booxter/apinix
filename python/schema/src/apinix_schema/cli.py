@@ -10,6 +10,21 @@ from .documents import original, versioned
 DRIVERS = entry_points(group="apinix.schema")
 
 
+def identify(
+    document: dict[str, object], service: str, release: Path, directory: Path
+) -> None:
+    version = None if directory == release else int(directory.name[1:])
+    document["x-apinix-release"] = {
+        "service": service,
+        "packageVersion": release.name,
+        "apiVersion": version,
+    }
+    # The same document is available at both permanent and latest URLs.
+    document["x-apinix-availability"] = {
+        "url": f"https://booxter.github.io/apinix/api/{service}/availability.json"
+    }
+
+
 def main(argv: list[str] | None = None) -> None:
     parser = argparse.ArgumentParser(
         description="Translate upstream documents into Apinix schemas"
@@ -29,6 +44,7 @@ def main(argv: list[str] | None = None) -> None:
         args.output.mkdir(parents=True, exist_ok=True)
         driver = DRIVERS[args.driver].load()
         if args.discover:
+            service = args.service or args.source.parent.name
             directories = sorted(args.source.glob("v[0-9]*")) or [args.source]
             for directory in directories:
                 target = (
@@ -36,13 +52,7 @@ def main(argv: list[str] | None = None) -> None:
                 )
                 target.parent.mkdir(exist_ok=True)
                 document = driver.discover(directory)
-                document["x-apinix-release"] = {
-                    "service": args.service or args.source.parent.name,
-                    "packageVersion": args.source.name,
-                    "apiVersion": None
-                    if directory == args.source
-                    else int(directory.name[1:]),
-                }
+                identify(document, service, args.source, directory)
                 OpenAPI.model_validate(document)
                 target.write_text(json.dumps(document, indent=2) + "\n")
             return

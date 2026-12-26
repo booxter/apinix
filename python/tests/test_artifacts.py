@@ -18,6 +18,7 @@ APINIX_EXTENSIONS = {
     "x-apinix-named-ids",
     "x-apinix-named-flags",
     "x-apinix-release",
+    "x-apinix-availability",
 }
 
 # Review new keywords here before publishing an option that ignores them.

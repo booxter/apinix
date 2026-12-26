@@ -4,6 +4,9 @@ import json
 import sys
 from pathlib import Path
 
+import yaml
+
+SITE = yaml.safe_load(Path("base.yml").read_bytes())["site_url"]
 METHODS = {"get", "put", "post", "delete", "options", "head", "patch", "trace"}
 
 
@@ -45,6 +48,9 @@ def check_service(directory: Path) -> None:
     expected = {}
     for path in directory.rglob("discovered/openapi.json"):
         document = json.loads(path.read_bytes())
+        assert document["x-apinix-availability"]["url"] == (
+            f"{SITE}api/{directory.name}/availability.json"
+        )
         release = document["x-apinix-release"]
         assert release["service"] == directory.name
         package = release["packageVersion"]
