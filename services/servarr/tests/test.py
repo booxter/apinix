@@ -416,23 +416,52 @@ def apply_import_list(settings: Row) -> str:
     return standalone({"resources": {"importlist": {"Source": settings}}})
 
 
+def indexer_settings(feed: str, implementation: str) -> Row:
+    fields: Row = {
+        "baseUrl": f"http://127.0.0.1:8384/{feed}",
+        "apiPath": "/custom",
+        "categories": ["Local", 100201],
+    }
+    if name == "sonarr":
+        fields["animeCategories"] = "Recent"
+    return {
+        "implementation": implementation,
+        "enableRss": False,
+        "enableAutomaticSearch": False,
+        "enableInteractiveSearch": False,
+        "secretFiles": {"apiKey": fixture["keyFile"]},
+        "fields": fields,
+    }
+
+
 if name != "prowlarr":
-    with subtest("indexer category action"):
-        indexer = entry("indexer", "Apinix")
-        connection = {
-            "baseUrl": "http://127.0.0.1:8384/east",
-            "apiPath": "/custom",
-            "apiKey": "synthetic",
+    with subtest("indexer categories follow each source"):
+        feeds = {
+            "East": indexer_settings("east", "Newznab"),
+            "West": indexer_settings("west", "Torznab"),
         }
-        for field in indexer["fields"]:
-            if field["name"] in connection:
-                field["value"] = connection[field["name"]]
-        action = collections["indexer"] + "/action/newznabCategories"
-        result = machine.succeed(
-            shlex.join([*curl, "--json", json.dumps(indexer), action])
-        )
-        options = json.loads(result)["options"]
-        assert ("Local", 100123) in [(o["name"], o["value"]) for o in options], options
+        declaration = {"resources": {"indexer": feeds}}
+        assert "Created" in standalone(declaration)
+        assert standalone(declaration) == "No changes"
+        for feed, identifier in (("East", 100123), ("West", 100456)):
+            fields = entry("indexer", feed)["fields"]
+            values = {field["name"]: field.get("value") for field in fields}
+            assert values["categories"] == [identifier, 100201], values["categories"]
+            if name == "sonarr":
+                assert values["animeCategories"] == [100300]
+
+        partial = {"East": {"fields": {"categories": ["Local", 100201]}}}
+        assert standalone({"resources": {"indexer": partial}}) == "No changes"
+
+    with subtest("ambiguous or unavailable indexer categories stop planning"):
+        for feed, label in (("east", "Shared"), ("missing", "Local")):
+            invalid = indexer_settings(feed, "Newznab")
+            invalid["fields"]["categories"] = label
+            body = json.dumps({"resources": {"indexer": {"Invalid": invalid}}})
+            machine.succeed(f"echo {shlex.quote(body)} > /run/choice.json")
+            message = machine.fail(fixture["standalone"] + " 2>&1")
+            assert "unknown or ambiguous" in message, message
+        assert all(row["name"] != "Invalid" for row in rows("indexer"))
 
 if "importlist" in resources:
     with subtest("import list filters use profiles and tags from the source"):
