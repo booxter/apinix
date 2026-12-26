@@ -78,8 +78,6 @@ def resolve_references(
         if field not in parent:
             continue
         wire = ref["field"]
-        if wire in parent:
-            raise ValueError(f"Specify only one of {field} and {wire}")
         value = parent.pop(field)
         if ref["many"]:
             if not isinstance(value, list):

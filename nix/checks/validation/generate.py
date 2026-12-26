@@ -4,18 +4,50 @@ import json
 import re
 import sys
 from collections.abc import Iterator
+from copy import deepcopy
 from pathlib import Path
 
 from fields import Example, Field, examples, sample
-from implementations import implementation_cases
+from implementations import PATH, implementation_cases
+
+
+def parent_of(entry: Field, path: str) -> tuple[Field, str]:
+    *parents, alias = path.split(".")
+    for name in parents:
+        entry = entry[name]
+    return entry, alias
+
+
+def reference_cases(definition: Field, complete: Field) -> Iterator[Example]:
+    references = definition.get("references", {})
+    aliases = {}
+    for path in references:
+        parent, alias = parent_of(complete, path)
+        aliases[path] = parent.pop(alias)
+
+    for path, ref in references.items():
+        entry = deepcopy(complete)
+        parent, alias = parent_of(entry, path)
+        parent[alias] = aliases[path]
+        yield f"{path} with {ref['field']}", False, deepcopy(entry)
+        del parent[ref["field"]]
+        yield f"{path} instead of {ref['field']}", True, entry
 
 
 def entries(definition: Field) -> Iterator[Example]:
     field = definition["settings"]
-    yield "complete", True, sample(field)
+    complete = sample(field)
+    if isinstance(complete, dict):
+        yield from reference_cases(definition, complete)
+    yield "complete", True, complete
     yield from examples(field)
     if "fieldLayout" in definition:
         yield from implementation_cases(definition)
+
+
+def sample_key(definition: Field) -> str:
+    pattern = re.compile(definition["pattern"])
+    return next(k for k in ("sample", "/sample", "a" * 32) if pattern.fullmatch(k))
 
 
 def collections(definition: Field) -> Iterator[Example]:
@@ -30,7 +62,7 @@ def collections(definition: Field) -> Iterator[Example]:
         return
 
     pattern = re.compile(definition["pattern"])
-    key = next(k for k in ("sample", "/sample", "a" * 32) if pattern.fullmatch(k))
+    key = sample_key(definition)
     yield "wrong collection type", False, []
     yield "empty collection", True, {}
     for invalid in ("", "INVALID"):
@@ -42,6 +74,16 @@ def collections(definition: Field) -> Iterator[Example]:
             )
     for rule, valid, entry in entries(definition):
         yield rule, valid, {key: entry}
+
+
+def beyond_draft7(name: str, resources: Field) -> Field:
+    """Draft 7 cannot compare arbitrary names or values across objects."""
+    return {
+        "name": name,
+        "valid": False,
+        "jsonSchemaValid": True,
+        "declaration": {"resources": resources},
+    }
 
 
 def generated(model: Field) -> Iterator[Field]:
@@ -56,6 +98,18 @@ def generated(model: Field) -> Iterator[Field]:
                     "valid": valid,
                     "declaration": {group: {name: value}},
                 }
+
+    for name, definition in model["resources"].items():
+        layout = definition.get("fieldLayout", {})
+        if "secrets" in layout:
+            entry = {
+                layout["fields"]: {"customField": "sample"},
+                layout["secrets"]: {"customField": PATH},
+            }
+            yield beyond_draft7(
+                f"{name}: custom field from both sources",
+                {name: {sample_key(definition): entry}},
+            )
 
 
 def generate(schemas: Path, output: Path) -> None:

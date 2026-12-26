@@ -126,7 +126,14 @@ def nested_references(
     for key, entry in entries.items():
         for parents, item in implementation_entries(entry, layout):
             selected_fields = fields_by_implementation.get(str(item.get(selector)), {})
-            for field, value in mapping(item.get(fields, {}), key).items():
+            inline = mapping(item.get(fields, {}), key)
+            # Draft 7 can enumerate known fields but cannot compare arbitrary
+            # plugin keys across the two maps.
+            if not selected_fields and "secrets" in layout:
+                files = mapping(item.get(layout["secrets"], {}), key)
+                if inline.keys() & files.keys():
+                    raise ValueError(f"{key}: choose inline fields or files per field")
+            for field, value in inline.items():
                 target = selected_fields.get(field, {}).get("reference")
                 if isinstance(target, str) and isinstance(value, str):
                     result.setdefault(key, []).append(

@@ -36,7 +36,10 @@ def check(frontend: str, root: Path) -> None:
 
         for case in json.loads(path.read_bytes()):
             valid = accepts(case["declaration"])
-            if valid != case["valid"]:
+            expected_valid = case["valid"]
+            if frontend == "json-schema":
+                expected_valid = case.get("jsonSchemaValid", expected_valid)
+            if valid != expected_valid:
                 expected = "reject" if valid else "accept"
                 raise ValueError(
                     f"{frontend} {target}: {case['name']}: expected {expected}"

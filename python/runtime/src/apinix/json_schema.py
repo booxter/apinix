@@ -26,6 +26,25 @@ def field_schema(field: FieldSchema) -> FieldSchema:
     return field
 
 
+def exclusive_sources(fields: str, secrets: str, keys: set[str]) -> FieldSchema:
+    return {
+        "if": {"required": [fields, secrets]},
+        "then": {
+            "allOf": [
+                {
+                    "not": {
+                        "properties": {
+                            fields: {"required": [key]},
+                            secrets: {"required": [key]},
+                        }
+                    }
+                }
+                for key in sorted(keys)
+            ]
+        },
+    }
+
+
 def implementation_rules(
     layout: FieldLayout, fields_by_implementation: FieldsByImplementation
 ) -> list[FieldSchema]:
@@ -33,6 +52,7 @@ def implementation_rules(
     fields = layout["fields"]
     rules: list[FieldSchema] = []
     sensitive = set()
+    file_fields = set()
     for name, selected_fields in fields_by_implementation.items():
         public = {}
         private = {}
@@ -46,6 +66,7 @@ def implementation_rules(
         constraints = {fields: closed(public)}
         if "secrets" in layout:
             constraints[layout["secrets"]] = closed(private)
+            file_fields.update(private)
         rules.append(
             {
                 "if": {
@@ -55,6 +76,8 @@ def implementation_rules(
                 "then": {"properties": constraints},
             }
         )
+    if file_fields:
+        rules.append(exclusive_sources(fields, layout["secrets"], file_fields))
     if sensitive and "secrets" in layout:
         # Plugins can add implementations. Allow unknown fields, but keep any
         # field marked secret by a known implementation out of inline settings.
@@ -74,20 +97,30 @@ def implementation_rules(
     return rules
 
 
-def entry_schema(definition: Collection) -> FieldSchema:
-    schema = definition["settings"]
-    layout = definition.get("fieldLayout")
-    fields_by_implementation = definition.get("fieldsByImplementation")
-    if not layout or not fields_by_implementation:
-        return schema
+def implementation_schema(definition: Collection) -> FieldSchema:
+    layout = definition["fieldLayout"]
     condition: FieldSchema = {
-        "allOf": implementation_rules(layout, fields_by_implementation)
+        "allOf": implementation_rules(layout, definition["fieldsByImplementation"])
     }
     if "group" in layout:
         condition = {
             "properties": {layout["group"]: {"additionalProperties": condition}}
         }
-    return {**schema, "allOf": [condition]}
+    return condition
+
+
+def entry_schema(definition: Collection) -> FieldSchema:
+    schema = definition["settings"]
+    rules = []
+    for path, ref in definition.get("references", {}).items():
+        *parents, alias = path.split(".")
+        rule: FieldSchema = {"not": {"required": [alias, ref["field"]]}}
+        for parent in reversed(parents):
+            rule = {"properties": {parent: rule}}
+        rules.append(rule)
+    if "fieldLayout" in definition:
+        rules.append(implementation_schema(definition))
+    return {**schema, "allOf": rules} if rules else schema
 
 
 def collection_schema(definition: Collection) -> FieldSchema:

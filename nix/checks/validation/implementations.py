@@ -23,6 +23,15 @@ def field_cases(layout: Field, fields: Field) -> Iterator[Example]:
         if private and field["type"] in {"secret", "string", "any"}:
             yield f"{key} from file", True, {private: {key: PATH}}
             yield f"{key} relative path", False, {private: {key: "relative"}}
+            if key in inline:
+                yield (
+                    f"{key} from both sources",
+                    False,
+                    {
+                        public: {key: inline[key]},
+                        private: {key: PATH},
+                    },
+                )
         elif private:
             yield f"{key} unsupported file", False, {private: {key: PATH}}
 

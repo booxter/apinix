@@ -67,12 +67,7 @@ def merge_fields(
             check(key, fields[key], value)
         fields[key][layout["value"]] = value
     for key, source in private.items():
-        if (
-            key in public
-            or key not in fields
-            or not isinstance(source, str)
-            or masked is None
-        ):
+        if key not in fields or not isinstance(source, str) or masked is None:
             raise ValueError(f"Invalid credential field {key}")
         masked.update(key, source, fields[key], layout["value"])
     result[field] = records

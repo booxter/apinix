@@ -13,6 +13,16 @@ let
   secretFields = lib.concatMapAttrs (_: fields: (splitFields fields).fileOnly) fieldsByImplementation;
   path = prefix ++ [ resource ];
   validate = import ./validate.nix { inherit lib; };
+  checkReference =
+    values: name: ref:
+    let
+      parts = lib.splitString "." name;
+      parent = lib.attrByPath (lib.init parts) { } values;
+    in
+    if parent ? ${lib.last parts} && parent ? ${ref.field} then
+      throw "${resource}: choose ${name} or ${ref.field}"
+    else
+      true;
   entryOption = import ./options.nix {
     inherit
       lib
@@ -62,6 +72,8 @@ else
       else if conflictingFields != { } then
         throw "${resource}.${key}: choose ${layout.fields} or ${layout.secrets} for ${lib.concatStringsSep ", " (builtins.attrNames conflictingFields)}"
       else
-        values
+        builtins.deepSeq (lib.mapAttrsToList (checkReference values) (
+          resourceSchema.references or { }
+        )) values
     );
   }
