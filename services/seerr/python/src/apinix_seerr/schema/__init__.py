@@ -60,6 +60,13 @@ def connection(fields: RequestFields, name: str) -> Collection:
         raise TypeError("Invalid connection creation requirements")
     required.remove("activeProfileId")
     options = properties(model)
+    for field in ("tags", "animeTags"):
+        if field in options:
+            options[field].update(
+                dynamicChoices={"source": "tags"},
+                description=f"Tag labels or IDs on the connected {name} server.",
+            )
+
     for profile in ("activeProfile", "activeAnimeProfile"):
         if f"{profile}Name" not in options:
             continue

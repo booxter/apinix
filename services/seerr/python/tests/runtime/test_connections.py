@@ -55,16 +55,69 @@ def test_refresh_profile_ids(httpserver: HTTPServer, connection: Settings) -> No
         assert connection["activeAnimeProfileId"] == 9
 
 
+def test_tag_lists_share_lookup_and_clear_independently(
+    httpserver: HTTPServer, connection: Settings
+) -> None:
+    def save(request: Request) -> Response:
+        connection.update(request.get_json())
+        return Response(status=204)
+
+    httpserver.expect_request(f"{path}/1", method="PUT").respond_with_handler(save)
+    httpserver.expect_oneshot_request("/sonarr/api/v3/tag").respond_with_json(
+        [{"id": 3, "label": "requested"}, {"id": 7, "label": "anime"}]
+    )
+    apply(httpserver, tags=["requested", 5], animeTags="anime")
+    assert connection["tags"] == [3, 5]
+    assert connection["animeTags"] == [7]
+
+    apply(httpserver, tags=[], animeTags=[7])
+    assert connection["tags"] == []
+    assert connection["animeTags"] == [7]
+
+
+def test_same_label_on_two_servers(
+    httpserver: HTTPServer, connection: Settings
+) -> None:
+    movies = connection | {"baseUrl": "/radarr", "name": "Movies", "tags": [9]}
+    connection["tags"] = [4]
+    serve_json(httpserver, "/api/v1/settings/radarr", [movies])
+    collections = []
+    for server, name, identifier in (("radarr", "Movies", 9), ("sonarr", "Shows", 4)):
+        serve_json(
+            httpserver, f"/{server}/api/v3/tag", [{"label": "shared", "id": identifier}]
+        )
+        collections.append(
+            load_collection(server, resources[server], {name: {"tags": ["shared"]}})
+        )
+    result = run(
+        httpserver.url_for("/api/v1"),
+        Manifest([], collections),
+        "key",
+        None,
+        preview=False,
+    )
+    assert result == ([], [])
+
+
 @pytest.mark.usefixtures("connection")
 @pytest.mark.parametrize("matches", [0, 2])
-def test_unique_match_required(httpserver: HTTPServer, matches: int) -> None:
+@pytest.mark.parametrize(
+    ("endpoint", "label", "field"),
+    [
+        ("qualityprofile", "name", "activeProfileName"),
+        ("tag", "label", "tags"),
+    ],
+)
+def test_unique_match_required(
+    httpserver: HTTPServer, matches: int, endpoint: str, label: str, field: str
+) -> None:
     serve_json(
         httpserver,
-        "/sonarr/api/v3/qualityprofile",
-        [{"id": i, "name": "HD"} for i in range(matches)],
+        f"/sonarr/api/v3/{endpoint}",
+        [{"id": i, label: "HD"} for i in range(matches)],
     )
     with pytest.raises(ValueError, match="unknown or ambiguous"):
-        apply(httpserver, activeProfileName="HD")
+        apply(httpserver, **{field: "HD"})
     assert all(request.method == "GET" for request, _ in httpserver.log)
 
 

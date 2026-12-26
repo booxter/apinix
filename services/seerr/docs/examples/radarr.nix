@@ -5,6 +5,7 @@
     useSsl = false;
     apiKeyFile = "/run/secrets/radarr-api-key";
     activeProfileName = "Any";
+    tags = [ "requested" ];
     activeDirectory = "/media/movies";
     minimumAvailability = "released";
     is4k = false;

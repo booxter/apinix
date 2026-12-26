@@ -7,6 +7,8 @@
     activeProfileName = "Any";
     activeDirectory = "/media/tv";
     activeAnimeProfileName = "Anime";
+    tags = [ "requested" ];
+    animeTags = [ "anime" ];
     activeAnimeDirectory = "/media/anime";
     enableSeasonFolders = true;
     is4k = false;

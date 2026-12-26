@@ -181,6 +181,8 @@ def settings_schema(
     embedded: bool = False,
     private_fields: frozenset[str] = frozenset(),
 ) -> FieldSchema:
+    if "dynamicChoices" in schema and schema.get("type") == "array":
+        return field_schema(schema)
     result = standard_keywords(schema)
     # Draft 7 treats int32 as an annotation, including on array items.
     if schema.get("format") == "int32":

@@ -436,6 +436,10 @@
             "type": "boolean"
           },
           "tags": {
+            "description": "Tag labels or IDs on the connected Radarr server.",
+            "dynamicChoices": {
+              "source": "tags"
+            },
             "items": {
               "type": "number"
             },
@@ -529,6 +533,10 @@
             "type": "string"
           },
           "animeTags": {
+            "description": "Tag labels or IDs on the connected Sonarr server.",
+            "dynamicChoices": {
+              "source": "tags"
+            },
             "items": {
               "type": "number"
             },
@@ -592,6 +600,10 @@
             "type": "boolean"
           },
           "tags": {
+            "description": "Tag labels or IDs on the connected Sonarr server.",
+            "dynamicChoices": {
+              "source": "tags"
+            },
             "items": {
               "type": "number"
             },

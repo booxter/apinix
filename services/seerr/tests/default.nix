@@ -12,6 +12,18 @@ let
   agents = pkgs.lib.filterAttrs (name: _: pkgs.lib.hasPrefix "notifications" name) schema.sections;
   # Seerr checks both remote endpoints before it persists a connection.
   endpoints = pkgs.linkFarm "media-endpoints" {
+    "api/v3/tag" = pkgs.writeText "tags.json" (
+      builtins.toJSON [
+        {
+          id = 3;
+          label = "requested";
+        }
+        {
+          id = 7;
+          label = "anime";
+        }
+      ]
+    );
     "api/v3/qualityprofile" = pkgs.writeText "profiles.json" (
       builtins.toJSON [
         {
@@ -55,6 +67,7 @@ let
     useSsl = false;
     port = 8000;
     activeProfileName = "Any";
+    tags = [ "requested" ];
     activeDirectory = "/media";
     is4k = false;
     isDefault = true;
@@ -148,6 +161,7 @@ pkgs.testers.runNixOSTest {
           };
           sonarr.shows = connection // {
             activeAnimeProfileName = "Anime";
+            animeTags = [ "anime" ];
             enableSeasonFolders = true;
           };
           jobs.download-sync.schedule = "0 */7 * * * *";
@@ -228,7 +242,9 @@ pkgs.testers.runNixOSTest {
     assert before != after
     machine.succeed(
         """jq -e '.radarr[0].activeProfileId == 42 and .sonarr[0].activeProfileId == 42 """
-        """and .sonarr[0].activeAnimeProfileId == 67' /var/lib/seerr/settings.json"""
+        """and .sonarr[0].activeAnimeProfileId == 67 """
+        """and .radarr[0].tags == [3] and .sonarr[0].tags == [3] """
+        """and .sonarr[0].animeTags == [7]' /var/lib/seerr/settings.json"""
     )
     machine.wait_until_succeeds("apinix-seerr-preview | grep 'No changes'")
     apply()

@@ -10,6 +10,10 @@ from apinix.records import mapping, rows
 from apinix.resources import HttpCollection
 
 MAX_PORT = 65535
+INVENTORIES = {
+    "qualityProfiles": ("qualityprofile", "name"),
+    "tags": ("tag", "label"),
+}
 
 
 def server_url(settings: Settings) -> str:
@@ -18,11 +22,11 @@ def server_url(settings: Settings) -> str:
     secure = settings.get("useSsl")
     path = settings.get("baseUrl") or ""
     if not isinstance(host, str) or not host or not isinstance(secure, bool):
-        raise ValueError("Profile lookup requires hostname and useSsl")
+        raise ValueError("Server lookup requires hostname and useSsl")
     if type(port) is not int or not 0 < port <= MAX_PORT:
-        raise ValueError("Profile lookup requires a valid port")
+        raise ValueError("Server lookup requires a valid port")
     if not isinstance(path, str):
-        raise TypeError("Invalid baseUrl for profile lookup")
+        raise TypeError("Invalid baseUrl for server lookup")
     return str(
         httpx.URL(
             scheme="https" if secure else "http",
@@ -33,19 +37,22 @@ def server_url(settings: Settings) -> str:
     )
 
 
-def quality_profiles(settings: Settings) -> list[Settings]:
+def inventory(source: str, settings: Settings) -> list[Settings]:
+    if source not in INVENTORIES:
+        raise ValueError(f"Unsupported choice source: {source}")
+    endpoint, label = INVENTORIES[source]
     token = settings.get("apiKey")
     if not isinstance(token, str) or not token:
-        raise ValueError("Profile lookup requires an API key")
+        raise ValueError("Server lookup requires an API key")
     # Seerr's connection test caches profiles even after the target IDs change.
     try:
         with connect(server_url(settings), {"X-Api-Key": token}) as client:
-            response = client.get("/api/v3/qualityprofile").raise_for_status()
+            response = client.get(f"/api/v3/{endpoint}").raise_for_status()
     except (httpx.HTTPError, httpx.InvalidURL, UnicodeError):
-        raise ValueError("Could not read quality profiles from the server") from None
+        raise ValueError(f"Could not read {source} from the server") from None
     return [
-        {"name": row.get("name"), "value": row.get("id")}
-        for row in rows(response.json(), "quality profiles")
+        {"name": row.get(label), "value": row.get("id")}
+        for row in rows(response.json(), source)
     ]
 
 
@@ -61,8 +68,6 @@ class Connections(HttpCollection):
             entry["apiKeyFile"] = Embedded(read_secret(entry["apiKeyFile"]))
 
         def load(source: str) -> list[Settings]:
-            if source != "qualityProfiles":
-                raise ValueError(f"Unsupported choice source: {source}")
             if (
                 current
                 and "apiKeyFile" not in entry
@@ -72,6 +77,7 @@ class Connections(HttpCollection):
                 )
             ):
                 raise ValueError("Supply an API key for lookup on a new server")
-            return quality_profiles((current or {}) | self.fields(key, current, entry))
+            settings = (current or {}) | self.fields(key, current, entry)
+            return inventory(source, settings)
 
         return resolve_choices(fields, entry, load)

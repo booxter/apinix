@@ -16,8 +16,8 @@ and set `apiKeyFile` to use the key from **Settings → General**.
 
 ## Connect Radarr
 
-Use the profile name and root folder from Radarr. Apinix needs direct
-access to look up profiles. Use HTTPS outside loopback.
+Use the profile name, tag labels and root folder from Radarr. Apinix needs
+direct access to look up profiles and tags. Use HTTPS outside loopback.
 
 ```nix
 --8<-- "examples/seerr/radarr.nix"
@@ -32,8 +32,9 @@ place of `movies`. Leave the other settings out.
 
 ## Send anime to a separate Sonarr folder
 
-Use your Sonarr profile names and root folders. Omit the two `activeAnime`
-settings to use the same profile and folder for all shows.
+Use your Sonarr profile names, tag labels and root folders. Choose regular
+and anime tags independently. Omit the two `activeAnime` settings to use
+the same profile and folder for all shows.
 
 ```nix
 --8<-- "examples/seerr/sonarr.nix"

@@ -11,7 +11,9 @@ let
   choices = lib.concatMapStringsSep ", " code;
   typeLabel =
     field:
-    if field ? namedFlags then
+    if field ? dynamicChoices && field.type == "array" then
+      "name or ID, or list of both"
+    else if field ? namedFlags then
       "list of names or ${field.type}"
     else if field ? namedIds then
       "name"
