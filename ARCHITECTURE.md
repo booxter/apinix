@@ -281,6 +281,11 @@ values for apply and verification, and fetch fresh choices on the next
 run. The selected entries must already exist. Dynamic choices do not
 schedule creation on another server.
 
+During planning, a handler can use `Catalog.settings` to read a dependency
+by entry key or numeric identifier. The saved row and planned declaration
+stay separate so handlers can check changes to the destination before
+using saved credentials. A new entry has no saved row yet.
+
 Planning reads live state to resolve references and determine which
 resources need creation. Creation requirements apply only to new entries.
 Preview stops after planning. Apply skips unchanged values, preserves

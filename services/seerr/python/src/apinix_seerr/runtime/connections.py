@@ -4,6 +4,7 @@ import httpx
 
 from apinix.choices import resolve_choices
 from apinix.client import connect
+from apinix.collections import Catalog
 from apinix.credentials import Embedded, read_secret
 from apinix.reconcile import Settings
 from apinix.records import mapping, rows
@@ -59,7 +60,12 @@ def inventory(source: str, settings: Settings) -> list[Settings]:
 class Connections(HttpCollection):
     @override
     def resolve_choices(
-        self, key: str, current: Settings | None, desired: Settings, /
+        self,
+        key: str,
+        current: Settings | None,
+        desired: Settings,
+        _catalog: Catalog,
+        /,
     ) -> Settings:
         fields = mapping(self.model.entry_schema(key)["properties"], key)
         entry = desired.copy()

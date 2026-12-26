@@ -101,7 +101,12 @@ def test_plan_keeps_selected_ids_through_apply_and_verification() -> None:
     class Connections(Directory):
         @override
         def resolve_choices(
-            self, _key: str, _current: Settings | None, desired: Settings, /
+            self,
+            _key: str,
+            _current: Settings | None,
+            desired: Settings,
+            _catalog: Catalog,
+            /,
         ) -> Settings:
             return desired | {"profileId": next(choices)}
 
@@ -111,6 +116,39 @@ def test_plan_keeps_selected_ids_through_apply_and_verification() -> None:
         plan = plan_collections([servers])[0]
         plan.apply()
         assert plan.current["movies"]["profileId"] == expected
+
+
+def test_choices_use_planned_and_saved_settings() -> None:
+    class Links(Directory):
+        @override
+        def resolve_choices(
+            self,
+            _key: str,
+            _current: Settings | None,
+            desired: Settings,
+            catalog: Catalog,
+            /,
+        ) -> Settings:
+            saved, planned = catalog.settings("servers", str(desired["server"]))
+            return desired | {"url": (saved | planned)["url"]}
+
+    servers = directory("servers", {"new": {"url": "one"}, "edited": {"url": "two"}})
+    servers.records = {
+        "a": {"uid": "a", "slug": "edited", "url": "old"},
+        "b": {"uid": "b", "slug": "saved", "url": "three"},
+    }
+    entries: Settings = {key: {"server": key} for key in ("new", "edited", "saved")}
+    refs = {"server": {"resource": "servers", "field": "serverId", "many": False}}
+    links = Links(directory("links", entries, references=refs).model, {})
+    plans = plan_collections([links, servers])
+    assert not links.records
+    for plan in plans:
+        plan.apply()
+    assert {row["serverId"]: row["url"] for row in links.records.values()} == {
+        "uid-2": "one",
+        "a": "two",
+        "b": "three",
+    }
 
 
 def test_removal_requires_explicit_intent() -> None:

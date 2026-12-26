@@ -38,7 +38,12 @@ class CollectionResource(Protocol):
         return False
 
     def resolve_choices(
-        self, _key: str, _current: Settings | None, desired: Settings, /
+        self,
+        _key: str,
+        _current: Settings | None,
+        desired: Settings,
+        _catalog: "Catalog",
+        /,
     ) -> Settings:
         """Bind live choices once, before resolving pending local references."""
         return desired
@@ -60,6 +65,26 @@ class CollectionResource(Protocol):
 class Catalog:
     resources: dict[str, CollectionResource]
     rows: dict[str, dict[str, Settings]]
+    planned: dict[str, dict[str, Settings]] = data_field(
+        default_factory=dict, repr=False
+    )
+
+    def settings(self, target: str, selector: str | int) -> tuple[Settings, Settings]:
+        """Return the saved row and planned declaration separately during planning."""
+        resource = self.resources[target]
+        rows = self.rows[target]
+        if isinstance(selector, str):
+            key = selector
+        else:
+            matches = [
+                key for key, row in rows.items() if resource.identifier(row) == selector
+            ]
+            if len(matches) != 1:
+                raise ValueError(f"Unknown or ambiguous {target} ID")
+            key = matches[0]
+
+        self.preview(target, key)
+        return rows.get(key, {}), self.planned[target].get(key, {})
 
     def lookup(self, target: str, key: str) -> Identifier:
         if self.resources[target].model.absent(key):
@@ -255,7 +280,9 @@ def plan_collection(resource: CollectionResource, catalog: Catalog) -> Plan:
         if row is None and not spec["create"]:
             raise MissingResourceError(f"{label}: missing and cannot be created")
 
-        plan.entries[key] = resource.resolve_choices(key, row, model.entries[key])
+        plan.entries[key] = resource.resolve_choices(
+            key, row, model.entries[key], catalog
+        )
         fields = plan.prepare(key, row, catalog.preview)
         if row is None:
             plan.changes.append(Change(key, None))
@@ -279,5 +306,7 @@ def plan_collections(resources: Iterable[CollectionResource]) -> list[Plan]:
     for name in order:
         resource = models[name]
         catalog.rows[name] = snapshot(resource, catalog.preview)
-        plans.append(plan_collection(resource, catalog))
+        plan = plan_collection(resource, catalog)
+        catalog.planned[name] = plan.entries
+        plans.append(plan)
     return plans

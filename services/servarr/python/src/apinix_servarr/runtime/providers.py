@@ -1,6 +1,7 @@
 from typing import override
 
 from apinix.choices import resolve_choices
+from apinix.collections import Catalog
 from apinix.reconcile import Settings
 from apinix.records import indexed, mapping, rows
 from apinix.resources import HttpCollection
@@ -14,7 +15,12 @@ def named_fields(resource: Settings) -> dict[str, Settings]:
 class Providers(HttpCollection):
     @override
     def resolve_choices(
-        self, key: str, current: Settings | None, desired: Settings, /
+        self,
+        key: str,
+        current: Settings | None,
+        desired: Settings,
+        _catalog: Catalog,
+        /,
     ) -> Settings:
         if self.model.name != "importlist":
             return desired
