@@ -39,10 +39,10 @@ def discover_templates(
         if kind in VARIANTS:
             item = array_item(api, response_model(api, route.get))
             if (
-                name == "importlist"
+                name in {"importlist", "indexer"}
                 and not api.paths[f"{prefix}{name}/action/{{name}}"].post
             ):
-                raise ValueError("Missing import list action endpoint")
+                raise ValueError(f"Missing {name} action endpoint")
             resource["fieldsByImplementation"] = fields_by_implementation(
                 item.model_dump(by_alias=True, exclude_unset=True), resource=name
             )

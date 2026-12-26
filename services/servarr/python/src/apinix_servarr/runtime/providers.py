@@ -5,7 +5,7 @@ from apinix.collections import Catalog
 from apinix.reconcile import Settings
 from apinix.records import indexed, mapping, rows
 from apinix.resources import HttpCollection
-from apinix_servarr.shared import choice_actions, is_secret
+from apinix_servarr.shared import CHOICE_ACTIONS, is_secret
 
 
 def named_fields(resource: Settings) -> dict[str, Settings]:
@@ -25,7 +25,7 @@ class Providers(HttpCollection):
         implementation = str(
             desired.get("implementation", (current or {}).get("implementation"))
         )
-        actions = choice_actions(self.model.name, implementation)
+        actions = CHOICE_ACTIONS.get((self.model.name, implementation))
         if not actions:
             return desired
 
@@ -53,9 +53,13 @@ class Providers(HttpCollection):
     ) -> Settings:
         # The action needs just the source connection. Other fields may still
         # contain names or depend on local resources awaiting creation.
+        endpoint = (
+            ("baseUrl", "apiPath") if self.model.name == "indexer" else ("baseUrl",)
+        )
+
         def selected(group: str) -> Settings:
             values = mapping(desired.get(group, {}), group)
-            return {k: values[k] for k in ("baseUrl", "apiKey") if k in values}
+            return {k: values[k] for k in (*endpoint, "apiKey") if k in values}
 
         fields = selected("fields")
         files = selected("secretFiles")
@@ -67,9 +71,9 @@ class Providers(HttpCollection):
         changes = self.prepare_fields(key, current, connection, verify=False)
         body = (current or {}) | changes
         if current and "apiKey" not in fields and "apiKey" not in files:
-            before = named_fields(current)["baseUrl"].get("value")
-            after = named_fields(body)["baseUrl"].get("value")
-            if before != after:
+            before = named_fields(current)
+            after = named_fields(body)
+            if any(before[k].get("value") != after[k].get("value") for k in endpoint):
                 raise ValueError("Supply an API key for lookup on a new source")
         return body
 

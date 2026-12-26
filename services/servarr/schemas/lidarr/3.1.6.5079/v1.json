@@ -2613,7 +2613,13 @@
           },
           "categories": {
             "description": "Drop down list; at least one category must be selected.",
-            "type": "any"
+            "dynamicChoices": {
+              "source": "newznabCategories"
+            },
+            "items": {
+              "type": "integer"
+            },
+            "type": "array"
           },
           "earlyReleaseLimit": {
             "description": "Time before release date Lidarr will download from this indexer, empty is no limit",
@@ -2810,7 +2816,13 @@
           },
           "categories": {
             "description": "Drop down list; at least one category must be selected.",
-            "type": "any"
+            "dynamicChoices": {
+              "source": "newznabCategories"
+            },
+            "items": {
+              "type": "integer"
+            },
+            "type": "array"
           },
           "earlyReleaseLimit": {
             "description": "Time before release date Lidarr will download from this indexer, empty is no limit",

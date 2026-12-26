@@ -5151,7 +5151,13 @@
           },
           "categories": {
             "description": "Drop down list, at least one category must be selected.",
-            "type": "any"
+            "dynamicChoices": {
+              "source": "newznabCategories"
+            },
+            "items": {
+              "type": "integer"
+            },
+            "type": "array"
           },
           "failDownloads": {
             "description": "While processing completed downloads Radarr will treat these selected filetypes as failed downloads.",
@@ -6756,7 +6762,13 @@
           },
           "categories": {
             "description": "Drop down list, at least one category must be selected.",
-            "type": "any"
+            "dynamicChoices": {
+              "source": "newznabCategories"
+            },
+            "items": {
+              "type": "integer"
+            },
+            "type": "array"
           },
           "failDownloads": {
             "description": "While processing completed downloads Radarr will treat these selected filetypes as failed downloads.",

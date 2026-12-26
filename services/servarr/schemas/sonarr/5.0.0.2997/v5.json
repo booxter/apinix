@@ -7688,7 +7688,13 @@
           },
           "animeCategories": {
             "description": "Drop down list, leave blank to disable anime",
-            "type": "any"
+            "dynamicChoices": {
+              "source": "newznabCategories"
+            },
+            "items": {
+              "type": "integer"
+            },
+            "type": "array"
           },
           "animeStandardFormatSearch": {
             "description": "Also search for anime using the standard numbering",
@@ -7706,7 +7712,13 @@
           },
           "categories": {
             "description": "Drop down list, leave blank to disable standard/daily shows",
-            "type": "any"
+            "dynamicChoices": {
+              "source": "newznabCategories"
+            },
+            "items": {
+              "type": "integer"
+            },
+            "type": "array"
           },
           "failDownloads": {
             "description": "While processing completed downloads Sonarr will treat these selected filetypes as failed downloads. Set 'Additional Rejected File Extensions' in Media Management settings",
@@ -8836,7 +8848,13 @@
           },
           "animeCategories": {
             "description": "Drop down list, leave blank to disable anime",
-            "type": "any"
+            "dynamicChoices": {
+              "source": "newznabCategories"
+            },
+            "items": {
+              "type": "integer"
+            },
+            "type": "array"
           },
           "animeStandardFormatSearch": {
             "description": "Also search for anime using the standard numbering",
@@ -8854,7 +8872,13 @@
           },
           "categories": {
             "description": "Drop down list, leave blank to disable standard/daily shows",
-            "type": "any"
+            "dynamicChoices": {
+              "source": "newznabCategories"
+            },
+            "items": {
+              "type": "integer"
+            },
+            "type": "array"
           },
           "failDownloads": {
             "description": "While processing completed downloads Sonarr will treat these selected filetypes as failed downloads. Set 'Additional Rejected File Extensions' in Media Management settings",

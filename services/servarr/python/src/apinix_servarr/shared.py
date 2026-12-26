@@ -5,20 +5,21 @@ LANGUAGE_LISTS = {"language": "languages.json", "localization/options": "locales
 CHOICE_FIELDS = ("items", "primaryAlbumTypes", "secondaryAlbumTypes", "releaseStatuses")
 CHOICE_KEYS = ("quality", "albumType", "releaseStatus")
 
-# These import list actions return integer IDs from the source server.
+# These actions return integer IDs from the configured source.
 _COMMON_ACTIONS = {"profileIds": "getProfiles", "tagIds": "getTags"}
-_IMPORT_ACTIONS = {
-    "RadarrImport": _COMMON_ACTIONS,
-    "LidarrImport": _COMMON_ACTIONS,
-    # Modern Sonarr can still filter lists from older sources with language profiles.
-    "SonarrImport": _COMMON_ACTIONS | {"languageProfileIds": "getLanguageProfiles"},
+_CATEGORIES = {
+    "categories": "newznabCategories",
+    "animeCategories": "newznabCategories",
 }
-
-
-def choice_actions(resource: str, implementation: str) -> dict[str, str]:
-    if resource == "importlist":
-        return _IMPORT_ACTIONS.get(implementation, {})
-    return {}
+CHOICE_ACTIONS = {
+    ("indexer", "Newznab"): _CATEGORIES,
+    ("indexer", "Torznab"): _CATEGORIES,
+    ("importlist", "RadarrImport"): _COMMON_ACTIONS,
+    ("importlist", "LidarrImport"): _COMMON_ACTIONS,
+    # Modern Sonarr can still filter lists from older sources with language profiles.
+    ("importlist", "SonarrImport"): _COMMON_ACTIONS
+    | {"languageProfileIds": "getLanguageProfiles"},
+}
 
 
 def choice(item: dict[str, object]) -> dict[str, object]:
