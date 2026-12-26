@@ -30,6 +30,10 @@ def rules(fields: RequestFields) -> Collection:
         for name in ("radarr", "sonarr")
     }
     add_references(options, links)
+    options["tags"].update(
+        dynamicChoices={"source": "tags", "many": True},
+        description="Tag labels or IDs on the selected server, or comma-separated IDs.",
+    )
     options["profileName"] = {
         "type": "string",
         "minLength": 1,

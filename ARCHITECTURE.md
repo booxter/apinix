@@ -276,6 +276,10 @@ supply the ID only if omitted. An array selector accepts names and IDs
 in order, including a single selection. Resolve names exactly and reject
 missing or ambiguous matches before writing. Explicit IDs need no lookup.
 
+For a string field with `dynamicChoices.many`, accept the original string
+unchanged or a list of names and IDs. Only lists go through the resolver.
+The family handler encodes the resolved IDs for the service.
+
 Read each inventory once per entry during planning. Keep the resolved
 values for apply and verification, and fetch fresh choices on the next
 run. The selected entries must already exist. Dynamic choices do not

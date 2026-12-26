@@ -48,6 +48,9 @@ def resolve_choices(
         if "dynamicChoices" not in field:
             continue
         choices = mapping(field["dynamicChoices"], key)
+        if choices.get("many") and isinstance(value, str):
+            # The original wire string is already encoded by the caller.
+            continue
         target = str(choices.get("field", key))
         if target != key and target in desired:
             continue

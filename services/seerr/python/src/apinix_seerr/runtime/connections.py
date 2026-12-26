@@ -125,4 +125,8 @@ class OverrideRules(HttpCollection):
         entry = resolve_choices(fields, desired, load)
         # Unlike a connection's activeProfileName, the rule stores only the ID.
         entry.pop("profileName", None)
+        tags = entry.get("tags")
+        if isinstance(tags, list):
+            # Seerr's rule editor clears the nullable column with null.
+            entry["tags"] = ",".join(map(str, tags)) or None
         return entry

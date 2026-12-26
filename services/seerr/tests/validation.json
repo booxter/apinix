@@ -1,5 +1,22 @@
 [
   {
+    "name": "named override actions validate offline",
+    "valid": true,
+    "declaration": {"resources": {"overrideRules": {"anime": {
+      "radarr": "movies", "genre": "16", "profileName": "HD", "tags": ["animation", 7]
+    }}}}
+  },
+  {
+    "name": "override tags as an ID string",
+    "valid": true,
+    "declaration": {"resources": {"overrideRules": {"anime": {"radarrServiceId": 1, "tags": "3,7"}}}}
+  },
+  {
+    "name": "empty override tag label",
+    "valid": false,
+    "declaration": {"resources": {"overrideRules": {"anime": {"radarr": "movies", "tags": [""]}}}}
+  },
+  {
     "name": "combine agent events and clear one user preference",
     "valid": true,
     "declaration": {

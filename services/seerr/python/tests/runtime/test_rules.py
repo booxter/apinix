@@ -48,13 +48,29 @@ def servers(httpserver: HTTPServer) -> None:
 
 
 @pytest.mark.usefixtures("servers")
-def test_profile_on_selected_connection(httpserver: HTTPServer) -> None:
+@pytest.mark.parametrize("tags", ["3,7", [3, 7]])
+def test_explicit_actions_need_no_inventory(
+    httpserver: HTTPServer, tags: object
+) -> None:
+    serve_json(
+        httpserver,
+        "/api/v1/overrideRule",
+        [{"id": 10, "radarrServiceId": 1, "profileId": 5, "tags": "3,7"}],
+    )
+    reconcile(
+        httpserver, {"rule": {"radarrServiceId": 1, "profileId": 5, "tags": tags}}
+    )
+    assert all(request.path.startswith("/api/v1/") for request, _ in httpserver.log)
+
+
+@pytest.mark.usefixtures("servers")
+def test_actions_on_selected_connection(httpserver: HTTPServer) -> None:
     serve_json(
         httpserver,
         "/api/v1/overrideRule",
         [
-            {"id": 10, "radarrServiceId": 1, "profileId": 5},
-            {"id": 11, "radarrServiceId": 2, "profileId": 8},
+            {"id": 10, "radarrServiceId": 1, "profileId": 5, "tags": "3"},
+            {"id": 11, "radarrServiceId": 2, "profileId": 8, "tags": "9"},
             {"id": 12, "sonarrServiceId": 1, "profileId": 6},
         ],
     )
@@ -64,11 +80,13 @@ def test_profile_on_selected_connection(httpserver: HTTPServer) -> None:
             f"/{path}/api/v3/qualityprofile",
             [{"name": "HD", "id": identifier}],
         )
+    serve_json(httpserver, "/movies/api/v3/tag", [{"label": "shared", "id": 3}])
+    serve_json(httpserver, "/uhd/api/v3/tag", [{"label": "shared", "id": 9}])
     reconcile(
         httpserver,
         {
-            "regular": {"radarr": "Movies", "profileName": "HD"},
-            "large": {"radarrServiceId": 2, "profileName": "HD"},
+            "regular": {"radarr": "Movies", "profileName": "HD", "tags": ["shared"]},
+            "large": {"radarrServiceId": 2, "profileName": "HD", "tags": ["shared"]},
             "tv": {"sonarr": "Shows", "profileName": "HD"},
         },
     )
@@ -85,19 +103,26 @@ def test_unambiguous_target_required(httpserver: HTTPServer, target: Settings) -
 
 @pytest.mark.usefixtures("servers")
 @pytest.mark.parametrize("matches", [0, 2])
+@pytest.mark.parametrize(
+    ("endpoint", "label", "action"),
+    [
+        ("qualityprofile", "name", {"profileName": "HD"}),
+        ("tag", "label", {"tags": ["HD"]}),
+    ],
+)
 def test_failed_lookup_blocks_connection_update(
-    httpserver: HTTPServer, matches: int
+    httpserver: HTTPServer, matches: int, endpoint: str, label: str, action: Settings
 ) -> None:
     serve_json(httpserver, "/api/v1/overrideRule", [])
     serve_json(
         httpserver,
-        "/movies/api/v3/qualityprofile",
-        [{"name": "HD", "id": i} for i in range(matches)],
+        f"/movies/api/v3/{endpoint}",
+        [{label: "HD", "id": i} for i in range(matches)],
     )
     with pytest.raises(ValueError, match="unknown or ambiguous"):
         reconcile(
             httpserver,
-            {"rule": {"radarr": "Movies", "profileName": "HD"}},
+            {"rule": {"radarr": "Movies", **action}},
             radarr={"Movies": {"isDefault": True}},
         )
     assert all(request.method == "GET" for request, _ in httpserver.log)

@@ -311,6 +311,11 @@
             "type": "number"
           },
           "tags": {
+            "description": "Tag labels or IDs on the selected server, or comma-separated IDs.",
+            "dynamicChoices": {
+              "many": true,
+              "source": "tags"
+            },
             "type": "string"
           },
           "users": {

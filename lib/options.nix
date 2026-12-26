@@ -36,11 +36,12 @@ let
     field:
     if field ? reference then
       lib.types.either lib.types.int lib.types.nonEmptyStr
-    else if field ? dynamicChoices && field.type == "array" then
+    else if field ? dynamicChoices && (field.type == "array" || field.dynamicChoices.many or false) then
       let
         choice = lib.types.either lib.types.int lib.types.nonEmptyStr;
+        single = if field.type == "array" then choice else lib.types.str;
       in
-      lib.types.either choice (lib.types.listOf choice)
+      lib.types.either single (lib.types.listOf choice)
     else if field ? namedFlags then
       let
         flag = lib.types.enum (builtins.attrNames field.namedFlags);

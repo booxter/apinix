@@ -336,10 +336,18 @@ pkgs.testers.runNixOSTest {
         entry = {"radarr": "movies", "genre": "16", **actions}
         reconcile({"resources": {"overrideRules": {"anime": entry}}})
 
-    override(profileName="Any")
+    override(profileName="Any", tags=["requested", 7])
     machine.succeed(
         f"{curl} {api}/overrideRule | jq -e --argjson id {rule} " +
-        """'length == 1 and .[0].id == $id and .[0].profileId == 42 and .[0].rootFolder == "/anime"'"""
+        """'length == 1 and .[0].id == $id and .[0].profileId == 42 """
+        """and .[0].tags == "3,7" and .[0].rootFolder == "/anime"'"""
+    )
+    override(tags=[])
+    machine.succeed(
+        f"{curl} {api}/overrideRule | jq -e --argjson id {rule} " +
+        """'length == 1 and .[0].id == $id and .[0].profileId == 42 """
+        """and .[0].tags == null and .[0].rootFolder == "/anime"'""",
+        f"{curl} {api}/settings/radarr | jq -e '.[0].tags == [3]'",
     )
     machine.succeed(
         f"{curl} {api}/overrideRule | jq " +

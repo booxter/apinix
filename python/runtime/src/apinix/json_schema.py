@@ -24,12 +24,19 @@ def closed[T](properties: dict[str, T]) -> FieldSchema:
     return {"type": "object", "properties": properties, "additionalProperties": False}
 
 
+def choice_schema(field: FieldSchema) -> FieldSchema:
+    choice = {"anyOf": [{"type": "integer"}, {"type": "string", "minLength": 1}]}
+    choices = mapping(field.get("dynamicChoices", {}), "dynamicChoices")
+    if field.get("type") == "array" or choices.get("many"):
+        single = standard_keywords(field) if choices.get("many") else choice
+        return {"anyOf": [single, {"type": "array", "items": choice}]}
+    # A companion name field keeps its own type. Its ID has a separate option.
+    return standard_keywords(field) if "field" in choices else choice
+
+
 def field_schema(field: FieldSchema) -> FieldSchema:
     if "reference" in field or "dynamicChoices" in field:
-        choice = {"anyOf": [{"type": "integer"}, {"type": "string", "minLength": 1}]}
-        if field.get("type") == "array":
-            return {"anyOf": [choice, {"type": "array", "items": choice}]}
-        return choice
+        return choice_schema(field)
     if "selectOptions" in field:
         options = rows(field["selectOptions"], "choices")
         values = [item["value"] for item in options]
@@ -181,8 +188,8 @@ def settings_schema(
     embedded: bool = False,
     private_fields: frozenset[str] = frozenset(),
 ) -> FieldSchema:
-    if "dynamicChoices" in schema and schema.get("type") == "array":
-        return field_schema(schema)
+    if "dynamicChoices" in schema:
+        return choice_schema(schema)
     result = standard_keywords(schema)
     # Draft 7 treats int32 as an annotation, including on array items.
     if schema.get("format") == "int32":

@@ -42,9 +42,12 @@ the same profile and folder for all shows.
 
 ## Route animation requests to another folder
 
-Choose a folder and quality profile from the `movies` connection above.
+Choose a folder, quality profile and tags from the `movies` connection above.
 The rule's profile applies independently of the connection default.
-Omit `profileName` to leave the rule's profile unmanaged.
+Omit `profileName` to leave the rule's profile unmanaged. For named actions,
+select exactly one Radarr or Sonarr connection. A tag list can mix labels
+and IDs. Use `[ ]` to clear the rule's tags. A string such as `"3,7"` is
+passed through as a comma-separated list of IDs.
 
 ```nix
 --8<-- "examples/seerr/rule.nix"
