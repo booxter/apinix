@@ -27,5 +27,8 @@ in
   servarr-versions = pkgs.callPackage ./tests/versions.nix { inherit releases; };
 }
 // pkgs.lib.optionalAttrs pkgs.stdenv.hostPlatform.isLinux (
-  pkgs.lib.concatMapAttrs testsFor releases
+  lib.concatMapAttrs testsFor releases
+  // lib.optionalAttrs (releases ? radarr) {
+    radarr-periodic = import ./tests/periodic.nix { inherit pkgs module; };
+  }
 )
