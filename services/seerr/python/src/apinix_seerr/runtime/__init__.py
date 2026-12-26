@@ -6,8 +6,9 @@ import httpx
 from apinix.engine import Handler, Service
 from apinix.manifest import Manifest
 
-from .connections import Connections, OverrideRules
+from .connections import Connections
 from .libraries import Libraries
+from .rules import OverrideRules
 
 
 def configure_csrf(client: httpx.Client) -> None:

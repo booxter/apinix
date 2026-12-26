@@ -4,7 +4,7 @@ import httpx
 
 from apinix.choices import resolve_choices
 from apinix.client import connect
-from apinix.collections import Catalog, Lookup, match_rows
+from apinix.collections import Catalog
 from apinix.credentials import Embedded, read_secret
 from apinix.reconcile import Settings
 from apinix.records import mapping, rows
@@ -87,77 +87,3 @@ class Connections(HttpCollection):
             return inventory(source, current or {}, entry)
 
         return resolve_choices(fields, entry, load)
-
-
-def rule_server(rule: Settings) -> tuple[str, str | int]:
-    targets = [
-        (server, rule[field])
-        for server in ("radarr", "sonarr")
-        for field in (server, f"{server}ServiceId")
-        if field in rule
-    ]
-    if len(targets) != 1:
-        raise ValueError(
-            "Named override actions require exactly one Radarr or Sonarr connection"
-        )
-    server, selector = targets[0]
-    if not isinstance(selector, (str, int)):
-        raise TypeError("Expected a connection name or integer ID")
-    return server, selector
-
-
-def rule_conditions(rule: Settings) -> Settings:
-    users = rule.get("users")
-    if isinstance(users, str) and users:
-        # Seerr tests membership, so the order of IDs is immaterial.
-        return rule | {"users": [int(value) for value in users.split(",")]}
-    return rule | {"users": users or None}
-
-
-class OverrideRules(HttpCollection):
-    @override
-    def match(
-        self, records: list[Settings], entries: dict[str, Settings]
-    ) -> dict[str, Settings]:
-        return match_rows(self.model, records, entries, normalize=rule_conditions)
-
-    @override
-    def prepare(
-        self,
-        key: str,
-        current: Settings | None,
-        desired: Settings,
-        lookup: Lookup,
-        *,
-        verify: bool,
-    ) -> Settings:
-        fields = super().prepare(key, current, desired, lookup, verify=verify)
-        users = fields.get("users")
-        # New users may still await IDs during preview. Encode only real IDs.
-        if isinstance(users, list) and all(isinstance(user, int) for user in users):
-            fields["users"] = ",".join(map(str, users)) or None
-        return fields
-
-    @override
-    def resolve_choices(
-        self,
-        key: str,
-        _current: Settings | None,
-        desired: Settings,
-        catalog: Catalog,
-        /,
-    ) -> Settings:
-        fields = mapping(self.model.entry_schema(key)["properties"], key)
-
-        def load(source: str) -> list[Settings]:
-            server, selector = rule_server(desired)
-            return inventory(source, *catalog.settings(server, selector))
-
-        entry = resolve_choices(fields, desired, load)
-        # Unlike a connection's activeProfileName, the rule stores only the ID.
-        entry.pop("profileName", None)
-        tags = entry.get("tags")
-        if isinstance(tags, list):
-            # Seerr's rule editor clears the nullable column with null.
-            entry["tags"] = ",".join(map(str, tags)) or None
-        return entry
