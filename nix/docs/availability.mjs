@@ -1,5 +1,6 @@
 // Share route matching with Compare without fetching other specs on API pages.
 import { globSync, readFileSync, writeFileSync } from "node:fs";
+import { basename } from "node:path";
 import { routes } from "./docs/assets/operations.js";
 
 const root = process.argv[2];
@@ -16,6 +17,13 @@ function keys(view, item) {
 
 for (const directory of globSync(root + "/compare/*")) {
   const versions = read(directory + "/versions.json");
+  const service = basename(directory);
+  const releases = {};
+  for (const { path, packageVersion, version, original } of versions) {
+    const id = path.slice(service.length + 1);
+    releases[id] = { packageVersion, apiVersion: version, upstream: original };
+  }
+  const index = { service, releases };
   const views = ["upstream", "discovered"];
   if (versions[0].configured) {
     views.push("options", "declarations");
@@ -34,4 +42,5 @@ for (const directory of globSync(root + "/compare/*")) {
     const specific = [...available].filter(([, paths]) => paths.length < releases.length);
     writeFileSync(`${directory}/${view}.json`, JSON.stringify(Object.fromEntries(specific)));
   }
+  writeFileSync(`${root}/api/${service}/availability.json`, JSON.stringify(index));
 }

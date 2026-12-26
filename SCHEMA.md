@@ -29,6 +29,21 @@ For a new extension, record the upstream fact, the limitation of standard
 OpenAPI and the consumer here. Register it in the
 [artifact check](python/tests/test_artifacts.py).
 
+## Service availability
+
+Each service has one `api/<service>/availability.json` covering its documented
+releases. The `service` names the application. The `releases` object maps
+stable identities to `packageVersion` (string), `apiVersion` (integer or
+`null`) and `upstream` (whether the original OpenAPI document is available).
+An identity is the package version followed by `/v<number>` for a numbered
+API. Use the registry values for version queries. Ordering has no meaning.
+The latest URL is an alias and contributes no additional identity.
+
+Availability lists contain these identities, including when a member occurs
+in every release. A missing member is unknown across the indexed documents.
+A release without an upstream document provides no evidence of absence.
+Membership describes the captured releases only and implies no version range.
+
 ## Settings model
 
 The files under `services/<family>/schemas/` use the

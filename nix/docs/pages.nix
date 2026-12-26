@@ -258,8 +258,10 @@ in
           configured = options ? ${name};
         };
       in
-      lib.optionalAttrs (builtins.length versions > 1) {
+      {
         "compare/${name}/versions.json" = builtins.toJSON (map describe versions);
+      }
+      // lib.optionalAttrs (builtins.length versions > 1) {
         "${nav.comparePath name}" = ''
           # Compare ${title name} versions
 
