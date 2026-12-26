@@ -246,6 +246,20 @@ in
   );
   pages =
     lib.concatMapAttrs pagesFor options
+    // lib.concatMapAttrs (
+      name: entries:
+      let
+        versions = lib.concatLists (nav.releasesFor (builtins.head entries));
+        describe = api: {
+          inherit (api) packageVersion version original;
+          path = nav.versionPath api;
+          configured = options ? ${name};
+        };
+      in
+      lib.optionalAttrs (builtins.length versions > 1) {
+        "compare/${name}/versions.json" = builtins.toJSON (map describe versions);
+      }
+    ) documents
     // lib.mergeAttrsList (
       map (
         api:

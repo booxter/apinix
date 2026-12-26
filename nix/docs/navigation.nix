@@ -122,6 +122,8 @@ in
     overviewPath
     landingPage
     versionsFor
+    releasesFor
+    versionPath
     serviceTabs
     ;
 }
