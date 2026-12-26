@@ -129,6 +129,21 @@ settings alone. Use HTTPS for remote servers. Plain HTTP works on loopback.
 Include `/api` in the URL for Aurral and `/api/v1` for Seerr.
 For other services use the server base URL.
 
+## Private collections
+
+Use an absolute path visible to Apinix. Leave the same collection out of
+`resources`.
+
+```yaml
+resourceFiles:
+  indexer: /run/secrets/indexers
+```
+
+See [private collections](guides/secrets.md#private-collections) for the
+file contents. YAML is the default. To require JSON, use
+`indexer: {path: /run/secrets/indexers, format: json}`.
+`validate` skips private contents. Run `preview` to check them.
+
 ## Choose the server version
 
 `apinix list-versions radarr` shows the default package and API.

@@ -83,6 +83,18 @@ private entries in it. Respect creation-only fields and explicit opt-ins
 for password changes. Apinix cannot control what the managed service
 stores or logs.
 
+`resourceFiles` selects a private collection in place of `resources`.
+Validate the source and reject overlapping declarations offline. During
+preview and apply, read all private entries before planning so references
+and removals see the complete declaration. A path selects YAML regardless
+of filename. The expanded form also accepts an explicit format.
+
+Derive embedded credentials from fields marked `secretFor` by dropping
+the declaration key's `File` suffix. Restore that key for creation checks
+and handlers. For implementation fields, use the selected schema and the
+live field metadata. Partial updates and plugins may only reveal masked
+fields during planning. Reject nested credential paths in private files.
+
 ## Standalone declarations
 
 Package each family's translated models and version index in its Python package.

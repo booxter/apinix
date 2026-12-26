@@ -109,7 +109,7 @@ let
         ''
           ### `${key}` {#${kind}-${key}}
 
-          `${path}`
+          `${path}`${lib.optionalString (kind == "resources") " or `${prefix}resourceFiles.${key}`"}
 
           ${lib.optionalString (kind == "resources") (resourceInfo syntax definition)}
 

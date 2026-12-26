@@ -165,6 +165,9 @@ in
   ${lib.optionalString (schema.resources != { }) ''
     ## Resources
 
+    For a private collection, use its `resourceFiles` path with an absolute
+    filename or `{path: /run/secrets/entries, format: json}`. The default is YAML.
+
     ${render "resources" schema.resources}
   ''}
 ''

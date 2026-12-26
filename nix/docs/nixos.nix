@@ -39,6 +39,7 @@ let
     && !(builtins.elem (builtins.elemAt option.loc 3) [
       "settings"
       "resources"
+      "resourceFiles"
     ])
   ) options;
 
@@ -119,6 +120,10 @@ assert lib.assertMsg (
 
   ${lib.optionalString (api.schema.resources != { }) ''
     ## Resources
+
+    For a private collection, set its `resourceFiles` option to an absolute
+    path or to `{ path = "/run/secrets/entries"; format = "json"; }`.
+    The default format is YAML.
 
     ${render "resources" api.schema.resources}
   ''}
