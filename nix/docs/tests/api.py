@@ -214,6 +214,15 @@ def check_options(page: Page) -> None:
     port = page.get_by_role("row").filter(has_text="slskd.managedPort")
     expect(port).to_contain_text("3.4.0 only")
     expect(row).not_to_contain_text("only")
+    page.get_by_label("Show only version-specific fields").check()
+    expect(row).to_be_hidden()
+    port.get_by_role("button").click()
+    dialog = page.get_by_role("dialog")
+    expect(dialog).to_contain_text("3.2.0 · Absent")
+    dialog.get_by_role("link", name="Compare").click()
+    expect(page.get_by_label("Search changes")).to_have_value(
+        "settings.server.integrations.slskd.managedPort"
+    )
 
 
 def check_comparison(page: Page) -> None:

@@ -1,4 +1,5 @@
 import { changes } from "./changes.js";
+import { versionLabel } from "./availability.js";
 
 const panel = document.querySelector("#comparison");
 const root = new URL("../", import.meta.url);
@@ -79,8 +80,7 @@ function render(output, entries, urls, search, filter) {
 
 async function start() {
   const versions = await read("versions.json");
-  const items = versions.map(({ path, packageVersion, version }) =>
-    [path, packageVersion + (version === null ? "" : " · v" + version)]);
+  const items = versions.map(item => [item.path, versionLabel(item)]);
   const to = choice("To", items, query.get("to"));
   const fallback = items.find(([path]) => path !== to.value)[0];
   const from = choice("From", items, query.get("from") ?? fallback);
