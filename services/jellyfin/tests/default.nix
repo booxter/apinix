@@ -36,7 +36,11 @@ in
 pkgs.testers.runNixOSTest {
   name = "apinix-jellyfin";
   containers.machine = {
-    imports = [ module ];
+    imports = [
+      module
+      ../docs/examples/plugin-task.nix
+      ./repository.nix
+    ];
     services.jellyfin.enable = true;
     systemd.tmpfiles.rules = [ "d /srv/movies 0755 jellyfin jellyfin -" ];
     services.jellyfin.apinix = {
@@ -114,6 +118,7 @@ pkgs.testers.runNixOSTest {
     };
   };
   testScript = ''
+    machine.wait_until_succeeds("curl -fsS http://127.0.0.1:9001/manifest.json")
     machine.wait_until_succeeds("curl -fsS http://127.0.0.1:8096/Startup/FirstUser")
     machine.succeed("python /etc/test.py")
   '';

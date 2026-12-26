@@ -11,7 +11,7 @@ sections = json.loads(Path("/etc/sections.json").read_text())
 token = ""
 
 
-def api(path: str, data: Row | None = None) -> Row | list[Row] | None:
+def api(path: str, data: Row | list[Row] | None = None) -> Row | list[Row] | None:
     headers = {
         "Content-Type": "application/json",
         "Authorization": (
@@ -24,6 +24,19 @@ def api(path: str, data: Row | None = None) -> Row | list[Row] | None:
     # The scheme and loopback host are fixed by the test above.
     with urlopen(request, timeout=30) as response:  # noqa: S310
         return json.loads(response.read() or "null")
+
+
+def jellyfin_invocation() -> str:
+    return subprocess.check_output(
+        [
+            "/run/current-system/sw/bin/systemctl",
+            "show",
+            "-P",
+            "InvocationID",
+            "jellyfin",
+        ],
+        text=True,
+    ).strip()
 
 
 def preview() -> str:
@@ -49,6 +62,7 @@ token = next(
 key_file = Path("/run/jellyfin-key")
 key_file.touch(mode=0o600)
 key_file.write_text(token)
+api("/Repositories", [{"Name": "Local", "Url": "http://127.0.0.1:9001/manifest.json"}])
 
 for name, section in sections.items():
     current = api(section["path"])
@@ -71,7 +85,14 @@ password = secrets.token_hex()
 password_file = Path("/run/alice")
 password_file.touch(mode=0o600)
 password_file.write_text(password)
+before = jellyfin_invocation()
 report = preview()
+language_tags = "e6ee25c2d12c4382a48c66ee9c1c33cb"
+scan = "LanguageTagsSetsRefreshLibraryTask"
+assert f"plugins.{language_tags}" in report
+assert f"scheduledTasks.{scan} (pending restart)" in report
+assert not any(item["Id"] == language_tags for item in api("/Plugins"))
+assert not any(task["Key"] == scan for task in api("/ScheduledTasks"))
 assert "users.alice" in report
 assert password not in report
 assert not any(user["Name"] == "alice" for user in api("/Users"))
@@ -86,6 +107,14 @@ for name, section in sections.items():
     assert section["drift"].items() <= api(section["path"]).items(), name
 
 apply()
+restarted = jellyfin_invocation()
+assert restarted != before
+installed = next(item for item in api("/Plugins") if item["Id"] == language_tags)
+assert installed["Status"] == "Active"
+scheduled = next(task for task in api("/ScheduledTasks") if task["Key"] == scan)
+assert scheduled["Triggers"] == [
+    {"Type": "DailyTrigger", "TimeOfDayTicks": 108000000000}
+]
 for name, section in sections.items():
     assert section["managed"].items() <= api(section["path"]).items(), name
 (provider,) = api("/System/Configuration/livetv")["ListingProviders"]
@@ -96,6 +125,7 @@ options = api("/System/Configuration")["TrickplayOptions"]
 assert options["ProcessThreads"] == 4
 assert options["TileWidth"] == 8
 apply()
+assert jellyfin_invocation() == restarted
 
 
 def movies() -> Row:
