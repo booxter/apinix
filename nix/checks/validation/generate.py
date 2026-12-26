@@ -144,10 +144,26 @@ def duplicate_identities(name: str, definition: Field) -> Iterator[Field]:
         f"{name}: duplicate identity", {name: {first: entry, second: entry}}
     )
     for key in definition.get("unorderedIdentity", []):
-        yield beyond_draft7(
-            f"{name}: reordered {key}",
-            {name: {first: entry | {key: [1, 2]}, second: entry | {key: [2, 1]}}},
-        )
+        if definition["settings"]["properties"][key]["type"] == "array":
+            yield beyond_draft7(
+                f"{name}: reordered {key}",
+                {name: {first: entry | {key: [1, 2]}, second: entry | {key: [2, 1]}}},
+            )
+        # References can be lists even when the API encodes IDs in a string.
+        for alias, ref in definition.get("references", {}).items():
+            if ref["field"] != key or not ref["many"]:
+                continue
+            named = entry.copy()
+            named.pop(key, None)
+            yield beyond_draft7(
+                f"{name}: reordered {alias}",
+                {
+                    name: {
+                        first: named | {alias: ["a", "b"]},
+                        second: named | {alias: ["b", "a"]},
+                    }
+                },
+            )
 
 
 def rank_cases(name: str, definition: Field) -> Iterator[Field]:
