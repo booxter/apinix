@@ -90,18 +90,48 @@ let
     "When ${describe field."if"}<br>${describe (field."then" or { })}"
     + lib.optionalString (field ? "else") "<br>Otherwise ${describe field."else"}";
 
-  # A required ID may also come from a name resolved before creation.
+  # Object members are indexed under their own paths. Keep conditional
+  # constraints on the enclosing object where they apply.
+  rules =
+    spec:
+    lib.filterAttrs (
+      key: _:
+      builtins.elem key [
+        "enum"
+        "const"
+        "minimum"
+        "maximum"
+        "minLength"
+        "minItems"
+        "uniqueItems"
+        "pattern"
+        "format"
+        "propertyNames"
+        "if"
+        "then"
+        "else"
+        "createOnly"
+        "immutable"
+        "deprecated"
+        "reference"
+        "dynamicChoices"
+        "allowOtherIds"
+      ]
+    ) spec
+    // lib.optionalAttrs (spec ? namedFlags) { flags = builtins.attrNames spec.namedFlags; }
+    // lib.optionalAttrs (spec ? namedIds) { choices = builtins.attrNames spec.namedIds; };
+
   requirement =
-    references: parent: creation: name:
-    let
-      alternatives = builtins.attrNames (lib.filterAttrs (_: ref: ref.field == name) references);
-      other = lib.optionalString (alternatives != [ ]) (
-        " or supply " + lib.concatMapStringsSep " or " (key: "`${key}`") alternatives
-      );
-    in
-    if builtins.elem name (parent.required or [ ]) then
+    facts:
+    if facts.required or false then
       [ "Required" ]
-    else if builtins.elem name (creation.required or [ ]) then
+    else if facts.onCreate.required or false then
+      let
+        names = facts.onCreate.alternatives or [ ];
+        other = lib.optionalString (names != [ ]) (
+          " or supply " + lib.concatMapStringsSep " or " (key: "`${key}`") names
+        );
+      in
       [ "Required on creation${other}" ]
     else
       [ ];
@@ -114,13 +144,30 @@ let
         name: spec: onCreate:
         let
           path = prefix + name;
+          # A required ID may also come from a name resolved before creation.
+          alternatives = builtins.attrNames (lib.filterAttrs (_: ref: ref.field == name) references);
+          create =
+            rules onCreate
+            // lib.optionalAttrs (builtins.elem name (creation.required or [ ])) (
+              { required = true; } // lib.optionalAttrs (alternatives != [ ]) { inherit alternatives; }
+            );
+          facts = {
+            type = typeLabel spec;
+          }
+          // rules spec
+          // lib.optionalAttrs (builtins.elem name (field.required or [ ])) { required = true; }
+          // lib.optionalAttrs (create != { }) { onCreate = create; };
           notes =
-            requirement references field creation name
-            ++ constraints spec
-            ++ map (rule: "On creation · ${rule}") (constraints onCreate);
+            requirement facts ++ constraints spec ++ map (rule: "On creation · ${rule}") (constraints onCreate);
           label = fieldLabel path (spec.description or null);
         in
-        [ "| ${label} | ${typeLabel spec} | ${lib.concatStringsSep "<br>" notes} |" ]
+        [
+          {
+            inherit facts;
+            paths = [ path ];
+            markdown = "| ${label} | ${facts.type} | ${lib.concatStringsSep "<br>" notes} |";
+          }
+        ]
         ++ lib.optionals (!(spec ? namedIds)) (rows "${path}." spec onCreate { });
     in
     lib.concatLists (
@@ -146,6 +193,7 @@ let
       pattern = definition.pattern or ".+";
     in
     {
+      rows = entries;
       markdown =
         lib.optionalString (
           pattern != ".+" && !(definition.ordered or false)
@@ -155,7 +203,7 @@ let
           if entries == [ ] then
             "Use `{}` to declare an entry."
           else
-            table "Field | Type | Constraints" entries
+            table "Field | Type | Constraints" (map (entry: entry.markdown) entries)
         );
     };
 
@@ -169,26 +217,31 @@ let
       example = values: "{${lib.concatStringsSep ", " (lib.mapAttrsToList assignment values)}}";
     };
   };
+  settings = render "settings" schema.sections;
+  resources = render "resources" schema.resources;
 in
-''
-  Omit fields you want to leave unchanged. Replace `<name>` with an entry's key.
-  A `*` stands for one list item. Required fields apply within their containing object.
+{
+  inventory = settings.inventory // resources.inventory;
+  markdown = ''
+    Omit fields you want to leave unchanged. Replace `<name>` with an entry's key.
+    A `*` stands for one list item. Required fields apply within their containing object.
 
-  ${lib.optionalString (schema.sections != { }) ''
-    ## Settings
+    ${lib.optionalString (schema.sections != { }) ''
+      ## Settings
 
-    For a private field, use its `settingsFiles` path with an absolute filename
-    or `{path: /run/secrets/value, format: json}`. A path selects text for strings
-    and YAML otherwise. Keep credential options under `settings`.
+      For a private field, use its `settingsFiles` path with an absolute filename
+      or `{path: /run/secrets/value, format: json}`. A path selects text for strings
+      and YAML otherwise. Keep credential options under `settings`.
 
-    ${(render "settings" schema.sections).markdown}
-  ''}
-  ${lib.optionalString (schema.resources != { }) ''
-    ## Resources
+      ${settings.markdown}
+    ''}
+    ${lib.optionalString (schema.resources != { }) ''
+      ## Resources
 
-    For a private collection, use its `resourceFiles` path with an absolute
-    filename or `{path: /run/secrets/entries, format: json}`. The default is YAML.
+      For a private collection, use its `resourceFiles` path with an absolute
+      filename or `{path: /run/secrets/entries, format: json}`. The default is YAML.
 
-    ${(render "resources" schema.resources).markdown}
-  ''}
-''
+      ${resources.markdown}
+    ''}
+  '';
+}

@@ -55,12 +55,11 @@ def publish(root: Path) -> None:
             available = defaultdict(list)
             for release in releases:
                 directory = root / view / release["path"]
-                target = directory / "fields.json"
-                if view == "options":
-                    fields = json.loads(target.read_bytes())
-                else:
-                    fields = inventory(directory / "index.html")
-                    target.write_text(json.dumps(fields))
+                fields = json.loads((directory / "fields.json").read_bytes())
+                if fields.keys() != inventory(directory / "index.html").keys():
+                    raise ValueError(
+                        f"Inventory differs from the reference in {directory}"
+                    )
                 for key in fields:
                     available[key].append(release["path"])
 

@@ -200,7 +200,7 @@ let
 
       Use the JSON Schema in your editor for field names and accepted values.
 
-      ${cliReference api.schema}
+      ${(cliReference api.schema).markdown}
     '';
 
   pagesFor =
@@ -208,6 +208,7 @@ let
     lib.mergeAttrsList (
       map (api: {
         "options/${nav.versionPath api}/fields.json" = builtins.toJSON (nixosReference api).inventory;
+        "${nav.declarationDir api}/fields.json" = builtins.toJSON (cliReference api.schema).inventory;
         "${nav.examplesPath api}" = examplesPage api;
         "${nav.declarationPath api}" = declarationPage api;
         "${nav.overviewPath api}" = servicePage api;
