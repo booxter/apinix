@@ -21,19 +21,19 @@ def fields(model: dict, prefix: str = "") -> Iterator[str]:
         yield from fields(part, prefix)
 
 
-def providers(model: dict) -> Iterator[tuple[str, set[str]]]:
-    # A provider rule selects an implementation by its discriminator.
+def implementation_fields(model: dict) -> Iterator[tuple[str, set[str]]]:
+    # Each rule covers the fields for one implementation.
     # Grouped implementations put the rules inside a map of specifications.
     for part in model.get("allOf", []):
         for selector in part.get("if", {}).get("properties", {}).values():
             if "const" in selector:
                 paths = fields(part["then"])
                 yield selector["const"], {path for path in paths if "." in path}
-        yield from providers(part)
+        yield from implementation_fields(part)
     for child in model.get("properties", {}).values():
-        yield from providers(child)
+        yield from implementation_fields(child)
     if isinstance(model.get("additionalProperties"), dict):
-        yield from providers(model["additionalProperties"])
+        yield from implementation_fields(model["additionalProperties"])
 
 
 def table_fields(element: html.HtmlElement) -> set[str]:
@@ -55,7 +55,7 @@ def check_group(heading: html.HtmlElement, model: dict, location: str) -> None:
 
     missing = set(fields(model)) - documented
     assert not missing, (location, missing)
-    for name, expected in providers(model):
+    for name, expected in implementation_fields(model):
         assert name in implementations, (location, name)
         assert expected == implementations[name], (
             location,

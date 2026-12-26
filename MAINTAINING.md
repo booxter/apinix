@@ -109,5 +109,5 @@ downloadable JSON Schema when investigating a failure.
 Add new files to Git so Nix sees them. Run `nix flake check` to check
 the examples, option coverage and site links. Run
 `nix build --no-link .#checks.x86_64-linux.docs-browser` for navigation,
-search and provider tables. Only commit the sources.
+search and implementation field tables. Only commit the sources.
 The workflow publishes the site after checks pass on `main`.

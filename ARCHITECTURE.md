@@ -83,14 +83,14 @@ the operator supplies an API key and continues with normal reconciliation.
 ## Configuration references
 
 Generate both references for each supported package and API. Share the
-section layout, resource matching rules and provider tables. Use evaluated
+section layout, resource matching rules and implementation field tables. Use evaluated
 NixOS options for module paths, types and defaults. Use the translated
 model for CLI fields and constraints, with examples in YAML. Keep unknown
 types unspecified and distinguish requirements for creating an entry from
 requirements for every declaration.
 
 Check the rendered CLI tables against the JSON Schema shipped on the same
-page. Cover nested fields, named entries, ordered lists and each provider's
+page. Cover nested fields, named entries, ordered lists and each implementation's
 inline and file-backed fields. Keep field inventories out of handwritten
 guides.
 

@@ -1,8 +1,13 @@
 ## Add a download client or indexer
 
+Servarr calls integrations such as download clients and indexers
+*providers*. The `implementation` selects the software or protocol.
+For example, two download clients can both use `QBittorrent` with
+different names, hosts and passwords.
+
 Open your service’s options and find `downloadclient` or `indexer`.
-Expand the implementation you use. Copy its `implementation` line and
-set the fields you want to manage. Keep quotes around names with dots,
+Expand the type you use. Copy its `implementation` line and set the
+fields you want to manage. Keep quotes around names with dots,
 such as `fields."seedCriteria.seedRatio"`.
 
 Nix checks known field names. Some fields have no published type.

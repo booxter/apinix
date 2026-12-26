@@ -77,9 +77,12 @@ Keep credentials out of generated files.
   Read its type from the GET response schema.
 - Specify pagination and select an envelope if several arrays are present.
   Set `insert` and `write` only for supported operations.
-- Use a variant when a discriminator selects a template. Declare the field
-  names used to store each option and its value. Grouped variants also
-  need a member identity.
+- Some entries have different settings depending on their type. A Webhook
+  notification needs a URL, while Email needs a mail server. Record which
+  field selects the type (`implementation` in Servarr) and how the API
+  stores each field's name and value. For a group of conditions such as
+  custom format specifications, also record how to match each condition.
+  See the [Radarr example](../ARCHITECTURE.md#vocabulary).
 - Use `parts` for fields read with the parent but written separately. Use
   `children` for individually addressed objects. The last key selects the
   path, and the parent ID and optional outer key become query parameters.

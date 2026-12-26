@@ -115,7 +115,14 @@ let
 
           ${fields parent path definition}
           ${lib.optionalString (kind == "resources" && definition ? implementations) ''
-            **Implementation fields**
+            **${
+              if definition.variant ? group then
+                "Settings for each condition type"
+              else
+                "Settings for each `${key}` type"
+            }**
+
+            Expand a type to see its `${definition.variant.discriminator}` value and the fields it accepts.
 
             ${lib.optionalString (definition.variant ? secrets) ''
               Use an absolute file path under `${definition.variant.secrets}`. When two paths
