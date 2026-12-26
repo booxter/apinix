@@ -6,17 +6,17 @@ let
     options:
     let
       names = import ../../lib/choice-names.nix { inherit lib; } options;
-      choice =
-        item:
-        "`${toString item.value}` "
-        + (if names ? ${item.name} then "or `${text item.name}`" else "(${text item.name}, ID only)");
+      labels = builtins.attrNames names;
     in
-    lib.concatMapStringsSep ", " choice options;
+    if labels == [ ] then
+      "No unambiguous names"
+    else
+      lib.concatMapStringsSep ", " (name: "`${text name}`") labels;
 
   label =
     field:
     if field ? reference then
-      "[`${field.reference}`](#resources-${field.reference}) name or ID"
+      "[`${field.reference}`](#resources-${field.reference}) name"
     else if field ? selectOptions then
       choices field.selectOptions
     else if field.type == "array" then

@@ -10,17 +10,14 @@ they are.
 
 Each specification is one condition. Expand a condition under
 `customformat` or `autotagging` in the options. Give it a unique name,
-such as `Ukrainian` above. The language name resolves to ID 32 in
-Radarr and 30 in Sonarr for this condition.
-
-You can also write `language = { id = -2; name = "Original"; };` for
-the profile. If you supply both fields, they must agree.
+such as `Ukrainian` above. The condition’s `fields.value` selects the
+audio language to match. The profile’s `language` sets the language
+Radarr looks for by default.
 
 ## Match a profile or tag
 
-Use a name or a numeric ID when a condition selects a tag, quality profile
-or metadata profile. Apinix looks up the ID after creating any entries you
-declared. For example, match Radarr’s **Any** profile with this condition.
+Select a tag by its label or a profile by its name. For example, this
+condition matches Radarr’s **Any** profile.
 
 ```nix
 --8<-- "examples/servarr/auto-tag.nix"

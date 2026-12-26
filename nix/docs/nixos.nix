@@ -60,9 +60,24 @@ let
   );
 
   optionFields =
-    parent: path: _:
+    parent: path: definition:
     let
-      fields = lib.filterAttrs (key: _: lib.hasPrefix "${parent}." key) options;
+      # Present a named choice as one option, hiding its underlying object.
+      named = lib.mapAttrs' (key: field: lib.nameValuePair "${path}.${key}" field.namedIds) (
+        lib.filterAttrs (_: field: field ? namedIds) definition.settings.properties
+      );
+      visible =
+        key: _:
+        lib.hasPrefix "${parent}." key
+        && !(lib.any (name: lib.hasPrefix "${name}." key) (builtins.attrNames named));
+      fields = lib.mapAttrs (
+        key: option:
+        option
+        // lib.optionalAttrs (named ? ${key}) {
+          type =
+            "null or one of " + lib.concatMapStringsSep ", " builtins.toJSON (builtins.attrNames named.${key});
+        }
+      ) (lib.filterAttrs visible options);
     in
     if fields == { } then "Use `{ }` to declare an entry." else optionTable path fields;
 

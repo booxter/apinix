@@ -12,7 +12,7 @@ let
   typeLabel =
     field:
     if field ? namedIds then
-      "name or object"
+      "name"
     else if field.type or null == "array" then
       let
         item = typeLabel (field.items or { });
@@ -101,7 +101,7 @@ let
           label = fieldLabel path (spec.description or null);
         in
         [ "| ${label} | ${typeLabel spec} | ${lib.concatStringsSep "<br>" notes} |" ]
-        ++ rows "${path}." spec onCreate { };
+        ++ lib.optionals (!(spec ? namedIds)) (rows "${path}." spec onCreate { });
     in
     lib.concatLists (
       lib.mapAttrsToList (name: spec: child name spec (creation.properties.${name} or { })) (

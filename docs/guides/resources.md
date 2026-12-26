@@ -27,7 +27,6 @@ the original in place. If several entries match, it stops before writing.
 
 ## Refer to another entry
 
-Prefer a name when the option page offers one. For example, `tagNames`
-takes labels and `tags` takes numeric IDs. Set only one of the two.
-Apinix looks up existing entries and creates any you also declared
-before using their IDs.
+Refer to an entry by name. For example, use `tagNames = [ "family" ];`
+to select the tag above. Apinix looks up existing entries and creates
+any you also declared before using them.
