@@ -84,7 +84,10 @@ let
       docs = if api.original then document.externalDocs.url or null else null;
     in
     lib.concatStringsSep " · " (
-      [ ''[Download OpenAPI](openapi.json){ download="openapi.json" }'' ]
+      [
+        ''[Download OpenAPI](openapi.json){ download="openapi.json" }''
+        ''[Availability](/api/${api.name}/availability.json){ download="availability.json" }''
+      ]
       ++ lib.optional (homepage != null) "[${title api.name} project](${homepage})"
       ++ lib.optional (docs != null) "[Documentation](${docs})"
     );

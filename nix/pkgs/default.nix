@@ -8,10 +8,14 @@ let
   schemas = lib.concatMapAttrs (_: family: family.schemas pkgs discoveryPkgs) catalog.all;
   openapi = import ./openapi.nix { inherit pkgs; };
   apis = lib.mapAttrs (_: openapi) schemas;
-  docs = import ../docs {
-    inherit pkgs module apis;
-    services = catalog.configured;
-  };
+  inherit
+    (import ../docs {
+      inherit pkgs module apis;
+      services = catalog.configured;
+    })
+    docs
+    availability
+    ;
   generated = lib.concatMapAttrs (
     name: schema:
     {
@@ -40,7 +44,7 @@ in
     // (import ./artifacts.nix { inherit pkgs; }).packages
     // (import ../releases/commands.nix { inherit pkgs inventory; })
     // {
-      inherit docs;
+      inherit docs availability;
       docs-serve = pkgs.writeShellApplication {
         name = "docs-serve";
         text = ''
