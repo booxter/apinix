@@ -104,6 +104,11 @@ requires the whole settings object, Apinix preserves the values the user
 left unmanaged. It reads back the result because a successful HTTP response
 can still hide an ignored field.
 
+When a declaration explicitly identifies an external provider, an
+integration can defer the missing entry and writes that depend on it.
+Report what they are waiting for and check again on the next run. A
+write that replaces a whole list must wait for all its references.
+
 **Once the server matches the declaration, applying it again should make
 no writes.** This also helps with recovery. Sonarr may accept the new tag
 and then reject the settings update. There is no transaction across those

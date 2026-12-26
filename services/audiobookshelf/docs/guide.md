@@ -75,6 +75,31 @@ device you want to keep. This list replaces the existing one.
 --8<-- "examples/audiobookshelf/email.nix"
 ```
 
+## Wait for Alice's first OpenID login
+
+If your OpenID Connect provider and SMTP settings are configured, use
+this example in place of the local Alice account and device list above.
+Use the username Audiobookshelf assigns at sign-in.
+
+```nix
+--8<-- "examples/audiobookshelf/openid.nix"
+```
+
+With `providedByOpenID = true`, Audiobookshelf creates Alice's account
+when she signs in. Apinix applies authentication and mail settings right
+away. It leaves the **entire device list** unchanged until every named
+user exists. This also delays any removals from the list.
+
+The next run applies Alice's declared account settings, device grants
+and any API keys that reference her by name. The example checks every
+15 minutes. To apply immediately after sign-in, run
+`sudo systemctl start apinix-audiobookshelf.service`.
+
+An undeclared missing username or a same-name account without an OpenID
+link stops planning. If preview keeps reporting `waiting for OpenID login`
+after sign-in, check the declared username. Omit `passwordFile` and leave
+`managePassword` and `unlinkOpenID` disabled for OpenID users.
+
 ## Issue a client key
 
 ```nix

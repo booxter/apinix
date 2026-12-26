@@ -29,7 +29,10 @@ in
     ];
   };
   docs = ./docs;
-  standaloneExamples = [ ./docs/examples/provision.nix ];
+  standaloneExamples = [
+    ./docs/examples/provision.nix
+    ./docs/examples/openid.nix
+  ];
   checks =
     {
       pkgs,
