@@ -76,7 +76,22 @@ the bundled AudioDB plugin.
 For private settings, point `configurationFile` at a JSON file from your
 secret manager. Set `name` to the package name to install a missing plugin
 from your configured repositories. Use `enabled` to enable or disable it.
-If Jellyfin requests a restart, restart Jellyfin and reapply the settings.
+
+For tasks registered by a plugin, set `providedByPlugin` to its declared
+ID. For example, with the Language Tags repository already configured:
+
+```nix
+--8<-- "examples/jellyfin/plugin-task.nix"
+```
+
+Apinix defers a missing task only while its plugin is being installed or
+enabled. Once the plugin is active, a missing task fails reconciliation.
+Jellyfin does not report task ownership, so check the ID and task key.
+
+At the default local URL the NixOS unit restarts Jellyfin when requested
+and reapplies the declaration. It allows up to two restarts for installation
+and activation. With other URLs or the standalone CLI, restart Jellyfin
+and reapply when prompted.
 
 ## Create an API key for Seerr
 

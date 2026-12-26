@@ -2,6 +2,7 @@ import json
 from typing import override
 from urllib.parse import quote
 
+from apinix.collections import Catalog
 from apinix.manifest import RestartRequiredError
 from apinix.operations import Write
 from apinix.reconcile import Settings, overlay
@@ -11,10 +12,6 @@ from apinix_jellyfin.shared import PluginStatus
 
 
 def enabled(key: str, status: object) -> bool:
-    if status == PluginStatus.RESTART:
-        raise RestartRequiredError(
-            f"{key}: restart Jellyfin and reapply to finish plugin changes"
-        )
     if status not in (PluginStatus.ACTIVE, PluginStatus.DISABLED):
         raise ValueError(f"{key}: plugin status is {status}")
     return status == PluginStatus.ACTIVE
@@ -68,16 +65,28 @@ class Plugins(HttpCollection):
             }:
                 continue
 
+            result.append(plugin)
+            if plugin["Status"] == PluginStatus.RESTART:
+                continue
             plugin["enabled"] = enabled(key, plugin["Status"])
             if "configurationFile" in desired and plugin["enabled"]:
                 path = f"{self.model.spec['path']}/{key}/Configuration"
                 config = self.client.get(path).raise_for_status()
                 plugin["configuration"] = mapping(config.json(), key)
-            result.append(plugin)
         return result
 
     @override
+    def defer_until_restart(self, key: str, catalog: Catalog) -> bool:
+        plugin = catalog.rows[self.model.name].get(key)
+        return plugin is not None and plugin["Status"] == PluginStatus.RESTART
+
+    @override
     def fields(self, key: str, current: Settings | None, desired: Settings) -> Settings:
+        # A command may have moved the plugin into Restart during apply.
+        if current and current["Status"] == PluginStatus.RESTART:
+            raise RestartRequiredError(
+                f"{key}: restart Jellyfin and reapply to finish plugin changes"
+            )
         fields = super().fields(key, current, desired)
         name = fields.pop("name", None)
         if current is None:
@@ -99,3 +108,26 @@ class Plugins(HttpCollection):
         path = f"{self.model.spec['path']}/{self.identifier(current or fields)}"
         operation = command(path, current, fields)
         operation.send(self.client, overlay(current or {}, fields))
+
+
+class ScheduledTasks(HttpCollection):
+    @override
+    def defer_until_restart(self, key: str, catalog: Catalog) -> bool:
+        provider = self.model.entries[key].get("providedByPlugin")
+        if not isinstance(provider, str):
+            return False
+
+        plugin = catalog.rows["plugins"].get(provider)
+        if plugin and plugin["Status"] == PluginStatus.DISABLED:
+            desired = catalog.resources["plugins"].model.entries[provider]
+            if not desired.get("enabled"):
+                raise ValueError(f"{key}: enable the plugin providing this task")
+
+        missing = key not in catalog.rows[self.model.name]
+        return missing and (plugin is None or plugin["Status"] != PluginStatus.ACTIVE)
+
+    @override
+    def fields(self, key: str, current: Settings | None, desired: Settings) -> Settings:
+        fields = super().fields(key, current, desired)
+        fields.pop("providedByPlugin", None)
+        return fields

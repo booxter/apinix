@@ -187,6 +187,11 @@ new keywords here and classify them in the
 options, validation, reconciliation or documentation. The OpenAPI
 extension prefix applies only to OpenAPI documents.
 
+`requiresEnabled` maps a declaration field to the collection whose entry
+it names. Nix and the manifest loader require a declared entry and reject
+an explicit `enabled = false`. The reconciler plans the named collection
+first so the handler can check the entry's live state.
+
 ### Declaration JSON Schema
 
 The CLI and website publish the same JSON Schema. Emit only keywords

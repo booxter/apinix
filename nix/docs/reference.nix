@@ -80,6 +80,7 @@ let
       ]
       ++ references
       ++ lib.mapAttrsToList dependency (resource.requires or { })
+      ++ lib.mapAttrsToList dependency (resource.requiresEnabled or { })
       ++ lib.mapAttrsToList builtinsFor (resource.choices or { })
       ++ lib.mapAttrsToList examplesFor (resource.examples or { })
     );

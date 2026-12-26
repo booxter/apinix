@@ -25,6 +25,27 @@
     "declaration": {"resources": {"scheduledTasks": {"DeleteCacheFiles": {"triggers": []}}}}
   },
   {
+    "name": "plugin task with a declared provider",
+    "valid": true,
+    "declaration": {
+      "resources": {
+        "plugins": {"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa": {"name": "Example"}},
+        "scheduledTasks": {"Scan": {"providedByPlugin": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa", "triggers": []}}
+      }
+    }
+  },
+  {
+    "name": "plugin task with a disabled provider",
+    "valid": false,
+    "jsonSchemaValid": true,
+    "declaration": {
+      "resources": {
+        "plugins": {"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa": {"enabled": false}},
+        "scheduledTasks": {"Scan": {"providedByPlugin": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"}}
+      }
+    }
+  },
+  {
     "name": "inline account password",
     "valid": false,
     "declaration": {"resources": {"users": {"alice": {"password": "inline"}}}}

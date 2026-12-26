@@ -235,6 +235,7 @@ def validate(
         )
         targets.update(resource.get("after", []))
         targets.update(resource.get("requires", {}).values())
+        targets.update(resource.get("requiresEnabled", {}).values())
         if missing := targets - resources.keys():
             raise ValueError(f"{name}: unknown reference targets {sorted(missing)}")
         check_collection(name, resource, custom=kind in custom_writes)

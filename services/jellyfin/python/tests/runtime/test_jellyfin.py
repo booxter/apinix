@@ -7,7 +7,7 @@ from pytest_httpserver import HTTPServer
 from werkzeug.wrappers import Request, Response
 
 from apinix.client import MissingResourceError
-from apinix.manifest import Manifest, Section, load_collection
+from apinix.manifest import Manifest, Section, load_collection, load_manifest
 from apinix.operations import Write
 from apinix_http import replace_json, serve_json
 from apinix_jellyfin.runtime import run
@@ -139,6 +139,60 @@ def test_preview_server_resources(httpserver: HTTPServer) -> None:
     assert changes == ["scheduledTasks.Scan"]
     assert set(created) == {"devices.tv", "apiKeys.Client"}
     assert all(request.method == "GET" for request, _ in httpserver.log)
+
+
+@pytest.mark.parametrize("status", [None, "Disabled", "Restart", "Active"])
+def test_only_defer_tasks_awaiting_their_plugin(
+    httpserver: HTTPServer, monkeypatch: pytest.MonkeyPatch, status: str | None
+) -> None:
+    monkeypatch.setattr("apinix.client.sleep", lambda _: None)
+    plugin = "a" * 32
+    plugins = load_collection(
+        "plugins", resources["plugins"], {plugin: {"name": "Example", "enabled": True}}
+    )
+    tasks = load_collection(
+        "scheduledTasks",
+        resources["scheduledTasks"],
+        {"Scan": {"providedByPlugin": plugin, "triggers": []}},
+    )
+    manifest = Manifest([], [tasks, plugins])
+    current = [{"Id": plugin, "Status": status}] if status else []
+    httpserver.expect_request("/Plugins").respond_with_json(current)
+    httpserver.expect_request("/ScheduledTasks").respond_with_json([])
+    url = httpserver.url_for("/")
+    if status == "Active":
+        with pytest.raises(MissingResourceError, match="Scan"):
+            run(url, manifest, "key", None, preview=False)
+    else:
+        changes, _ = run(url, manifest, "key", None, preview=True)
+        assert "scheduledTasks.Scan (pending restart)" in changes
+
+        tasks.entries["Typo"] = {}
+        with pytest.raises(MissingResourceError, match="Typo"):
+            run(url, manifest, "key", None, preview=False)
+    assert all(request.method == "GET" for request, _ in httpserver.log)
+
+
+def test_check_private_provider_when_loaded(tmp_path: Path) -> None:
+    plugin = "a" * 32
+    source = tmp_path / "plugins.json"
+    config = tmp_path / "config.json"
+    task = {"providedByPlugin": plugin}
+    config.write_text(
+        json.dumps(
+            {
+                "resourceFiles": {"plugins": str(source)},
+                "resources": {"scheduledTasks": {"Scan": task}},
+            }
+        )
+    )
+    schema = next(directory.glob("*/schema.json"))
+    load_manifest(schema, config, offline=True)
+    source.write_text("{}")
+    with pytest.raises(ValueError, match="providedByPlugin"):
+        load_manifest(schema, config)
+    source.write_text(json.dumps({plugin: {"enabled": True}}))
+    load_manifest(schema, config)
 
 
 def test_library_type_is_immutable(httpserver: HTTPServer) -> None:

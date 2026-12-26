@@ -46,5 +46,11 @@ def extract(api: OpenAPI, release: str) -> dict[str, object]:
     settings = sections(api)
     collections = resources(RequestFields(api))
     identify(api, settings, collections)
-    validate(api, settings, collections, custom_writes=frozenset({"plugins"}))
+    validate(
+        api,
+        settings,
+        collections,
+        handler_kinds=frozenset({"scheduledTasks"}),
+        custom_writes=frozenset({"plugins"}),
+    )
     return {"version": release, "sections": settings, "resources": collections}

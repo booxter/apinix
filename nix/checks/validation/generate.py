@@ -266,6 +266,20 @@ def named_settings(sections: Field) -> Iterator[Field]:
                 }
 
 
+def invalid_in_isolation(definition: Field, value: Field) -> bool:
+    # Single-collection samples omit dependencies and may leave a rank gap.
+    if "requiresEnabled" in definition:
+        return any(
+            entry.keys() & definition["requiresEnabled"].keys()
+            for entry in value.values()
+        )
+    if "rankField" in definition:
+        return any(
+            entry.get(definition["rankField"], 1) != 1 for entry in value.values()
+        )
+    return False
+
+
 def generated(model: Field) -> Iterator[Field]:
     for group, definitions, probes in (
         ("settings", model["sections"], entries),
@@ -274,15 +288,7 @@ def generated(model: Field) -> Iterator[Field]:
         for name, definition in definitions.items():
             for rule, valid, value in probes(definition):
                 label = f"{group}.{name}: {rule}"
-                if (
-                    valid
-                    and "rankField" in definition
-                    and any(
-                        entry.get(definition["rankField"], 1) != 1
-                        for entry in value.values()
-                    )
-                ):
-                    # A valid scalar can still leave a gap in a single entry.
+                if valid and invalid_in_isolation(definition, value):
                     yield beyond_draft7(label, {name: value})
                     continue
                 yield {

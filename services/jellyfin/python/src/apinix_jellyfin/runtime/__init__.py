@@ -5,11 +5,14 @@ from apinix.engine import Handler, Service
 from apinix.manifest import Manifest
 
 from .auth import authorization
-from .plugins import Plugins
+from .plugins import Plugins, ScheduledTasks
 
 
 class Jellyfin(Service):
-    handlers: ClassVar[dict[str, Handler]] = {"plugins": Plugins}
+    handlers: ClassVar[dict[str, Handler]] = {
+        "plugins": Plugins,
+        "scheduledTasks": ScheduledTasks,
+    }
 
 
 def version_probe(_api: int | None, _key: str) -> tuple[str, str, dict[str, str]]:

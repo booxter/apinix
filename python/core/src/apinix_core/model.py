@@ -56,6 +56,7 @@ class CollectionOptions(TypedDict, total=False):
     examples: dict[str, list[dict[str, str]]]
     references: dict[str, Reference]
     requires: dict[str, str]
+    requiresEnabled: dict[str, str]
     after: list[str]
 
 

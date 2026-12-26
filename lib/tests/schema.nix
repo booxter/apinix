@@ -5,18 +5,24 @@ let
   evaluate = import ./evaluate.nix { inherit lib; };
   option = import ../options.nix { inherit lib; };
   resourceOption = import ../resources.nix { inherit lib; };
-  checkReferences = import ../references.nix { inherit lib; } model.resources;
-
-  evaluateDeclaration = declaration: {
-    settings = lib.mapAttrs (name: evaluate (option model.sections.${name}.settings)) (
-      declaration.settings or { }
-    );
-    resources = checkReferences (
-      lib.mapAttrs (name: evaluate (resourceOption name model.resources.${name})) (
-        declaration.resources or { }
-      )
-    );
-  };
+  evaluateDeclaration =
+    declaration:
+    let
+      checkReferences = import ../references.nix {
+        inherit lib;
+        files = declaration.resourceFiles or { };
+      } model.resources;
+    in
+    {
+      settings = lib.mapAttrs (name: evaluate (option model.sections.${name}.settings)) (
+        declaration.settings or { }
+      );
+      resources = checkReferences (
+        lib.mapAttrs (name: evaluate (resourceOption name model.resources.${name})) (
+          declaration.resources or { }
+        )
+      );
+    };
 
   check =
     case:

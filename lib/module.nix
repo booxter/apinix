@@ -160,7 +160,10 @@ in
       type = lib.types.submodule {
         options = lib.mapAttrs resourceOption schema.resources;
       };
-      apply = import ./references.nix { inherit lib; } schema.resources;
+      apply = import ./references.nix {
+        inherit lib;
+        files = cfg.resourceFiles;
+      } schema.resources;
       default = { };
     };
     resourceFiles = lib.mkOption {
@@ -176,16 +179,7 @@ in
         ) schema.resources;
       };
       default = { };
-      apply =
-        paths:
-        let
-          files = lib.filterAttrs (_: path: path != null) paths;
-          conflicts = builtins.attrNames (builtins.intersectAttrs files inline);
-        in
-        if conflicts == [ ] then
-          files
-        else
-          throw "Choose resources or resourceFiles for ${service}: ${lib.concatStringsSep ", " conflicts}";
+      apply = lib.filterAttrs (_: path: path != null);
     };
   }
   // sharedOptions.forService config.apinix

@@ -434,11 +434,20 @@
       "identifier": "Id",
       "identifierType": "string",
       "identity": "Key",
+      "kind": "scheduledTasks",
       "path": "/ScheduledTasks",
       "pattern": ".+",
+      "requiresEnabled": {
+        "providedByPlugin": "plugins"
+      },
       "settings": {
         "additionalProperties": false,
         "properties": {
+          "providedByPlugin": {
+            "description": "ID of the declared plugin that registers this task.",
+            "minLength": 1,
+            "type": "string"
+          },
           "triggers": {
             "items": {
               "additionalProperties": false,

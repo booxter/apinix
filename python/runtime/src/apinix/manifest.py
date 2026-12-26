@@ -85,7 +85,7 @@ class Collection:
     def dependencies(self) -> set[str]:
         fields = {key for entry in self.entries.values() for key in entry}
         targets = {target for target, _ in self.references()}
-        requires = self.spec.get("requires", {})
+        requires = self.spec.get("requires", {}) | self.spec.get("requiresEnabled", {})
         return targets | {requires[key] for key in fields & requires.keys()}
 
 
@@ -360,7 +360,27 @@ def load_collections(
             if collection.entries:
                 collections[name] = collection
 
+    for collection in collections.values():
+        check_enabled_entries(collection, collections, set(files) if offline else set())
     return include_dependencies(resources, collections)
+
+
+def check_enabled_entries(
+    collection: Collection, collections: dict[str, Collection], skipped: set[str]
+) -> None:
+    for field, target in collection.spec.get("requiresEnabled", {}).items():
+        if target in skipped:
+            continue
+        entries = collections[target].entries if target in collections else {}
+        for entry in collection.entries.values():
+            if field not in entry:
+                continue
+            dependency = entries.get(str(entry[field]))
+            if dependency is None or dependency.get("enabled") is False:
+                raise ValueError(
+                    f"{collection.name}.{field} requires a declared, enabled "
+                    f"entry in {target}"
+                )
 
 
 def include_dependencies(

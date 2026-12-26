@@ -125,11 +125,20 @@ def users(fields: RequestFields) -> Collection:
 def scheduled_tasks(fields: RequestFields) -> Collection:
     path = "/ScheduledTasks/{taskId}/Triggers"
     triggers = fields.posted(path)
-    settings = {"triggers": triggers | {"wire": "Triggers"}}
+    settings: dict[str, FieldSchema] = {
+        "triggers": triggers | {"wire": "Triggers"},
+        "providedByPlugin": {
+            "type": "string",
+            "minLength": 1,
+            "description": "ID of the declared plugin that registers this task.",
+        },
+    }
     return collection(
         "/ScheduledTasks",
         "Key",
         object_schema(settings),
+        kind="scheduledTasks",
+        requiresEnabled={"providedByPlugin": "plugins"},
         identifier="Id",
         write={"method": "POST", "path": path, "body": "Triggers"},
     )
