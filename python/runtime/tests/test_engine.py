@@ -22,11 +22,24 @@ def load_declaration(directory: Path, model: Settings, desired: Settings) -> Man
     return load_manifest(schema, manifest)
 
 
+@pytest.mark.parametrize(
+    ("choice", "selected", "saved"),
+    [
+        ({"namedIds": {"High": 4}}, "High", 4),
+        ({"namedFlags": {"Read": 1, "Write": 2}}, ["Read", "Write"], 3),
+        ({"namedFlags": {"Read": 1}}, [], 0),
+        ({"namedFlags": {"Read": 1}}, 8, 8),
+    ],
+)
 def test_nested_choice_matches_numeric_setting(
-    httpserver: HTTPServer, tmp_path: Path
+    httpserver: HTTPServer,
+    tmp_path: Path,
+    choice: Settings,
+    selected: object,
+    saved: int,
 ) -> None:
-    priority = {"type": "number", "namedIds": {"High": 4}}
-    options = {"type": "object", "properties": {"priority": priority}}
+    setting = {"type": "number", **choice}
+    options = {"type": "object", "properties": {"value": setting}}
     agent = {
         "path": "/agent",
         "settings": {"type": "object", "properties": {"options": options}},
@@ -35,9 +48,9 @@ def test_nested_choice_matches_numeric_setting(
     declaration = load_declaration(
         tmp_path,
         {"sections": {"agent": agent}},
-        {"settings": {"agent": {"options": {"priority": "High"}}}},
+        {"settings": {"agent": {"options": {"value": selected}}}},
     )
-    serve_json(httpserver, "/agent", {"options": {"priority": 4}})
+    serve_json(httpserver, "/agent", {"options": {"value": saved}})
     assert Service().run(httpserver.url_for("/"), {}, declaration, preview=False) == (
         [],
         [],

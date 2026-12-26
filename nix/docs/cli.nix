@@ -11,7 +11,9 @@ let
   choices = lib.concatMapStringsSep ", " code;
   typeLabel =
     field:
-    if field ? namedIds then
+    if field ? namedFlags then
+      "list of names or ${field.type}"
+    else if field ? namedIds then
       "name"
     else if field.type or null == "array" then
       let
@@ -25,7 +27,9 @@ let
 
   constraints =
     field:
-    if field ? namedIds then
+    if field ? namedFlags then
+      [ "Distinct flags ${choices (builtins.attrNames field.namedFlags)}. An empty list sets zero." ]
+    else if field ? namedIds then
       [ "Names ${choices (builtins.attrNames field.namedIds)}" ]
     else
       fieldConstraints field;

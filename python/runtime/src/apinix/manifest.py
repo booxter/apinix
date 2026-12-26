@@ -244,29 +244,42 @@ def ranked_entries(
     return [key for _, key in ranked]
 
 
-def resolve_named_ids(schema: Settings, entry: Settings) -> None:
+def flag_mask(flags: Settings, names: list[str]) -> int:
+    mask = 0
+    for name in names:
+        value = flags[name]
+        if not isinstance(value, int):
+            raise TypeError(f"Invalid flag value for {name}")
+        mask |= value
+    return mask
+
+
+def resolve_static_choices(schema: Settings, entry: Settings) -> None:
     properties = mapping(schema.get("properties", {}), "properties")
     for key, value in entry.items():
         field = properties.get(key)
         if not isinstance(field, dict) or value == {}:
             continue
-        if "namedIds" not in field:
-            if isinstance(value, dict) and "properties" in field:
-                resolve_named_ids(field, value)
-            continue
+        if "namedFlags" in field and isinstance(value, list):
+            entry[key] = flag_mask(mapping(field["namedFlags"], key), value)
+        elif "namedIds" in field:
+            entry[key] = named_id(field, key, value)
+        elif isinstance(value, dict) and "properties" in field:
+            resolve_static_choices(field, value)
 
-        ids = mapping(field["namedIds"], key)
-        if field["type"] != "object":
-            if isinstance(value, str):
-                entry[key] = ids.get(value, value)
-            continue
-        selected = {"name": value} if isinstance(value, str) else mapping(value, key)
-        # Validation guarantees that the supplied fields match a single pair.
-        for name, identifier in ids.items():
-            pair = {"name": name, "id": identifier}
-            if selected.items() <= pair.items():
-                entry[key] = pair
-                break
+
+def named_id(field: Settings, key: str, value: object) -> object:
+    ids = mapping(field["namedIds"], key)
+    if field["type"] != "object":
+        return ids.get(value, value) if isinstance(value, str) else value
+
+    selected = {"name": value} if isinstance(value, str) else mapping(value, key)
+    # Validation guarantees that the supplied fields match a single pair.
+    for name, identifier in ids.items():
+        pair = {"name": name, "id": identifier}
+        if selected.items() <= pair.items():
+            return pair
+    raise ValueError(f"Unknown {key}")
 
 
 def load_collection(
@@ -295,7 +308,7 @@ def load_collection(
         )
         if private and not fixed_keys:
             embed_secrets(definition["settings"], entries[key])
-        resolve_named_ids(definition["settings"], entries[key])
+        resolve_static_choices(definition["settings"], entries[key])
 
     check_identities(name, definition, entries)
     return Collection(
@@ -339,7 +352,7 @@ def load_settings(
             # Only file-backed fields may contain embedded credentials.
             embed_secrets(schema, values)
             desired.update(values)
-        resolve_named_ids(schema, desired)
+        resolve_static_choices(schema, desired)
         return desired if offline else resolve_secrets(schema, desired)
 
 

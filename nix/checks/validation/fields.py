@@ -56,6 +56,13 @@ def scalar(field: Field) -> Iterator[Example]:
 
 
 def numbers(field: Field) -> Iterator[Example]:
+    if "namedFlags" in field:
+        name = next(iter(field["namedFlags"]))
+        yield "single string", False, name
+        yield "unknown flag", False, ["outside-enum"]
+        yield "duplicate flag", False, [name, name]
+        yield "numeric list item", False, [field["namedFlags"][name]]
+
     integer = field["type"] == "integer"
     if field.get("format") == "int32":
         field = {"minimum": -2147483648, "maximum": 2147483647, **field}

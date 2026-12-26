@@ -134,6 +134,8 @@ def normalize(field: Schema) -> dict[str, object]:
     result = field.model_dump(by_alias=True, exclude_unset=True, exclude={"nullable"})
     if "x-apinix-named-ids" in result:
         result["namedIds"] = result.pop("x-apinix-named-ids")
+    if "x-apinix-named-flags" in result:
+        result["namedFlags"] = result.pop("x-apinix-named-flags")
     if field.schema_format == "int32":
         result.setdefault("minimum", -(2**31))
         result.setdefault("maximum", 2**31 - 1)

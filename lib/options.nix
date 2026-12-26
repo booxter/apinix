@@ -41,6 +41,16 @@ let
         choice = lib.types.either lib.types.int lib.types.nonEmptyStr;
       in
       lib.types.either choice (lib.types.listOf choice)
+    else if field ? namedFlags then
+      let
+        flag = lib.types.enum (builtins.attrNames field.namedFlags);
+        # Coercion runs before listOf checks individual elements during merging.
+        distinct = lib.types.addCheck (lib.types.listOf flag) (
+          values: lib.all flag.check values && lib.unique values == values
+        );
+        mask = values: lib.foldl' (bits: name: builtins.bitOr bits field.namedFlags.${name}) 0 values;
+      in
+      lib.types.coercedTo distinct mask (numericType field)
     else if field ? namedIds && field.type != "object" then
       lib.types.coercedTo (lib.types.enum (builtins.attrNames field.namedIds)) (
         name: field.namedIds.${name}

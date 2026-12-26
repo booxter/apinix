@@ -187,6 +187,9 @@ Register it in the [artifact check](python/tests/test_artifacts.py).
 - `x-apinix-named-ids` maps upstream names to wire values. OpenAPI 3.0
   lists enum values without their names. Request field translation keeps
   the mapping as `namedIds` for offline validation and normalization.
+- `x-apinix-named-flags` maps upstream flag names to their bit values.
+  OpenAPI has no way to describe combinations of bits in a number.
+  Request field translation keeps this mapping as `namedFlags`.
 
 ### Internal settings model
 
@@ -260,6 +263,11 @@ inside lists. For a scalar with `namedIds`, a name selects a single numeric
 ID or string code. For an object with `namedIds`, a name or partial pair selects
 the complete `id` and `name`. Reject conflicting pairs. These choices need
 no server lookup and create no resource dependencies.
+
+For a numeric field with `namedFlags`, accept the original number or a
+list of distinct names. Nix and the manifest loader combine their values
+with bitwise OR. An empty list sets zero. Omission leaves the field
+unmanaged. The service interprets the resulting mask.
 
 A **dynamic choice** selects a value from a live inventory. The field's
 `dynamicChoices.source` names a lookup supplied by the family. When

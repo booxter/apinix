@@ -206,6 +206,10 @@ def settings_schema(
             result[key] = settings_schema(child, embedded=embedded)
     if "namedIds" in schema:
         return named_id_schema(result, mapping(schema["namedIds"], "namedIds"))
+    if "namedFlags" in schema:
+        names = list(mapping(schema["namedFlags"], "namedFlags"))
+        flags = {"type": "array", "uniqueItems": True, "items": {"enum": names}}
+        return {"anyOf": [result, flags]}
     return result
 
 
