@@ -34,13 +34,34 @@ def reference_cases(definition: Field, complete: Field) -> Iterator[Example]:
         yield f"{path} instead of {ref['field']}", True, entry
 
 
-def entries(definition: Field) -> Iterator[Example]:
+def entry_field(definition: Field) -> Field:
     field = definition["settings"]
+    identity = definition.get("identity")
+    if not isinstance(identity, list):
+        return field
+    required = set(identity) - set(definition.get("optionalIdentity", []))
+    required.update(field.get("required", []))
+    return {**field, "required": sorted(required)}
+
+
+def minimal(definition: Field) -> Field:
+    field = entry_field(definition)
+    return {key: sample(field["properties"][key]) for key in field.get("required", [])}
+
+
+def entries(definition: Field) -> Iterator[Example]:
+    field = entry_field(definition)
     complete = sample(field)
     if isinstance(complete, dict):
         yield from reference_cases(definition, complete)
     yield "complete", True, complete
-    yield from examples(field)
+    for rule, valid, value in examples(field):
+        # A name can supply a required identity in place of its ID.
+        if isinstance(value, dict):
+            for alias, ref in definition.get("references", {}).items():
+                if alias in value:
+                    value.pop(ref["field"], None)
+        yield rule, valid, value
     if "fieldLayout" in definition:
         yield from implementation_cases(definition)
 
@@ -57,6 +78,7 @@ def collections(definition: Field) -> Iterator[Example]:
     if definition.get("ordered"):
         yield "wrong collection type", False, {}
         yield "empty collection", True, []
+        yield "duplicate entries", False, [minimal(definition)] * 2
         for rule, valid, entry in entries(definition):
             yield rule, valid, [entry]
         return
@@ -70,7 +92,7 @@ def collections(definition: Field) -> Iterator[Example]:
             yield (
                 f"invalid key {invalid!r}",
                 False,
-                {invalid: sample(definition["settings"])},
+                {invalid: minimal(definition)},
             )
     for rule, valid, entry in entries(definition):
         yield rule, valid, {key: entry}
@@ -84,6 +106,35 @@ def beyond_draft7(name: str, resources: Field) -> Field:
         "jsonSchemaValid": True,
         "declaration": {"resources": resources},
     }
+
+
+def duplicate_identities(name: str, definition: Field) -> Iterator[Field]:
+    entry = minimal(definition)
+    if definition.get("ordered"):
+        properties = definition["settings"]["properties"]
+        for key, field in properties.items():
+            if key not in definition["identity"] and key not in entry:
+                yield beyond_draft7(
+                    f"{name}: duplicate identity",
+                    {name: [entry, entry | {key: sample(field)}]},
+                )
+                return
+        return
+
+    first = sample_key(definition)
+    second = next(
+        key
+        for key in ("other", "/other", "b" * 32)
+        if re.fullmatch(definition["pattern"], key)
+    )
+    yield beyond_draft7(
+        f"{name}: duplicate identity", {name: {first: entry, second: entry}}
+    )
+    for key in definition.get("unorderedIdentity", []):
+        yield beyond_draft7(
+            f"{name}: reordered {key}",
+            {name: {first: entry | {key: [1, 2]}, second: entry | {key: [2, 1]}}},
+        )
 
 
 def generated(model: Field) -> Iterator[Field]:
@@ -100,6 +151,8 @@ def generated(model: Field) -> Iterator[Field]:
                 }
 
     for name, definition in model["resources"].items():
+        if isinstance(definition["identity"], list):
+            yield from duplicate_identities(name, definition)
         layout = definition.get("fieldLayout", {})
         if "secrets" in layout:
             entry = {

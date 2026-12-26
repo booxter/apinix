@@ -228,15 +228,18 @@ def test_identity_preserves_order_unless_declared_unordered() -> None:
         directory("items", {}, identity=["ids"], unorderedIdentity=["other"])
 
 
-def test_incomplete_or_duplicate_identity_fails_before_writes() -> None:
-    for entries in (
-        {"one": {"port": 2}},
-        {"one": {"site": "a", "port": 2}, "two": {"site": "a", "port": 2}},
-    ):
-        link = directory("links", dict(entries), identity=["site", "port"])
-        with pytest.raises(ValueError, match="identity"):
-            plan_collections([link])
-        assert not link.records
+def test_references_can_collide_with_ids_after_lookup() -> None:
+    people = directory("people", {})
+    people.records["1"] = {"uid": "1", "slug": "amy"}
+    links = directory(
+        "links",
+        {"one": {"person": "amy"}, "two": {"owner": "1"}},
+        identity=["owner"],
+        references={"person": {"resource": "people", "field": "owner", "many": False}},
+    )
+    with pytest.raises(ValueError, match="duplicate identity"):
+        plan_collections([links, people])
+    assert not links.records
 
 
 def test_nested_references_follow_new_and_existing_entries() -> None:

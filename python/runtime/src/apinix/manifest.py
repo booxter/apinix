@@ -142,6 +142,46 @@ def nested_references(
     return result
 
 
+def identity_values(
+    row: Settings,
+    fields: list[str],
+    unordered: frozenset[str],
+    aliases: dict[str, str] | None = None,
+) -> Settings:
+    result: Settings = {}
+    for field in fields:
+        alias = aliases.get(field) if aliases else None
+        source = alias if alias and alias in row else field
+        value = row.get(source)
+        # Names cannot be compared to IDs until planning. An empty list
+        # represents the same identity in either spelling.
+        by_name = source != field and value != []
+        if field in unordered and isinstance(value, list):
+            value = frozenset(value)
+        result[field] = (source, value) if by_name else value
+    return result
+
+
+def check_identities(
+    name: str, spec: CollectionSpec, entries: dict[str, Settings]
+) -> None:
+    fields = spec["identity"]
+    if isinstance(fields, str):
+        return
+    unordered = frozenset(spec.get("unorderedIdentity", []))
+    aliases = {
+        ref["field"]: alias
+        for alias, ref in spec.get("references", {}).items()
+        if "." not in alias
+    }
+    seen: list[Settings] = []
+    for key, entry in entries.items():
+        identity = identity_values(entry, fields, unordered, aliases)
+        if identity in seen:
+            raise ValueError(f"{name}.{key}: duplicate identity")
+        seen.append(identity)
+
+
 def load_collection(name: str, raw: object, value: object) -> Collection:
     definition = validation.collection(name, raw)
     identity = definition["identity"]
@@ -163,6 +203,7 @@ def load_collection(name: str, raw: object, value: object) -> Collection:
             else validate(schema, fields, f"{name}.{key}")
         )
 
+    check_identities(name, definition, entries)
     return Collection(
         name=name,
         spec=definition,

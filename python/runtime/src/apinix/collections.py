@@ -6,7 +6,7 @@ from graphlib import TopologicalSorter
 from typing import Protocol
 
 from .client import MissingResourceError, retry_read
-from .manifest import Collection, reference_parent
+from .manifest import Collection, identity_values, reference_parent
 from .reconcile import Settings, differences
 from .records import indexed, mapping, rows
 
@@ -95,20 +95,6 @@ class Change:
     identifier: Identifier | None
 
 
-def identity_values(
-    row: Settings, fields: list[str], unordered: frozenset[str]
-) -> Settings:
-    result: Settings = {}
-    for field in fields:
-        value = row.get(field)
-        result[field] = (
-            frozenset(value)
-            if field in unordered and isinstance(value, list)
-            else value
-        )
-    return result
-
-
 def snapshot(resource: CollectionResource, lookup: Lookup) -> dict[str, Settings]:
     model = resource.model
     records = resource.read()
@@ -131,16 +117,11 @@ def match_rows(
     fields = model.spec["identity"]
     if isinstance(fields, str):
         raise TypeError(f"{model.name}: expected a composite identity")
-    required = set(fields).difference(model.spec.get("optionalIdentity", []))
     unordered = frozenset(model.spec.get("unorderedIdentity", []))
     result = {}
     seen: list[Settings] = []
     for key, desired in entries.items():
-        # An omitted optional condition matches absence, never a wildcard.
-        if required - desired.keys():
-            raise ValueError(
-                f"{model.name}.{key}: required identity fields: {', '.join(fields)}"
-            )
+        # A name and a numeric ID can identify the same row after lookup.
         identity = identity_values(desired, fields, unordered)
         if identity in seen:
             raise ValueError(f"{model.name}.{key}: duplicate identity")

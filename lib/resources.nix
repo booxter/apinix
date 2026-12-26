@@ -13,6 +13,43 @@ let
   secretFields = lib.concatMapAttrs (_: fields: (splitFields fields).fileOnly) fieldsByImplementation;
   path = prefix ++ [ resource ];
   validate = import ./validate.nix { inherit lib; };
+  # Composite identities use the declared fields, not the local entry key.
+  aliases = lib.mapAttrs' (name: ref: lib.nameValuePair ref.field name) (
+    lib.filterAttrs (name: _: !(lib.hasInfix "." name)) (resourceSchema.references or { })
+  );
+  identityValue =
+    entry: field:
+    let
+      alias = aliases.${field} or null;
+      byName = alias != null && entry ? ${alias};
+      source = if byName then alias else field;
+      value = entry.${source} or null;
+      normalized =
+        if builtins.isList value && builtins.elem field (resourceSchema.unorderedIdentity or [ ]) then
+          builtins.sort builtins.lessThan value
+        else
+          value;
+    in
+    if value == null && !(builtins.elem field (resourceSchema.optionalIdentity or [ ])) then
+      throw "${resource}: missing identity field ${field}${
+        lib.optionalString (alias != null) " or ${alias}"
+      }"
+    else if byName && value != [ ] then
+      { name = normalized; }
+    else
+      normalized;
+  checkIdentities =
+    entries:
+    let
+      rows = if builtins.isList entries then entries else builtins.attrValues entries;
+      identities = map (entry: map (identityValue entry) resourceSchema.identity) rows;
+    in
+    if !builtins.isList resourceSchema.identity then
+      entries
+    else if builtins.deepSeq identities (lib.unique identities != identities) then
+      throw "${resource}: duplicate identity (${identity})"
+    else
+      entries;
   checkReference =
     values: name: ref:
     let
@@ -39,41 +76,49 @@ else if resourceSchema.ordered or false then
     type = lib.types.listOf entryOption.type;
     default = [ ];
     description = "Manage ${resource} in order, matching by ${identity}.";
-    apply = lib.imap0 (i: validate (path ++ [ (toString i) ]) resourceSchema.settings);
+    apply =
+      entries:
+      checkIdentities (
+        lib.imap0 (i: validate (path ++ [ (toString i) ]) resourceSchema.settings) entries
+      );
   }
 else
   lib.mkOption {
     type = lib.types.attrsOf entryOption.type;
     default = { };
     description = "Manage ${resource} entries by ${identity}.";
-    apply = lib.mapAttrs (
-      key: fields:
-      let
-        values = validate (path ++ [ key ]) resourceSchema.settings fields;
-        implementation = values.${layout.selector} or null;
-        inlineFields = values.${layout.fields} or { };
-        inlineSecrets =
-          if
-            layout ? secrets && (implementation == null || !(fieldsByImplementation ? ${implementation}))
-          then
-            builtins.attrNames (builtins.intersectAttrs secretFields inlineFields)
+    apply =
+      entries:
+      checkIdentities (
+        lib.mapAttrs (
+          key: fields:
+          let
+            values = validate (path ++ [ key ]) resourceSchema.settings fields;
+            implementation = values.${layout.selector} or null;
+            inlineFields = values.${layout.fields} or { };
+            inlineSecrets =
+              if
+                layout ? secrets && (implementation == null || !(fieldsByImplementation ? ${implementation}))
+              then
+                builtins.attrNames (builtins.intersectAttrs secretFields inlineFields)
+              else
+                [ ];
+            conflictingFields =
+              if layout ? secrets then
+                builtins.intersectAttrs inlineFields (values.${layout.secrets} or { })
+              else
+                { };
+          in
+          if builtins.match resourceSchema.pattern key == null then
+            throw "Invalid ${resource} ${identity} '${key}', expected ${resourceSchema.pattern}"
+          else if inlineSecrets != [ ] then
+            throw "${resource}.${key}: use ${layout.secrets} for ${lib.concatStringsSep ", " inlineSecrets}"
+          else if conflictingFields != { } then
+            throw "${resource}.${key}: choose ${layout.fields} or ${layout.secrets} for ${lib.concatStringsSep ", " (builtins.attrNames conflictingFields)}"
           else
-            [ ];
-        conflictingFields =
-          if layout ? secrets then
-            builtins.intersectAttrs inlineFields (values.${layout.secrets} or { })
-          else
-            { };
-      in
-      if builtins.match resourceSchema.pattern key == null then
-        throw "Invalid ${resource} ${identity} '${key}', expected ${resourceSchema.pattern}"
-      else if inlineSecrets != [ ] then
-        throw "${resource}.${key}: use ${layout.secrets} for ${lib.concatStringsSep ", " inlineSecrets}"
-      else if conflictingFields != { } then
-        throw "${resource}.${key}: choose ${layout.fields} or ${layout.secrets} for ${lib.concatStringsSep ", " (builtins.attrNames conflictingFields)}"
-      else
-        builtins.deepSeq (lib.mapAttrsToList (checkReference values) (
-          resourceSchema.references or { }
-        )) values
-    );
+            builtins.deepSeq (lib.mapAttrsToList (checkReference values) (
+              resourceSchema.references or { }
+            )) values
+        ) entries
+      );
   }

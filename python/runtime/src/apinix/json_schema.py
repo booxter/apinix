@@ -109,15 +109,30 @@ def implementation_schema(definition: Collection) -> FieldSchema:
     return condition
 
 
-def entry_schema(definition: Collection) -> FieldSchema:
-    schema = definition["settings"]
-    rules = []
+def identity_rules(definition: Collection) -> list[FieldSchema]:
+    identity = definition["identity"]
+    required = set(identity) if isinstance(identity, list) else set()
+    required.difference_update(definition.get("optionalIdentity", []))
+    rules: list[FieldSchema] = []
     for path, ref in definition.get("references", {}).items():
         *parents, alias = path.split(".")
-        rule: FieldSchema = {"not": {"required": [alias, ref["field"]]}}
+        target = ref["field"]
+        if not parents and target in required:
+            required.remove(target)
+            rules.append({"oneOf": [{"required": [alias]}, {"required": [target]}]})
+            continue
+        rule: FieldSchema = {"not": {"required": [alias, target]}}
         for parent in reversed(parents):
             rule = {"properties": {parent: rule}}
         rules.append(rule)
+    if required:
+        rules.append({"required": sorted(required)})
+    return rules
+
+
+def entry_schema(definition: Collection) -> FieldSchema:
+    schema = definition["settings"]
+    rules = identity_rules(definition)
     if "fieldLayout" in definition:
         rules.append(implementation_schema(definition))
     return {**schema, "allOf": rules} if rules else schema
@@ -126,7 +141,7 @@ def entry_schema(definition: Collection) -> FieldSchema:
 def collection_schema(definition: Collection) -> FieldSchema:
     item = entry_schema(definition)
     if definition.get("ordered"):
-        return {"type": "array", "items": item}
+        return {"type": "array", "items": item, "uniqueItems": True}
     names = {"pattern": f"^(?:{definition['pattern']})$"}
     if definition.get("fixedKeys"):
         return {"allOf": [item, {"propertyNames": names}]}
