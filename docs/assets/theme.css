@@ -90,6 +90,42 @@
 
 #comparison details {
   overflow-wrap: anywhere;
+  margin-block: .5em;
+  font-size: .72rem;
+  border-color: color-mix(in srgb, var(--change) 50%, transparent);
+}
+
+#comparison [data-change="Added"] {
+  --change: #239565;
+  --symbol: "+";
+}
+
+#comparison [data-change="Removed"] {
+  --change: #d94d56;
+  --symbol: "−";
+}
+
+#comparison [data-change="Changed"] {
+  --change: var(--md-primary-fg-color);
+  --symbol: "≈";
+}
+
+#comparison summary {
+  background-color: color-mix(in srgb, var(--change) 8%, transparent);
+}
+
+#comparison summary::before {
+  content: var(--symbol);
+  color: var(--change);
+  mask: none;
+  background: none;
+  font-size: 1rem;
+  line-height: 1;
+}
+
+#comparison summary code {
+  font-weight: 400;
+  background: transparent;
 }
 
 #comparison details p {

@@ -259,6 +259,13 @@ def check_comparison(page: Page) -> None:
     page.get_by_label("Reference", exact=True).select_option(label="Discovered API")
     expect(result).to_contain_text("GET /api/v…/config/downloadclient")
 
+    page.goto(BASE + "compare/audiobookshelf/")
+    page.get_by_label("From", exact=True).select_option(label="2.39.0")
+    expect(result).to_contain_text("No configuration changes")
+    page.get_by_label("Reference", exact=True).select_option(label="Discovered API")
+    result.get_by_text("GET /api/users", exact=True).click()
+    expect(result).to_contain_text("users[].isOldToken")
+
 
 def check_palette(page: Page, spec: Path) -> None:
     docs = page.context.new_page()

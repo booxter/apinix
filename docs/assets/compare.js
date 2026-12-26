@@ -62,6 +62,9 @@ function link(label, url) {
 }
 
 function describe(row, item, refs, name) {
+  if (!refs[0].anchors && item.path !== name) {
+    row.append(element("p", element("code", item.path)));
+  }
   for (const [index, side] of [item.left, item.right].entries()) {
     if (!side) {
       continue;
@@ -100,7 +103,10 @@ function render(output, entries, refs, search, filter) {
   for (const [name, items] of Object.entries(groups)) {
     output.append(element("h3", name));
     for (const item of items) {
-      const row = element("details", element("summary", item.status, " ", element("code", item.path)));
+      const path = !api && item.path.startsWith(name + ".")
+        ? item.path.slice(name.length + 1) : item.path;
+      const row = element("details", element("summary", item.status, " ", element("code", path)));
+      row.dataset.change = item.status;
       // A single response can contain hundreds of nested fields.
       row.addEventListener("toggle", () => describe(row, item, refs, name), { once: true });
       output.append(row);
