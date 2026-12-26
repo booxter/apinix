@@ -416,6 +416,24 @@ def apply_import_list(settings: Row) -> str:
     return standalone({"resources": {"importlist": {"Source": settings}}})
 
 
+if name != "prowlarr":
+    with subtest("indexer category action"):
+        indexer = entry("indexer", "Apinix")
+        connection = {
+            "baseUrl": "http://127.0.0.1:8384/east",
+            "apiPath": "/custom",
+            "apiKey": "synthetic",
+        }
+        for field in indexer["fields"]:
+            if field["name"] in connection:
+                field["value"] = connection[field["name"]]
+        action = collections["indexer"] + "/action/newznabCategories"
+        result = machine.succeed(
+            shlex.join([*curl, "--json", json.dumps(indexer), action])
+        )
+        options = json.loads(result)["options"]
+        assert ("Local", 100123) in [(o["name"], o["value"]) for o in options], options
+
 if "importlist" in resources:
     with subtest("import list filters use profiles and tags from the source"):
         # Use this instance as the source for a disabled list.

@@ -28,6 +28,27 @@ let
     // pkgs.lib.optionalAttrs private {
       indexer.HiddenTracker = removeAttrs indexer [ "secretFiles" ];
     };
+  # Use a custom parent because the apps filter different standard categories.
+  capabilities =
+    id:
+    pkgs.writeText "caps.xml" ''
+      <caps>
+        <searching><search available="yes" supportedParams="q"/></searching>
+        <categories>
+          <category id="100000" name="Archive">
+            <subcat id="${toString id}" name="Local"/>
+            <subcat id="100201" name="Shared"/>
+          </category>
+          <category id="100300" name="Recent">
+            <subcat id="100301" name="Shared"/>
+          </category>
+        </categories>
+      </caps>
+    '';
+  feeds = pkgs.linkFarm "indexer-fixtures" {
+    "east/custom" = capabilities 100123;
+    "west/custom" = capabilities 100456;
+  };
   indexers = pkgs.writeText "test-indexers" (
     builtins.toJSON {
       HiddenTracker = pkgs.lib.recursiveUpdate resources.indexer.HiddenTracker {
@@ -42,6 +63,10 @@ pkgs.testers.runNixOSTest {
   containers.machine = { apinixRuntimes, ... }: {
     imports = [ module ];
     environment.systemPackages = [ apinixRuntimes.servarr ];
+    systemd.services.indexers = pkgs.lib.mkIf (!private) {
+      wantedBy = [ "multi-user.target" ];
+      serviceConfig.ExecStart = "${pkgs.python3}/bin/python -m http.server 8384 --bind 127.0.0.1 --directory ${feeds}";
+    };
     systemd.tmpfiles.rules = [
       "C /run/apinix-password 0600 root root - /etc/machine-id"
     ]
