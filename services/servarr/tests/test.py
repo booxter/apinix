@@ -509,6 +509,20 @@ if name in {"lidarr", "sonarr"}:
             check_choice("naming", "colonReplacementFormat", "Custom", 5)
 
 if name == "sonarr":
+    with subtest("import list sync requires a tag only in keepAndTag mode"):
+        current = read("importlist")
+        assert current["listSyncTag"] == 0, current
+        target = f"{urls['importlist']}/{current['id']}"
+        invalid = json.dumps(current | {"listSyncLevel": "keepAndTag"})
+        machine.fail(shlex.join([*curl, "-X", "PUT", "--json", invalid, target]))
+
+        selected = {"listSyncLevel": "keepAndTag", "listSyncTag": tags()["retained"]}
+        update("importlist", selected)
+        check("importlist", selected)
+        cleared = {"listSyncLevel": "disabled", "listSyncTag": 0}
+        update("importlist", cleared)
+        check("importlist", cleared)
+
     with subtest("multi-episode styles format a three-episode file"):
         pattern = "{Series Title}.S{season:00}E{episode:00}.{Episode Title}"
         update("naming", {"renameEpisodes": True, "standardEpisodeFormat": pattern})
