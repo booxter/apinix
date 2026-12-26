@@ -13,9 +13,9 @@ from apinix_servarr.shared import ADAPTERS, VARIANTS
 
 from .collections import COLLECTIONS, collections
 from .discovery import discover as discover_sections
-from .implementations import implementations
 from .openapi import discover as discover
 from .profiles import profile_choices, protocols
+from .templates import fields_by_implementation
 
 
 def discover_templates(
@@ -37,7 +37,7 @@ def discover_templates(
         kind = resource.get("kind")
         if kind in VARIANTS:
             item = array_item(api, response_model(api, route.get))
-            resource["implementations"] = implementations(
+            resource["implementations"] = fields_by_implementation(
                 item.model_dump(by_alias=True, exclude_unset=True)
             )
         elif kind == "profile":

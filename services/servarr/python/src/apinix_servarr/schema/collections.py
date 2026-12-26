@@ -12,7 +12,6 @@ from apinix_schema.validation import check_coverage
 
 from .discovery import CollectionRoute, collection_route, writable_collections
 from .profiles import profile_fields, scores
-from .providers import provider_fields
 from .specifications import specification_fields
 
 
@@ -108,6 +107,18 @@ def collection_identity(
     return identity if isinstance(identity, str) else list(identity)
 
 
+def add_provider_fields(fields: Fields) -> None:
+    if "fields" not in fields or "implementation" not in fields:
+        raise ValueError("Expected provider fields and implementation")
+
+    # The selected implementation supplies the field names and types.
+    fields["fields"] = {"type": "object", "additionalProperties": True}
+    fields["secretFiles"] = {
+        "type": "object",
+        "additionalProperties": {"type": "string", "pattern": "^/"},
+    }
+
+
 def variant() -> Variant:
     return {
         "discriminator": "implementation",
@@ -136,7 +147,7 @@ def add_template(
             **variant(),
             "secrets": "secretFiles",
         }
-        provider_fields(fields)
+        add_provider_fields(fields)
         if kind == "indexer":
             resource["variant"]["templateSelector"] = "templateName"
             fields["templateName"] = {

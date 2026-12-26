@@ -6,8 +6,8 @@ import pytest
 from openapi_schema_validator import OAS30Validator
 
 from apinix_core.model import Implementations
-from apinix_servarr.schema.implementations import field_schemas, implementations
 from apinix_servarr.schema.openapi import discover
+from apinix_servarr.schema.templates import describe_templates, fields_by_implementation
 
 
 @pytest.mark.parametrize(
@@ -25,7 +25,7 @@ def test_template_responses(capture: Path) -> None:
 
 
 def project(data: object) -> Implementations:
-    return implementations(field_schemas(data))
+    return fields_by_implementation(describe_templates(data))
 
 
 def test_implementation_fields() -> None:

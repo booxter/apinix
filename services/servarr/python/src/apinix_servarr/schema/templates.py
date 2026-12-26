@@ -31,7 +31,7 @@ def variant(key: str, name: str, fields: FieldSchema) -> FieldSchema:
     }
 
 
-class ImplementationField(BaseModel):
+class TemplateField(BaseModel):
     name: str
     type: str
     privacy: str = "normal"
@@ -85,13 +85,13 @@ class ImplementationField(BaseModel):
 
 class Template(BaseModel):
     implementation: str
-    fields: list[ImplementationField]
+    fields: list[TemplateField]
 
 
 templates = TypeAdapter(list[Template])
 
 
-def field_schemas(data: object) -> FieldSchema:
+def describe_templates(data: object) -> FieldSchema:
     result: dict[str, FieldSchema] = {}
     for template in templates.validate_python(data, strict=True):
         name = template.implementation
@@ -112,7 +112,7 @@ def field_schemas(data: object) -> FieldSchema:
     return {"oneOf": list(result.values())}
 
 
-def literal(field: FieldSchema) -> str:
+def single_enum_value(field: FieldSchema) -> str:
     match field.get("enum"):
         case [str(name)]:
             return name
@@ -120,23 +120,23 @@ def literal(field: FieldSchema) -> str:
             raise ValueError("Expected a single variant name")
 
 
-def variants(model: FieldSchema, key: str) -> dict[str, FieldSchema]:
+def index_variants(model: FieldSchema, key: str) -> dict[str, FieldSchema]:
     branches = model.get("oneOf")
     if not isinstance(branches, list) or not branches:
         raise ValueError(f"Missing {key} variants")
     result: dict[str, FieldSchema] = {}
     for branch in branches:
         fields = properties(branch)
-        name = literal(fields[key])
+        name = single_enum_value(fields[key])
         if name in result:
             raise ValueError(f"Duplicate {key}: {name}")
         result[name] = dict(fields)
     return result
 
 
-def option(fields: FieldSchema) -> FieldSchema:
+def translate_field(fields: FieldSchema) -> FieldSchema:
     value = child(fields, "value").copy()
-    widget = literal(child(fields, "type"))
+    widget = single_enum_value(child(fields, "type"))
     if value.pop("format", None) == "password":
         value["type"] = "secret"
     elif widget in REFERENCES:
@@ -151,13 +151,13 @@ def option(fields: FieldSchema) -> FieldSchema:
     return value
 
 
-def implementations(model: FieldSchema) -> Implementations:
+def fields_by_implementation(model: FieldSchema) -> Implementations:
     result: Implementations = {}
-    for name, provider in variants(model, "implementation").items():
-        fields = child(provider, "fields")
+    for name, branch in index_variants(model, "implementation").items():
+        fields = child(branch, "fields")
         if fields.get("maxItems") == 0:
             result[name] = {}
             continue
-        entries = variants(child(fields, "items"), "name")
-        result[name] = {key: option(entry) for key, entry in entries.items()}
+        entries = index_variants(child(fields, "items"), "name")
+        result[name] = {key: translate_field(entry) for key, entry in entries.items()}
     return result

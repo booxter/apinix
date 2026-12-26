@@ -11,7 +11,7 @@ from apinix_schema.enrich import child
 from apinix_servarr.shared import VARIANTS
 
 from .collections import COLLECTIONS
-from .implementations import field_schemas
+from .templates import describe_templates
 
 
 def template_base(api: Schema, item: Schema, records: list[Schema]) -> Schema:
@@ -44,7 +44,7 @@ def provider_response(api: Schema, operation: Schema, data: object) -> None:
     array = mapping(media.setdefault("schema", {"type": "array"}))
     if array.get("type") != "array":
         raise ValueError("Expected a template array")
-    items = field_schemas(data)
+    items = describe_templates(data)
     if "items" in array:
         records = TypeAdapter(list[Schema]).validate_python(data, strict=True)
         items["allOf"] = [template_base(api, child(array, "items"), records)]
