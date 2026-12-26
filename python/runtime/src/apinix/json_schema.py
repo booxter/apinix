@@ -130,8 +130,27 @@ def identity_rules(definition: Collection) -> list[FieldSchema]:
     return rules
 
 
+def named_id_schema(field: FieldSchema) -> FieldSchema:
+    ids = mapping(field["namedIds"], "namedIds")
+    # Each partial object must agree with at least one complete pair.
+    pairs = [
+        {"properties": {"name": {"const": name}, "id": {"const": identifier}}}
+        for name, identifier in ids.items()
+    ]
+    model = {key: value for key, value in field.items() if key != "namedIds"}
+    return {"anyOf": [{"enum": list(ids)}, {**model, "anyOf": pairs}]}
+
+
 def entry_schema(definition: Collection) -> FieldSchema:
     schema = definition["settings"]
+    properties = mapping(schema.get("properties", {}), "properties")
+    named = {
+        key: named_id_schema(field)
+        for key, field in properties.items()
+        if isinstance(field, dict) and "namedIds" in field
+    }
+    if named:
+        schema = {**schema, "properties": properties | named}
     rules = identity_rules(definition)
     if "remove" in definition:
         identity = definition["identity"]

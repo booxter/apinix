@@ -181,6 +181,12 @@ manifest against the translated settings model before reconciliation. An explici
 Defer checks that need live state or credential contents. For example, a
 partial update may omit the initial password of an existing user.
 
+Resolve static choices from the selected field in the release schema.
+For `selectOptions`, a unique name stands for its numeric value, including
+inside lists. For an object with `namedIds`, a name or partial pair selects
+the complete `id` and `name`. Reject conflicting pairs. These choices need
+no server lookup and create no resource dependencies.
+
 Planning reads live state to resolve references and determine which
 resources need creation. Creation requirements apply only to new entries.
 Preview stops after planning. Apply skips unchanged values, preserves

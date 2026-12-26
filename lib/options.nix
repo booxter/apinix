@@ -36,6 +36,10 @@ let
     field:
     if field ? reference then
       lib.types.either lib.types.int lib.types.nonEmptyStr
+    else if field ? namedIds then
+      lib.types.coercedTo (lib.types.enum (builtins.attrNames field.namedIds)) (name: { inherit name; }) (
+        objectType { } field.properties
+      )
     else if field ? selectOptions then
       let
         names = import ./choice-names.nix { inherit lib; } field.selectOptions;
@@ -77,6 +81,21 @@ let
     else
       throw "Unsupported Apinix field: ${builtins.toJSON field}";
 
+  # Complete partial objects after all modules have supplied their fields.
+  namedValue =
+    key: field: value:
+    let
+      matches =
+        name: id: (value.name == null || value.name == name) && (value.id == null || value.id == id);
+      selected = lib.filterAttrs matches field.namedIds;
+    in
+    if value == null || (value.id == null && value.name == null) then
+      value
+    else if selected == { } then
+      throw "${key}: unknown or conflicting name and ID"
+    else
+      lib.head (lib.mapAttrsToList (name: id: { inherit name id; }) selected);
+
   option =
     layout: name: field:
     let
@@ -91,6 +110,7 @@ let
     lib.mkOption {
       type = lib.types.nullOr type;
       default = null;
+      apply = if field ? namedIds then namedValue name field else lib.id;
       description = field.description or "Manage the ``${name}`` setting.";
     };
   objectType =

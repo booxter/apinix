@@ -223,6 +223,22 @@ def ranked_entries(
     return [key for _, key in ranked]
 
 
+def resolve_named_ids(definition: CollectionSpec, entry: Settings) -> None:
+    properties = mapping(definition["settings"].get("properties", {}), "properties")
+    for key, value in entry.items():
+        field = properties.get(key)
+        if not isinstance(field, dict) or "namedIds" not in field or value == {}:
+            continue
+        ids = mapping(field["namedIds"], key)
+        selected = {"name": value} if isinstance(value, str) else mapping(value, key)
+        # Validation guarantees that the supplied fields match a single pair.
+        for name, identifier in ids.items():
+            pair = {"name": name, "id": identifier}
+            if selected.items() <= pair.items():
+                entry[key] = pair
+                break
+
+
 def load_collection(name: str, raw: object, value: object) -> Collection:
     definition = validation.collection(name, raw)
     identity = definition["identity"]
@@ -243,6 +259,7 @@ def load_collection(name: str, raw: object, value: object) -> Collection:
             if fixed_keys
             else validate(schema, fields, f"{name}.{key}")
         )
+        resolve_named_ids(definition, entries[key])
 
     check_identities(name, definition, entries)
     return Collection(

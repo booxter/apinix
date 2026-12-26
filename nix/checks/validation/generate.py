@@ -234,6 +234,26 @@ def named_choices(resource: str, definition: Field) -> Iterator[Field]:
                 }
 
 
+def named_ids(resource: str, definition: Field) -> Iterator[Field]:
+    for field, model in definition["settings"].get("properties", {}).items():
+        if "namedIds" not in model:
+            continue
+        key = sample_key(definition)
+        for name, identifier in model["namedIds"].items():
+            pair = {"name": name, "id": identifier}
+            for rule, value in (
+                ("shorthand", name),
+                ("name only", {"name": name}),
+                ("ID only", {"id": identifier}),
+            ):
+                yield {
+                    "name": f"{resource}.{field} {name} {rule}",
+                    "valid": True,
+                    "declaration": {"resources": {resource: {key: {field: value}}}},
+                    "normalized": {"resources": {resource: {key: {field: pair}}}},
+                }
+
+
 def generated(model: Field) -> Iterator[Field]:
     for group, definitions, probes in (
         ("settings", model["sections"], entries),
@@ -261,6 +281,7 @@ def generated(model: Field) -> Iterator[Field]:
 
     yield from removed_targets(model["resources"])
     for name, definition in model["resources"].items():
+        yield from named_ids(name, definition)
         if "rankField" in definition:
             yield from rank_cases(name, definition)
         if isinstance(definition["identity"], list):

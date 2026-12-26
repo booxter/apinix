@@ -5,13 +5,13 @@ from openapi_pydantic.v3.v3_0 import OpenAPI
 
 from apinix_core.contract import FieldLayout, Write
 from apinix_core.model import Collection, CollectionOptions, Reference
-from apinix_schema.fields import Fields, add_references, object_schema
+from apinix_schema.fields import Fields, add_references, object_schema, properties
 from apinix_schema.openapi import request_model, writable_fields
 from apinix_schema.resources import collection
 from apinix_schema.validation import check_coverage
 
 from .discovery import CollectionRoute, collection_route, writable_collections
-from .profiles import profile_fields, scores
+from .profiles import profile_fields, profile_languages, scores
 from .specifications import specification_fields
 
 
@@ -228,6 +228,10 @@ def collections(api: OpenAPI, version: int) -> dict[str, Collection]:
         if not route:
             continue
         resources[name] = describe_collection(api, path, policy, route)
+        if name == "qualityprofile":
+            fields = properties(resources[name]["settings"])
+            if "language" in fields:
+                fields["language"]["namedIds"] = profile_languages(api, version)
 
     # Compare the emitted inventory with upstream, including update-only routes.
     candidates = writable_collections(api, version)

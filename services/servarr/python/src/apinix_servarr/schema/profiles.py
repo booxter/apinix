@@ -1,10 +1,33 @@
 from openapi_pydantic.v3.v3_0 import OpenAPI, Schema
 from pydantic import BaseModel, Field, TypeAdapter
 
-from apinix_schema.openapi import normalize, resolve, writable_properties
+from apinix_schema.openapi import (
+    normalize,
+    resolve,
+    response_media,
+    writable_properties,
+)
 from apinix_servarr.shared import CHOICE_FIELDS, CHOICE_KEYS, choice_name
 
 from .specifications import item_schema
+
+
+class Language(BaseModel):
+    id: int
+    name: str
+
+
+def profile_languages(api: OpenAPI, version: int) -> dict[str, int]:
+    operation = api.paths[f"/api/v{version}/language"].get
+    if not operation:
+        raise ValueError("Missing language list")
+    languages = TypeAdapter(list[Language]).validate_python(
+        response_media(operation).example, strict=True
+    )
+    ids = {item.name: item.id for item in languages}
+    if not ids or len(ids) != len(languages) or len(set(ids.values())) != len(ids):
+        raise ValueError("Missing or ambiguous profile languages")
+    return ids
 
 
 class DelayProtocol(BaseModel):

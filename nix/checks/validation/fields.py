@@ -66,6 +66,9 @@ def numbers(field: Field) -> Iterator[Example]:
 
 def sample(field: Field) -> object:
     """Populate the full record once. Individual probes use smaller parents."""
+    if "namedIds" in field:
+        name, identifier = next(iter(field["namedIds"].items()))
+        return {"id": identifier, "name": name}
     if field.get("type") == "array":
         return [sample(field["items"])]
     if field.get("type") == "object":
@@ -134,8 +137,19 @@ def conditional_lists(field: Field, required: Field) -> Iterator[Example]:
             yield f"conditional empty {key}", False, {**required, **selected, key: []}
 
 
+def id_pairs(ids: Field) -> Iterator[Example]:
+    yield "unknown name", False, "outside-enum"
+    yield "unknown ID", False, {"id": max(ids.values()) + 1}
+    yield "fractional ID", False, {"id": 1.5}
+    yield "invalid name", False, {"name": 1}
+    yield "unknown property", False, {"unknownField": 1}
+    yield "empty object", True, {}
+    if len(ids) > 1:
+        name, other = list(ids)[:2]
+        yield "conflicting pair", False, {"id": ids[other], "name": name}
+
+
 def objects(field: Field) -> Iterator[Example]:
-    yield "wrong object type", False, []
     if "properties" in field.get("if", {}):
         yield from conditional(field)
         return
@@ -164,7 +178,11 @@ def objects(field: Field) -> Iterator[Example]:
 def examples(field: Field) -> Iterator[Example]:
     match field.get("type"):
         case "object":
-            yield from objects(field)
+            yield "wrong object type", False, []
+            if "namedIds" in field:
+                yield from id_pairs(field["namedIds"])
+            else:
+                yield from objects(field)
         case "array":
             yield from arrays(field)
         case _:

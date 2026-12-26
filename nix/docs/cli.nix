@@ -11,7 +11,9 @@ let
   choices = lib.concatMapStringsSep ", " code;
   typeLabel =
     field:
-    if field.type or null == "array" then
+    if field ? namedIds then
+      "name or object"
+    else if field.type or null == "array" then
       let
         item = typeLabel (field.items or { });
       in
@@ -24,6 +26,7 @@ let
   constraints =
     field:
     lib.optional (field ? enum) "One of ${choices field.enum}"
+    ++ lib.optional (field ? namedIds) "Names ${choices (builtins.attrNames field.namedIds)}"
     ++ lib.optional (field ? const) "Must equal ${code field.const}"
     ++ lib.optional (field ? minimum) "Minimum ${code field.minimum}"
     ++ lib.optional (field ? maximum) "Maximum ${code field.maximum}"
