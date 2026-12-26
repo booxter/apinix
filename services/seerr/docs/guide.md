@@ -25,10 +25,9 @@ root folder from Radarr.
 --8<-- "examples/seerr/radarr.nix"
 ```
 
-Apinix looks up the profile directly on Radarr or Sonarr. Use HTTPS unless
-the server is on loopback. If Apinix cannot reach it, supply both
-`activeProfileName` and `activeProfileId`. The same applies to Sonarr's
-`activeAnimeProfileName` and `activeAnimeProfileId`.
+Apinix needs direct access to Radarr or Sonarr to look up profiles.
+Use HTTPS outside loopback. For Sonarr, set `activeAnimeProfileName`
+to choose a separate profile for anime.
 
 For an existing connection, you can set just the fields you want to change.
 

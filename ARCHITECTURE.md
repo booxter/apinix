@@ -130,7 +130,8 @@ requirements for every declaration.
 Check the rendered CLI tables against the JSON Schema shipped on the same
 page. Cover nested fields, named entries, ordered lists and each implementation's
 inline and file-backed fields. Keep field inventories out of handwritten
-guides.
+guides. Use names in guides, examples and recommendations wherever Apinix
+can resolve them. Keep supported ID fields in the generated references.
 
 ## Where a rule belongs
 

@@ -51,8 +51,7 @@ Give Alice access to Movies and put it first on her home screen.
 
 Use the name of a library that already exists or one you're declaring in
 the same configuration. Set `EnableAllFolders = false` to restrict access
-to the listed libraries. If you already have library IDs, use
-`EnabledFolders` and `OrderedViews` instead of the name options.
+to the listed libraries.
 
 Apinix uses `passwordFile` only when creating the account. You can omit it
 for an existing user. Changing the file won't reset their password.

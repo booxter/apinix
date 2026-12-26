@@ -63,11 +63,10 @@ def connection(fields: RequestFields, name: str) -> Collection:
     for profile in ("activeProfile", "activeAnimeProfile"):
         if f"{profile}Name" not in options:
             continue
-        identifier = f"{profile}Id"
         options[f"{profile}Name"].update(
             minLength=1,
-            dynamicChoices={"source": "qualityProfiles", "field": identifier},
-            description=f"Exact quality profile name. Set {identifier} to skip lookup.",
+            dynamicChoices={"source": "qualityProfiles", "field": f"{profile}Id"},
+            description=f"Exact quality profile name on the connected {name} server.",
         )
     return collection(
         path,

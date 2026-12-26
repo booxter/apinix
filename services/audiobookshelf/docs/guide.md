@@ -86,7 +86,7 @@ library ID. Removing a library or podcast can discard indexed data.
   logging during credential changes.
 - Use `settings.email.passFile` for the SMTP password. Declaring
   `ereaderDevices` replaces the whole list. For `specificUsers`, supply
-  at least one name in `userNames` or one ID in `users`.
+  at least one name in `userNames`.
 - Apinix matches notification rules by event and optional library ID.
   Put the Apprise URLs in a JSON array in the file named by `urlsFile`.
 - Before changing a metadata provider, move libraries off it. Set

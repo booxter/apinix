@@ -362,7 +362,7 @@
             "type": "number"
           },
           "activeProfileName": {
-            "description": "Exact quality profile name. Set activeProfileId to skip lookup.",
+            "description": "Exact quality profile name on the connected Radarr server.",
             "dynamicChoices": {
               "field": "activeProfileId",
               "source": "qualityProfiles"
@@ -471,7 +471,7 @@
             "type": "number"
           },
           "activeAnimeProfileName": {
-            "description": "Exact quality profile name. Set activeAnimeProfileId to skip lookup.",
+            "description": "Exact quality profile name on the connected Sonarr server.",
             "dynamicChoices": {
               "field": "activeAnimeProfileId",
               "source": "qualityProfiles"
@@ -489,7 +489,7 @@
             "type": "number"
           },
           "activeProfileName": {
-            "description": "Exact quality profile name. Set activeProfileId to skip lookup.",
+            "description": "Exact quality profile name on the connected Sonarr server.",
             "dynamicChoices": {
               "field": "activeProfileId",
               "source": "qualityProfiles"
