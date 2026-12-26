@@ -248,8 +248,13 @@ def resolve_named_ids(schema: Settings, entry: Settings) -> None:
     properties = mapping(schema.get("properties", {}), "properties")
     for key, value in entry.items():
         field = properties.get(key)
-        if not isinstance(field, dict) or "namedIds" not in field or value == {}:
+        if not isinstance(field, dict) or value == {}:
             continue
+        if "namedIds" not in field:
+            if isinstance(value, dict) and "properties" in field:
+                resolve_named_ids(field, value)
+            continue
+
         ids = mapping(field["namedIds"], key)
         if field["type"] != "object":
             if isinstance(value, str):

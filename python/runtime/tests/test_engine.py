@@ -22,6 +22,28 @@ def load_declaration(directory: Path, model: Settings, desired: Settings) -> Man
     return load_manifest(schema, manifest)
 
 
+def test_nested_choice_matches_numeric_setting(
+    httpserver: HTTPServer, tmp_path: Path
+) -> None:
+    priority = {"type": "number", "namedIds": {"High": 4}}
+    options = {"type": "object", "properties": {"priority": priority}}
+    agent = {
+        "path": "/agent",
+        "settings": {"type": "object", "properties": {"options": options}},
+        "write": {"method": "POST", "path": "/agent"},
+    }
+    declaration = load_declaration(
+        tmp_path,
+        {"sections": {"agent": agent}},
+        {"settings": {"agent": {"options": {"priority": "High"}}}},
+    )
+    serve_json(httpserver, "/agent", {"options": {"priority": 4}})
+    assert Service().run(httpserver.url_for("/"), {}, declaration, preview=False) == (
+        [],
+        [],
+    )
+
+
 @pytest.mark.parametrize(
     "invalid",
     [
