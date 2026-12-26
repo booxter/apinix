@@ -70,9 +70,11 @@ let
 
   # An empty entry declares existence. Only omit empty collections.
   omitEmptyCollections = lib.filterAttrs (_: values: values != { } && values != [ ]);
+  inline = omitEmptyCollections cfg.resources;
   configFile = (pkgs.formats.json { }).generate "${service}-settings.json" {
     settings = omitEmptyCollections cfg.settings;
-    resources = omitEmptyCollections cfg.resources;
+    resources = inline;
+    inherit (cfg) resourceFiles;
   };
   credentialPaths = (import ./credentials.nix { inherit lib; }).collectPaths schema cfg;
 
@@ -114,6 +116,30 @@ in
       };
       apply = import ./references.nix { inherit lib; } schema.resources;
       default = { };
+    };
+    resourceFiles = lib.mkOption {
+      description = "Private collections loaded from YAML or JSON files at runtime.";
+      type = lib.types.submodule {
+        options = lib.mapAttrs (
+          name: _:
+          lib.mkOption {
+            type = lib.types.nullOr (lib.types.strMatching "/.*");
+            default = null;
+            description = "Absolute path to the private ``${name}`` collection.";
+          }
+        ) schema.resources;
+      };
+      default = { };
+      apply =
+        paths:
+        let
+          files = lib.filterAttrs (_: path: path != null) paths;
+          conflicts = builtins.attrNames (builtins.intersectAttrs files inline);
+        in
+        if conflicts == [ ] then
+          files
+        else
+          throw "Choose resources or resourceFiles for ${service}: ${lib.concatStringsSep ", " conflicts}";
     };
   }
   // sharedOptions.forService config.apinix

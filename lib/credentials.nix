@@ -24,7 +24,12 @@
 
   collectPaths =
     schema:
-    { settings, resources, ... }:
+    {
+      settings,
+      resources,
+      resourceFiles ? { },
+      ...
+    }:
     let
       collect = f: values: lib.concatLists (lib.mapAttrsToList f values);
 
@@ -57,5 +62,9 @@
 
       sectionPaths = name: paths schema.sections.${name}.settings;
     in
-    lib.unique (collect sectionPaths settings ++ collect collectionPaths resources);
+    lib.unique (
+      collect sectionPaths settings
+      ++ collect collectionPaths resources
+      ++ builtins.attrValues resourceFiles
+    );
 }
