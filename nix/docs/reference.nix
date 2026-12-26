@@ -80,7 +80,10 @@ let
       ]
       ++ references
       ++ lib.mapAttrsToList dependency (resource.requires or { })
-      ++ lib.mapAttrsToList dependency (resource.requiresEnabled or { })
+      ++ lib.mapAttrsToList (
+        field: target:
+        "For `${field}`, use the key of an enabled entry declared in [`${target}`](#resources-${target})."
+      ) (resource.requiresEnabled or { })
       ++ lib.mapAttrsToList builtinsFor (resource.choices or { })
       ++ lib.mapAttrsToList examplesFor (resource.examples or { })
     );
