@@ -17,7 +17,7 @@ in
 {
   # Every service imports the same global options. Register them only once.
   global = {
-    key = toString ./version-options.nix;
+    key = toString ./shared-options.nix;
     options.apinix = withDefaults {
       strictVersions = false;
       warnOnVersionFallback = true;

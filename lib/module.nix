@@ -18,7 +18,7 @@ let
   title = lib.strings.toSentenceCase service;
   cfg = server.apinix;
   server = config.services.${service};
-  versionOptions = import ./version-options.nix { inherit lib; };
+  sharedOptions = import ./shared-options.nix { inherit lib; };
   selectedSchema = (import ./versions.nix { inherit lib; }).select {
     directory = schemaDir;
     inherit (cfg) strictVersions;
@@ -93,7 +93,7 @@ let
   preview = apinixCommand "preview" ++ [ cfg.apiKeyFile ];
 in
 {
-  imports = [ versionOptions.global ];
+  imports = [ sharedOptions.global ];
 
   options.services.${service}.apinix = {
     enable = lib.mkEnableOption "declarative ${title} settings";
@@ -116,7 +116,7 @@ in
       default = { };
     };
   }
-  // versionOptions.forService config.apinix
+  // sharedOptions.forService config.apinix
   // lib.optionalAttrs hasApiVersions {
     apiVersion = lib.mkOption {
       type = lib.types.ints.positive;
