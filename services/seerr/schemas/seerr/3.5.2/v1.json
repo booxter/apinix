@@ -736,34 +736,234 @@
                 "additionalProperties": false,
                 "properties": {
                   "discord": {
-                    "type": "number"
+                    "namedFlags": {
+                      "ISSUE_COMMENT": 512,
+                      "ISSUE_CREATED": 256,
+                      "ISSUE_REOPENED": 2048,
+                      "ISSUE_RESOLVED": 1024,
+                      "MEDIA_APPROVED": 4,
+                      "MEDIA_AUTO_APPROVED": 128,
+                      "MEDIA_AUTO_REQUESTED": 4096,
+                      "MEDIA_AVAILABLE": 8,
+                      "MEDIA_DECLINED": 64,
+                      "MEDIA_FAILED": 16,
+                      "MEDIA_PENDING": 2,
+                      "NONE": 0,
+                      "TEST_NOTIFICATION": 32
+                    },
+                    "type": "number",
+                    "x-apinix-source": {
+                      "entryPoint": "server/lib/notifications/index.ts",
+                      "kind": "typescript",
+                      "symbol": "Notification"
+                    }
                   },
                   "email": {
-                    "type": "number"
+                    "namedFlags": {
+                      "ISSUE_COMMENT": 512,
+                      "ISSUE_CREATED": 256,
+                      "ISSUE_REOPENED": 2048,
+                      "ISSUE_RESOLVED": 1024,
+                      "MEDIA_APPROVED": 4,
+                      "MEDIA_AUTO_APPROVED": 128,
+                      "MEDIA_AUTO_REQUESTED": 4096,
+                      "MEDIA_AVAILABLE": 8,
+                      "MEDIA_DECLINED": 64,
+                      "MEDIA_FAILED": 16,
+                      "MEDIA_PENDING": 2,
+                      "NONE": 0,
+                      "TEST_NOTIFICATION": 32
+                    },
+                    "type": "number",
+                    "x-apinix-source": {
+                      "entryPoint": "server/lib/notifications/index.ts",
+                      "kind": "typescript",
+                      "symbol": "Notification"
+                    }
                   },
                   "gotify": {
-                    "type": "number"
+                    "namedFlags": {
+                      "ISSUE_COMMENT": 512,
+                      "ISSUE_CREATED": 256,
+                      "ISSUE_REOPENED": 2048,
+                      "ISSUE_RESOLVED": 1024,
+                      "MEDIA_APPROVED": 4,
+                      "MEDIA_AUTO_APPROVED": 128,
+                      "MEDIA_AUTO_REQUESTED": 4096,
+                      "MEDIA_AVAILABLE": 8,
+                      "MEDIA_DECLINED": 64,
+                      "MEDIA_FAILED": 16,
+                      "MEDIA_PENDING": 2,
+                      "NONE": 0,
+                      "TEST_NOTIFICATION": 32
+                    },
+                    "type": "number",
+                    "x-apinix-source": {
+                      "entryPoint": "server/lib/notifications/index.ts",
+                      "kind": "typescript",
+                      "symbol": "Notification"
+                    }
                   },
                   "ntfy": {
-                    "type": "number"
+                    "namedFlags": {
+                      "ISSUE_COMMENT": 512,
+                      "ISSUE_CREATED": 256,
+                      "ISSUE_REOPENED": 2048,
+                      "ISSUE_RESOLVED": 1024,
+                      "MEDIA_APPROVED": 4,
+                      "MEDIA_AUTO_APPROVED": 128,
+                      "MEDIA_AUTO_REQUESTED": 4096,
+                      "MEDIA_AVAILABLE": 8,
+                      "MEDIA_DECLINED": 64,
+                      "MEDIA_FAILED": 16,
+                      "MEDIA_PENDING": 2,
+                      "NONE": 0,
+                      "TEST_NOTIFICATION": 32
+                    },
+                    "type": "number",
+                    "x-apinix-source": {
+                      "entryPoint": "server/lib/notifications/index.ts",
+                      "kind": "typescript",
+                      "symbol": "Notification"
+                    }
                   },
                   "pushbullet": {
-                    "type": "number"
+                    "namedFlags": {
+                      "ISSUE_COMMENT": 512,
+                      "ISSUE_CREATED": 256,
+                      "ISSUE_REOPENED": 2048,
+                      "ISSUE_RESOLVED": 1024,
+                      "MEDIA_APPROVED": 4,
+                      "MEDIA_AUTO_APPROVED": 128,
+                      "MEDIA_AUTO_REQUESTED": 4096,
+                      "MEDIA_AVAILABLE": 8,
+                      "MEDIA_DECLINED": 64,
+                      "MEDIA_FAILED": 16,
+                      "MEDIA_PENDING": 2,
+                      "NONE": 0,
+                      "TEST_NOTIFICATION": 32
+                    },
+                    "type": "number",
+                    "x-apinix-source": {
+                      "entryPoint": "server/lib/notifications/index.ts",
+                      "kind": "typescript",
+                      "symbol": "Notification"
+                    }
                   },
                   "pushover": {
-                    "type": "number"
+                    "namedFlags": {
+                      "ISSUE_COMMENT": 512,
+                      "ISSUE_CREATED": 256,
+                      "ISSUE_REOPENED": 2048,
+                      "ISSUE_RESOLVED": 1024,
+                      "MEDIA_APPROVED": 4,
+                      "MEDIA_AUTO_APPROVED": 128,
+                      "MEDIA_AUTO_REQUESTED": 4096,
+                      "MEDIA_AVAILABLE": 8,
+                      "MEDIA_DECLINED": 64,
+                      "MEDIA_FAILED": 16,
+                      "MEDIA_PENDING": 2,
+                      "NONE": 0,
+                      "TEST_NOTIFICATION": 32
+                    },
+                    "type": "number",
+                    "x-apinix-source": {
+                      "entryPoint": "server/lib/notifications/index.ts",
+                      "kind": "typescript",
+                      "symbol": "Notification"
+                    }
                   },
                   "slack": {
-                    "type": "number"
+                    "namedFlags": {
+                      "ISSUE_COMMENT": 512,
+                      "ISSUE_CREATED": 256,
+                      "ISSUE_REOPENED": 2048,
+                      "ISSUE_RESOLVED": 1024,
+                      "MEDIA_APPROVED": 4,
+                      "MEDIA_AUTO_APPROVED": 128,
+                      "MEDIA_AUTO_REQUESTED": 4096,
+                      "MEDIA_AVAILABLE": 8,
+                      "MEDIA_DECLINED": 64,
+                      "MEDIA_FAILED": 16,
+                      "MEDIA_PENDING": 2,
+                      "NONE": 0,
+                      "TEST_NOTIFICATION": 32
+                    },
+                    "type": "number",
+                    "x-apinix-source": {
+                      "entryPoint": "server/lib/notifications/index.ts",
+                      "kind": "typescript",
+                      "symbol": "Notification"
+                    }
                   },
                   "telegram": {
-                    "type": "number"
+                    "namedFlags": {
+                      "ISSUE_COMMENT": 512,
+                      "ISSUE_CREATED": 256,
+                      "ISSUE_REOPENED": 2048,
+                      "ISSUE_RESOLVED": 1024,
+                      "MEDIA_APPROVED": 4,
+                      "MEDIA_AUTO_APPROVED": 128,
+                      "MEDIA_AUTO_REQUESTED": 4096,
+                      "MEDIA_AVAILABLE": 8,
+                      "MEDIA_DECLINED": 64,
+                      "MEDIA_FAILED": 16,
+                      "MEDIA_PENDING": 2,
+                      "NONE": 0,
+                      "TEST_NOTIFICATION": 32
+                    },
+                    "type": "number",
+                    "x-apinix-source": {
+                      "entryPoint": "server/lib/notifications/index.ts",
+                      "kind": "typescript",
+                      "symbol": "Notification"
+                    }
                   },
                   "webhook": {
-                    "type": "number"
+                    "namedFlags": {
+                      "ISSUE_COMMENT": 512,
+                      "ISSUE_CREATED": 256,
+                      "ISSUE_REOPENED": 2048,
+                      "ISSUE_RESOLVED": 1024,
+                      "MEDIA_APPROVED": 4,
+                      "MEDIA_AUTO_APPROVED": 128,
+                      "MEDIA_AUTO_REQUESTED": 4096,
+                      "MEDIA_AVAILABLE": 8,
+                      "MEDIA_DECLINED": 64,
+                      "MEDIA_FAILED": 16,
+                      "MEDIA_PENDING": 2,
+                      "NONE": 0,
+                      "TEST_NOTIFICATION": 32
+                    },
+                    "type": "number",
+                    "x-apinix-source": {
+                      "entryPoint": "server/lib/notifications/index.ts",
+                      "kind": "typescript",
+                      "symbol": "Notification"
+                    }
                   },
                   "webpush": {
-                    "type": "number"
+                    "namedFlags": {
+                      "ISSUE_COMMENT": 512,
+                      "ISSUE_CREATED": 256,
+                      "ISSUE_REOPENED": 2048,
+                      "ISSUE_RESOLVED": 1024,
+                      "MEDIA_APPROVED": 4,
+                      "MEDIA_AUTO_APPROVED": 128,
+                      "MEDIA_AUTO_REQUESTED": 4096,
+                      "MEDIA_AVAILABLE": 8,
+                      "MEDIA_DECLINED": 64,
+                      "MEDIA_FAILED": 16,
+                      "MEDIA_PENDING": 2,
+                      "NONE": 0,
+                      "TEST_NOTIFICATION": 32
+                    },
+                    "type": "number",
+                    "x-apinix-source": {
+                      "entryPoint": "server/lib/notifications/index.ts",
+                      "kind": "typescript",
+                      "symbol": "Notification"
+                    }
                   }
                 },
                 "type": "object"
@@ -1293,7 +1493,27 @@
             "type": "object"
           },
           "types": {
-            "type": "number"
+            "namedFlags": {
+              "ISSUE_COMMENT": 512,
+              "ISSUE_CREATED": 256,
+              "ISSUE_REOPENED": 2048,
+              "ISSUE_RESOLVED": 1024,
+              "MEDIA_APPROVED": 4,
+              "MEDIA_AUTO_APPROVED": 128,
+              "MEDIA_AUTO_REQUESTED": 4096,
+              "MEDIA_AVAILABLE": 8,
+              "MEDIA_DECLINED": 64,
+              "MEDIA_FAILED": 16,
+              "MEDIA_PENDING": 2,
+              "NONE": 0,
+              "TEST_NOTIFICATION": 32
+            },
+            "type": "number",
+            "x-apinix-source": {
+              "entryPoint": "server/lib/notifications/index.ts",
+              "kind": "typescript",
+              "symbol": "Notification"
+            }
           }
         },
         "type": "object",
@@ -1377,7 +1597,27 @@
             "type": "object"
           },
           "types": {
-            "type": "number"
+            "namedFlags": {
+              "ISSUE_COMMENT": 512,
+              "ISSUE_CREATED": 256,
+              "ISSUE_REOPENED": 2048,
+              "ISSUE_RESOLVED": 1024,
+              "MEDIA_APPROVED": 4,
+              "MEDIA_AUTO_APPROVED": 128,
+              "MEDIA_AUTO_REQUESTED": 4096,
+              "MEDIA_AVAILABLE": 8,
+              "MEDIA_DECLINED": 64,
+              "MEDIA_FAILED": 16,
+              "MEDIA_PENDING": 2,
+              "NONE": 0,
+              "TEST_NOTIFICATION": 32
+            },
+            "type": "number",
+            "x-apinix-source": {
+              "entryPoint": "server/lib/notifications/index.ts",
+              "kind": "typescript",
+              "symbol": "Notification"
+            }
           }
         },
         "type": "object",
@@ -1469,7 +1709,27 @@
             "type": "object"
           },
           "types": {
-            "type": "number"
+            "namedFlags": {
+              "ISSUE_COMMENT": 512,
+              "ISSUE_CREATED": 256,
+              "ISSUE_REOPENED": 2048,
+              "ISSUE_RESOLVED": 1024,
+              "MEDIA_APPROVED": 4,
+              "MEDIA_AUTO_APPROVED": 128,
+              "MEDIA_AUTO_REQUESTED": 4096,
+              "MEDIA_AVAILABLE": 8,
+              "MEDIA_DECLINED": 64,
+              "MEDIA_FAILED": 16,
+              "MEDIA_PENDING": 2,
+              "NONE": 0,
+              "TEST_NOTIFICATION": 32
+            },
+            "type": "number",
+            "x-apinix-source": {
+              "entryPoint": "server/lib/notifications/index.ts",
+              "kind": "typescript",
+              "symbol": "Notification"
+            }
           }
         },
         "type": "object",
@@ -1597,7 +1857,27 @@
             "type": "object"
           },
           "types": {
-            "type": "number"
+            "namedFlags": {
+              "ISSUE_COMMENT": 512,
+              "ISSUE_CREATED": 256,
+              "ISSUE_REOPENED": 2048,
+              "ISSUE_RESOLVED": 1024,
+              "MEDIA_APPROVED": 4,
+              "MEDIA_AUTO_APPROVED": 128,
+              "MEDIA_AUTO_REQUESTED": 4096,
+              "MEDIA_AVAILABLE": 8,
+              "MEDIA_DECLINED": 64,
+              "MEDIA_FAILED": 16,
+              "MEDIA_PENDING": 2,
+              "NONE": 0,
+              "TEST_NOTIFICATION": 32
+            },
+            "type": "number",
+            "x-apinix-source": {
+              "entryPoint": "server/lib/notifications/index.ts",
+              "kind": "typescript",
+              "symbol": "Notification"
+            }
           }
         },
         "type": "object",
@@ -1639,7 +1919,27 @@
             "type": "object"
           },
           "types": {
-            "type": "number"
+            "namedFlags": {
+              "ISSUE_COMMENT": 512,
+              "ISSUE_CREATED": 256,
+              "ISSUE_REOPENED": 2048,
+              "ISSUE_RESOLVED": 1024,
+              "MEDIA_APPROVED": 4,
+              "MEDIA_AUTO_APPROVED": 128,
+              "MEDIA_AUTO_REQUESTED": 4096,
+              "MEDIA_AVAILABLE": 8,
+              "MEDIA_DECLINED": 64,
+              "MEDIA_FAILED": 16,
+              "MEDIA_PENDING": 2,
+              "NONE": 0,
+              "TEST_NOTIFICATION": 32
+            },
+            "type": "number",
+            "x-apinix-source": {
+              "entryPoint": "server/lib/notifications/index.ts",
+              "kind": "typescript",
+              "symbol": "Notification"
+            }
           }
         },
         "type": "object",
@@ -1687,7 +1987,27 @@
             "type": "object"
           },
           "types": {
-            "type": "number"
+            "namedFlags": {
+              "ISSUE_COMMENT": 512,
+              "ISSUE_CREATED": 256,
+              "ISSUE_REOPENED": 2048,
+              "ISSUE_RESOLVED": 1024,
+              "MEDIA_APPROVED": 4,
+              "MEDIA_AUTO_APPROVED": 128,
+              "MEDIA_AUTO_REQUESTED": 4096,
+              "MEDIA_AVAILABLE": 8,
+              "MEDIA_DECLINED": 64,
+              "MEDIA_FAILED": 16,
+              "MEDIA_PENDING": 2,
+              "NONE": 0,
+              "TEST_NOTIFICATION": 32
+            },
+            "type": "number",
+            "x-apinix-source": {
+              "entryPoint": "server/lib/notifications/index.ts",
+              "kind": "typescript",
+              "symbol": "Notification"
+            }
           }
         },
         "type": "object",
@@ -1773,7 +2093,27 @@
             "type": "object"
           },
           "types": {
-            "type": "number"
+            "namedFlags": {
+              "ISSUE_COMMENT": 512,
+              "ISSUE_CREATED": 256,
+              "ISSUE_REOPENED": 2048,
+              "ISSUE_RESOLVED": 1024,
+              "MEDIA_APPROVED": 4,
+              "MEDIA_AUTO_APPROVED": 128,
+              "MEDIA_AUTO_REQUESTED": 4096,
+              "MEDIA_AVAILABLE": 8,
+              "MEDIA_DECLINED": 64,
+              "MEDIA_FAILED": 16,
+              "MEDIA_PENDING": 2,
+              "NONE": 0,
+              "TEST_NOTIFICATION": 32
+            },
+            "type": "number",
+            "x-apinix-source": {
+              "entryPoint": "server/lib/notifications/index.ts",
+              "kind": "typescript",
+              "symbol": "Notification"
+            }
           }
         },
         "type": "object",
@@ -1827,7 +2167,27 @@
             "type": "object"
           },
           "types": {
-            "type": "number"
+            "namedFlags": {
+              "ISSUE_COMMENT": 512,
+              "ISSUE_CREATED": 256,
+              "ISSUE_REOPENED": 2048,
+              "ISSUE_RESOLVED": 1024,
+              "MEDIA_APPROVED": 4,
+              "MEDIA_AUTO_APPROVED": 128,
+              "MEDIA_AUTO_REQUESTED": 4096,
+              "MEDIA_AVAILABLE": 8,
+              "MEDIA_DECLINED": 64,
+              "MEDIA_FAILED": 16,
+              "MEDIA_PENDING": 2,
+              "NONE": 0,
+              "TEST_NOTIFICATION": 32
+            },
+            "type": "number",
+            "x-apinix-source": {
+              "entryPoint": "server/lib/notifications/index.ts",
+              "kind": "typescript",
+              "symbol": "Notification"
+            }
           }
         },
         "type": "object",
@@ -1899,7 +2259,27 @@
             "type": "object"
           },
           "types": {
-            "type": "number"
+            "namedFlags": {
+              "ISSUE_COMMENT": 512,
+              "ISSUE_CREATED": 256,
+              "ISSUE_REOPENED": 2048,
+              "ISSUE_RESOLVED": 1024,
+              "MEDIA_APPROVED": 4,
+              "MEDIA_AUTO_APPROVED": 128,
+              "MEDIA_AUTO_REQUESTED": 4096,
+              "MEDIA_AVAILABLE": 8,
+              "MEDIA_DECLINED": 64,
+              "MEDIA_FAILED": 16,
+              "MEDIA_PENDING": 2,
+              "NONE": 0,
+              "TEST_NOTIFICATION": 32
+            },
+            "type": "number",
+            "x-apinix-source": {
+              "entryPoint": "server/lib/notifications/index.ts",
+              "kind": "typescript",
+              "symbol": "Notification"
+            }
           }
         },
         "type": "object",
@@ -1929,7 +2309,27 @@
             "type": "object"
           },
           "types": {
-            "type": "number"
+            "namedFlags": {
+              "ISSUE_COMMENT": 512,
+              "ISSUE_CREATED": 256,
+              "ISSUE_REOPENED": 2048,
+              "ISSUE_RESOLVED": 1024,
+              "MEDIA_APPROVED": 4,
+              "MEDIA_AUTO_APPROVED": 128,
+              "MEDIA_AUTO_REQUESTED": 4096,
+              "MEDIA_AVAILABLE": 8,
+              "MEDIA_DECLINED": 64,
+              "MEDIA_FAILED": 16,
+              "MEDIA_PENDING": 2,
+              "NONE": 0,
+              "TEST_NOTIFICATION": 32
+            },
+            "type": "number",
+            "x-apinix-source": {
+              "entryPoint": "server/lib/notifications/index.ts",
+              "kind": "typescript",
+              "symbol": "Notification"
+            }
           }
         },
         "type": "object",

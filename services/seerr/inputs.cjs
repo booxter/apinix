@@ -31,6 +31,7 @@ function captureEnum(file, name) {
 
 captureEnum('constants/discover.ts', 'DiscoverSliderType');
 captureEnum('lib/permissions.ts', 'Permission');
+captureEnum('lib/notifications/index.ts', 'Notification');
 
 function source(file) {
   const text = fs.readFileSync(path.join(root, file), 'utf8');

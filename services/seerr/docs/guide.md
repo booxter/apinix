@@ -62,6 +62,11 @@ Use `settings.main.defaultPermissions` for new accounts. Set `permissions`
 on an individual account to replace its permissions. Both accept a list of
 Seerr permission names or a numeric mask. Use `[ ]` to clear all permissions.
 
+Choose events per user under `notifications.notificationTypes`. For a
+server-wide agent, use its `types` setting, for example
+`settings.notificationsTelegram.types = [ "MEDIA_PENDING" "MEDIA_FAILED" ];`
+Both forms also accept a numeric mask. An empty list sets the mask to zero.
+
 ## Block a movie
 
 Replace the example TMDB ID and email before applying. Seerr marks the

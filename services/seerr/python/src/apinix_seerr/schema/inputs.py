@@ -21,9 +21,13 @@ AGENTS = {
 }
 
 
-def preferences(paths: Schema, schemas: Schema) -> None:
+def preferences(paths: Schema, schemas: Schema, events: Schema) -> None:
     general = child(schemas, "UserSettings")
     notifications = child(schemas, "DiscoveredUserSettingsNotificationsResponse")
+    agents = properties(notifications)["notificationTypes"]
+    for mask in properties(agents).values():
+        mask.update(events)
+
     # The server returns the account identity and global defaults alongside
     # personal settings. Neither belongs to the user's editable preferences.
     for name in (
@@ -81,7 +85,7 @@ def settings_request(
     media["schema"] = contract
 
 
-def inputs(paths: Schema, schemas: Schema) -> None:
+def inputs(paths: Schema, schemas: Schema, events: Schema) -> None:
     credential(child(schemas, "DiscoveredProxySettings"), "password")
     for name in ("Main", "Jellyfin", "Tautulli", "Radarr", "Sonarr"):
         credential(child(schemas, f"Discovered{name}Settings"), "apiKey")
@@ -97,9 +101,10 @@ def inputs(paths: Schema, schemas: Schema) -> None:
     for name, keys in AGENTS.items():
         component = "Config" if name == "Webpush" else name
         model = child(schemas, f"DiscoveredNotificationAgent{component}")
+        properties(model)["types"].update(events)
         for key in keys:
             credential(model, f"options.{key}")
         settings_request(
             paths, schemas, f"/settings/notifications/{name.lower()}", model
         )
-    preferences(paths, schemas)
+    preferences(paths, schemas, events)

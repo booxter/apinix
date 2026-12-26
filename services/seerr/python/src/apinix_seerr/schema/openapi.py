@@ -168,7 +168,8 @@ def discover(source: Path) -> Schema:
     priority["x-apinix-source"] = (
         "src/components/Settings/Notifications/NotificationsNtfy/index.tsx"
     )
-    enrich_inputs(paths, schemas)
+    events = flags(source, "Notification", "lib/notifications/index")
+    enrich_inputs(paths, schemas, events)
     info = child(api, "info")
     info["title"] = f"{info['title']} (discovered)"
     info["description"] = (

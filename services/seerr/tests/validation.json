@@ -1,5 +1,21 @@
 [
   {
+    "name": "combine agent events and clear one user preference",
+    "valid": true,
+    "declaration": {
+      "settings": {"notificationsTelegram": {"types": ["MEDIA_PENDING", "MEDIA_FAILED"]}},
+      "resources": {"users": {"alice@example.org": {"notifications": {
+        "notificationTypes": {"email": [], "telegram": ["MEDIA_AVAILABLE", "MEDIA_APPROVED"]}
+      }}}}
+    },
+    "normalized": {
+      "settings": {"notificationsTelegram": {"types": 18}},
+      "resources": {"users": {"alice@example.org": {"notifications": {
+        "notificationTypes": {"email": 0, "telegram": 12}
+      }}}}
+    }
+  },
+  {
     "name": "default and individual permissions",
     "valid": true,
     "declaration": {

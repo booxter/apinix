@@ -128,6 +128,10 @@ pkgs.testers.runNixOSTest {
           # A provider change requires external network access.
           metadata.tv = "tmdb";
           notificationsTelegram.options.botAPIFile = "/run/connection";
+          notificationsTelegram.types = [
+            "MEDIA_PENDING"
+            "MEDIA_FAILED"
+          ];
           notificationsNtfy.options = {
             url = "http://127.0.0.1:8000";
             topic = "requests";
@@ -182,7 +186,13 @@ pkgs.testers.runNixOSTest {
               "REQUEST"
               "REQUEST_4K"
             ];
-            notifications.notificationTypes.email = 2;
+            notifications.notificationTypes = {
+              email = [
+                "MEDIA_APPROVED"
+                "MEDIA_AVAILABLE"
+              ];
+              telegram = [ "MEDIA_PENDING" ];
+            };
           };
         };
       };
@@ -276,7 +286,22 @@ pkgs.testers.runNixOSTest {
     account(permissions=[])
     account(general={"movieQuotaLimit": 3})
     machine.succeed(f"{curl} {preferences}/permissions | jq -e '.permissions == 0'")
+
+    telegram = f"{api}/settings/notifications/telegram"
+    machine.succeed(
+        f"{curl} {telegram} | jq -e '.types == 18'",
+        f"{curl} {preferences}/notifications | jq -e '.notificationTypes.email == 12'",
+    )
+    account(notifications={"notificationTypes": {"email": []}})
+    machine.succeed(
+        f"{curl} {preferences}/notifications | jq -e "
+        "'.notificationTypes | .email == 0 and .telegram == 2'",
+        f"{curl} {telegram} | jq -e '.types == 18'",
+    )
+    reconcile({"settings": {"notificationsTelegram": {"types": []}}})
+    machine.succeed(f"{curl} {telegram} | jq -e '.types == 0'")
     apply()
+    machine.succeed("apinix-seerr-preview | grep 'No changes'")
 
     # Library IDs are assigned at run time. Use the same schema and CLI as the unit.
     for library in ${builtins.toJSON libraries}:

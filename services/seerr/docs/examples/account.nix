@@ -7,6 +7,9 @@
       movieQuotaDays = 7;
       movieQuotaLimit = 5;
     };
-    notifications.notificationTypes.email = 2;
+    notifications.notificationTypes.email = [
+      "MEDIA_APPROVED"
+      "MEDIA_AVAILABLE"
+    ];
   };
 }
