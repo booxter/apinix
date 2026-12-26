@@ -7,7 +7,7 @@ from pytest_httpserver import HTTPServer
 
 from apinix_discovery.process import running
 from apinix_discovery.server import Server
-from apinix_servarr.discovery import templates
+from apinix_servarr.discovery import capture, templates
 from apinix_servarr.discovery.server import serve
 
 
@@ -27,6 +27,23 @@ def test_authenticated_templates(httpserver: HTTPServer) -> None:
     assert templates(server, {"paths": paths}, 1) == {path: [{"name": "Webhook"}]}
     with pytest.raises(TypeError, match="paths"):
         templates(server, {"paths": []}, 1)
+
+
+def test_capture_profile_languages(httpserver: HTTPServer) -> None:
+    server = Server(httpserver.port)
+    profile = "/api/v3/qualityprofile/schema"
+    languages = "/api/v3/language"
+    paths = {profile: {"get": {}}, languages: {"get": {}}}
+    document: dict[str, object] = {"paths": paths}
+    original = {"id": -2, "name": "Original"}
+    choices = [original, {"id": 32, "name": "Ukrainian"}]
+    httpserver.expect_oneshot_request(profile).respond_with_json({"language": original})
+    httpserver.expect_request(languages).respond_with_json(choices)
+    assert dict(capture(server, document, 3))["v3/languages.json"] == choices
+
+    # Sonarr exposes the same route but its quality profiles have no language.
+    httpserver.expect_request(profile).respond_with_json({"items": []})
+    assert "v3/languages.json" not in dict(capture(server, document, 3))
 
 
 def test_reject_reflected_credentials(httpserver: HTTPServer) -> None:

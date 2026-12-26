@@ -37,9 +37,20 @@ def templates(
     }
 
 
+def capture(
+    server: Server, document: dict[str, object], version: int
+) -> Iterator[tuple[str, object]]:
+    yield f"v{version}/openapi.json", document
+    captured = templates(server, document, version)
+    yield f"v{version}/templates.json", captured
+
+    profile = captured.get(f"/api/v{version}/qualityprofile/schema")
+    if isinstance(profile, dict) and "language" in profile:
+        yield f"v{version}/languages.json", server.get(f"/api/v{version}/language")
+
+
 def discover(executable: Path, assembly: Path) -> Iterator[tuple[str, object]]:
     apis = list(documents(assembly))
     with serve(executable) as server:
         for version, document in apis:
-            yield f"v{version}/openapi.json", document
-            yield f"v{version}/templates.json", templates(server, document, version)
+            yield from capture(server, document, version)
