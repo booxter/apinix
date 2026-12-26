@@ -7,12 +7,19 @@ type Field = dict[str, Any]
 type Example = tuple[str, bool, object]
 
 
+def identifiers(field: Field) -> Iterator[Example]:
+    yield "identifier", True, next(iter(field["namedIds"].values()))
+    yield "unknown name", False, "outside-enum"
+    yield "multiple choices", False, list(field["namedIds"])
+    if field.get("allowOtherIds"):
+        yield from numbers(field)
+    else:
+        yield "unknown ID", False, -999
+
+
 def scalar(field: Field) -> Iterator[Example]:
     if "namedIds" in field:
-        yield "identifier", True, next(iter(field["namedIds"].values()))
-        yield "unknown name", False, "outside-enum"
-        yield "unknown ID", False, -999
-        yield "multiple choices", False, list(field["namedIds"])
+        yield from identifiers(field)
         return
     if "reference" in field:
         yield "reference ID", True, 1

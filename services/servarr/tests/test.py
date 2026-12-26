@@ -209,7 +209,38 @@ with subtest("declared providers keep their values"):
             assert values[field] == value, (resource, field)
 
 
+def download_categories(groups: list[Row]) -> str:
+    client = {"categories": groups}
+    return standalone({"resources": {"downloadclient": {"Apinix": client}}})
+
+
 if name == "prowlarr":
+    with subtest("download client category names and IDs converge"):
+        expected_groups: list[Row] = [
+            {"categories": [2000, 2040], "clientCategory": "films"},
+            {"categories": [7020, 8000], "clientCategory": "reading"},
+        ]
+        assert entry("downloadclient", "Apinix")["categories"] == expected_groups
+        named_groups = resources["downloadclient"]["Apinix"]["categories"]
+        assert download_categories(expected_groups) == "No changes"
+        assert download_categories(named_groups) == "No changes"
+
+        current_client = entry("downloadclient", "Apinix")
+        current_client["categories"][0]["categories"] = [5000]
+        target = f"{collections['downloadclient']}/{current_client['id']}"
+        machine.succeed(
+            shlex.join(
+                [*curl, "-X", "PUT", "--json", json.dumps(current_client), target]
+            )
+        )
+        assert machine.succeed(preview).strip() == "Would update downloadclient.Apinix"
+        assert entry("downloadclient", "Apinix")["categories"][0]["categories"] == [
+            5000
+        ]
+        assert "downloadclient.Apinix" in download_categories(named_groups)
+        assert entry("downloadclient", "Apinix")["categories"] == expected_groups
+        assert download_categories(expected_groups) == "No changes"
+
     with subtest("rotate the private indexer key without selecting a template"):
         assert machine.succeed(preview).strip() == "No changes"
         partial = {"HiddenTracker": {"fields": {"apiKey": "second-test-credential"}}}

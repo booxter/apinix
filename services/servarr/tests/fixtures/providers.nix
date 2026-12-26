@@ -1,5 +1,6 @@
 {
   lib,
+  name,
   application,
   schema,
   root,
@@ -37,6 +38,24 @@ let
       // lib.optionalAttrs (application.watchFolder or true) {
         watchFolder = "/tmp/watch";
       };
+    }
+    // lib.optionalAttrs (name == "prowlarr") {
+      categories = [
+        {
+          categories = [
+            "Movies"
+            "Movies/HD"
+          ];
+          clientCategory = "films";
+        }
+        {
+          categories = [
+            "Books/EBook"
+            8000
+          ];
+          clientCategory = "reading";
+        }
+      ];
     };
     indexer = {
       implementation = "Newznab";
