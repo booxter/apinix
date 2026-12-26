@@ -17,8 +17,6 @@ in
       (import ../../lib/provision.nix {
         service = "audiobookshelf";
         isAdmin = admin: !(admin ? type) && admin.isActive or true;
-        directories = server: [ server.dataDir ];
-        workingDirectory = server: "/var/lib/${server.dataDir}";
         serverArgs = server: [ (toString server.port) ];
       })
       (import ../../lib/module.nix {

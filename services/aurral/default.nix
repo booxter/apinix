@@ -27,7 +27,6 @@ in
             AURRAL_DATA_DIR = server.dataDir;
             PORT = toString server.port;
           };
-        directories = server: lib.optional (server.dataDir == "/var/lib/aurral") "aurral";
       })
       (import ../../lib/module.nix {
         service = "aurral";

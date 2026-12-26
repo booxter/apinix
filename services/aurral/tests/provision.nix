@@ -10,10 +10,18 @@ pkgs.testers.runNixOSTest {
       module
       (import ../../../nix/checks/service.nix ./provision.py)
     ];
-    systemd.tmpfiles.rules = [
-      "C /run/password 0600 root root - /etc/machine-id"
-      "d /srv/music 0755 aurral aurral -"
-    ];
+    systemd = {
+      tmpfiles.rules = [
+        "C /run/password 0600 root root - /etc/machine-id"
+        "d /srv/music 0755 aurral aurral -"
+      ];
+      services.aurral.serviceConfig.StateDirectoryMode = "0750";
+      # Check before the main service has a chance to restore its own mode.
+      services.apinix-aurral-setup.preStart = ''
+        test "$(stat -c %a /var/lib/aurral)" = 750
+        test "$(stat -c %a /var/lib/apinix-aurral-setup)" = 700
+      '';
+    };
     services.aurral = {
       enable = true;
       plugins = [ servicePkgs.aurralPlugins.lidarr ];
