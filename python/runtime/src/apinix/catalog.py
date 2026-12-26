@@ -1,4 +1,4 @@
-"""Read only schemas installed with the selected adapter."""
+"""Read only schemas installed with the selected family."""
 
 import re
 from dataclasses import dataclass
@@ -6,7 +6,7 @@ from pathlib import Path
 
 import msgspec
 
-from .runner import ADAPTERS
+from .runner import RUNTIMES
 
 
 class Release(msgspec.Struct):
@@ -22,16 +22,16 @@ class Service(msgspec.Struct, rename="camel"):
 
 
 def root_for(family: str) -> Path:
-    adapter = ADAPTERS[family]
-    if adapter.dist is None:
-        raise ValueError(f"Missing installed adapter {family}")
-    return Path(str(adapter.dist.locate_file(adapter.module.split(".")[0])))
+    entry = RUNTIMES[family]
+    if entry.dist is None:
+        raise ValueError(f"Missing runtime for family {family}")
+    return Path(str(entry.dist.locate_file(entry.module.split(".")[0])))
 
 
 def catalog() -> dict[str, Service]:
     result: dict[str, Service] = {}
-    for adapter in ADAPTERS:
-        directory = root_for(adapter.name).joinpath("catalog")
+    for entry in RUNTIMES:
+        directory = root_for(entry.name).joinpath("catalog")
         index = directory.joinpath("index.json")
         if index.is_file():
             result.update(

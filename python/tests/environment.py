@@ -1,4 +1,4 @@
-"""Check installed adapters with only the dependencies of the selected CLI."""
+"""Check installed families with only the dependencies of the selected CLI."""
 
 import sys
 from importlib.metadata import entry_points
@@ -23,17 +23,17 @@ def check_catalog(families: list[str]) -> None:
 
 
 def check(commands: Path, component: str, families: list[str]) -> None:
-    adapters = entry_points(group=f"apinix.{component}")
-    assert sorted(entry.name for entry in adapters) == sorted(families)
+    entries = entry_points(group=f"apinix.{component}")
+    assert sorted(entry.name for entry in entries) == sorted(families)
     expected = {"apinix" if component == "runtime" else f"apinix-{component}"}
-    for adapter in adapters:
+    for entry in entries:
         expected.update(
             script.name
             for script in entry_points(group="console_scripts")
-            if script.module == adapter.module
-            or script.module.startswith(f"{adapter.module}.")
+            if script.module == entry.module
+            or script.module.startswith(f"{entry.module}.")
         )
-        module = adapter.load()
+        module = entry.load()
         if component == "runtime":
             assert callable(module.run)
         elif component == "discovery":

@@ -6,7 +6,7 @@ from typing import ClassVar, override
 import httpx
 
 from apinix.collections import Lookup
-from apinix.engine import Adapter, Reconciliation, Service, SettingsResource
+from apinix.engine import Handler, Reconciliation, Service, SettingsResource
 from apinix.manifest import Manifest, Section
 from apinix.masked import Credentials
 from apinix.operations import bind_path
@@ -147,7 +147,7 @@ class Audiobookshelf(Service):
             plan_devices(result, client, deferred)
         return result
 
-    adapters: ClassVar[dict[str, Adapter]] = {
+    handlers: ClassVar[dict[str, Handler]] = {
         "libraries": Libraries,
         "users": Users,
         "notifications": Notifications,

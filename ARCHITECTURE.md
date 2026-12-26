@@ -59,7 +59,7 @@ from credential contents. Keep upstream names and public configuration keys.
 
 ## Standalone declarations
 
-Package each family's translated models and version index with its adapter.
+Package each family's translated models and version index in its Python package.
 Derive the index from the same release registry used for Nix evaluation.
 The CLI reads installed data and never runs Nix or discovery. Keep version
 selection aligned with the shared fixtures.
@@ -99,7 +99,7 @@ guides.
 Ask whether another API client would need the same fact. If so, express it
 once in the discovered API. For example, when a server requires a password
 on creation, use `required` on the creation request. If Apinix requires a
-password to avoid sending an invitation, keep that decision in the adapter.
+password to avoid sending an invitation, keep that decision in the resource handler.
 
 Use the packaged release's registered routes, handlers, types and public
 metadata as evidence. A stored field need not be writable. A sample value
@@ -113,14 +113,14 @@ behavior such as plugin installation in the family. Explain why each
 exception is needed and test it with the packaged service. Extract a shared
 abstraction when a second integration demonstrates the need.
 
-## Adapter dependencies
+## Family dependencies
 
-Each service uses only its family's Python adapter for discovery,
+Each service uses only its family's Python package for discovery,
 translation, provisioning and reconciliation. Integration tests use the
 same runtimes as the services they configure. For example, the Seerr
 test also provisions Jellyfin, so it needs both runtimes.
 
-Keep all adapters available in the standalone CLI, development shell
+Keep all family packages available in the standalone CLI, development shell
 and aggregate coverage tests.
 
 ## OpenAPI extensions

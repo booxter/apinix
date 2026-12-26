@@ -3,7 +3,7 @@ from pathlib import Path
 from typing import ClassVar, override
 
 from apinix.collections import Plan
-from apinix.engine import Adapter, Finalizers, Service
+from apinix.engine import Finalizers, Handler, Service
 from apinix.manifest import Manifest
 from apinix.masked import Credentials
 from apinix.resources import HttpCollection
@@ -14,7 +14,7 @@ from .providers import check_field, tracker_templates
 
 
 class Servarr(Service):
-    adapters: ClassVar[dict[str, Adapter]] = {
+    handlers: ClassVar[dict[str, Handler]] = {
         "profile": Profiles,
         "delay": DelayProfiles,
         "provider": partial(HttpCollection, check_field=check_field),

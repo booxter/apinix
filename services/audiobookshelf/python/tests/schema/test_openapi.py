@@ -76,7 +76,7 @@ def test_new_operation_requires_review(tmp_path: Path, method: str) -> None:
         extract(OpenAPI.model_validate(discover(tmp_path)), source.name)
 
 
-def test_missing_adapter_endpoint_stops_translation(tmp_path: Path) -> None:
+def test_missing_handler_endpoint_stops_translation(tmp_path: Path) -> None:
     source = next(Path(os.environ["AUDIOBOOKSHELF_UPSTREAM"]).iterdir())
     for file in ("openapi.json", "models.json"):
         (tmp_path / file).symlink_to(source / file)

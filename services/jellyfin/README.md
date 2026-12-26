@@ -6,5 +6,5 @@
   [the enrichment step](python/src/apinix_jellyfin/schema/openapi.py).
   Keep those properties file-only until the annotations are available.
 - A Jellyfin plugin can have several installed versions. Check the states
-  used by the adapter against the published enum. Installation and
+  used by the Jellyfin runtime against the published enum. Installation and
   activation can require a restart between commands.

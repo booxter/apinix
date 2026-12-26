@@ -60,7 +60,7 @@ in
           package = upstream.capture discoveryPkgs;
         };
         sourceDirectory = ../../. + "/${upstream.directory}";
-        tools = [ (pkgs.callPackage ../../python { adapterFamily = family; }).schema ];
+        tools = [ (pkgs.callPackage ../../python { selectedFamily = family; }).schema ];
         openapi =
           version: source:
           pkgs.runCommand "${name}-openapi-${version}" { nativeBuildInputs = tools; } ''

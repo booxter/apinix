@@ -142,7 +142,7 @@ def collection(name: str, value: object) -> Collection:
     check_read_mode(name, result)
     check_variant(name, result)
     check_bindings(name, result)
-    # Ordered collections always use the bulk endpoint and bypass family adapters.
+    # Ordered collections always use the bulk endpoint and bypass resource handlers.
     if result.get("ordered"):
         check_capabilities(name, result)
     if "insert" in result:

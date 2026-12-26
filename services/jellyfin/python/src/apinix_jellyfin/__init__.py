@@ -1,1 +1,1 @@
-"""Apinix adapters for Jellyfin."""
+"""Apinix support for Jellyfin."""

@@ -6,8 +6,8 @@ small resource you can exercise against the packaged service.
 Register the family in [default.nix](default.nix). Use
 [the release registry](../nix/releases/registry.nix) for package versions
 and schema builds. For a single application, the registry uses the family
-name as the application name and the module uses that name as the adapter.
-Families such as Servarr set `applications` and `adapter` explicitly.
+name as the service name. The NixOS module defaults to the same family.
+Families such as Servarr set `applications` and `family` explicitly.
 Families in `configured` supply a NixOS module, checks, guide and examples.
 The registry includes a family in `configured` when it defines `module`.
 For API publication alone, supply just `schemas`. Register only the Python
@@ -17,7 +17,7 @@ in Nix and uses Python for translation and reconciliation.
 ## Python package
 
 Set `python.root = ./python;` in the family definition. Use a standard
-`src/` layout and register the adapters in `python/pyproject.toml`.
+`src/` layout and register the entry points in `python/pyproject.toml`.
 For example, Servarr declares three entry points in
 [its package metadata](servarr/python/pyproject.toml).
 
@@ -34,7 +34,7 @@ servarr = "apinix_servarr.schema"
 
 Depend on `apinix-core` for the contract types. Put the engine and its
 dependencies in the corresponding `discovery`, `schema` or `runtime` extra.
-Keep imports light so each adapter works by itself. Nix reads these
+Keep imports light so each entry point works by itself. Nix reads these
 extras and the `test` dependency group from `pyproject.toml`. Use plain
 package names from the pinned Python package set.
 
@@ -56,7 +56,7 @@ responses keyed by route in `templates.json`, omitting private values.
 Jellyfin stores the factory registrations in `stores.json`.
 
 Use the [discovery helpers](../nix/discovery/default.nix) for bundled YAML and TypeScript models.
-For a Python discovery adapter, implement `discover(executable, source)`
+For a Python discovery module, implement `discover(executable, source)`
 and yield pairs of relative filenames and JSON values.
 
 ## Enrichment and translation
@@ -88,13 +88,13 @@ Keep credentials out of generated files.
 
 ## Reconciliation
 
-The runtime adapter exposes `run(url, declaration, key, state, *, preview)`.
+The runtime module exposes `run(url, declaration, key, state, *, preview)`.
 Supply authentication and delegate to `Service.run`. Check custom
 capabilities before reading. Planning and preview must be safe to retry.
 Read children of new parents once their IDs exist. Reserve finalizers for
 work that needs the applied state, such as ordering newly created profiles.
 
-Select collection adapters by `kind`. Put policy shared by translation
+Select resource handlers by `kind`. Put policy shared by translation
 and runtime in the family's `shared.py`. See the [Servarr](servarr/README.md)
 and [Jellyfin](jellyfin/README.md) examples.
 
@@ -116,11 +116,11 @@ or collection shapes. Keep examples of service behavior and past bugs
 in the handwritten file so they can catch mistakes in the model itself.
 A second derivation combines both sets for the
 [declaration checks](../CONTRIBUTING.md#check-declaration-validation).
-These run offline. Test references that depend on live data in the adapter.
+These run offline. Test references that depend on live data in the resource handler.
 
 Test shared reconciliation rules with a synthetic API in the
 [engine tests](../python/runtime/tests/test_engine.py). Keep service behavior
-in the adapter tests, such as Audiobookshelf deleting an empty playlist.
+in the family tests, such as Audiobookshelf deleting an empty playlist.
 
 For readback tests, let successful writes change what the next read returns.
 Use [serve_json](../python/testing/src/apinix_http/__init__.py) to serve a

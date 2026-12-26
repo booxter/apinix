@@ -1,5 +1,5 @@
 VARIANTS = frozenset({"provider", "indexer", "specifications"})
-ADAPTERS = VARIANTS | {"profile", "delay"}
+HANDLER_KINDS = VARIANTS | {"profile", "delay"}
 
 CHOICE_FIELDS = ("items", "primaryAlbumTypes", "secondaryAlbumTypes", "releaseStatuses")
 CHOICE_KEYS = ("quality", "albumType", "releaseStatus")

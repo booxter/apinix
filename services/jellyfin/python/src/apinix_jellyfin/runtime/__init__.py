@@ -1,7 +1,7 @@
 from pathlib import Path
 from typing import ClassVar
 
-from apinix.engine import Adapter, Service
+from apinix.engine import Handler, Service
 from apinix.manifest import Manifest
 
 from .auth import authorization
@@ -9,7 +9,7 @@ from .plugins import Plugins
 
 
 class Jellyfin(Service):
-    adapters: ClassVar[dict[str, Adapter]] = {"plugins": Plugins}
+    handlers: ClassVar[dict[str, Handler]] = {"plugins": Plugins}
 
 
 def version_probe(_api: int | None, _key: str) -> tuple[str, str, dict[str, str]]:

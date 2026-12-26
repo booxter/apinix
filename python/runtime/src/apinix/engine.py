@@ -105,12 +105,12 @@ class Reconciliation:
             collection.remove()
 
 
-type Adapter = Callable[[httpx.Client, Collection, Credentials | None], HttpCollection]
+type Handler = Callable[[httpx.Client, Collection, Credentials | None], HttpCollection]
 
 
 @dataclass
 class Service:
-    adapters: ClassVar[dict[str, Adapter]] = {}
+    handlers: ClassVar[dict[str, Handler]] = {}
     credentials: Credentials | None = None
     restart_marker: Path | None = None
 
@@ -121,10 +121,10 @@ class Service:
         kind = model.spec.get("kind")
         if kind is None:
             return HttpCollection(client, model, self.credentials)
-        adapter = self.adapters.get(kind)
-        if adapter is None:
-            raise ValueError(f"{model.name}: unsupported adapter {kind}")
-        return adapter(client, model, self.credentials)
+        handler = self.handlers.get(kind)
+        if handler is None:
+            raise ValueError(f"{model.name}: unsupported handler {kind}")
+        return handler(client, model, self.credentials)
 
     def finalizers(self, _plans: list[Plan], /) -> Finalizers:
         return {}

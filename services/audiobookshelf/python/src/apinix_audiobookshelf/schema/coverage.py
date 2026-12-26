@@ -149,7 +149,7 @@ MEMBERSHIP = routes(
     "collections/{id}/book playlists/{id}/item playlists/collection/{collectionId}",
 )
 
-ADAPTERS = {
+HANDLED_ROUTES = {
     "GET /api/libraries/{id}",
     "POST /api/share/mediaitem",
     "POST /api/collections/{id}/batch/add",
@@ -175,7 +175,7 @@ REVIEWED = (
     | COMMANDS
     | CONTENT
     | MEMBERSHIP
-    | ADAPTERS
+    | HANDLED_ROUTES
 )
 
 
@@ -183,7 +183,7 @@ def check_routes(
     api: OpenAPI, sections: dict[str, Section], resources: dict[str, Collection]
 ) -> None:
     available = operations(api)
-    check_coverage("missing adapter routes", ADAPTERS | SETUP, available)
+    check_coverage("missing handler routes", HANDLED_ROUTES | SETUP, available)
     check_coverage(
         "Audiobookshelf operations",
         available,

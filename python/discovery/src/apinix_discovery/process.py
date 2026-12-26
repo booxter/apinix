@@ -15,7 +15,7 @@ def running(
 ) -> Generator[subprocess.Popen[bytes]]:
     # Swagger starts the host in a child process. Its startup logs may
     # contain credentials generated for the temporary instance.
-    # The discovery adapter supplies a packaged executable and separate arguments.
+    # The discovery module supplies a packaged executable and separate arguments.
     with subprocess.Popen(  # noqa: S603
         command,
         env=env,

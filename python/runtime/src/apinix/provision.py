@@ -28,10 +28,10 @@ def provision_command(parser: argparse.ArgumentParser) -> None:
         command.add_argument("--administrator", required=True)
         command.add_argument("--password-file", type=Path, required=True)
         command.add_argument("--state-dir", type=Path, required=True)
-        adapter = entry.load()
-        if hasattr(adapter, "arguments"):
-            adapter.arguments(command)
-        command.set_defaults(provision=adapter.provision)
+        module = entry.load()
+        if hasattr(module, "arguments"):
+            module.arguments(command)
+        command.set_defaults(provision=module.provision)
 
 
 def provision(args: argparse.Namespace) -> Path:
@@ -69,9 +69,9 @@ def provision_local(
     service: str,
     parser: argparse.ArgumentParser,
     server: Callable[[argparse.Namespace], tuple[list[str], str]],
-    adapter: Callable[[argparse.Namespace, str], None],
+    provision: Callable[[argparse.Namespace, str], None],
 ) -> int:
-    """Run the same provisioning adapter as the CLI against a temporary server."""
+    """Run the same provisioning function as the CLI against a temporary server."""
     args = parser.parse_args()
     try:
         # The module lists Apinix state before any service data directories.
@@ -79,7 +79,7 @@ def provision_local(
         password = read_password(Path(os.environ["CREDENTIALS_DIRECTORY"]) / "password")
         command, args.url = server(args)
         with temporary_server(command):
-            adapter(args, password)
+            provision(args, password)
     except (
         KeyError,
         OSError,

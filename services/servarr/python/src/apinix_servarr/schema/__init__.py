@@ -9,7 +9,7 @@ from apinix_schema.openapi import (
 )
 from apinix_schema.resources import identify
 from apinix_schema.validation import validate
-from apinix_servarr.shared import ADAPTERS, VARIANTS
+from apinix_servarr.shared import HANDLER_KINDS, VARIANTS
 
 from .collections import COLLECTIONS, collections
 from .discovery import discover as discover_sections
@@ -54,7 +54,7 @@ def extract(api: OpenAPI, release: str, version: int) -> dict[str, object]:
     discover_templates(api, version, resources)
     sections = discover_sections(api, version)
     identify(api, sections, resources)
-    validate(api, sections, resources, adapters=ADAPTERS)
+    validate(api, sections, resources, handler_kinds=HANDLER_KINDS)
     return {
         "version": release,
         "sections": inline_references(api, sections),

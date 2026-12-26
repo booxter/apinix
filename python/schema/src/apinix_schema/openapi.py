@@ -149,7 +149,7 @@ def writable_properties(
 
 def writable_fields(api: OpenAPI, operation: Operation) -> dict[str, dict[str, object]]:
     model = request_model(api, operation)
-    # Recursive models need adapter projections before expanding their references.
+    # Let each family replace recursive models before expanding references.
     return {
         name: normalize(resolve(api, field))
         for name, field in writable_properties(api, model)
@@ -159,7 +159,7 @@ def writable_fields(api: OpenAPI, operation: Operation) -> dict[str, dict[str, o
 def inline_references(
     api: OpenAPI, value: object, parents: tuple[str, ...] = ()
 ) -> object:
-    """Expand remaining references after adapters have replaced recursive models."""
+    """Expand remaining references after families have replaced recursive models."""
     if isinstance(value, list):
         return [inline_references(api, item, parents) for item in value]
     if not isinstance(value, dict):
@@ -285,7 +285,7 @@ class RequestFields:
         return write
 
     def creation_fields(self, path: str, *provided: str) -> list[str]:
-        """Return required POST fields excluding adapter-supplied identities."""
+        """Return required POST fields excluding family-supplied identities."""
         model = self.request({"path": path, "method": "POST"})
         required = model.get("required", [])
         if not isinstance(required, list):

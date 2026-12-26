@@ -32,7 +32,7 @@ def load_declaration(directory: Path, model: Settings, desired: Settings) -> Man
         {"write": {"path": "/rows", "method": "POST", "typo": {}}},
     ],
 )
-def test_bad_adapter_blocks_the_entire_plan(
+def test_invalid_resource_blocks_the_entire_plan(
     httpserver: HTTPServer, invalid: Settings
 ) -> None:
     model: Settings = {

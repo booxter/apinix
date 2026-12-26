@@ -20,7 +20,7 @@
       runtimes = eachSystem (
         pkgs:
         nixpkgs.lib.mapAttrs (
-          adapterFamily: _: (pkgs.callPackage ./python { inherit adapterFamily; }).runtime
+          selectedFamily: _: (pkgs.callPackage ./python { inherit selectedFamily; }).runtime
         ) services
       );
       module = { pkgs, ... }: {

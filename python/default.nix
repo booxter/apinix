@@ -4,7 +4,7 @@
   runCommand,
   callPackage,
   python3,
-  adapterFamily ? null,
+  selectedFamily ? null,
   releaseVersion ? "0.0.0.dev0",
 }:
 let
@@ -36,9 +36,12 @@ let
   };
   inherit (import ../services) configured;
   families =
-    if adapterFamily == null then configured else { ${adapterFamily} = configured.${adapterFamily}; };
+    if selectedFamily == null then
+      configured
+    else
+      { ${selectedFamily} = configured.${selectedFamily}; };
   catalog = callPackage ./catalog.nix { };
-  adapters = lib.mapAttrs (
+  familyPackages = lib.mapAttrs (
     _: family:
     build (
       family.python
@@ -47,7 +50,7 @@ let
       }
     )
   ) families;
-  packages = [ core ] ++ builtins.attrValues engines ++ builtins.attrValues adapters;
+  packages = [ core ] ++ builtins.attrValues engines ++ builtins.attrValues familyPackages;
 
   # A command belongs to the component's entry point module or a submodule.
   scriptsFor =
@@ -61,13 +64,13 @@ let
   components = lib.mapAttrs (
     component: engine:
     let
-      selected = lib.filterAttrs (_: plugin: plugin.entryPoints ? "apinix.${component}") adapters;
+      selected = lib.filterAttrs (_: plugin: plugin.entryPoints ? "apinix.${component}") familyPackages;
       plugins = builtins.attrValues selected;
       extras = lib.concatMap (plugin: plugin.extras.${component}) plugins;
     in
     {
       inherit engine plugins;
-      adapterNames = builtins.attrNames selected;
+      familyNames = builtins.attrNames selected;
       scripts = lib.concatLists (lib.mapAttrsToList (scriptsFor component) selected);
       environment = python3.withPackages (_: lib.unique ([ engine ] ++ plugins ++ extras));
       coverageModules = map (pkg: pkg.moduleName) (
@@ -95,7 +98,7 @@ let
     };
 in
 {
-  inherit build components adapters;
+  inherit build components familyPackages;
   inherit (engines.runtime) version;
   wheels =
     let

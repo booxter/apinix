@@ -27,7 +27,7 @@ if TYPE_CHECKING:
         ),
         ({"write": {"method": "PUT", "path": "/rows"}}, "Missing PUT"),
         ({"write": {"method": "POST", "path": "/missing"}}, "Missing route"),
-        ({"kind": "unknown"}, "unsupported adapter"),
+        ({"kind": "unknown"}, "unsupported handler"),
         ({"template": "/missing"}, "missing template GET"),
         ({"keyQuery": "unbound"}, "unknown parameters"),
         ({"requires": {"key": "missing"}}, "unknown reference targets"),

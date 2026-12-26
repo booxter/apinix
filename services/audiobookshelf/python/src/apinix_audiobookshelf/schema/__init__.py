@@ -116,7 +116,7 @@ def extract(api: OpenAPI, release: str) -> dict[str, object]:
         api,
         sections,
         resources,
-        adapters=frozenset(
+        handler_kinds=frozenset(
             {
                 "libraries",
                 "users",

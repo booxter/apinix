@@ -14,6 +14,6 @@ from .openapi import discover as discover
 def extract(api: OpenAPI, release: str) -> dict[str, object]:
     sections, resources = configuration(RequestFields(api))
     identify(api, sections, resources)
-    validate(api, sections, resources, adapters=frozenset({"plugins"}))
+    validate(api, sections, resources, handler_kinds=frozenset({"plugins"}))
     check_routes(api, sections, resources)
     return {"version": release, "sections": sections, "resources": resources}

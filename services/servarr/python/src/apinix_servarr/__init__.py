@@ -1,1 +1,1 @@
-"""Apinix adapters for Servarr."""
+"""Apinix support for Servarr."""

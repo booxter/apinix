@@ -1,4 +1,4 @@
-"""Describe installed services without loading their runtime adapters."""
+"""Describe installed services without loading their runtime modules."""
 
 import json
 

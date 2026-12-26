@@ -10,27 +10,27 @@ let
     let
       cli = selected.${component};
       closure = pkgs.closureInfo { rootPaths = [ cli ]; };
-      excluded = builtins.removeAttrs python.adapters expected;
+      excluded = builtins.removeAttrs python.familyPackages expected;
     in
     ''
       ${lib.getExe cli} --help
       ${lib.getExe' selected.components.${component}.environment "python"} ${./tests/environment.py} \
         ${cli}/bin ${component} ${lib.escapeShellArgs expected}
-      ${lib.concatMapStringsSep "\n" (adapter: ''
-        if grep -Fx "${adapter}" ${closure}/store-paths; then
-          echo "Unexpected adapter in ${cli}" >&2
+      ${lib.concatMapStringsSep "\n" (package: ''
+        if grep -Fx "${package}" ${closure}/store-paths; then
+          echo "Unexpected family package in ${cli}" >&2
           exit 1
         fi
       '') (builtins.attrValues excluded)}
     '';
   checkComponent =
     component:
-    { adapterNames, ... }:
-    checkEnvironment component python adapterNames
+    { familyNames, ... }:
+    checkEnvironment component python familyNames
     + lib.concatMapStringsSep "\n" (
-      adapterFamily:
-      checkEnvironment component (pkgs.callPackage ./. { inherit adapterFamily; }) [ adapterFamily ]
-    ) adapterNames;
+      selectedFamily:
+      checkEnvironment component (pkgs.callPackage ./. { inherit selectedFamily; }) [ selectedFamily ]
+    ) familyNames;
 
   families = builtins.attrNames services;
   artifacts =
@@ -57,11 +57,11 @@ let
         ++ lib.optionals (component != "runtime") (artifacts component)
         ++ map (
           name: services.${name}.python.root + "/tests/${component}"
-        ) python.components.${component}.adapterNames
+        ) python.components.${component}.familyNames
       );
     };
 
-  # Measure the engine together with its adapters, including shared policy.
+  # Measure the engine together with its family packages, including shared policy.
   coverage =
     component:
     let

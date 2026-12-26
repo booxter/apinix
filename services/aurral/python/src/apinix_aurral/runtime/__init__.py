@@ -1,7 +1,7 @@
 from pathlib import Path
 from typing import ClassVar, override
 
-from apinix.engine import Adapter, Service
+from apinix.engine import Handler, Service
 from apinix.manifest import Manifest
 from apinix.reconcile import Settings
 from apinix.records import indexed
@@ -22,7 +22,7 @@ class Plugins(HttpCollection):
 
 
 class Aurral(Service):
-    adapters: ClassVar[dict[str, Adapter]] = {"plugins": Plugins}
+    handlers: ClassVar[dict[str, Handler]] = {"plugins": Plugins}
 
 
 def run(

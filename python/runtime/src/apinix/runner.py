@@ -1,4 +1,4 @@
-"""Shared reconciliation entry point for installed adapters."""
+"""Shared reconciliation entry point for installed service families."""
 
 import os
 from dataclasses import dataclass
@@ -11,7 +11,7 @@ import httpx
 from .client import connect
 from .manifest import Manifest
 
-ADAPTERS = entry_points(group="apinix.runtime")
+RUNTIMES = entry_points(group="apinix.runtime")
 
 
 def state_directory(service: str, url: str) -> Path:
@@ -22,7 +22,7 @@ def state_directory(service: str, url: str) -> Path:
 
 @dataclass(frozen=True)
 class Target:
-    adapter: str
+    family: str
     url: str
     api_key_file: Path
     state: Path | None
@@ -34,7 +34,7 @@ class Target:
         return key
 
     def detect_version(self, api: int | None) -> str:
-        probe = getattr(ADAPTERS[self.adapter].load(), "version_probe", None)
+        probe = getattr(RUNTIMES[self.family].load(), "version_probe", None)
         if probe is None:
             raise ValueError("Version detection unavailable. Use --package-version.")
         path, field, headers = probe(api, self.api_key())
@@ -50,7 +50,7 @@ class Target:
     ) -> tuple[list[str], list[str]]:
         if not declaration.sections and not declaration.collections:
             return [], []
-        adapter = ADAPTERS[self.adapter].load()
-        return adapter.run(
+        runtime = RUNTIMES[self.family].load()
+        return runtime.run(
             self.url, declaration, self.api_key(), self.state, preview=preview
         )

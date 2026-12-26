@@ -203,7 +203,7 @@ def validate(
     sections: dict[str, Section],
     resources: dict[str, Collection],
     *,
-    adapters: frozenset[str] = frozenset(),
+    handler_kinds: frozenset[str] = frozenset(),
     custom_writes: frozenset[str] = frozenset(),
 ) -> None:
     for name, section in sections.items():
@@ -218,8 +218,8 @@ def validate(
     for name, resource in resources.items():
         validation.collection(name, resource)
         kind = resource.get("kind")
-        if kind is not None and kind not in adapters and kind not in custom_writes:
-            raise ValueError(f"{name}: unsupported adapter {kind}")
+        if kind is not None and kind not in handler_kinds and kind not in custom_writes:
+            raise ValueError(f"{name}: unsupported handler {kind}")
         check_operations(api, name, resource, custom=kind in custom_writes)
         targets = {ref["resource"] for ref in resource.get("references", {}).values()}
         check_variant(name, resource)
