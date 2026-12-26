@@ -27,6 +27,12 @@ class PendingReference:
 type Lookup = Callable[[str, str], Identifier | PendingReference]
 
 
+@dataclass(frozen=True)
+class Deferral:
+    reason: str
+    restart: bool = False
+
+
 class CollectionResource(Protocol):
     model: Collection
 
@@ -44,8 +50,8 @@ class CollectionResource(Protocol):
     def identifier(self, row: Settings) -> Identifier: ...
     def write(self, current: Settings | None, fields: Settings) -> None: ...
     def remove(self, row: Settings) -> None: ...
-    def defer_until_restart(self, _key: str, _catalog: "Catalog", /) -> bool:
-        return False
+    def deferral(self, _key: str, _catalog: "Catalog", /) -> Deferral | None:
+        return None
 
     def resolve_choices(
         self,
@@ -197,7 +203,7 @@ class Plan:
     entries: dict[str, Settings] = data_field(default_factory=dict)
     changes: list[Change] = data_field(default_factory=list)
     removals: list[str] = data_field(default_factory=list)
-    deferred: list[str] = data_field(default_factory=list)
+    deferred: dict[str, Deferral] = data_field(default_factory=dict)
 
     @property
     def current(self) -> dict[str, Settings]:
@@ -247,7 +253,7 @@ class Plan:
             )
 
     def apply(self) -> None:
-        if self.deferred:
+        if any(wait.restart for wait in self.deferred.values()):
             raise RestartRequiredError("Restart the service and reapply")
         if not self.changes:
             return
@@ -262,9 +268,7 @@ class Plan:
     def verify(self, actual: dict[str, Settings]) -> None:
         # A write can change other managed entries in the same collection.
         model = self.resource.model
-        for key in model.entries:
-            if model.absent(key):
-                continue
+        for key in self.entries:
             label = f"{model.name}.{key}"
             if key not in actual:
                 raise ValueError(f"{label}: missing after creation or update")
@@ -287,8 +291,8 @@ def plan_collection(resource: CollectionResource, catalog: Catalog) -> Plan:
             if row is not None:
                 plan.removals.append(key)
             continue
-        if resource.defer_until_restart(key, catalog):
-            plan.deferred.append(key)
+        if wait := resource.deferral(key, catalog):
+            plan.deferred[key] = wait
             continue
         if row is None and not spec["create"]:
             raise MissingResourceError(f"{label}: missing and cannot be created")

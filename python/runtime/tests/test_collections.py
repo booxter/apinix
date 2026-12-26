@@ -5,7 +5,14 @@ import httpx
 import pytest
 
 from apinix.client import MissingResourceError
-from apinix.collections import Catalog, CollectionResource, Lookup, Plan, plan_catalog
+from apinix.collections import (
+    Catalog,
+    CollectionResource,
+    Deferral,
+    Lookup,
+    Plan,
+    plan_catalog,
+)
 from apinix.engine import Reconciliation
 from apinix.manifest import Collection, RestartRequiredError, load_collection
 from apinix.reconcile import Settings, overlay
@@ -390,8 +397,10 @@ def test_nested_reference_to_new_resource() -> None:
 def test_deferred_entry_does_not_hide_other_missing_entries() -> None:
     class PendingDirectory(Directory):
         @override
-        def defer_until_restart(self, key: str, catalog: Catalog) -> bool:
-            return key == "pending" and key not in catalog.rows["tasks"]
+        def deferral(self, key: str, catalog: Catalog) -> Deferral | None:
+            if key == "pending" and key not in catalog.rows["tasks"]:
+                return Deferral("pending restart", restart=True)
+            return None
 
     model = directory("tasks", {"pending": {}, "other": {}}, create=False).model
     tasks = PendingDirectory(model, {})
@@ -409,6 +418,24 @@ def test_deferred_entry_does_not_hide_other_missing_entries() -> None:
 
     tasks.records["2"] = {"uid": "2", "slug": "pending"}
     assert Reconciliation({}, plan_collections([tasks]), {}).report() == ([], [])
+
+
+def test_external_dependency_allows_other_entries_to_converge() -> None:
+    class ExternalDirectory(Directory):
+        @override
+        def deferral(self, key: str, catalog: Catalog) -> Deferral | None:
+            if key == "external":
+                return Deferral("waiting for login")
+            return None
+
+    model = directory("people", {"external": {}, "local": {}}).model
+    people = ExternalDirectory(model, {})
+    plan_collections([people])[0].apply()
+    assert [row["slug"] for row in people.records.values()] == ["local"]
+    assert Reconciliation({}, plan_collections([people]), {}).report() == (
+        ["people.external (waiting for login)"],
+        [],
+    )
 
 
 def test_top_level_implementation_references() -> None:

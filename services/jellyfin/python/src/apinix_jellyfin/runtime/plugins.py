@@ -2,13 +2,15 @@ import json
 from typing import override
 from urllib.parse import quote
 
-from apinix.collections import Catalog
+from apinix.collections import Catalog, Deferral
 from apinix.manifest import RestartRequiredError
 from apinix.operations import Write
 from apinix.reconcile import Settings, overlay
 from apinix.records import mapping
 from apinix.resources import HttpCollection
 from apinix_jellyfin.shared import PluginStatus
+
+PENDING_RESTART = Deferral("pending restart", restart=True)
 
 
 def enabled(key: str, status: object) -> bool:
@@ -76,9 +78,11 @@ class Plugins(HttpCollection):
         return result
 
     @override
-    def defer_until_restart(self, key: str, catalog: Catalog) -> bool:
+    def deferral(self, key: str, catalog: Catalog) -> Deferral | None:
         plugin = catalog.rows[self.model.name].get(key)
-        return plugin is not None and plugin["Status"] == PluginStatus.RESTART
+        if plugin is not None and plugin["Status"] == PluginStatus.RESTART:
+            return PENDING_RESTART
+        return None
 
     @override
     def fields(self, key: str, current: Settings | None, desired: Settings) -> Settings:
@@ -112,10 +116,10 @@ class Plugins(HttpCollection):
 
 class ScheduledTasks(HttpCollection):
     @override
-    def defer_until_restart(self, key: str, catalog: Catalog) -> bool:
+    def deferral(self, key: str, catalog: Catalog) -> Deferral | None:
         provider = self.model.entries[key].get("providedByPlugin")
         if not isinstance(provider, str):
-            return False
+            return None
 
         plugin = catalog.rows["plugins"].get(provider)
         if plugin and plugin["Status"] == PluginStatus.DISABLED:
@@ -124,7 +128,9 @@ class ScheduledTasks(HttpCollection):
                 raise ValueError(f"{key}: enable the plugin providing this task")
 
         missing = key not in catalog.rows[self.model.name]
-        return missing and (plugin is None or plugin["Status"] != PluginStatus.ACTIVE)
+        if missing and (plugin is None or plugin["Status"] != PluginStatus.ACTIVE):
+            return PENDING_RESTART
+        return None
 
     @override
     def fields(self, key: str, current: Settings | None, desired: Settings) -> Settings:
