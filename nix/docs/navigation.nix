@@ -91,8 +91,9 @@ let
         ]
         ++ lib.optional api.original (tab "Upstream API" apiPath)
         ++ [ (tab "Discovered API" discoveredPath) ]
-        ++ lib.optional (builtins.length (lib.concatLists (releasesFor api)) > 1)
-          "[Compare](/${comparePath api.name}?to=${target}&view=${view}){ .compare-link }";
+        ++ lib.optional (
+          builtins.length (lib.concatLists (releasesFor api)) > 1
+        ) "[Compare](/${comparePath api.name}?to=${target}&view=${view}){ .compare-link }";
       target = versionPath (api // { alias = false; });
       view =
         if active api == declarationPath api then

@@ -11,8 +11,7 @@ function docsDarkMode() {
   }
 }
 
-Scalar.createApiReference("#reference", {
-  url: "./openapi.json",
+const options = {
   theme: "none",
   darkMode: docsDarkMode(),
   telemetry: false,
@@ -22,4 +21,19 @@ Scalar.createApiReference("#reference", {
   hideClientButton: true,
   hideTestRequestButton: true,
   documentDownloadType: "none",
-});
+};
+
+async function source() {
+  const link = document.querySelector(".service-nav .compare-link");
+  if (link) {
+    try {
+      const { annotatedDocument } = await import("./api-availability.js");
+      return { content: await annotatedDocument(new URL(link.href)) };
+    } catch {
+      // The API remains readable if the availability index cannot load.
+    }
+  }
+  return { url: "./openapi.json" };
+}
+
+source().then(spec => Scalar.createApiReference("#reference", { ...options, ...spec }));

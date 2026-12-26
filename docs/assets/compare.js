@@ -1,6 +1,6 @@
 import { changes } from "./changes.js";
 import { versionLabel } from "./availability.js";
-import { operations } from "./operations.js";
+import { operations, routes } from "./operations.js";
 
 const panel = document.querySelector("#comparison");
 const root = new URL("../", import.meta.url);
@@ -42,7 +42,17 @@ async function reference(version, view) {
   const suffix = view === "discovered" ? "discovered/" : "";
   const url = new URL(`${folder}/${version.path}/${suffix}`, root);
   const data = await read(new URL(api ? "openapi.json" : "fields.json", url));
-  return { url, version, api, fields: api ? operations(data, version.version) : data };
+  if (!api) {
+    return { url, version, fields: data };
+  }
+  // Scalar scopes operation anchors to the document and its first tag.
+  const anchors = new Map();
+  for (const { key, operation, method, path } of routes(data, version.version)) {
+    const tag = operation.tags?.[0];
+    const group = tag ? "tag/" + tag.toLowerCase() + "/" : "";
+    anchors.set(key, "#api-1/" + group + method.toUpperCase() + path);
+  }
+  return { url, version, anchors, fields: operations(data, version.version) };
 }
 
 function link(label, url) {
@@ -56,8 +66,8 @@ function describe(row, item, refs, name) {
     if (!side) {
       continue;
     }
-    const { url, api, version } = refs[index];
-    const anchor = api ? "" : "#" + name.replace(".", "-");
+    const { url, anchors, version } = refs[index];
+    const anchor = anchors?.get(item.path) ?? "#" + name.replace(".", "-");
     const label = (index ? "To " : "From ") + versionLabel(version);
     const body = element("p", link(label, url + anchor));
     for (const key of item.differences) {
@@ -68,7 +78,7 @@ function describe(row, item, refs, name) {
 }
 
 function render(output, entries, refs, search, filter) {
-  const api = refs[0].api;
+  const api = Boolean(refs[0].anchors);
   output.replaceChildren();
   if (!entries.length) {
     output.append(api ? "No operation changes between these versions."

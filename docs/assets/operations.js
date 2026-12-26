@@ -83,8 +83,7 @@ function describe(document, resource, operation) {
   return facts;
 }
 
-export function operations(document, version) {
-  const result = {};
+export function* routes(document, version) {
   for (const [path, entry] of Object.entries(document.paths)) {
     const resource = resolve(document, entry);
     for (const [method, operation] of Object.entries(resource)) {
@@ -92,8 +91,15 @@ export function operations(document, version) {
         continue;
       }
       const key = operationKey(method, path, version);
-      result[key] = describe(document, resource, operation);
+      yield { key, resource, operation, path, method };
     }
+  }
+}
+
+export function operations(document, version) {
+  const result = {};
+  for (const { key, resource, operation } of routes(document, version)) {
+    result[key] = describe(document, resource, operation);
   }
   return result;
 }

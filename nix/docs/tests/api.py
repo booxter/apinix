@@ -2,6 +2,7 @@ from __future__ import annotations
 
 import json
 import os
+import re
 from pathlib import Path
 from typing import TYPE_CHECKING
 from urllib.parse import urlsplit
@@ -248,6 +249,13 @@ def check_comparison(page: Page) -> None:
     page.get_by_role("link", name="Compare", exact=True).click()
     expect(page.get_by_label("Reference", exact=True)).to_have_value("upstream")
     expect(result).to_contain_text("GET /api/v…/config/downloadclient")
+    operation = result.get_by_text("DELETE /api/v…/connection/{id}", exact=True)
+    operation.click()
+    result.get_by_role("link", name="To 5.0.0.2997 · v5").click()
+    expect(page.get_by_text("Available in 5.0.0.2997 · v5 only").first).to_be_visible()
+    link = page.get_by_role("link", name="Compare versions").first
+    expect(link).to_have_attribute("href", re.compile(r"view=upstream.*q="))
+    page.go_back()
     page.get_by_label("Reference", exact=True).select_option(label="Discovered API")
     expect(result).to_contain_text("GET /api/v…/config/downloadclient")
 

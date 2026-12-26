@@ -66,5 +66,6 @@ pkgs.runCommand "apinix-docs" { nativeBuildInputs = [ python ]; } ''
   ${pkgs.lib.getExe' runtime "python"} ${./declarations.py} ${declarations}
   mkdocs build --strict --site-dir "$out"
   python ${./inventory.py} "$out"
+  ${pkgs.nodejs}/bin/node --input-type=module - "$out" < ${./operations.mjs}
   python ${./tests/cli_reference.py} ${declarations} "$out"
 ''
