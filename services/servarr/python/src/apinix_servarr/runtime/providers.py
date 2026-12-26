@@ -18,12 +18,10 @@ class Providers(HttpCollection):
     ) -> Settings:
         if self.model.name != "importlist":
             return desired
-        implementation = desired.get(
-            "implementation", (current or {}).get("implementation")
+        implementation = str(
+            desired.get("implementation", (current or {}).get("implementation"))
         )
-        definitions = self.model.spec["fieldsByImplementation"].get(
-            str(implementation), {}
-        )
+        definitions = self.model.spec["fieldsByImplementation"].get(implementation, {})
         files = mapping(desired.get("secretFiles", {}), "secretFiles")
         for name in files:
             if "dynamicChoices" in definitions.get(name, {}):
@@ -33,7 +31,7 @@ class Providers(HttpCollection):
         fields = mapping(desired["fields"], "fields")
 
         def load(action: str) -> list[Settings]:
-            if action not in IMPORT_ACTIONS.values():
+            if action not in IMPORT_ACTIONS.get(implementation, {}).values():
                 raise ValueError(f"Unsupported choice action: {action}")
             path = f"{self.model.spec['path']}/action/{action}"
             body = self.action_body(key, current, desired)

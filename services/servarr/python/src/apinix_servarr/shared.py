@@ -6,8 +6,13 @@ CHOICE_FIELDS = ("items", "primaryAlbumTypes", "secondaryAlbumTypes", "releaseSt
 CHOICE_KEYS = ("quality", "albumType", "releaseStatus")
 
 # These import list actions return integer IDs from the source server.
-IMPORT_PROVIDERS = frozenset({"RadarrImport", "SonarrImport", "LidarrImport"})
-IMPORT_ACTIONS = {"profileIds": "getProfiles", "tagIds": "getTags"}
+_COMMON_ACTIONS = {"profileIds": "getProfiles", "tagIds": "getTags"}
+IMPORT_ACTIONS = {
+    "RadarrImport": _COMMON_ACTIONS,
+    "LidarrImport": _COMMON_ACTIONS,
+    # Modern Sonarr can still filter lists from older sources with language profiles.
+    "SonarrImport": _COMMON_ACTIONS | {"languageProfileIds": "getLanguageProfiles"},
+}
 
 
 def choice(item: dict[str, object]) -> dict[str, object]:

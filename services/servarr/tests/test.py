@@ -419,10 +419,15 @@ if "importlist" in resources:
                 "tagIds": "unmanaged",
             },
         }
+        if name == "sonarr":
+            # The bundled source exposes one compatibility profile.
+            source["fields"]["languageProfileIds"] = "Deprecated"
         assert "Created" in apply_import_list(source)
         assert apply_import_list(source) == "No changes"
         fields = entry("importlist", "Source")["fields"]
         filters = {field["name"]: field.get("value") for field in fields}
         assert filters["profileIds"] == [profile["id"], 1], filters["profileIds"]
         assert filters["tagIds"] == [restored["unmanaged"]], filters["tagIds"]
+        if name == "sonarr":
+            assert filters["languageProfileIds"] == [1], filters["languageProfileIds"]
         assert apply_import_list({"fields": {"tagIds": ["unmanaged"]}}) == "No changes"

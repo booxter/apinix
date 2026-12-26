@@ -4,11 +4,13 @@ from pathlib import Path
 
 import pytest
 from pytest_httpserver import HTTPServer
+from werkzeug.wrappers import Request, Response
 
 from apinix.manifest import Manifest, load_collection
 from apinix.reconcile import Settings
-from apinix_http import serve_json
+from apinix_http import replace_json, serve_json
 from apinix_servarr.runtime import run
+from apinix_servarr.runtime.providers import named_fields
 
 directory = Path(os.environ["SERVARR_SCHEMAS"])
 schema = json.loads(next(directory.glob("radarr/*/v3.json")).read_bytes())
@@ -84,3 +86,60 @@ def test_preview_uses_declared_source(
     assert values["apiKey"] == "new-key"
     assert values["profileIds"] == [7]
     assert not (tmp_path / "state").exists()
+
+
+def sonarr_list(identifier: int, name: str) -> Settings:
+    return {
+        "name": name,
+        "id": identifier,
+        "implementation": "SonarrImport",
+        "fields": [
+            {"name": "baseUrl", "value": f"https://{name}.example"},
+            {"name": "languageProfileIds", "value": []},
+        ],
+    }
+
+
+@pytest.mark.parametrize("missing", [False, True])
+def test_language_profiles_belong_to_each_source(
+    httpserver: HTTPServer, *, missing: bool
+) -> None:
+    sonarr = json.loads(next(directory.glob("sonarr/*/v5.json")).read_bytes())
+    lists = sonarr["resources"]["importlist"]
+    route = lists["path"]
+    east = sonarr_list(1, "east")
+    west = sonarr_list(2, "west")
+    serve_json(httpserver, route, [east, west])
+    for row in (east, west):
+        httpserver.expect_request(
+            f"{route}/{row['id']}", method="PUT"
+        ).respond_with_handler(replace_json(row))
+
+    inventories = {
+        "https://east.example": [{"name": "French", "value": 42}],
+        "https://west.example": [] if missing else [{"name": "French", "value": 53}],
+    }
+
+    def profiles(request: Request) -> Response:
+        source_url = named_fields(request.get_json())["baseUrl"]["value"]
+        data = json.dumps({"options": inventories[str(source_url)]})
+        return Response(data, mimetype="application/json")
+
+    httpserver.expect_request(
+        f"{route}/action/getLanguageProfiles", method="POST"
+    ).respond_with_handler(profiles)
+    entries = {
+        name: {"fields": {"languageProfileIds": "French"}} for name in ("east", "west")
+    }
+    desired = Manifest([], [load_collection("importlist", lists, entries)])
+    url = httpserver.url_for("/")
+    if missing:
+        with pytest.raises(ValueError, match="unknown or ambiguous"):
+            run(url, desired, "key", None, preview=False)
+        assert all(request.method != "PUT" for request, _ in httpserver.log)
+        return
+
+    run(url, desired, "key", None, preview=False)
+    assert named_fields(east)["languageProfileIds"]["value"] == [42]
+    assert named_fields(west)["languageProfileIds"]["value"] == [53]
+    assert run(url, desired, "key", None, preview=False) == ([], [])

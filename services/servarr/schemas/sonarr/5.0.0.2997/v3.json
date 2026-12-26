@@ -2735,7 +2735,13 @@
           },
           "languageProfileIds": {
             "description": "Language Profiles from the source instance to import from",
-            "type": "any"
+            "dynamicChoices": {
+              "source": "getLanguageProfiles"
+            },
+            "items": {
+              "type": "integer"
+            },
+            "type": "array"
           },
           "profileIds": {
             "description": "Quality Profiles from the source instance to import from",
