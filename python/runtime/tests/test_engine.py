@@ -52,6 +52,58 @@ def owner_model() -> Settings:
     }
 
 
+def test_new_settings_target(
+    httpserver: HTTPServer, tmp_path: Path, owner_model: Settings
+) -> None:
+    declaration = load_declaration(
+        tmp_path,
+        owner_model,
+        {
+            "settings": {"site": {"owner": "alice"}},
+            "resources": {"users": {"alice": {}}},
+        },
+    )
+    site: Settings = {"owner": 0, "title": "before"}
+    users: list[Settings] = []
+    serve_json(httpserver, "/site", site)
+    serve_json(httpserver, "/users", users)
+
+    def create(request: Request) -> Response:
+        users.append(request.get_json() | {"id": 42})
+        site["title"] = "after"
+        return Response(status=201)
+
+    url = httpserver.url_for("/")
+    expected = (["site.owner"], ["users.alice"])
+    assert Service().run(url, {}, declaration, preview=True) == expected
+    assert all(request.method == "GET" for request, _ in httpserver.log)
+    httpserver.expect_oneshot_request("/users", method="POST").respond_with_handler(
+        create
+    )
+    httpserver.expect_oneshot_request("/site", method="PUT").respond_with_handler(
+        replace_json(site)
+    )
+    assert Service().run(url, {}, declaration, preview=False) == expected
+    assert site == {"owner": 42, "title": "after"}
+    assert Service().run(url, {}, declaration, preview=False) == ([], [])
+
+
+@pytest.mark.parametrize("ids", [[], [1, 2]])
+def test_invalid_settings_target_blocks_writes(
+    httpserver: HTTPServer, tmp_path: Path, owner_model: Settings, ids: list[int]
+) -> None:
+    declaration = load_declaration(
+        tmp_path,
+        owner_model,
+        {"settings": {"site": {"owner": "alice"}}, "resources": {"users": {"bob": {}}}},
+    )
+    serve_json(httpserver, "/users", [{"name": "alice", "id": i} for i in ids])
+    serve_json(httpserver, "/site", {"owner": 0})
+    with pytest.raises(ValueError, match=r"Unknown|ambiguous"):
+        Service().run(httpserver.url_for("/"), {}, declaration, preview=False)
+    assert all(request.method == "GET" for request, _ in httpserver.log)
+
+
 def test_removed_settings_target(tmp_path: Path, owner_model: Settings) -> None:
     declaration = {
         "settings": {"site": {"owner": "old"}},

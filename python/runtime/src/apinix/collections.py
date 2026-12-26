@@ -306,7 +306,7 @@ def plan_collection(resource: CollectionResource, catalog: Catalog) -> Plan:
     return plan
 
 
-def plan_collections(resources: Iterable[CollectionResource]) -> list[Plan]:
+def plan_catalog(resources: Iterable[CollectionResource]) -> tuple[Catalog, list[Plan]]:
     models = {resource.model.name: resource for resource in resources}
     catalog = Catalog(models, {})
     dependencies = {
@@ -322,4 +322,4 @@ def plan_collections(resources: Iterable[CollectionResource]) -> list[Plan]:
         plan = plan_collection(resource, catalog)
         catalog.planned[name] = plan.entries
         plans.append(plan)
-    return plans
+    return catalog, plans

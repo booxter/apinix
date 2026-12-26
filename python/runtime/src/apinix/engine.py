@@ -7,7 +7,7 @@ from typing import ClassVar
 import httpx
 
 from .client import connect, retry_read
-from .collections import Plan, plan_collections
+from .collections import Catalog, Lookup, PendingReference, Plan, plan_catalog
 from .manifest import Collection, Manifest, Section, reference_parent
 from .masked import Credentials
 from .ordered import OrderedResource
@@ -21,6 +21,15 @@ class SettingsResource:
     client: httpx.Client
     section: Section
     restart_marker: Path | None = None
+
+    def plan(self, desired: Settings) -> SettingsPlan:
+        return plan_settings(self, desired, self.prepare, partial=self.section.partial)
+
+    def resolve(self, lookup: Lookup) -> Settings:
+        desired = self.section.desired.copy()
+        for ref in self.section.targets:
+            desired[ref.field] = lookup(ref.resource, ref.name)
+        return desired
 
     def prepare(self, current: Settings, desired: Settings) -> Settings:
         fields = merge_lists(current, desired, self.section.lists)
@@ -67,8 +76,31 @@ type Finalizers = dict[str, Callable[[httpx.Client], None]]
 
 
 @dataclass
+class PendingSettings:
+    endpoint: SettingsResource
+    catalog: Catalog
+    changes: list[str]
+
+    def apply(self) -> None:
+        # Rebuild the whole section from fresh state once IDs are assigned.
+        desired = self.endpoint.resolve(self.catalog.lookup)
+        self.endpoint.plan(desired).apply()
+
+
+type SectionPlan = SettingsPlan | PendingSettings
+
+
+def plan_section(endpoint: SettingsResource, catalog: Catalog) -> SectionPlan:
+    desired = endpoint.resolve(catalog.preview)
+    plan = endpoint.plan(desired)
+    if any(isinstance(value, PendingReference) for value in desired.values()):
+        return PendingSettings(endpoint, catalog, plan.changes)
+    return plan
+
+
+@dataclass
 class Reconciliation:
-    settings: dict[str, SettingsPlan]
+    settings: dict[str, SectionPlan]
     collections: list[Plan]
     finalizers: Finalizers
 
@@ -106,14 +138,20 @@ class Reconciliation:
                 labels.append(f"{model.name}.{change.key}")
         return updated, created
 
-    def apply(self, client: httpx.Client) -> None:
+    def apply_settings(self, *, pending: bool) -> None:
         for name, plan in self.settings.items():
+            if isinstance(plan, PendingSettings) != pending:
+                continue
             try:
                 plan.apply()
             except (ValueError, httpx.HTTPError) as error:
                 raise ValueError(f"{name}: {error}") from error
+
+    def apply(self, client: httpx.Client) -> None:
+        self.apply_settings(pending=False)
         for collection in self.collections:
             collection.apply()
+        self.apply_settings(pending=True)
         for finish in self.finalizers.values():
             finish(client)
         # Remove dependents before their targets, after other writes succeeded.
@@ -153,8 +191,8 @@ class Service:
         ]
         for resource in resources:
             resource.validate()
-        collections = retry_read(lambda: plan_collections(resources))
-        settings = {
+        catalog, collections = retry_read(lambda: plan_catalog(resources))
+        settings: dict[str, SectionPlan] = {
             model.name: OrderedResource(client, model).plan()
             for model in declaration.collections
             if model.spec.get("ordered")
@@ -162,12 +200,7 @@ class Service:
         for section in declaration.sections:
             try:
                 endpoint = SettingsResource(client, section, self.restart_marker)
-                settings[section.name] = plan_settings(
-                    endpoint,
-                    section.desired,
-                    endpoint.prepare,
-                    partial=section.partial,
-                )
+                settings[section.name] = plan_section(endpoint, catalog)
             except (ValueError, httpx.HTTPError) as error:
                 raise ValueError(f"{section.name}: {error}") from error
         return Reconciliation(settings, collections, self.finalizers(collections))

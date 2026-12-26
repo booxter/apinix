@@ -5,10 +5,15 @@ import httpx
 import pytest
 
 from apinix.client import MissingResourceError
-from apinix.collections import Catalog, CollectionResource, Lookup, plan_collections
+from apinix.collections import Catalog, CollectionResource, Lookup, Plan, plan_catalog
 from apinix.engine import Reconciliation
 from apinix.manifest import Collection, RestartRequiredError, load_collection
 from apinix.reconcile import Settings, overlay
+
+
+def plan_collections(resources: list[CollectionResource]) -> list[Plan]:
+    _, plans = plan_catalog(resources)
+    return plans
 
 
 @dataclass
