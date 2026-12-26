@@ -19,13 +19,14 @@ in
     { config, lib, ... }:
     let
       cfg = config.services.jellyfin.apinix;
+      isLocal = settings: settings.url == "http://127.0.0.1:8096";
     in
     {
       imports = [
         (import ../../lib/provision.nix {
           service = "jellyfin";
           isAdmin = admin: admin.policy.IsAdministrator or false && !(admin.policy.IsDisabled or false);
-          isLocal = settings: settings.url == "http://127.0.0.1:8096";
+          inherit isLocal;
           serverArgs = server: [
             "--datadir"
             server.dataDir
@@ -41,6 +42,7 @@ in
           inherit schemaDir;
           service = "jellyfin";
           inherit (cfg) url;
+          resumeAfterRestart = isLocal cfg && (cfg.resources.plugins != { } || cfg.resourceFiles ? plugins);
         })
       ];
 

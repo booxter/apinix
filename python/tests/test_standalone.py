@@ -111,6 +111,41 @@ def test_retry_masked_update_after_failed_readback(
     httpserver.check_assertions()
 
 
+def test_restart_requires_a_local_supervisor(
+    tmp_path: Path, httpserver: HTTPServer, capsys: pytest.CaptureFixture[str]
+) -> None:
+    plugin = "a" * 32
+    source = tmp_path / "plugins.json"
+    source.write_text(json.dumps({plugin: {"enabled": True}}))
+    config = tmp_path / "config.json"
+    config.write_text(json.dumps({"resourceFiles": {"plugins": str(source)}}))
+    key = tmp_path / "key"
+    key.write_text("test-key")
+    args = [
+        "apply",
+        "jellyfin",
+        "--config",
+        str(config),
+        "--url",
+        httpserver.url_for("/"),
+        "--api-key-file",
+        str(key),
+        "--state-dir",
+        str(tmp_path),
+    ]
+    httpserver.expect_request("/Plugins").respond_with_json(
+        [{"Id": plugin, "Status": "Restart"}]
+    )
+    assert main(args) == 1
+    error = capsys.readouterr().err
+    assert "Restart" in error
+    assert plugin not in error
+
+    marker = tmp_path / "resume"
+    assert main([*args, "--restart-marker", str(marker)]) == 0
+    assert marker.exists()
+
+
 def test_provision(tmp_path: Path, httpserver: HTTPServer) -> None:
     password = tmp_path / "password"
     password.write_text("private")

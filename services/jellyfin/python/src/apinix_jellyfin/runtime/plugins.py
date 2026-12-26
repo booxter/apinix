@@ -2,6 +2,7 @@ import json
 from typing import override
 from urllib.parse import quote
 
+from apinix.manifest import RestartRequiredError
 from apinix.operations import Write
 from apinix.reconcile import Settings, overlay
 from apinix.records import mapping
@@ -11,7 +12,7 @@ from apinix_jellyfin.shared import PluginStatus
 
 def enabled(key: str, status: object) -> bool:
     if status == PluginStatus.RESTART:
-        raise ValueError(
+        raise RestartRequiredError(
             f"{key}: restart Jellyfin and reapply to finish plugin changes"
         )
     if status not in (PluginStatus.ACTIVE, PluginStatus.DISABLED):
