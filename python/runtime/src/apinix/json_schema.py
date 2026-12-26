@@ -46,7 +46,10 @@ def exclusive_sources(fields: str, secrets: str, keys: set[str]) -> FieldSchema:
 
 
 def implementation_rules(
-    layout: FieldLayout, fields_by_implementation: FieldsByImplementation
+    layout: FieldLayout,
+    fields_by_implementation: FieldsByImplementation,
+    *,
+    embedded: bool = False,
 ) -> list[FieldSchema]:
     selector = layout["selector"]
     fields = layout["fields"]
@@ -57,14 +60,16 @@ def implementation_rules(
         public = {}
         private = {}
         for key, field in selected_fields.items():
-            if field.get("type") == "secret":
+            if embedded and field.get("type") == "secret":
+                public[key] = {"type": "string", "minLength": 1}
+            elif field.get("type") == "secret":
                 sensitive.add(key)
             else:
                 public[key] = field_schema(field)
             if field.get("type") in {"secret", "string", "any"}:
                 private[key] = {"type": "string", "pattern": "^/"}
         constraints = {fields: closed(public)}
-        if "secrets" in layout:
+        if "secrets" in layout and not embedded:
             constraints[layout["secrets"]] = closed(private)
             file_fields.update(private)
         rules.append(
@@ -97,11 +102,15 @@ def implementation_rules(
     return rules
 
 
-def implementation_schema(definition: Collection) -> FieldSchema:
+def implementation_schema(definition: Collection, *, embedded: bool) -> FieldSchema:
     layout = definition["fieldLayout"]
     condition: FieldSchema = {
-        "allOf": implementation_rules(layout, definition["fieldsByImplementation"])
+        "allOf": implementation_rules(
+            layout, definition["fieldsByImplementation"], embedded=embedded
+        )
     }
+    if embedded and "secrets" in layout:
+        condition["not"] = {"required": [layout["secrets"]]}
     if "group" in layout:
         condition = {
             "properties": {layout["group"]: {"additionalProperties": condition}}
@@ -143,7 +152,7 @@ def named_id_schema(field: FieldSchema) -> FieldSchema:
     return {"anyOf": [{"enum": list(ids)}, {**model, "anyOf": pairs}]}
 
 
-def settings_schema(schema: FieldSchema) -> FieldSchema:
+def settings_schema(schema: FieldSchema, *, embedded: bool = False) -> FieldSchema:
     if "namedIds" in schema:
         return named_id_schema(schema)
     # Draft 7 treats int32 as an annotation, including on array items.
@@ -151,19 +160,26 @@ def settings_schema(schema: FieldSchema) -> FieldSchema:
         return {"minimum": -(2**31), "maximum": 2**31 - 1, **schema}
     result = schema.copy()
     if "properties" in schema:
-        result["properties"] = {
-            key: settings_schema(mapping(field, key))
-            for key, field in mapping(schema["properties"], "properties").items()
-        }
+        properties = {}
+        for key, raw in mapping(schema["properties"], "properties").items():
+            field = mapping(raw, key)
+            if embedded and "secretFor" in field:
+                properties[key.removesuffix("File")] = {
+                    "type": "string",
+                    "minLength": 1,
+                }
+            else:
+                properties[key] = settings_schema(field, embedded=embedded)
+        result["properties"] = properties
     for key in ("items", "additionalProperties"):
         child = schema.get(key)
         if isinstance(child, dict):
-            result[key] = settings_schema(child)
+            result[key] = settings_schema(child, embedded=embedded)
     return result
 
 
-def entry_schema(definition: Collection) -> FieldSchema:
-    schema = settings_schema(definition["settings"])
+def entry_schema(definition: Collection, *, private: bool = False) -> FieldSchema:
+    schema = settings_schema(definition["settings"], embedded=private)
     rules = identity_rules(definition)
     if "remove" in definition:
         identity = definition["identity"]
@@ -177,7 +193,7 @@ def entry_schema(definition: Collection) -> FieldSchema:
             }
         )
     if "fieldLayout" in definition:
-        rules.append(implementation_schema(definition))
+        rules.append(implementation_schema(definition, embedded=private))
     return {**schema, "allOf": rules} if rules else schema
 
 

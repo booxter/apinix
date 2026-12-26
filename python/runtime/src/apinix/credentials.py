@@ -53,6 +53,27 @@ def read_secret(source: object) -> str:
     return value
 
 
+def embed_secrets(model: Settings, desired: Settings) -> None:
+    """Restore declaration keys used by creation checks and resource handlers."""
+    properties = mapping(model.get("properties", {}), "properties")
+    for key, raw in properties.items():
+        field = mapping(raw, key)
+        if "secretFor" in field:
+            name = key.removesuffix("File")
+            if key in desired:
+                raise ValueError("Private collections cannot refer to credential files")
+            if name in desired:
+                desired[key] = Embedded(str(desired.pop(name)))
+            continue
+        value = desired.get(key)
+        if isinstance(value, dict):
+            embed_secrets(field, value)
+        elif isinstance(value, list) and "items" in field:
+            for item in value:
+                if isinstance(item, dict):
+                    embed_secrets(mapping(field["items"], key), item)
+
+
 def resolve_secrets(model: Settings, desired: Settings) -> Settings:
     properties = mapping(model.get("properties", {}), "properties")
     result: Settings = {}

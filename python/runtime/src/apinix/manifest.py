@@ -11,7 +11,7 @@ from apinix_core import validation
 from apinix_core.contract import FieldLayout, IdentifierType
 from apinix_core.model import Collection as CollectionSpec
 
-from .credentials import resolve_secrets
+from .credentials import embed_secrets, resolve_secrets
 from .declaration import read_config
 from .json_schema import entry_schema, settings_schema
 from .operations import Write
@@ -254,16 +254,20 @@ def resolve_named_ids(schema: Settings, entry: Settings) -> None:
                 break
 
 
-def load_collection(name: str, raw: object, value: object) -> Collection:
+def load_collection(
+    name: str, raw: object, value: object, *, private: bool = False
+) -> Collection:
     definition = validation.collection(name, raw)
     identity = definition["identity"]
     pattern = definition["pattern"]
 
     entries = {}
-    schema = entry_schema(definition)
+    schema = entry_schema(definition, private=private)
     fixed_keys = definition.get("fixedKeys", False)
     if fixed_keys:
         value = validate(schema, value, name)
+        if private:
+            embed_secrets(definition["settings"], value)
     if definition.get("ordered"):
         value = {str(index): row for index, row in enumerate(rows(value, name), 1)}
     for key, fields in mapping(value, name).items():
@@ -274,6 +278,8 @@ def load_collection(name: str, raw: object, value: object) -> Collection:
             if fixed_keys
             else validate(schema, fields, f"{name}.{key}")
         )
+        if private and not fixed_keys:
+            embed_secrets(definition["settings"], entries[key])
         resolve_named_ids(definition["settings"], entries[key])
 
     check_identities(name, definition, entries)
@@ -283,6 +289,7 @@ def load_collection(name: str, raw: object, value: object) -> Collection:
         entries=entries,
         nested=resolve_fields(definition, entries),
         ranked=ranked_entries(name, definition, entries),
+        private=private,
     )
 
 
