@@ -57,6 +57,8 @@ def scalar(field: Field) -> Iterator[Example]:
 
 def numbers(field: Field) -> Iterator[Example]:
     integer = field["type"] == "integer"
+    if field.get("format") == "int32":
+        field = {"minimum": -2147483648, "maximum": 2147483647, **field}
     for key, step in (("minimum", -1), ("maximum", 1)):
         if key in field:
             bound = int(field[key]) if integer else field[key]

@@ -144,13 +144,22 @@ def named_id_schema(field: FieldSchema) -> FieldSchema:
 
 
 def settings_schema(schema: FieldSchema) -> FieldSchema:
-    properties = mapping(schema.get("properties", {}), "properties")
-    named = {
-        key: named_id_schema(field)
-        for key, field in properties.items()
-        if isinstance(field, dict) and "namedIds" in field
-    }
-    return {**schema, "properties": properties | named} if named else schema
+    if "namedIds" in schema:
+        return named_id_schema(schema)
+    # Draft 7 treats int32 as an annotation, including on array items.
+    if schema.get("format") == "int32":
+        return {"minimum": -(2**31), "maximum": 2**31 - 1, **schema}
+    result = schema.copy()
+    if "properties" in schema:
+        result["properties"] = {
+            key: settings_schema(mapping(field, key))
+            for key, field in mapping(schema["properties"], "properties").items()
+        }
+    for key in ("items", "additionalProperties"):
+        child = schema.get(key)
+        if isinstance(child, dict):
+            result[key] = settings_schema(child)
+    return result
 
 
 def entry_schema(definition: Collection) -> FieldSchema:
