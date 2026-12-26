@@ -153,7 +153,8 @@ def collection_schema(definition: Collection) -> FieldSchema:
     item = entry_schema(definition)
     if definition.get("ordered"):
         return {"type": "array", "items": item, "uniqueItems": True}
-    names = {"pattern": f"^(?:{definition['pattern']})$"}
+    # Some regex engines match $ immediately before a final newline.
+    names = {"pattern": f"^(?:{definition['pattern']})$", "not": {"pattern": r"[\r\n]"}}
     if definition.get("fixedKeys"):
         return {"allOf": [item, {"propertyNames": names}]}
     return {"type": "object", "propertyNames": names, "additionalProperties": item}

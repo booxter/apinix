@@ -99,8 +99,8 @@ def collections(definition: Field) -> Iterator[Example]:
     key = sample_key(definition)
     yield "wrong collection type", False, []
     yield "empty collection", True, {}
-    for invalid in ("", "INVALID"):
-        if not pattern.fullmatch(invalid):
+    for invalid in ("", "INVALID", key + "\n", key + "\r", key + "\nother"):
+        if "\n" in invalid or "\r" in invalid or not pattern.fullmatch(invalid):
             yield (
                 f"invalid key {invalid!r}",
                 False,

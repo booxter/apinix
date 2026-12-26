@@ -83,7 +83,9 @@ let
         else
           { };
     in
-    if builtins.match resourceSchema.pattern key == null then
+    if
+      lib.hasInfix "\n" key || lib.hasInfix "\r" key || builtins.match resourceSchema.pattern key == null
+    then
       throw "Invalid ${resource} ${identity} '${key}', expected ${resourceSchema.pattern}"
     else if
       resourceSchema ? remove && values.absent or false && removeAttrs values removalFields != { }

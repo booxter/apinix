@@ -203,7 +203,7 @@ def load_collection(name: str, raw: object, value: object) -> Collection:
     if definition.get("ordered"):
         value = {str(index): row for index, row in enumerate(rows(value, name), 1)}
     for key, fields in mapping(value, name).items():
-        if not re.fullmatch(pattern, key):
+        if "\n" in key or "\r" in key or not re.fullmatch(pattern, key):
             raise ValueError(f"{name}: invalid {identity} {key!r}")
         entries[key] = (
             mapping(fields, key)
