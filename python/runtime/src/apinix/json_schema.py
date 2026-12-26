@@ -1,11 +1,23 @@
 """Project the translated model into the declaration format used by editors."""
 
+from jsonschema import Draft7Validator
+
 from apinix_core import validation
 from apinix_core.contract import FieldLayout
 from apinix_core.model import Collection, FieldsByImplementation, FieldSchema
 
 from .choices import choice_names
 from .records import mapping, rows
+
+KEYWORDS = frozenset(Draft7Validator.META_SCHEMA["properties"])
+
+
+def standard_keywords(field: FieldSchema) -> FieldSchema:
+    """Copy schema keywords without filtering property names or literal data."""
+    result = {key: value for key, value in field.items() if key in KEYWORDS}
+    if "example" in field:
+        result["examples"] = [field["example"]]
+    return result
 
 
 def closed[T](properties: dict[str, T]) -> FieldSchema:
@@ -25,9 +37,10 @@ def field_schema(field: FieldSchema) -> FieldSchema:
         return {"anyOf": [choice, {"type": "array", "items": choice}]}
     if field.get("type") == "any":
         return {}
+    result = standard_keywords(field)
     if "items" in field:
-        return {**field, "items": field_schema(mapping(field["items"], "items"))}
-    return field
+        result["items"] = field_schema(mapping(field["items"], "items"))
+    return result
 
 
 def exclusive_sources(fields: str, secrets: str, keys: set[str]) -> FieldSchema:
@@ -143,8 +156,7 @@ def identity_rules(definition: Collection) -> list[FieldSchema]:
     return rules
 
 
-def named_id_schema(field: FieldSchema) -> FieldSchema:
-    ids = mapping(field["namedIds"], "namedIds")
+def named_id_schema(field: FieldSchema, ids: FieldSchema) -> FieldSchema:
     if field["type"] != "object":
         return {"enum": [*ids, *ids.values()]}
     # Each partial object must agree with at least one complete pair.
@@ -152,17 +164,15 @@ def named_id_schema(field: FieldSchema) -> FieldSchema:
         {"properties": {"name": {"const": name}, "id": {"const": identifier}}}
         for name, identifier in ids.items()
     ]
-    model = {key: value for key, value in field.items() if key != "namedIds"}
-    return {"anyOf": [{"enum": list(ids)}, {**model, "anyOf": pairs}]}
+    return {"anyOf": [{"enum": list(ids)}, {**field, "anyOf": pairs}]}
 
 
 def settings_schema(schema: FieldSchema, *, embedded: bool = False) -> FieldSchema:
-    if "namedIds" in schema:
-        return named_id_schema(schema)
+    result = standard_keywords(schema)
     # Draft 7 treats int32 as an annotation, including on array items.
     if schema.get("format") == "int32":
-        return {"minimum": -(2**31), "maximum": 2**31 - 1, **schema}
-    result = schema.copy()
+        result.setdefault("minimum", -(2**31))
+        result.setdefault("maximum", 2**31 - 1)
     if "properties" in schema:
         properties = {}
         for key, raw in mapping(schema["properties"], "properties").items():
@@ -179,6 +189,8 @@ def settings_schema(schema: FieldSchema, *, embedded: bool = False) -> FieldSche
         child = schema.get(key)
         if isinstance(child, dict):
             result[key] = settings_schema(child, embedded=embedded)
+    if "namedIds" in schema:
+        return named_id_schema(result, mapping(schema["namedIds"], "namedIds"))
     return result
 
 

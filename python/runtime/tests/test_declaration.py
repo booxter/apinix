@@ -3,6 +3,7 @@ from pathlib import Path
 import pytest
 
 from apinix.declaration import read_config
+from apinix.json_schema import declaration_schema
 from apinix.report import Report
 
 
@@ -25,6 +26,30 @@ def test_duplicate_json(tmp_path: Path) -> None:
     path.write_text('{"a":1,"a":2}')
     with pytest.raises(ValueError, match="Duplicate"):
         read_config(path)
+
+
+def test_schema_preserves_property_names_and_example_data() -> None:
+    example = {"wire": "audio", "nullable": False}
+    field = {
+        "type": "object",
+        "wire": "internal",
+        "example": example,
+        "default": example,
+    }
+    section = {
+        "path": "/ui",
+        "write": {"method": "PUT", "path": "/ui"},
+        "settings": {"type": "object", "properties": {"wire": field}},
+    }
+    schema = declaration_schema({"sections": {"ui": section}, "resources": {}})
+    properties = schema["properties"]
+    assert isinstance(properties, dict)
+    ui = properties["settings"]["properties"]["ui"]
+    assert ui["properties"]["wire"] == {
+        "type": "object",
+        "examples": [example],
+        "default": example,
+    }
 
 
 def test_summary() -> None:
