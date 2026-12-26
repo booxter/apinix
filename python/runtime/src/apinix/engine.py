@@ -1,13 +1,13 @@
 from collections.abc import Callable
 from copy import deepcopy
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from pathlib import Path
 from typing import ClassVar
 
 import httpx
 
 from .client import connect, retry_read
-from .collections import Catalog, Lookup, PendingReference, Plan, plan_catalog
+from .collections import Catalog, Deferral, Lookup, PendingReference, Plan, plan_catalog
 from .manifest import Collection, Manifest, Section, reference_parent
 from .masked import Credentials
 from .ordered import OrderedResource
@@ -103,6 +103,7 @@ class Reconciliation:
     settings: dict[str, SectionPlan]
     collections: list[Plan]
     finalizers: Finalizers
+    deferred_settings: dict[str, Deferral] = field(default_factory=dict)
 
     def report(self) -> tuple[list[str], list[str]]:
         updated = [
@@ -111,6 +112,9 @@ class Reconciliation:
             for field in plan.changes
         ]
         updated.extend(self.finalizers)
+        updated.extend(
+            f"{name} ({wait.reason})" for name, wait in self.deferred_settings.items()
+        )
         created: list[str] = []
         for collection in self.collections:
             model = collection.resource.model

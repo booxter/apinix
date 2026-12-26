@@ -69,6 +69,28 @@ email = api.get("emails/settings").json()["settings"]
 assert email["user"] == "books@example.org"
 assert email["ereaderDevices"][0]["email"] == "reader@example.org"
 
+write_json("/run/readers", {"pending-reader": {"providedByOpenID": True}})
+write_json(
+    "/run/devices",
+    [
+        {
+            "name": "Reader",
+            "email": "reader@example.org",
+            "availabilityOption": "specificUsers",
+            "userNames": ["pending-reader"],
+        }
+    ],
+)
+apply()
+report = preview()
+assert "waiting for OpenID login" in report
+assert "pending-reader" not in report
+assert (
+    api.get("emails/settings").json()["settings"]["ereaderDevices"]
+    == email["ereaderDevices"]
+)
+write_json("/run/devices", devices)
+
 declare_reader("rotated-password")
 assert preview() == "Would update users (private: 1)"
 apply()

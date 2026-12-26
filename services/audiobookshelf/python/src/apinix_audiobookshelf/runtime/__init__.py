@@ -1,5 +1,7 @@
 import json
+from collections.abc import Callable
 from dataclasses import replace
+from functools import partial
 from pathlib import Path
 from typing import ClassVar, override
 
@@ -107,22 +109,28 @@ class Notifications(HttpCollection):
         return fields
 
 
-def device_plan(
-    client: httpx.Client, section: Section, pending: set[str]
-) -> SettingsPlan:
+def device_users(client: httpx.Client) -> Callable[[str], object]:
     users = indexed(
         client.get("/api/users").raise_for_status().json()["users"], "username"
     )
+
+    def lookup(name: str) -> object:
+        if name not in users:
+            raise ValueError("Unknown device user")
+        return users[name]["id"]
+
+    return lookup
+
+
+def device_plan(
+    client: httpx.Client, section: Section, lookup: Callable[[str], object]
+) -> SettingsPlan:
     devices = []
     for row in rows(section.desired["ereaderDevices"], "ereaderDevices"):
         device = row.copy()
         names = device.pop("userNames", None)
         if isinstance(names, list):
-            if unknown := set(names) - users.keys() - pending:
-                raise ValueError(f"Unknown device users: {sorted(unknown)}")
-            device["users"] = [
-                users[name]["id"] if name in users else None for name in names
-            ]
+            device["users"] = [lookup(name) for name in names]
         devices.append(device)
     return plan_settings(
         SettingsResource(client, section), {"ereaderDevices": devices}, partial=True
@@ -130,18 +138,33 @@ def device_plan(
 
 
 def plan_devices(plan: Reconciliation, client: httpx.Client, section: Section) -> None:
-    pending = {
-        key
-        for item in plan.collections
-        if item.resource.model.name == "users"
-        for key in item.resource.model.entries
-    }
-    if device_plan(client, section, pending).changes:
+    accounts = next(
+        (item for item in plan.collections if item.resource.model.name == "users"), None
+    )
+    field = "email.ereaderDevices"
+
+    if accounts is None:
+        preview = device_users(client)
+    else:
+
+        def preview(name: str) -> object:
+            # Keep checking the rest of the list for undeclared or removed users.
+            if wait := accounts.deferred.get(name):
+                plan.deferred_settings[field] = wait
+            return accounts.catalog.preview("users", name)
+
+    devices = device_plan(client, section, preview)
+    if devices.changes and field not in plan.deferred_settings:
         # Resolve newly assigned IDs after user creation, never during preview.
         def apply_devices(connection: httpx.Client) -> None:
-            device_plan(connection, section, set()).apply()
+            lookup = (
+                partial(accounts.catalog.lookup, "users")
+                if accounts
+                else device_users(connection)
+            )
+            device_plan(connection, section, lookup).apply()
 
-        plan.finalizers["email.ereaderDevices"] = apply_devices
+        plan.finalizers[field] = apply_devices
 
 
 class Audiobookshelf(Service):

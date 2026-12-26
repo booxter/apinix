@@ -12,7 +12,7 @@ from apinix.manifest import load_manifest
 from apinix_audiobookshelf.runtime import run
 from apinix_audiobookshelf.schema import extract
 from apinix_audiobookshelf.schema.openapi import discover
-from apinix_http import serve_json
+from apinix_http import replace_json, serve_json
 
 
 @pytest.fixture
@@ -164,6 +164,64 @@ def test_wait_for_openid_account_and_then_manage_it(
         "/api/users/one", method="PATCH", json={"isActive": True}
     ).respond_with_handler(activate)
     assert reconcile(httpserver, schema, declaration) == (["users.alice"], [])
+    assert reconcile(httpserver, schema, declaration) == ([], [])
+
+
+def test_openid_bootstrap_preserves_devices_until_every_user_exists(
+    schema: Path, httpserver: HTTPServer
+) -> None:
+    users: list[dict[str, object]] = [{"username": "bob", "id": "two"}]
+    serve_json(httpserver, "/api/users", {"users": users})
+    auth: dict[str, object] = {"authOpenIDAutoRegister": False}
+    serve_json(httpserver, "/api/auth-settings", auth)
+    httpserver.expect_oneshot_request(
+        "/api/auth-settings", method="PATCH", json={"authOpenIDAutoRegister": True}
+    ).respond_with_handler(replace_json(auth))
+
+    device = {
+        "name": "Reader",
+        "email": "reader@example.org",
+        "availabilityOption": "specificUsers",
+    }
+    original = [{**device, "users": ["old"]}]
+    email: dict[str, object] = {"ereaderDevices": original}
+    path = "/api/emails/settings"
+    serve_json(httpserver, path, {"settings": email})
+
+    def update(request: Request) -> Response:
+        email.update(request.get_json())
+        return Response(status=204)
+
+    smtp = {"host": "mail.example.org"}
+    httpserver.expect_oneshot_request(
+        path, method="PATCH", json=smtp
+    ).respond_with_handler(update)
+    names = ["alice", "bob", "typo"]
+    devices = [{**device, "userNames": names}]
+    declaration = {
+        "resources": {"users": {"alice": {"providedByOpenID": True}}},
+        "settings": {
+            "email": {**smtp, "ereaderDevices": devices},
+            "authentication": {"authOpenIDAutoRegister": True},
+        },
+    }
+    with pytest.raises(ValueError, match="Unknown"):
+        reconcile(httpserver, schema, declaration)
+    names.remove("typo")
+    preview = reconcile(httpserver, schema, declaration, preview=True)
+    assert "email.ereaderDevices (waiting for OpenID login)" in preview[0]
+    assert all(request.method == "GET" for request, _ in httpserver.log)
+    assert reconcile(httpserver, schema, declaration) == preview
+    assert auth["authOpenIDAutoRegister"] is True
+    assert email == {**smtp, "ereaderDevices": original}
+
+    users.append({"username": "alice", "id": "one", "hasOpenIDLink": True})
+    grants = {"ereaderDevices": [{**device, "users": ["one", "two"]}]}
+    httpserver.expect_oneshot_request(
+        path, method="PATCH", json=grants
+    ).respond_with_handler(update)
+    assert reconcile(httpserver, schema, declaration) == (["email.ereaderDevices"], [])
+    assert email == {**smtp, **grants}
     assert reconcile(httpserver, schema, declaration) == ([], [])
 
 
