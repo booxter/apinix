@@ -85,8 +85,6 @@ class Plugins(HttpCollection):
                     f"{key}: provide a package name to install this plugin"
                 )
             fields["Name"] = name
-        elif name and name != current["Name"]:
-            raise ValueError(f"{key}: installed plugin name does not match")
 
         configuration = fields.get("configuration")
         if isinstance(configuration, str):

@@ -48,6 +48,15 @@ def test_old_plugin_versions_do_not_shadow_the_active_version(
     )
 
 
+def test_package_name_only_matters_for_installation(httpserver: HTTPServer) -> None:
+    httpserver.expect_request("/Plugins").respond_with_json(
+        [{"Id": "plugin", "Name": "LanguageTags", "Status": "Active"}]
+    )
+    manifest = plugins({"name": "Language Tags"})
+    url = httpserver.url_for("/")
+    assert run(url, manifest, "key", None, preview=False) == ([], [])
+
+
 def test_plugin_settings_preserve_defaults(
     httpserver: HTTPServer, tmp_path: Path
 ) -> None:
