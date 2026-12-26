@@ -59,6 +59,7 @@ assert builtins.all (name: matches name schemas.${name}) (builtins.attrNames sch
   wheels = import ./wheels.nix { inherit pkgs packages; };
   schema = import ./schema.nix { inherit pkgs schemas; };
   options = pkgs.callPackage ../../lib/tests/options.nix { };
+  reconciliation = pkgs.callPackage ../../lib/tests/reconciliation.nix { };
   versions = pkgs.callPackage ../../lib/tests/versions.nix { };
 
   actions = pkgs.runCommand "check-actions-lock" { nativeBuildInputs = [ pkgs.gh-actions-lock ]; } ''

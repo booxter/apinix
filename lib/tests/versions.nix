@@ -29,51 +29,7 @@ let
   none = select (release // { untestedApis = all.availableApis; });
   single = select (release // { packageVersion = "2"; });
   missing = select (release // { packageVersion = "missing"; });
-  service =
-    name: untestedApis:
-    import ../module.nix {
-      service = name;
-      inherit untestedApis;
-      family = "servarr";
-      schemaDir = release.directory;
-      url = "http://127.0.0.1";
-      hasApiVersions = true;
-    };
-  system =
-    {
-      version,
-      sonarrVersion ? "3",
-      policy ? { },
-      untestedApis ? [ ],
-      extra ? { },
-    }:
-    (import (pkgs.path + "/nixos/lib/eval-config.nix") {
-      system = "x86_64-linux";
-      modules = [
-        (service "radarr" untestedApis)
-        (service "sonarr" [ ])
-        {
-          system.stateVersion = lib.trivial.release;
-          _module.args.apinixRuntimes.servarr = pkgs.hello;
-          apinix = policy;
-          services.radarr = {
-            enable = true;
-            package = pkgs.emptyDirectory // lib.optionalAttrs (version != null) { inherit version; };
-            apinix = {
-              enable = true;
-              apiKeyFile = "/run/radarr.key";
-            }
-            // extra;
-          };
-          services.sonarr = {
-            package = pkgs.emptyDirectory // {
-              version = sonarrVersion;
-            };
-            apinix.settings.ui.renamed = true;
-          };
-        }
-      ];
-    }).config;
+  system = pkgs.callPackage ./system.nix { };
   evaluate = version: extra: (system { inherit version extra; }).services;
   fallback = system { version = "1.5"; };
   silent = {
@@ -107,18 +63,6 @@ let
     version = "1";
     policy.strictVersions = true;
   };
-  periodic = {
-    version = "1";
-    policy.reconcileInterval = "15min";
-  };
-  inherited = system periodic;
-  overridden = system (periodic // { extra.reconcileInterval = "1h"; });
-  optedOut = system (periodic // { extra.reconcileInterval = null; });
-  optedIn = system {
-    version = "1";
-    extra.reconcileInterval = "5min";
-  };
-  interval = config: config.systemd.timers.apinix-radarr.timerConfig.OnUnitInactiveSec;
   rejectsFallback =
     policy:
     !(builtins.tryEval
@@ -139,14 +83,6 @@ let
     version: extra:
     (builtins.tryEval (builtins.deepSeq (evaluate version extra).radarr.apinix.settings true)).success;
 in
-assert !(exact.systemd.timers ? apinix-radarr);
-assert interval inherited == "15min";
-assert !(inherited.systemd.timers ? apinix-sonarr);
-assert interval overridden == "1h";
-assert interval optedIn == "5min";
-assert !(optedOut.systemd.timers ? apinix-radarr);
-assert builtins.elem "multi-user.target" optedOut.systemd.services.apinix-radarr.wantedBy;
-
 assert builtins.all matches (builtins.fromJSON (builtins.readFile ./version-selection.json));
 assert mixed.radarr.apinix.settings.ui.modern && mixed.radarr.apinix.apiVersion == 10;
 assert mixed.sonarr.apinix.settings.ui.renamed && mixed.sonarr.apinix.apiVersion == 2;

@@ -24,6 +24,7 @@ let
     ];
     options = [
       "options"
+      "reconciliation"
       "versions"
       "compatibility"
       "releases"
