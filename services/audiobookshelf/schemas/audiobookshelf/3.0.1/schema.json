@@ -858,6 +858,16 @@
       },
       "settings": {
         "additionalProperties": false,
+        "if": {
+          "properties": {
+            "providedByOpenID": {
+              "const": true
+            }
+          },
+          "required": [
+            "providedByOpenID"
+          ]
+        },
         "onCreate": {
           "required": [
             "passwordFile"
@@ -937,6 +947,10 @@
             "type": "object",
             "x-apinix-source": "server/models/User.js"
           },
+          "providedByOpenID": {
+            "description": "Wait for first OpenID login instead of creating a local user.",
+            "type": "boolean"
+          },
           "type": {
             "enum": [
               "admin",
@@ -948,6 +962,21 @@
           "unlinkOpenID": {
             "description": "Keep this account detached from its OpenID identity.",
             "type": "boolean"
+          }
+        },
+        "then": {
+          "not": {
+            "required": [
+              "passwordFile"
+            ]
+          },
+          "properties": {
+            "managePassword": {
+              "const": false
+            },
+            "unlinkOpenID": {
+              "const": false
+            }
           }
         },
         "type": "object"

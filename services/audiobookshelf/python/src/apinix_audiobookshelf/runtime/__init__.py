@@ -5,7 +5,7 @@ from typing import ClassVar, override
 
 import httpx
 
-from apinix.collections import Lookup
+from apinix.collections import Catalog, Deferral, Lookup
 from apinix.engine import Handler, Reconciliation, Service, SettingsResource
 from apinix.manifest import Manifest, Section
 from apinix.masked import Credentials
@@ -22,6 +22,22 @@ from .membership import Membership
 
 class Users(HttpCollection):
     @override
+    def deferral(self, key: str, catalog: Catalog) -> Deferral | None:
+        entry = self.model.entries.get(key, {})
+        if not entry.get("providedByOpenID"):
+            return None
+        # Private resource files supply an embedded password under a different key.
+        if "passwordFile" in entry:
+            raise ValueError("OpenID users cannot declare passwords")
+
+        user = catalog.rows["users"].get(key)
+        if user is None:
+            return Deferral("waiting for OpenID login")
+        if not user.get("hasOpenIDLink"):
+            raise ValueError("Expected an OpenID-linked account")
+        return None
+
+    @override
     def remove(self, row: Settings) -> None:
         if row["type"] == "root":
             raise ValueError("Cannot remove the root account")
@@ -30,6 +46,7 @@ class Users(HttpCollection):
     @override
     def fields(self, key: str, current: Settings | None, desired: Settings) -> Settings:
         result = super().fields(key, current, desired)
+        result.pop("providedByOpenID", None)
         if result.pop("unlinkOpenID", False) and current:
             result["hasOpenIDLink"] = False
         if result.pop("managePassword", False):

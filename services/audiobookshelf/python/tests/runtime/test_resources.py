@@ -108,6 +108,65 @@ def test_preserve_key_saved_during_issuance(
     assert file.read_text() == "already saved"
 
 
+@pytest.mark.parametrize(
+    "conflict",
+    [
+        {"passwordFile": "/run/password"},
+        {"managePassword": True},
+        {"unlinkOpenID": True},
+    ],
+)
+def test_openid_user_rejects_local_credentials(
+    schema: Path, httpserver: HTTPServer, conflict: dict[str, object]
+) -> None:
+    user = {"providedByOpenID": True, **conflict}
+    with pytest.raises(ValueError, match=r"users\.alice"):
+        reconcile(httpserver, schema, {"resources": {"users": {"alice": user}}})
+    assert not httpserver.log
+
+
+def test_wait_for_openid_account_and_then_manage_it(
+    schema: Path, httpserver: HTTPServer
+) -> None:
+    users: list[dict[str, object]] = []
+    serve_json(httpserver, "/api/users", {"users": users})
+    serve_json(httpserver, "/api/api-keys", {"apiKeys": []})
+    account = {"providedByOpenID": True, "isActive": True}
+    resources = {
+        "users": {"alice": account},
+        "apiKeys": {"reader": {"userName": "alice", "issue": True, "isActive": True}},
+    }
+    assert reconcile(httpserver, schema, {"resources": resources}) == (
+        [
+            "users.alice (waiting for OpenID login)",
+            "apiKeys.reader (waiting for OpenID login)",
+        ],
+        [],
+    )
+    user: dict[str, object] = {
+        "id": "one",
+        "username": "alice",
+        "isActive": False,
+        "hasOpenIDLink": False,
+    }
+    users.append(user)
+    declaration = {"resources": {"users": {"alice": account}}}
+    with pytest.raises(ValueError, match="OpenID-linked"):
+        reconcile(httpserver, schema, declaration)
+    assert all(request.method == "GET" for request, _ in httpserver.log)
+
+    def activate(_: Request) -> Response:
+        user["isActive"] = True
+        return Response(status=204)
+
+    user["hasOpenIDLink"] = True
+    httpserver.expect_oneshot_request(
+        "/api/users/one", method="PATCH", json={"isActive": True}
+    ).respond_with_handler(activate)
+    assert reconcile(httpserver, schema, declaration) == (["users.alice"], [])
+    assert reconcile(httpserver, schema, declaration) == ([], [])
+
+
 def test_password_change_and_device_grant(schema: Path, httpserver: HTTPServer) -> None:
     file = schema.with_name("password")
     file.write_text("first")

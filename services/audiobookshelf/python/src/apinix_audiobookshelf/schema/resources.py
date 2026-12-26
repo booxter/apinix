@@ -50,6 +50,21 @@ def users(fields: RequestFields) -> Collection:
     )
     options = properties(model)
     options["passwordFile"]["createOnly"] = True
+    options["providedByOpenID"] = {
+        "type": "boolean",
+        "description": "Wait for first OpenID login instead of creating a local user.",
+    }
+    model["if"] = {
+        "required": ["providedByOpenID"],
+        "properties": {"providedByOpenID": {"const": True}},
+    }
+    model["then"] = {
+        "not": {"required": ["passwordFile"]},
+        "properties": {
+            "managePassword": {"const": False},
+            "unlinkOpenID": {"const": False},
+        },
+    }
     options["managePassword"] = {
         "type": "boolean",
         "description": "Apply changes to passwordFile to an existing account.",

@@ -71,17 +71,23 @@ def check_conditions(field: Schema) -> None:
     if not field.keys() & {"if", "then", "else"}:
         return
     condition = mapping(field["if"])
-    assert condition.keys() in ({"properties"}, {"required"})
+    assert condition.keys() in (
+        {"properties"},
+        {"required"},
+        {"properties", "required"},
+    )
     for selector in mapping(condition.get("properties", {})).values():
         assert mapping(selector).keys() == {"const"}
     positive = mapping(field["then"])
-    assert positive.keys() <= {"oneOf", "properties"}
+    assert positive.keys() <= {"oneOf", "properties", "not"}
+    if "not" in positive:
+        assert mapping(positive["not"]).keys() == {"required"}
     choices = positive.get("oneOf", [])
     assert isinstance(choices, list)
     for choice in choices:
         assert mapping(choice).keys() == {"required"}
     for rule in mapping(positive.get("properties", {})).values():
-        assert mapping(rule).keys() <= {"minItems"}
+        assert mapping(rule).keys() <= {"minItems", "const"}
     if "else" in field:
         negative = mapping(field["else"])
         assert negative.keys() == {"not"}

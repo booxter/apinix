@@ -6,6 +6,7 @@ from typing import override
 
 import httpx
 
+from apinix.collections import Catalog, Deferral
 from apinix.credentials import write_private
 from apinix.manifest import validate
 from apinix.reconcile import Settings, differences
@@ -21,6 +22,13 @@ def key_id(token: str) -> object:
 
 
 class ApiKeys(HttpCollection):
+    @override
+    def deferral(self, key: str, catalog: Catalog) -> Deferral | None:
+        name = self.model.entries[key].get("userName")
+        if isinstance(name, str):
+            return catalog.resources["users"].deferral(name, catalog)
+        return None
+
     def destination(self, key: str) -> Path:
         if not self.credentials or not self.credentials.path:
             raise ValueError("Key issuance requires a private state directory")
