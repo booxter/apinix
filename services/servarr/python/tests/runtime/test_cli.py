@@ -88,6 +88,32 @@ def test_validate_before_writing(
     assert not httpserver.log
 
 
+def test_private_reports_and_errors(
+    run: Run, httpserver: HTTPServer, tmp_path: Path, capsys: pytest.CaptureFixture[str]
+) -> None:
+    source = tmp_path / "private"
+    declaration = {"resourceFiles": {"source": str(source)}}
+    for content in ("tracker: [token", "tracker: {enabled: token}"):
+        source.write_text(content)
+        assert run(declaration, preview=False) == 1
+        assert capsys.readouterr() == (
+            "",
+            "apinix: Cannot load private collection source\n",
+        )
+        assert not httpserver.log
+
+    source.write_text("tracker: {enabled: true}")
+    row = {"id": 1, "name": "tracker", "enabled": False}
+    serve_json(httpserver, "/source", [row])
+    assert run(declaration, preview=True) == 0
+    assert capsys.readouterr() == ("Would update source (private: 1)\n", "")
+    httpserver.expect_request("/source/1", method="PUT").respond_with_data(
+        "tracker: token", status=400
+    )
+    assert run(declaration, preview=False) == 1
+    assert capsys.readouterr() == ("", "apinix: Private reconciliation failed\n")
+
+
 def test_preview(
     run: Run, httpserver: HTTPServer, capsys: pytest.CaptureFixture[str]
 ) -> None:

@@ -11,8 +11,8 @@ from apinix_core import validation
 from apinix_core.contract import FieldLayout, IdentifierType
 from apinix_core.model import Collection as CollectionSpec
 
-from .credentials import embed_secrets, resolve_secrets
-from .declaration import read_config
+from .credentials import credential_path, embed_secrets, resolve_secrets
+from .declaration import read_config, read_document
 from .json_schema import entry_schema, settings_schema
 from .operations import Write
 from .reconcile import Settings
@@ -92,6 +92,7 @@ class Collection:
 class Manifest:
     sections: list[Section]
     collections: list[Collection]
+    skipped: tuple[str, ...] = ()
 
 
 @contextmanager
@@ -297,10 +298,11 @@ def load_manifest(schema: Path, manifest: Path, *, offline: bool = False) -> Man
     """Validate the entire declaration before allowing any writes."""
     model = mapping(json.loads(schema.read_bytes()), "schema")
     declared = read_config(manifest)
-    if declared.keys() - {"settings", "resources"}:
-        raise ValueError("Expected settings and resources in manifest")
+    if declared.keys() - {"settings", "resources", "resourceFiles"}:
+        raise ValueError("Expected settings, resources or resourceFiles in manifest")
 
-    collections = load_collections(model, declared)
+    files = mapping(declared.get("resourceFiles", {}), "resourceFiles")
+    collections = load_collections(model, declared, files, offline=offline)
     sections = []
     definitions = mapping(model.get("sections"), "sections")
     for name, value in mapping(declared.get("settings", {}), "settings").items():
@@ -326,18 +328,44 @@ def load_manifest(schema: Path, manifest: Path, *, offline: bool = False) -> Man
                 )
             )
 
-    return Manifest(sections, collections)
+    return Manifest(sections, collections, tuple(files) if offline else ())
 
 
-def load_collections(model: Settings, declared: Settings) -> list[Collection]:
+def load_collections(
+    model: Settings, declared: Settings, files: Settings, *, offline: bool
+) -> list[Collection]:
     resources = mapping(model.get("resources", {}), "resources")
+    inline = mapping(declared.get("resources", {}), "resources")
+    if files.keys() & inline.keys():
+        raise ValueError("Choose resources or resourceFiles per collection")
     collections = {}
-    dependencies = set()
-    for name, value in mapping(declared.get("resources", {}), "resources").items():
+    for name, value in inline.items():
         collection = load_collection(name, mapping(resources.get(name), name), value)
         if collection.entries:
             collections[name] = collection
-            dependencies.update(collection.dependencies)
+    for name, path in files.items():
+        if name not in resources:
+            raise ValueError(f"Unknown resourceFiles collection: {name}")
+        if not isinstance(path, str) or not Path(path).is_absolute():
+            raise ValueError(f"resourceFiles.{name}: expected an absolute path")
+        if offline:
+            continue
+        with private_errors(f"Cannot load private collection {name}"):
+            # Systemd names credentials by digest. Use the original suffix.
+            value = read_document(
+                credential_path(path), yaml=Path(path).suffix.lower() != ".json"
+            )
+            collection = load_collection(name, resources[name], value, private=True)
+            if collection.entries:
+                collections[name] = collection
+
+    return include_dependencies(resources, collections)
+
+
+def include_dependencies(
+    resources: Settings, collections: dict[str, Collection]
+) -> list[Collection]:
+    dependencies = {dep for item in collections.values() for dep in item.dependencies}
 
     # References may select an existing resource we don't manage.
     for target in sorted(dependencies - collections.keys()):
@@ -347,6 +375,10 @@ def load_collections(model: Settings, declared: Settings) -> list[Collection]:
     for collection in collections.values():
         for target, key in collection.references():
             if collections[target].absent(key):
+                if collection.private or collections[target].private:
+                    raise ValueError(
+                        f"{collection.name}: reference to removed entry in {target}"
+                    )
                 raise ValueError(
                     f"{collection.name}: reference to removed {target}.{key}"
                 )

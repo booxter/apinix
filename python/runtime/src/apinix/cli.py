@@ -88,7 +88,15 @@ def execute(args: argparse.Namespace) -> int:
     offline = args.command == "validate"
     declaration = load_manifest(schema, args.config, offline=offline)
     if offline:
-        print(json.dumps({"valid": True}) if args.json else "Valid")
+        if declaration.skipped:
+            skipped = ", ".join(declaration.skipped)
+            print(
+                json.dumps({"valid": True, "skippedResourceFiles": declaration.skipped})
+                if args.json
+                else f"Valid (private files not checked: {skipped})"
+            )
+        else:
+            print(json.dumps({"valid": True}) if args.json else "Valid")
         return 0
     preview = args.command == "preview"
     state = args.state

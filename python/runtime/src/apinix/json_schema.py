@@ -213,6 +213,11 @@ def declaration_schema(model: FieldSchema) -> FieldSchema:
     resources = mapping(model["resources"], "resources")
     return {
         "$schema": "http://json-schema.org/draft-07/schema#",
+        **(
+            exclusive_sources("resources", "resourceFiles", set(resources))
+            if resources
+            else {}
+        ),
         **closed(
             {
                 "settings": closed(
@@ -228,6 +233,9 @@ def declaration_schema(model: FieldSchema) -> FieldSchema:
                         name: collection_schema(validation.collection(name, spec))
                         for name, spec in resources.items()
                     }
+                ),
+                "resourceFiles": closed(
+                    {name: {"type": "string", "pattern": "^/"} for name in resources}
                 ),
             }
         ),

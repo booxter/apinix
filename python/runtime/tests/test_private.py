@@ -1,7 +1,12 @@
+import json
+from pathlib import Path
+
 import pytest
+from jsonschema import Draft7Validator
 
 from apinix.credentials import resolve_secrets
-from apinix.manifest import load_collection
+from apinix.json_schema import declaration_schema
+from apinix.manifest import load_collection, load_manifest
 
 USERS = {
     "path": "/users",
@@ -21,6 +26,66 @@ USERS = {
     "create": False,
     "update": False,
 }
+
+
+@pytest.mark.parametrize(
+    ("files", "inline", "valid"),
+    [
+        ({"users": "/missing"}, {}, True),
+        ({"users": "relative"}, {}, False),
+        ({"unknown": "/missing"}, {}, False),
+        ({"users": "/missing"}, {"users": {"alice": {}}}, False),
+    ],
+)
+def test_offline_validation(
+    tmp_path: Path, files: dict[str, str], inline: dict[str, object], *, valid: bool
+) -> None:
+    model = {"sections": {}, "resources": {"users": USERS}}
+    schema = tmp_path / "model.json"
+    schema.write_text(json.dumps(model))
+    value = {"resourceFiles": files, "resources": inline}
+    manifest = tmp_path / "manifest.json"
+    manifest.write_text(json.dumps(value))
+    assert Draft7Validator(declaration_schema(model)).is_valid(value) == valid
+    if valid:
+        assert load_manifest(schema, manifest, offline=True).skipped == ("users",)
+    else:
+        with pytest.raises(ValueError, match="resourceFiles"):
+            load_manifest(schema, manifest, offline=True)
+
+
+def test_ordered_and_fixed_collections(tmp_path: Path) -> None:
+    operation = {"method": "PUT", "path": "/order"}
+    ordered = {
+        **USERS,
+        "identity": ["name"],
+        "ordered": True,
+        "create": True,
+        "update": True,
+        "insert": operation,
+        "write": operation,
+        "settings": {"type": "object"},
+    }
+    fixed = {
+        **USERS,
+        "fixedKeys": True,
+        "settings": {"type": "object", "properties": {"one": {"type": "object"}}},
+    }
+    schema = tmp_path / "model.json"
+    schema.write_text(
+        json.dumps({"sections": {}, "resources": {"order": ordered, "fixed": fixed}})
+    )
+    order = tmp_path / "order.json"
+    order.write_text('[{"name":"b"},{"name":"a"}]')
+    choices = tmp_path / "fixed.yaml"
+    choices.write_text("one: {}")
+    manifest = tmp_path / "manifest.json"
+    manifest.write_text(
+        json.dumps({"resourceFiles": {"order": str(order), "fixed": str(choices)}})
+    )
+    first, second = load_manifest(schema, manifest).collections
+    assert list(first.entries.values()) == [{"name": "b"}, {"name": "a"}]
+    assert second.entries == {"one": {}}
 
 
 def test_embedded_password_preserves_wire_name() -> None:
