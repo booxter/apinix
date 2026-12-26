@@ -24,8 +24,13 @@ function numericEnum(file, name) {
   return values;
 }
 
-const sliders = numericEnum('constants/discover.ts', 'DiscoverSliderType');
-fs.writeFileSync('models/DiscoverSliderType.json', JSON.stringify(sliders, null, 2) + '\n');
+function captureEnum(file, name) {
+  const values = numericEnum(file, name);
+  fs.writeFileSync(`models/${name}.json`, JSON.stringify(values, null, 2) + '\n');
+}
+
+captureEnum('constants/discover.ts', 'DiscoverSliderType');
+captureEnum('lib/permissions.ts', 'Permission');
 
 function source(file) {
   const text = fs.readFileSync(path.join(root, file), 'utf8');

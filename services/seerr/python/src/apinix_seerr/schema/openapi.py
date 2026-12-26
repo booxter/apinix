@@ -5,7 +5,7 @@ from collections.abc import Mapping
 from pathlib import Path
 
 from apinix_schema.components import Components, Schema, mapping
-from apinix_schema.enrich import child
+from apinix_schema.enrich import child, request
 
 from .inputs import inputs as enrich_inputs
 
@@ -24,6 +24,17 @@ def capture(source: Path, name: str) -> Schema:
 def choices(source: Path, name: str) -> Schema:
     ids = capture(source, name)
     return {"enum": list(ids.values()), "x-apinix-named-ids": ids}
+
+
+def flags(source: Path, name: str, file: str) -> Schema:
+    return {
+        "x-apinix-named-flags": capture(source, name),
+        "x-apinix-source": {
+            "kind": "typescript",
+            "entryPoint": f"server/{file}.ts",
+            "symbol": name,
+        },
+    }
 
 
 def routes(api: Schema, source: Path) -> None:
@@ -145,6 +156,12 @@ def discover(source: Path) -> Schema:
 
     routes(api, source)
     schemas = child(api, "components", "schemas")
+    permissions = flags(source, "Permission", "lib/permissions")
+    main = child(schemas, "DiscoveredMainSettings", "properties")
+    child(main, "defaultPermissions").update(permissions)
+    user = request(paths, "/user/{userId}/settings/permissions")
+    child(user, "properties", "permissions").update(permissions)
+
     ntfy = child(schemas, "DiscoveredNotificationAgentNtfy", "properties", "options")
     priority = child(ntfy, "properties", "priority")
     priority.update(choices(source, "NtfyPriority"))

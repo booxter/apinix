@@ -58,6 +58,10 @@ only needed for a new local account.
 --8<-- "examples/seerr/account.nix"
 ```
 
+Use `settings.main.defaultPermissions` for new accounts. Set `permissions`
+on an individual account to replace its permissions. Both accept a list of
+Seerr permission names or a numeric mask. Use `[ ]` to clear all permissions.
+
 ## Block a movie
 
 Replace the example TMDB ID and email before applying. Seerr marks the

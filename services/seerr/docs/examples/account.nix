@@ -1,7 +1,7 @@
 {
   services.seerr.apinix.resources.users."alice@example.org" = {
     passwordFile = "/run/secrets/alice";
-    permissions = 32;
+    permissions = [ "REQUEST" ];
     general = {
       username = "Alice";
       movieQuotaDays = 7;

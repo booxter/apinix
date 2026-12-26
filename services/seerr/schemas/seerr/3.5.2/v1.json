@@ -823,7 +823,44 @@
             "type": "string"
           },
           "permissions": {
-            "type": "number"
+            "namedFlags": {
+              "ADMIN": 2,
+              "AUTO_APPROVE": 128,
+              "AUTO_APPROVE_4K": 32768,
+              "AUTO_APPROVE_4K_MOVIE": 65536,
+              "AUTO_APPROVE_4K_TV": 131072,
+              "AUTO_APPROVE_MOVIE": 256,
+              "AUTO_APPROVE_TV": 512,
+              "AUTO_REQUEST": 8388608,
+              "AUTO_REQUEST_MOVIE": 16777216,
+              "AUTO_REQUEST_TV": 33554432,
+              "CREATE_ISSUES": 4194304,
+              "MANAGE_BLOCKLIST": 268435456,
+              "MANAGE_ISSUES": 1048576,
+              "MANAGE_REQUESTS": 16,
+              "MANAGE_SETTINGS": 4,
+              "MANAGE_USERS": 8,
+              "NONE": 0,
+              "RECENT_VIEW": 67108864,
+              "REQUEST": 32,
+              "REQUEST_4K": 1024,
+              "REQUEST_4K_MOVIE": 2048,
+              "REQUEST_4K_TV": 4096,
+              "REQUEST_ADVANCED": 8192,
+              "REQUEST_MOVIE": 262144,
+              "REQUEST_TV": 524288,
+              "REQUEST_VIEW": 16384,
+              "VIEW_BLOCKLIST": 1073741824,
+              "VIEW_ISSUES": 2097152,
+              "VOTE": 64,
+              "WATCHLIST_VIEW": 134217728
+            },
+            "type": "number",
+            "x-apinix-source": {
+              "entryPoint": "server/lib/permissions.ts",
+              "kind": "typescript",
+              "symbol": "Permission"
+            }
           }
         },
         "type": "object"
@@ -908,7 +945,44 @@
             "type": "boolean"
           },
           "defaultPermissions": {
-            "type": "number"
+            "namedFlags": {
+              "ADMIN": 2,
+              "AUTO_APPROVE": 128,
+              "AUTO_APPROVE_4K": 32768,
+              "AUTO_APPROVE_4K_MOVIE": 65536,
+              "AUTO_APPROVE_4K_TV": 131072,
+              "AUTO_APPROVE_MOVIE": 256,
+              "AUTO_APPROVE_TV": 512,
+              "AUTO_REQUEST": 8388608,
+              "AUTO_REQUEST_MOVIE": 16777216,
+              "AUTO_REQUEST_TV": 33554432,
+              "CREATE_ISSUES": 4194304,
+              "MANAGE_BLOCKLIST": 268435456,
+              "MANAGE_ISSUES": 1048576,
+              "MANAGE_REQUESTS": 16,
+              "MANAGE_SETTINGS": 4,
+              "MANAGE_USERS": 8,
+              "NONE": 0,
+              "RECENT_VIEW": 67108864,
+              "REQUEST": 32,
+              "REQUEST_4K": 1024,
+              "REQUEST_4K_MOVIE": 2048,
+              "REQUEST_4K_TV": 4096,
+              "REQUEST_ADVANCED": 8192,
+              "REQUEST_MOVIE": 262144,
+              "REQUEST_TV": 524288,
+              "REQUEST_VIEW": 16384,
+              "VIEW_BLOCKLIST": 1073741824,
+              "VIEW_ISSUES": 2097152,
+              "VOTE": 64,
+              "WATCHLIST_VIEW": 134217728
+            },
+            "type": "number",
+            "x-apinix-source": {
+              "entryPoint": "server/lib/permissions.ts",
+              "kind": "typescript",
+              "symbol": "Permission"
+            }
           },
           "defaultQuotas": {
             "additionalProperties": false,

@@ -1,5 +1,23 @@
 [
   {
+    "name": "default and individual permissions",
+    "valid": true,
+    "declaration": {
+      "settings": {"main": {"defaultPermissions": ["REQUEST"]}},
+      "resources": {"users": {"alice@example.org": {"permissions": ["REQUEST", "REQUEST_4K"]}}}
+    },
+    "normalized": {
+      "settings": {"main": {"defaultPermissions": 32}},
+      "resources": {"users": {"alice@example.org": {"permissions": 1056}}}
+    }
+  },
+  {
+    "name": "clear user permissions",
+    "valid": true,
+    "declaration": {"resources": {"users": {"alice@example.org": {"permissions": []}}}},
+    "normalized": {"resources": {"users": {"alice@example.org": {"permissions": 0}}}}
+  },
+  {
     "name": "ntfy priority by label",
     "valid": true,
     "declaration": {"settings": {"notificationsNtfy": {"options": {"priority": "High"}}}},

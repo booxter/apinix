@@ -114,6 +114,7 @@ pkgs.testers.runNixOSTest {
         };
         settings = lib.recursiveUpdate (builtins.mapAttrs (_: _: { embedPoster = false; }) agents) {
           main.applicationTitle = "Requests";
+          main.defaultPermissions = [ "REQUEST" ];
           network.trustProxy = true;
           jellyfin.externalHostname = "https://media.example.org";
           plex = {
@@ -177,7 +178,10 @@ pkgs.testers.runNixOSTest {
               movieQuotaDays = 7;
               movieQuotaLimit = 5;
             };
-            permissions = 32;
+            permissions = [
+              "REQUEST"
+              "REQUEST_4K"
+            ];
             notifications.notificationTypes.email = 2;
           };
         };
@@ -185,6 +189,9 @@ pkgs.testers.runNixOSTest {
     };
   };
   testScript = ''
+    import json
+    import shlex
+
     machine.wait_for_unit("multi-user.target")
     machine.wait_until_succeeds("apinix-jellyfin-preview | grep 'No changes'")
     api = "http://127.0.0.1:5055/api/v1"
@@ -240,12 +247,36 @@ pkgs.testers.runNixOSTest {
             "--strict --package-version ${release.packageVersion} --state-dir /run/standalone --config /run/standalone.json"
         )
 
+    def reconcile(declaration, expected="Updated"):
+        config = shlex.quote(json.dumps(declaration))
+        machine.succeed(f"echo {config} > /run/standalone.json")
+        assert expected in standalone("apply")
+        assert "No changes" in standalone("apply")
+
     # Numeric types must match the same built-in and custom sliders in order.
+    reconcile({"resources": {"discoverSliders": [
+        {"type": 4, "enabled": False},
+        {"type": 17, "title": "Classics", "data": "classics", "enabled": True},
+    ]}}, "No changes")
+
+    curl = "curl -fsS -H @/run/header"
+    alice = machine.succeed(
+        f"{curl} {api}/user | jq -er " +
+        """'.results[] | select(.email == "alice@example.org") | .id'"""
+    ).strip()
+    preferences = f"{api}/user/{alice}/settings"
+
+    def account(**fields):
+        reconcile({"resources": {"users": {"alice@example.org": fields}}})
+
     machine.succeed(
-        """echo '{"resources":{"discoverSliders":[{"type":4,"enabled":false},"""
-        """{"type":17,"title":"Classics","data":"classics","enabled":true}]}}' > /run/standalone.json"""
+        f"{curl} {api}/settings/main | jq -e '.defaultPermissions == 32'",
+        f"{curl} {preferences}/permissions | jq -e '.permissions == 1056'",
     )
-    assert "No changes" in standalone("apply")
+    account(permissions=[])
+    account(general={"movieQuotaLimit": 3})
+    machine.succeed(f"{curl} {preferences}/permissions | jq -e '.permissions == 0'")
+    apply()
 
     # Library IDs are assigned at run time. Use the same schema and CLI as the unit.
     for library in ${builtins.toJSON libraries}:
@@ -258,7 +289,6 @@ pkgs.testers.runNixOSTest {
         assert "No changes" in standalone("preview")
 
     # Change a managed action and an unmanaged one on the same rule.
-    curl = "curl -fsS -H @/run/header"
     rule = machine.succeed(f"{curl} {api}/overrideRule | jq -er 'select(length==1) | .[0].id'").strip()
     machine.succeed(
         f"{curl} {api}/overrideRule | jq " +
