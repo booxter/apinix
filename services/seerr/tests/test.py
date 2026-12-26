@@ -134,13 +134,23 @@ assert api.get(telegram).json()["types"] == 0
 apply()
 assert "No changes" in run("apinix-seerr-preview")
 
-# Library IDs are assigned at run time. Use the same schema and CLI as the unit.
-for library in json.loads(Path("/etc/libraries.json").read_text()):
-    (item,) = api.post(f"{library['path']}/sync").json()
-    entries = {item["id"]: {"enabled": True}}
-    write_json("/run/standalone.json", {"resources": {library["name"]: entries}})
-    assert "Updated" in standalone("apply")
-    assert "No changes" in standalone("preview")
+# Both servers have Movies. Selecting one must leave the other untouched.
+plex = "settings/plex/library"
+jellyfin = "settings/jellyfin/library"
+api.post(f"{plex}/sync")
+(movies,) = api.post(f"{jellyfin}/sync").json()
+assert movies["name"] == "Movies"
+selection = {"films": {"name": "Movies", "enabled": True}}
+reconcile({"resources": {"plexLibraries": selection}})
+libraries = api.get(plex).json()
+assert {row["name"]: row["enabled"] for row in libraries} == {
+    "Movies": True,
+    "Series": False,
+}
+assert api.get(jellyfin).json() == [movies]
+reconcile({"resources": {"jellyfinLibraries": selection}})
+assert api.get(plex).json() == libraries
+reconcile({"resources": {"jellyfinLibraries": {movies["id"]: {"enabled": False}}}})
 
 
 # Change a managed action and an unmanaged one on the same rule.

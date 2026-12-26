@@ -178,6 +178,7 @@
       "create": false,
       "identifierType": "string",
       "identity": "id",
+      "kind": "library",
       "path": "/settings/jellyfin/library",
       "pattern": ".+",
       "settings": {
@@ -186,6 +187,11 @@
           "enabled": {
             "example": true,
             "type": "boolean"
+          },
+          "name": {
+            "description": "Select a unique library by name on this server. If omitted, the entry key is the library ID.",
+            "minLength": 1,
+            "type": "string"
           }
         },
         "required": [
@@ -362,6 +368,7 @@
       "create": false,
       "identifierType": "string",
       "identity": "id",
+      "kind": "library",
       "path": "/settings/plex/library",
       "pattern": ".+",
       "settings": {
@@ -370,6 +377,11 @@
           "enabled": {
             "example": true,
             "type": "boolean"
+          },
+          "name": {
+            "description": "Select a unique library by name on this server. If omitted, the entry key is the library ID.",
+            "minLength": 1,
+            "type": "string"
           }
         },
         "required": [

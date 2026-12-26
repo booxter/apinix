@@ -1,5 +1,18 @@
 [
   {
+    "name": "select libraries by name and ID",
+    "valid": true,
+    "declaration": {"resources": {
+      "plexLibraries": {"films": {"name": "Movies", "enabled": true}},
+      "jellyfinLibraries": {"42": {"enabled": false}}
+    }}
+  },
+  {
+    "name": "empty library name",
+    "valid": false,
+    "declaration": {"resources": {"plexLibraries": {"films": {"name": "", "enabled": true}}}}
+  },
+  {
     "name": "override users by email",
     "valid": true,
     "declaration": {"resources": {"overrideRules": {"anime": {

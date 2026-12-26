@@ -5,10 +5,6 @@
 }:
 let
   schema = builtins.fromJSON (builtins.readFile (release.schemaFile release.defaultApi));
-  libraries = pkgs.lib.mapAttrsToList (name: resource: {
-    inherit name;
-    inherit (resource) path;
-  }) (pkgs.lib.filterAttrs (name: _: pkgs.lib.hasSuffix "Libraries" name) schema.resources);
   agents = pkgs.lib.filterAttrs (name: _: pkgs.lib.hasPrefix "notifications" name) schema.sections;
   # Seerr checks both remote endpoints before it persists a connection.
   endpoints = pkgs.linkFarm "media-endpoints" {
@@ -49,8 +45,13 @@ let
         MediaContainer.Directory = [
           {
             key = "1";
-            title = "Films";
+            title = "Movies";
             type = "movie";
+          }
+          {
+            key = "2";
+            title = "Series";
+            type = "show";
           }
         ];
       }
@@ -81,7 +82,6 @@ pkgs.testers.runNixOSTest {
       (import ../../../nix/checks/service.nix ./test.py)
     ];
     environment.systemPackages = [ apinixRuntimes.seerr ];
-    environment.etc."libraries.json".text = builtins.toJSON libraries;
     systemd = {
       tmpfiles.rules = [
         "C /run/admin 0600 root root - /etc/machine-id"

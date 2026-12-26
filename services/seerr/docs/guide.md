@@ -14,6 +14,16 @@ Back up `/var/lib/apinix-seerr-setup` with Seerr. If setup stops after
 connecting Jellyfin, finish the wizard manually. Remove `provision.jellyfin`
 and set `apiKeyFile` to use the key from **Settings → General**.
 
+## Enable library sync
+
+Sync the library list in Seerr first. Apinix looks up each name on the
+selected server. If two libraries on that server share a name, omit
+`name` and use the library ID as the entry key.
+
+```nix
+--8<-- "examples/seerr/libraries.nix"
+```
+
 ## Connect Radarr
 
 Use the profile name, tag labels and root folder from Radarr. Apinix needs

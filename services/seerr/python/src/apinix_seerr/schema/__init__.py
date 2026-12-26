@@ -108,8 +108,17 @@ def resources(fields: RequestFields) -> dict[str, Collection]:
         write = Write(
             method="PUT", path=path + "/{libraryId}", project={"enabled": "enabled"}
         )
+        library = fields.request(write)
+        properties(library)["name"] = {
+            "type": "string",
+            "minLength": 1,
+            "description": (
+                "Select a unique library by name on this server. "
+                "If omitted, the entry key is the library ID."
+            ),
+        }
         result[f"{server}Libraries"] = collection(
-            path, "id", fields.request(write), write=write
+            path, "id", library, kind="library", write=write
         )
     return result
 
@@ -123,7 +132,7 @@ def extract(api: OpenAPI, release: str, _version: int = 1) -> dict[str, object]:
         api,
         sections,
         collections,
-        handler_kinds=frozenset({"connection", "overrideRule"}),
+        handler_kinds=frozenset({"connection", "library", "overrideRule"}),
     )
     check_routes(api, sections, collections)
     return {"version": release, "sections": sections, "resources": collections}
