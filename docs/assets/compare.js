@@ -1,6 +1,6 @@
 import { changes } from "./changes.js";
 import { availability, versionLabel } from "./availability.js";
-import { operations, routes } from "./operations.js";
+import { operations, operationSummary, routes } from "./operations.js";
 
 const panel = document.querySelector("#comparison");
 const root = new URL("../", import.meta.url);
@@ -46,13 +46,16 @@ async function reference(version, view) {
     return { url, version, fields: data };
   }
   // Scalar scopes operation anchors to the document and its first tag.
-  const anchors = new Map();
-  for (const { key, operation, method, path } of routes(data, version.apiVersion)) {
+  const endpoints = new Map();
+  for (const { key, resource, operation, method, path } of routes(data, version.apiVersion)) {
     const tag = operation.tags?.[0];
     const group = tag ? "tag/" + tag.toLowerCase() + "/" : "";
-    anchors.set(key, "#api-1/" + group + method.toUpperCase() + path);
+    endpoints.set(key, {
+      anchor: "#api-1/" + group + method.toUpperCase() + path,
+      summary: () => operationSummary(data, resource, operation),
+    });
   }
-  return { url, version, anchors, fields: operations(data, version.apiVersion) };
+  return { url, version, endpoints, fields: operations(data, version.apiVersion) };
 }
 
 function link(label, url) {
@@ -62,15 +65,26 @@ function link(label, url) {
 }
 
 function describe(row, item, refs, name) {
-  if (!refs[0].anchors && item.path !== name) {
+  if (refs[0].endpoints && item.status !== "Changed") {
+    const ref = refs[item.left ? 0 : 1];
+    const endpoint = ref.endpoints.get(item.path);
+    const list = element("dl");
+    for (const [label, values] of Object.entries(endpoint.summary())) {
+      list.append(element("dt", label), element("dd", values.join(", ")));
+    }
+    const label = "View in API reference · " + versionLabel(ref.version);
+    row.append(list, element("p", link(label, ref.url + endpoint.anchor)));
+    return;
+  }
+  if (!refs[0].endpoints && item.path !== name) {
     row.append(element("p", element("code", item.path)));
   }
   for (const [index, side] of [item.left, item.right].entries()) {
     if (!side) {
       continue;
     }
-    const { url, anchors, version } = refs[index];
-    const anchor = anchors?.get(item.path) ?? "#" + name.replace(".", "-");
+    const { url, endpoints, version } = refs[index];
+    const anchor = endpoints?.get(item.path).anchor ?? "#" + name.replace(".", "-");
     const label = (index ? "To " : "From ") + versionLabel(version);
     const body = element("p", link(label, url + anchor));
     for (const key of item.differences) {
@@ -83,7 +97,7 @@ function describe(row, item, refs, name) {
 }
 
 function render(output, entries, refs, search, filter) {
-  const api = Boolean(refs[0].anchors);
+  const api = Boolean(refs[0].endpoints);
   output.replaceChildren();
   if (!entries.length) {
     output.append(api ? "No operation changes between these versions."

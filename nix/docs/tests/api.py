@@ -255,7 +255,7 @@ def check_comparison(page: Page) -> None:
     expect(result).to_contain_text("GET /api/v…/config/downloadclient")
     operation = result.get_by_text("DELETE /api/v…/connection/{id}", exact=True)
     operation.click()
-    result.get_by_role("link", name="To 5.0.0.2997 · v5").click()
+    result.get_by_role("link", name="View in API reference").click()
     expect(page.get_by_text("Available in 5.0.0.2997 · v5 only").first).to_be_visible()
     link = page.get_by_role("link", name="Compare versions").first
     expect(link).to_have_attribute("href", re.compile(r"view=upstream.*q="))
@@ -269,6 +269,14 @@ def check_comparison(page: Page) -> None:
     page.get_by_label("Reference", exact=True).select_option(label="Discovered API")
     result.get_by_text("GET /api/users", exact=True).click()
     expect(result).to_contain_text("users[].isOldToken")
+
+    page.goto(BASE + "compare/aurral/?view=discovered")
+    page.get_by_label("Search changes").fill("queue/batch")
+    result.get_by_text("POST /lounge/{id}/queue/batch", exact=True).click()
+    expect(result).to_contain_text("id (path, required)")
+    expect(result).to_contain_text("application/json")
+    expect(result).to_contain_text("201, 400")
+    expect(result).not_to_contain_text("albumId")
 
 
 def check_palette(page: Page, spec: Path) -> None:

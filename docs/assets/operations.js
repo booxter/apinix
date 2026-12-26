@@ -60,15 +60,34 @@ function content(document, prefix, body, facts) {
   }
 }
 
-function describe(document, resource, operation) {
-  const facts = operation.deprecated ? { Deprecated: "Yes" } : {};
+function parameters(document, resource, operation) {
   // An operation can replace a shared parameter with the same name and location.
   const parameters = new Map();
   for (const entry of [...(resource.parameters ?? []), ...(operation.parameters ?? [])]) {
     const parameter = resolve(document, entry);
     parameters.set(parameter.in + " " + parameter.name, parameter);
   }
-  for (const [key, parameter] of parameters) {
+  return parameters;
+}
+
+export function operationSummary(document, resource, operation) {
+  const summary = {};
+  const inputs = parameters(document, resource, operation);
+  if (inputs.size) {
+    summary.Parameters = Array.from(inputs.values(), parameter =>
+      `${parameter.name} (${parameter.in}${parameter.required ? ", required" : ""})`);
+  }
+  if (operation.requestBody) {
+    const body = resolve(document, operation.requestBody);
+    summary["Request body"] = Object.keys(body.content ?? {});
+  }
+  summary.Responses = Object.keys(operation.responses ?? {});
+  return summary;
+}
+
+function describe(document, resource, operation) {
+  const facts = operation.deprecated ? { Deprecated: "Yes" } : {};
+  for (const [key, parameter] of parameters(document, resource, operation)) {
     content(document, key, parameter, facts);
     if (parameter.schema) {
       schemaFields(document, parameter.schema, key + " schema", facts);
