@@ -49,6 +49,12 @@ loader and the editor's Draft 7 JSON Schema. Each check compares its
 result with the expected outcome. Nix also checks that accepted values
 survive option evaluation unchanged.
 
+Generate cases from the model for shared rules. Keep handwritten cases
+for service behavior that needs independent evidence. For comparisons
+between entries or arbitrary plugin keys that Draft 7 cannot express,
+use `beyond_draft7` in the generator. The editor check still runs and
+must accept the declaration. Nix and the CLI must reject it.
+
 ```sh
 nix build -L --no-link --impure -f nix/ci validation
 ```

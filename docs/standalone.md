@@ -111,6 +111,11 @@ apinix validate radarr --config radarr.yaml
 apinix schema radarr > radarr.schema.json
 ```
 
+Run `validate` even if your editor accepts the file. It also checks for
+duplicate entry identities, gaps in ranks, references to entries marked
+for removal and conflicting sources for plugin fields. Preview resolves
+names against the server and checks requirements for creating new entries.
+
 Save the API key in a private file called `radarr.key` beside the YAML file.
 Preview the changes, then apply them when you're ready.
 

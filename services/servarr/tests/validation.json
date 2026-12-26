@@ -1,15 +1,5 @@
 [
   {
-    "name": "named tag",
-    "valid": true,
-    "declaration": {"resources": {"downloadclient": {"test": {"tagNames": ["local"]}}}}
-  },
-  {
-    "name": "duplicate tag names",
-    "valid": false,
-    "declaration": {"resources": {"downloadclient": {"test": {"tagNames": ["local", "local"]}}}}
-  },
-  {
     "name": "configured torrent client",
     "valid": true,
     "declaration": {
@@ -67,68 +57,5 @@
         "downloadclient": {"local": {"implementation": "QBittorrent", "fields": {"apiKey": "inline"}}}
       }
     }
-  },
-  {
-    "name": "known provider rejects misspelt field",
-    "valid": false,
-    "declaration": {
-      "resources": {
-        "downloadclient": {"local": {"implementation": "QBittorrent", "fields": {"useSSL": true}}}
-      }
-    }
-  },
-  {
-    "name": "public host from a file",
-    "valid": true,
-    "declaration": {
-      "resources": {
-        "downloadclient": {
-          "local": {"implementation": "QBittorrent", "secretFiles": {"host": "/run/host"}}
-        }
-      }
-    }
-  },
-  {
-    "name": "credential path must be absolute",
-    "valid": false,
-    "declaration": {
-      "resources": {
-        "downloadclient": {
-          "local": {"implementation": "QBittorrent", "secretFiles": {"password": "relative"}}
-        }
-      }
-    }
-  },
-  {
-    "name": "boolean field from a file",
-    "valid": false,
-    "declaration": {
-      "resources": {
-        "downloadclient": {
-          "local": {"implementation": "QBittorrent", "secretFiles": {"useSsl": "/run/tls"}}
-        }
-      }
-    }
-  },
-  {
-    "name": "unknown credential field",
-    "valid": false,
-    "declaration": {
-      "resources": {
-        "downloadclient": {
-          "local": {"implementation": "QBittorrent", "secretFiles": {"typo": "/run/typo"}}
-        }
-      }
-    }
-  },
-  {
-    "name": "numeric tag IDs",
-    "valid": true,
-    "declaration": {"resources": {"downloadclient": {"local": {"tags": [1,2]}}}}
-  },
-  {
-    "name": "empty tag name",
-    "valid": false,
-    "declaration": {"resources": {"downloadclient": {"local": {"tagNames": [""]}}}}
   }
 ]

@@ -211,7 +211,7 @@ def generated(model: Field) -> Iterator[Field]:
                         for entry in value.values()
                     )
                 ):
-                    # A valid scalar can still leave a gap in a single-entry declaration.
+                    # A valid scalar can still leave a gap in a single entry.
                     yield beyond_draft7(label, {name: value})
                     continue
                 yield {

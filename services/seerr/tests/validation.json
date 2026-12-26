@@ -1,15 +1,5 @@
 [
   {
-    "name": "typed slider",
-    "valid": true,
-    "declaration": {"resources": {"discoverSliders": [{"type": 1}]}}
-  },
-  {
-    "name": "missing slider type",
-    "valid": false,
-    "declaration": {"resources": {"discoverSliders": [{}]}}
-  },
-  {
     "name": "two ordered sliders with a disabled entry",
     "valid": true,
     "declaration": {
@@ -17,11 +7,6 @@
         "discoverSliders": [{"type": 4, "enabled": false},{"type": 1, "title": "Classics"}]
       }
     }
-  },
-  {
-    "name": "named sliders instead of ordered entries",
-    "valid": false,
-    "declaration": {"resources": {"discoverSliders": {"movies": {"type": 1}}}}
   },
   {
     "name": "rule references an existing server by name",

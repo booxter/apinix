@@ -121,7 +121,9 @@ def conditional(field: Field) -> Iterator[Example]:
 
 
 def conditional_lists(field: Field, required: Field) -> Iterator[Example]:
-    selected = {key: sample(field["properties"][key]) for key in field["if"]["required"]}
+    selected = {
+        key: sample(field["properties"][key]) for key in field["if"]["required"]
+    }
     for key, rule in field["then"]["properties"].items():
         if rule.get("minItems"):
             yield f"conditional empty {key}", False, {**required, **selected, key: []}

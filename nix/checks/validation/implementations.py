@@ -38,6 +38,7 @@ def field_cases(layout: Field, fields: Field) -> Iterator[Example]:
     complete = {public: inline}
     if private:
         complete[private] = files
+        yield "unknown file field", False, {private: {"unknownField": PATH}}
     yield "complete", True, complete
     yield "unknown field", False, {public: {"unknownField": 1}}
 

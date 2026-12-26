@@ -1,22 +1,5 @@
 [
   {
-    "name": "client view",
-    "valid": true,
-    "declaration": {"resources": {"users": {"test": {"displayPreferences": {"client": {"home": {}}}}}}}
-  },
-  {
-    "name": "parent directory view",
-    "valid": false,
-    "declaration": {"resources": {"users": {"test": {"displayPreferences": {"client": {"..": {}}}}}}}
-  },
-  {
-    "name": "nested view path",
-    "valid": false,
-    "declaration": {
-      "resources": {"users": {"test": {"displayPreferences": {"client": {"folder/view": {}}}}}}
-    }
-  },
-  {
     "name": "guide password in a nested list",
     "valid": true,
     "declaration": {
@@ -24,11 +7,6 @@
         "livetv": {"ListingProviders": [{"PasswordFile": "/run/guide"}], "PrePaddingSeconds": 0}
       }
     }
-  },
-  {
-    "name": "relative guide credential",
-    "valid": false,
-    "declaration": {"settings": {"livetv": {"ListingProviders": [{"PasswordFile": "guide"}]}}}
   },
   {
     "name": "restrict a user to named libraries",
