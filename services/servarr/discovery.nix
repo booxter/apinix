@@ -2,6 +2,7 @@
   servicePkgs,
   lib,
   callPackage,
+  dotnetCorePackages,
   runCommand,
 }:
 name:
@@ -29,6 +30,10 @@ runCommand "${name}-upstream-${package.version}"
   ''
     export HOME="$TMPDIR"
     assembly=$(find ${package}/lib -name '${application}.dll')
+    ${dotnetCorePackages.sdk_10_0}/bin/dotnet fsi --exec ${./discovery/choices.fsx} "$assembly" choices.json
     apinix-discovery --executable ${lib.getExe package} \
       --output "$out/${package.version}" servarr "$assembly"
+    for api in "$out/${package.version}"/v*; do
+      cp choices.json "$api/"
+    done
   ''

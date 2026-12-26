@@ -13,6 +13,11 @@ If an API cannot be tested, list its number in the application's
 `untested` list in `services/servarr/applications.nix`
 and document why.
 
+Swagger exposes some settings as integers. During discovery,
+[`choices.fsx`](discovery/choices.fsx) reads their names and values from
+the .NET and application enums. Check the settings handlers before adding
+an enum, since an assembly can contain types the application doesn't use.
+
 ## Templates and profiles
 
 - Servarr templates describe widgets. A text box can hold a string, an

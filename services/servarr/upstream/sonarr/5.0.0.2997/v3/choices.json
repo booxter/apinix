@@ -1,0 +1,27 @@
+{
+  "DayOfWeek": {
+    "Sunday": 0,
+    "Monday": 1,
+    "Tuesday": 2,
+    "Wednesday": 3,
+    "Thursday": 4,
+    "Friday": 5,
+    "Saturday": 6
+  },
+  "ColonReplacementFormat": {
+    "Delete": 0,
+    "Dash": 1,
+    "SpaceDash": 2,
+    "SpaceDashSpace": 3,
+    "Smart": 4,
+    "Custom": 5
+  },
+  "MultiEpisodeStyle": {
+    "Extend": 0,
+    "Duplicate": 1,
+    "Repeat": 2,
+    "Scene": 3,
+    "Range": 4,
+    "PrefixedRange": 5
+  }
+}
