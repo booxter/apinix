@@ -9,8 +9,8 @@ let
   cfg = config.services.seerr.apinix;
   server = config.services.seerr;
   setup = cfg.provision.jellyfin;
-  state = "apinix-seerr-setup";
-  key = "/var/lib/${state}/api-key";
+  setupUnit = "apinix-seerr-setup";
+  apiKeyFile = "/var/lib/${setupUnit}/api-key";
 in
 {
   options.services.seerr.apinix.provision.jellyfin = lib.mkOption {
@@ -38,21 +38,21 @@ in
   };
 
   config = lib.mkIf (cfg.enable && setup != null) {
-    services.seerr.apinix.apiKeyFile = lib.mkDefault key;
+    services.seerr.apinix.apiKeyFile = lib.mkDefault apiKeyFile;
     assertions = [
       {
-        assertion = cfg.apiKeyFile == key && cfg.url == "http://127.0.0.1:${toString server.port}";
+        assertion = cfg.apiKeyFile == apiKeyFile && cfg.url == "http://127.0.0.1:${toString server.port}";
         message = "Seerr provisioning manages its own local API key and requires the default Seerr URL.";
       }
     ];
     systemd.services = {
       seerr = {
-        requires = [ "${state}.service" ];
-        after = [ "${state}.service" ];
+        requires = [ "${setupUnit}.service" ];
+        after = [ "${setupUnit}.service" ];
       };
-      apinix-seerr-setup = {
+      ${setupUnit} = {
         description = "Initialize Seerr on loopback";
-        unitConfig.ConditionPathExists = "!${key}";
+        unitConfig.ConditionPathExists = "!${apiKeyFile}";
         after = [
           "jellyfin.service"
           "apinix-jellyfin.service"
@@ -64,7 +64,10 @@ in
           User = "seerr";
           DynamicUser = true;
           UMask = "0077";
-          StateDirectory = [ state ] ++ lib.toList config.systemd.services.seerr.serviceConfig.StateDirectory;
+          StateDirectory = [
+            setupUnit
+          ]
+          ++ lib.toList config.systemd.services.seerr.serviceConfig.StateDirectory;
           StateDirectoryMode = "0700";
           LoadCredential = "password:${setup.passwordFile}";
           ExecStart = utils.escapeSystemdExecArgs [

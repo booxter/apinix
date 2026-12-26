@@ -1,9 +1,9 @@
 {
   service,
-  validAdmin,
-  arguments ? (_: [ ]),
-  environment ? (_: { }),
-  local ? (_: true),
+  isAdmin,
+  serverArgs ? (_: [ ]),
+  serverEnvironment ? (_: { }),
+  isLocal ? (_: true),
   directories ? (_: [ ]),
   workingDirectory ? (server: server.dataDir),
 }:
@@ -18,10 +18,10 @@ let
   cfg = server.apinix;
   server = config.services.${service};
   title = lib.strings.toSentenceCase service;
-  name = cfg.provision.administrator;
-  admin = cfg.resources.users.${name} or { };
-  state = "apinix-${service}-setup";
-  key = "/var/lib/${state}/api-key";
+  adminName = cfg.provision.administrator;
+  adminConfig = cfg.resources.users.${adminName} or { };
+  setupUnit = "apinix-${service}-setup";
+  apiKeyFile = "/var/lib/${setupUnit}/api-key";
 in
 {
   options.services.${service}.apinix.provision.administrator = lib.mkOption {
@@ -31,11 +31,11 @@ in
     description = "Name of the declared administrator for a new local ${title} server.";
   };
 
-  config = lib.mkIf (cfg.enable && name != null) {
-    services.${service}.apinix.apiKeyFile = lib.mkDefault key;
+  config = lib.mkIf (cfg.enable && adminName != null) {
+    services.${service}.apinix.apiKeyFile = lib.mkDefault apiKeyFile;
     assertions = [
       {
-        assertion = admin ? passwordFile && validAdmin admin;
+        assertion = adminConfig ? passwordFile && isAdmin adminConfig;
         message =
           if cfg.resources ? users then
             "Declare the initial ${title} user with passwordFile and active administrator privileges."
@@ -43,20 +43,20 @@ in
             "This ${title} package has no user options. Complete setup and set services.${service}.apinix.apiKeyFile.";
       }
       {
-        assertion = cfg.apiKeyFile == key && local cfg;
+        assertion = cfg.apiKeyFile == apiKeyFile && isLocal cfg;
         message = "${title} provisioning manages its own local API key and requires the default URL.";
       }
     ];
 
     systemd.services = {
       ${service} = {
-        requires = [ "${state}.service" ];
-        after = [ "${state}.service" ];
+        requires = [ "${setupUnit}.service" ];
+        after = [ "${setupUnit}.service" ];
       };
-      ${state} = {
+      ${setupUnit} = {
         description = "Initialize ${title} on private loopback";
-        environment = environment server;
-        unitConfig.ConditionPathExists = "!${key}";
+        environment = serverEnvironment server;
+        unitConfig.ConditionPathExists = "!${apiKeyFile}";
         serviceConfig = {
           Type = "oneshot";
           TimeoutStartSec = 120;
@@ -64,17 +64,17 @@ in
           Group = server.group;
           PrivateNetwork = true;
           UMask = "0077";
-          StateDirectory = [ state ] ++ directories server;
+          StateDirectory = [ setupUnit ] ++ directories server;
           StateDirectoryMode = "0700";
           WorkingDirectory = workingDirectory server;
-          LoadCredential = "password:${admin.passwordFile or "/dev/null"}";
+          LoadCredential = "password:${adminConfig.passwordFile or "/dev/null"}";
           ExecStart = utils.escapeSystemdExecArgs (
             [
               (lib.getExe' apinixRuntimes.${service} "apinix-${service}-provision")
-              name
+              adminName
               (lib.getExe server.package)
             ]
-            ++ arguments server
+            ++ serverArgs server
           );
         };
       };

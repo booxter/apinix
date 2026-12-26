@@ -1,5 +1,5 @@
 let
-  directory = ./schemas/jellyfin;
+  schemaDir = ./schemas/jellyfin;
   registry = import ../../nix/releases/registry.nix {
     family = "jellyfin";
     discover =
@@ -13,7 +13,7 @@ in
   python = {
     root = ./python;
     checkEnv.JELLYFIN_UPSTREAM = "${./upstream/jellyfin}";
-    checkEnv.JELLYFIN_SCHEMAS = "${directory}";
+    checkEnv.JELLYFIN_SCHEMAS = "${schemaDir}";
   };
   module =
     { config, lib, ... }:
@@ -24,9 +24,9 @@ in
       imports = [
         (import ../../lib/provision.nix {
           service = "jellyfin";
-          validAdmin = admin: admin.policy.IsAdministrator or false && !(admin.policy.IsDisabled or false);
-          local = settings: settings.url == "http://127.0.0.1:8096";
-          arguments = server: [
+          isAdmin = admin: admin.policy.IsAdministrator or false && !(admin.policy.IsDisabled or false);
+          isLocal = settings: settings.url == "http://127.0.0.1:8096";
+          serverArgs = server: [
             "--datadir"
             server.dataDir
             "--configdir"
@@ -37,9 +37,9 @@ in
             server.logDir
           ];
         })
-        (import ../../lib/service.nix {
-          inherit directory;
-          name = "jellyfin";
+        (import ../../lib/module.nix {
+          inherit schemaDir;
+          service = "jellyfin";
           inherit (cfg) url;
         })
       ];

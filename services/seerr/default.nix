@@ -20,10 +20,10 @@ in
     {
       imports = [
         ./provision.nix
-        (import ../../lib/service.nix {
-          name = "seerr";
-          versioned = true;
-          directory = ./schemas/seerr;
+        (import ../../lib/module.nix {
+          service = "seerr";
+          hasApiVersions = true;
+          schemaDir = ./schemas/seerr;
           url = "${lib.removeSuffix "/" cfg.url}/api/v${toString cfg.apiVersion}";
         })
       ];

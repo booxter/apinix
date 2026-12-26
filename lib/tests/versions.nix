@@ -31,12 +31,13 @@ let
   missing = select (release // { packageVersion = "missing"; });
   service =
     name: untestedApis:
-    import ../service.nix {
-      inherit name untestedApis;
-      adapter = "servarr";
-      inherit (release) directory;
+    import ../module.nix {
+      service = name;
+      inherit untestedApis;
+      family = "servarr";
+      schemaDir = release.directory;
       url = "http://127.0.0.1";
-      versioned = true;
+      hasApiVersions = true;
     };
   system =
     {

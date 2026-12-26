@@ -16,14 +16,14 @@ in
     imports = [
       (import ../../lib/provision.nix {
         service = "audiobookshelf";
-        validAdmin = admin: !(admin ? type) && admin.isActive or true;
+        isAdmin = admin: !(admin ? type) && admin.isActive or true;
         directories = server: [ server.dataDir ];
         workingDirectory = server: "/var/lib/${server.dataDir}";
-        arguments = server: [ (toString server.port) ];
+        serverArgs = server: [ (toString server.port) ];
       })
-      (import ../../lib/service.nix {
-        name = "audiobookshelf";
-        directory = ./schemas/audiobookshelf;
+      (import ../../lib/module.nix {
+        service = "audiobookshelf";
+        schemaDir = ./schemas/audiobookshelf;
         url = "http://127.0.0.1:${toString config.services.audiobookshelf.port}";
       })
     ];

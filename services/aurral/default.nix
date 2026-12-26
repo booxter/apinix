@@ -19,8 +19,8 @@ in
     imports = [
       (import ../../lib/provision.nix {
         service = "aurral";
-        validAdmin = admin: admin.role or null == "admin" && admin.status or "active" == "active";
-        environment =
+        isAdmin = admin: admin.role or null == "admin" && admin.status or "active" == "active";
+        serverEnvironment =
           server:
           server.environment
           // {
@@ -29,9 +29,9 @@ in
           };
         directories = server: lib.optional (server.dataDir == "/var/lib/aurral") "aurral";
       })
-      (import ../../lib/service.nix {
-        name = "aurral";
-        directory = ./schemas/aurral;
+      (import ../../lib/module.nix {
+        service = "aurral";
+        schemaDir = ./schemas/aurral;
         url = "http://127.0.0.1:${toString config.services.aurral.port}/api";
       })
     ];

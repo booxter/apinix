@@ -1,9 +1,9 @@
 {
-  name,
-  adapter ? name,
-  directory,
+  service,
+  family ? service,
+  schemaDir,
   url,
-  versioned ? false,
+  hasApiVersions ? false,
   untestedApis ? [ ],
 }:
 {
@@ -15,12 +15,12 @@
   ...
 }:
 let
-  title = lib.strings.toSentenceCase name;
+  title = lib.strings.toSentenceCase service;
   cfg = server.apinix;
-  server = config.services.${name};
+  server = config.services.${service};
   versionOptions = import ./version-options.nix { inherit lib; };
   selectedSchema = (import ./versions.nix { inherit lib; }).select {
-    inherit directory;
+    directory = schemaDir;
     inherit (cfg) strictVersions;
     packageVersion =
       let
@@ -29,7 +29,7 @@ let
       if builtins.isString version && version != "" then
         version
       else
-        throw "Apinix needs a version on services.${name}.package to choose its schema.";
+        throw "Apinix needs a version on services.${service}.package to choose its schema.";
     inherit untestedApis;
   };
   inherit (selectedSchema) packageVersion schemaVersion;
@@ -41,20 +41,20 @@ let
       inherit lib;
       path = [
         "services"
-        name
+        service
         "apinix"
         "settings"
         key
       ];
     } section.settings;
   mayRestart = lib.any (key: schema.sections.${key}.restart or false) (
-    builtins.attrNames (nonempty cfg.settings)
+    builtins.attrNames (omitEmptyCollections cfg.settings)
   );
-  restart = pkgs.writeShellScript "apinix-restart-${name}" ''
+  restartScript = pkgs.writeShellScript "apinix-restart-${service}" ''
     set -eu
-    marker=/var/lib/apinix-${name}/restart-required
+    marker=/var/lib/apinix-${service}/restart-required
     if test -f "$marker"; then
-      ${lib.getExe' pkgs.systemd "systemctl"} restart ${name}.service
+      ${lib.getExe' pkgs.systemd "systemctl"} restart ${service}.service
       ${lib.getExe' pkgs.coreutils "rm"} -f "$marker"
     fi
   '';
@@ -62,40 +62,40 @@ let
     inherit lib;
     prefix = [
       "services"
-      name
+      service
       "apinix"
       "resources"
     ];
   };
 
   # An empty entry declares existence. Only omit empty collections.
-  nonempty = lib.filterAttrs (_: values: values != { } && values != [ ]);
-  manifest = (pkgs.formats.json { }).generate "${name}-settings.json" {
-    settings = nonempty cfg.settings;
-    resources = nonempty cfg.resources;
+  omitEmptyCollections = lib.filterAttrs (_: values: values != { } && values != [ ]);
+  configFile = (pkgs.formats.json { }).generate "${service}-settings.json" {
+    settings = omitEmptyCollections cfg.settings;
+    resources = omitEmptyCollections cfg.resources;
   };
   credentialPaths = (import ./credentials.nix { inherit lib; }).collectPaths schema cfg;
 
-  command = action: [
-    (lib.getExe apinixRuntimes.${adapter})
+  apinixCommand = action: [
+    (lib.getExe apinixRuntimes.${family})
     action
-    adapter
+    family
     "--url"
     url
     "--schema"
     "${schemaFile}"
     "--config"
-    manifest
+    configFile
     "--state"
-    "/var/lib/apinix-${name}/credentials.json"
+    "/var/lib/apinix-${service}/credentials.json"
     "--api-key-file"
   ];
-  preview = command "preview" ++ [ cfg.apiKeyFile ];
+  preview = apinixCommand "preview" ++ [ cfg.apiKeyFile ];
 in
 {
   imports = [ versionOptions.global ];
 
-  options.services.${name}.apinix = {
+  options.services.${service}.apinix = {
     enable = lib.mkEnableOption "declarative ${title} settings";
     apiKeyFile = lib.mkOption {
       type = lib.types.strMatching "/.*";
@@ -116,7 +116,7 @@ in
     };
   }
   // versionOptions.forService config.apinix
-  // lib.optionalAttrs versioned {
+  // lib.optionalAttrs hasApiVersions {
     apiVersion = lib.mkOption {
       type = lib.types.ints.positive;
       default = selectedSchema.defaultApi;
@@ -130,13 +130,13 @@ in
       lib.optional (cfg.warnOnVersionFallback && packageVersion != schemaVersion)
         "Apinix has no schema for ${title} ${packageVersion}. Using the schema for ${schemaVersion}. Compatibility is unverified."
       ++ lib.optional (
-        versioned && builtins.elem cfg.apiVersion untestedApis
+        hasApiVersions && builtins.elem cfg.apiVersion untestedApis
       ) "Apinix has no integration test for ${title} ${schemaVersion} API v${toString cfg.apiVersion}.";
 
     assertions = [
       {
         assertion = server.enable;
-        message = "Apinix requires services.${name}.enable.";
+        message = "Apinix requires services.${service}.enable.";
       }
       {
         assertion = schemaVersion == schema.version;
@@ -145,29 +145,29 @@ in
     ];
 
     environment.systemPackages = [
-      (pkgs.writeShellScriptBin "apinix-${name}-preview" ''
+      (pkgs.writeShellScriptBin "apinix-${service}-preview" ''
         exec ${lib.escapeShellArgs preview}
       '')
     ];
 
-    systemd.services."apinix-${name}" = {
+    systemd.services."apinix-${service}" = {
       description = "Apply ${title} settings";
-      after = [ "${name}.service" ];
+      after = [ "${service}.service" ];
       # A hard dependency would stop this unit during its own restart request.
-      requires = lib.optional (!mayRestart) "${name}.service";
-      wants = lib.optional mayRestart "${name}.service";
+      requires = lib.optional (!mayRestart) "${service}.service";
+      wants = lib.optional mayRestart "${service}.service";
       wantedBy = [ "multi-user.target" ];
       serviceConfig = {
         Type = "oneshot";
         DynamicUser = true;
-        StateDirectory = "apinix-${name}";
+        StateDirectory = "apinix-${service}";
         StateDirectoryMode = "0700";
         LoadCredential = [
           "api-key:${cfg.apiKeyFile}"
         ]
         ++ map (path: "${builtins.hashString "sha256" path}:${path}") credentialPaths;
-        ExecStart = utils.escapeSystemdExecArgs (command "apply") + " %d/api-key";
-        ExecStartPost = lib.optional mayRestart "+${restart}";
+        ExecStart = utils.escapeSystemdExecArgs (apinixCommand "apply") + " %d/api-key";
+        ExecStartPost = lib.optional mayRestart "+${restartScript}";
       };
     };
   };
