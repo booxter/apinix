@@ -22,6 +22,62 @@ def load_declaration(directory: Path, model: Settings, desired: Settings) -> Man
     return load_manifest(schema, manifest)
 
 
+@pytest.fixture
+def owner_model() -> Settings:
+    return {
+        "sections": {
+            "site": {
+                "path": "/site",
+                "settings": {
+                    "type": "object",
+                    "properties": {"owner": {"type": "integer", "reference": "users"}},
+                },
+                "write": {"method": "PUT", "path": "/site"},
+            }
+        },
+        "resources": {
+            "users": {
+                "path": "/users",
+                "identity": "name",
+                "identifier": "id",
+                "identifierType": "integer",
+                "pattern": ".+",
+                "settings": {"type": "object"},
+                "create": True,
+                "insert": {"method": "POST", "path": "/users"},
+                "update": False,
+                "remove": {"method": "DELETE", "path": "/users/{id}"},
+            }
+        },
+    }
+
+
+def test_removed_settings_target(tmp_path: Path, owner_model: Settings) -> None:
+    declaration = {
+        "settings": {"site": {"owner": "old"}},
+        "resources": {"users": {"old": {"absent": True}}},
+    }
+    with pytest.raises(ValueError, match="reference to removed"):
+        load_declaration(tmp_path, owner_model, declaration)
+
+
+def test_private_settings_target(tmp_path: Path, owner_model: Settings) -> None:
+    source = tmp_path / "owner"
+    schema = tmp_path / "model.json"
+    schema.write_text(json.dumps(owner_model))
+    config = tmp_path / "config.json"
+    declaration = {
+        "settingsFiles": {"site": {"owner": str(source)}},
+        "resources": {"users": {"hidden": {"absent": True}}},
+    }
+    config.write_text(json.dumps(declaration))
+    load_manifest(schema, config, offline=True)
+    source.write_text("hidden")
+    with pytest.raises(ValueError, match="reference to removed") as error:
+        load_manifest(schema, config)
+    assert "hidden" not in str(error.value)
+
+
 @pytest.mark.parametrize(
     ("choice", "selected", "saved"),
     [

@@ -10,6 +10,8 @@ let
     let
       checkReferences = import ../references.nix {
         inherit lib;
+        inherit (model) sections;
+        settings = declaration.settings or { };
         files = declaration.resourceFiles or { };
       } model.resources;
     in

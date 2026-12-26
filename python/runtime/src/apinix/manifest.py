@@ -1,6 +1,6 @@
 import json
 import re
-from collections.abc import Generator, Iterator
+from collections.abc import Generator, Iterator, Sequence
 from contextlib import contextmanager, nullcontext
 from dataclasses import dataclass
 from pathlib import Path
@@ -40,6 +40,11 @@ class Section:
     read_method: str = "GET"
     envelope: str | None = None
     private: bool = False
+    targets: tuple["FieldReference", ...] = ()
+
+    def references(self) -> Iterator[tuple[str, str]]:
+        for ref in self.targets:
+            yield ref.resource, ref.name
 
 
 @dataclass(frozen=True)
@@ -356,6 +361,14 @@ def load_settings(
         return desired if offline else resolve_secrets(schema, desired)
 
 
+def setting_references(schema: Settings, desired: Settings) -> Iterator[FieldReference]:
+    properties = mapping(schema.get("properties", {}), "properties")
+    for key, value in desired.items():
+        field = mapping(properties.get(key, {}), key)
+        if isinstance(value, str) and "reference" in field:
+            yield FieldReference((), key, str(field["reference"]), value)
+
+
 def load_manifest(schema: Path, manifest: Path, *, offline: bool = False) -> Manifest:
     """Validate the entire declaration before allowing any writes."""
     model = mapping(json.loads(schema.read_bytes()), "schema")
@@ -366,7 +379,6 @@ def load_manifest(schema: Path, manifest: Path, *, offline: bool = False) -> Man
         )
 
     files = mapping(declared.get("resourceFiles", {}), "resourceFiles")
-    collections = load_collections(model, declared, files, offline=offline)
     sections = []
     definitions = mapping(model.get("sections"), "sections")
     inline = mapping(declared.get("settings", {}), "settings")
@@ -395,16 +407,25 @@ def load_manifest(schema: Path, manifest: Path, *, offline: bool = False) -> Man
                     read_method=definition.get("readMethod", "GET"),
                     envelope=definition.get("envelope"),
                     private=bool(fields),
+                    targets=tuple(setting_references(definition["settings"], desired)),
                 )
             )
 
+    collections = load_collections(
+        model, declared, files, offline=offline, sections=sections
+    )
     return Manifest(
         sections, collections, tuple(files) if offline else (), tuple(skipped)
     )
 
 
 def load_collections(
-    model: Settings, declared: Settings, files: Settings, *, offline: bool
+    model: Settings,
+    declared: Settings,
+    files: Settings,
+    *,
+    offline: bool,
+    sections: Sequence[Section] = (),
 ) -> list[Collection]:
     resources = mapping(model.get("resources", {}), "resources")
     inline = mapping(declared.get("resources", {}), "resources")
@@ -430,7 +451,7 @@ def load_collections(
 
     for collection in collections.values():
         check_enabled_entries(collection, collections, set(files) if offline else set())
-    return include_dependencies(resources, collections)
+    return include_dependencies(resources, collections, sections)
 
 
 def check_enabled_entries(
@@ -452,24 +473,25 @@ def check_enabled_entries(
 
 
 def include_dependencies(
-    resources: Settings, collections: dict[str, Collection]
+    resources: Settings, collections: dict[str, Collection], sections: Sequence[Section]
 ) -> list[Collection]:
     dependencies = {dep for item in collections.values() for dep in item.dependencies}
+    dependencies.update(
+        target for section in sections for target, _ in section.references()
+    )
 
     # References may select an existing resource we don't manage.
     for target in sorted(dependencies - collections.keys()):
         collections[target] = load_collection(
             target, mapping(resources.get(target), target), {}
         )
-    for collection in collections.values():
-        for target, key in collection.references():
+    for source in [*sections, *collections.values()]:
+        for target, key in source.references():
             if collections[target].absent(key):
-                if collection.private or collections[target].private:
+                if source.private or collections[target].private:
                     raise ValueError(
-                        f"{collection.name}: reference to removed entry in {target}"
+                        f"{source.name}: reference to removed entry in {target}"
                     )
-                raise ValueError(
-                    f"{collection.name}: reference to removed {target}.{key}"
-                )
+                raise ValueError(f"{source.name}: reference to removed {target}.{key}")
 
     return list(collections.values())

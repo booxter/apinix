@@ -146,6 +146,8 @@ in
       };
       apply = import ./references.nix {
         inherit lib;
+        inherit (schema) sections;
+        inherit (cfg) settings;
         files = cfg.resourceFiles;
       } schema.resources;
       default = { };

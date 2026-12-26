@@ -1,6 +1,8 @@
 {
   lib,
   files ? { },
+  sections,
+  settings,
 }:
 definitions: resources:
 let
@@ -12,6 +14,15 @@ let
       throw "Reference to removed ${target}.${key}"
     else
       true;
+  checkSection =
+    name: values:
+    lib.mapAttrsToList (
+      key: value:
+      let
+        field = sections.${name}.settings.properties.${key};
+      in
+      if field ? reference && builtins.isString value then check field.reference value else true
+    ) values;
   checkEnabled =
     entry: field: target:
     let
@@ -44,4 +55,4 @@ let
     else
       builtins.deepSeq (map (checkEntry references enabled) (builtins.attrValues entries)) entries;
 in
-lib.mapAttrs checkCollection resources
+builtins.deepSeq (lib.mapAttrsToList checkSection settings) (lib.mapAttrs checkCollection resources)
