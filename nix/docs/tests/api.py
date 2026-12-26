@@ -236,6 +236,8 @@ def check_comparison(page: Page) -> None:
     result = page.locator("article section")
     expect(result).to_contain_text("4 added")
     expect(result).to_contain_text("integrations.slskd.managedPort")
+    result.get_by_text("integrations.slskd.managedPort", exact=True).click()
+    expect(result.get_by_text("Default", exact=True)).to_be_visible()
     page.get_by_role("button", name="Swap versions").click()
     expect(result).to_contain_text("4 removed")
     page.get_by_label("Reference", exact=True).select_option(label="CLI config")
@@ -249,6 +251,15 @@ def check_comparison(page: Page) -> None:
     page.get_by_label("Change type").select_option(label="Added")
     expect(result).to_contain_text("No changes match")
 
+    page.goto(BASE + "compare/sonarr/?view=declarations&to=sonarr/5.0.0.2997/v5")
+    result.get_by_text("specifications.<name>.presets.*.fields", exact=True).click()
+    table = result.get_by_role("table").first
+    expect(table.get_by_role("rowheader")).to_have_text(["Requirement"])
+    expect(table.get_by_role("cell")).to_have_text(["Optional", "Required"])
+
+
+def check_operation_changes(page: Page) -> None:
+    result = page.locator("article section")
     page.goto(BASE + "api/sonarr/v5/")
     page.get_by_role("link", name="Compare", exact=True).click()
     expect(page.get_by_label("Reference", exact=True)).to_have_value("upstream")
@@ -292,6 +303,7 @@ def check_palette(page: Page, spec: Path) -> None:
     check_cli_reference(docs)
     check_options(docs)
     check_comparison(docs)
+    check_operation_changes(docs)
     check_examples(docs)
     check_standalone(docs)
     for mode in ("dark", "light"):

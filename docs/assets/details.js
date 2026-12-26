@@ -1,3 +1,5 @@
+import { changedKeys } from "./changes.js";
+
 export function element(tag, ...children) {
   const node = document.createElement(tag);
   node.append(...children);
@@ -30,8 +32,8 @@ function ruleText(key, value) {
   return label + " " + valueText(value);
 }
 
-function table(caption, versions, rows) {
-  const columns = ["Field", ...versions];
+function table(caption, versions, rows, firstColumn = "Field") {
+  const columns = [firstColumn, ...versions];
   const heading = columns.map(label => element("th", label));
   const body = rows.map(([label, ...values]) => {
     const cells = values.map((value, index) => {
@@ -46,8 +48,7 @@ function table(caption, versions, rows) {
 }
 
 function fieldValues(left, right) {
-  const keys = new Set([...Object.keys(left ?? {}), ...Object.keys(right ?? {})]);
-  const changed = [...keys].filter(key => JSON.stringify(left?.[key]) !== JSON.stringify(right?.[key]));
+  const changed = changedKeys(left, right);
   return [left, right].map(side => {
     if (!side) {
       return "—";
@@ -57,7 +58,7 @@ function fieldValues(left, right) {
   });
 }
 
-export function operationTables(item, versions) {
+function operationTables(item, versions) {
   const sections = new Map();
   for (const key of item.differences) {
     const left = item.left[key];
@@ -69,4 +70,47 @@ export function operationTables(item, versions) {
     sections.get(section).push([label, ...fieldValues(left?.rules, right?.rules)]);
   }
   return Array.from(sections, ([name, rows]) => table(name, versions, rows));
+}
+
+function summary(entries) {
+  const list = element("dl");
+  for (const [label, value] of entries) {
+    list.append(element("dt", label), element("dd", value));
+  }
+  return list;
+}
+
+function setting(key, side) {
+  if (key === "required") {
+    return side.required ? "Required" : "Optional";
+  }
+  // JSON null denotes a required NixOS option. The string "null" is a Nix default.
+  if (key === "default" && side.default === null) {
+    return "Required";
+  }
+  return valueText(side[key]);
+}
+
+export function details(item, refs) {
+  const versions = refs.map(ref => ref.label);
+  const api = refs[0].endpoints;
+  if (api && item.status === "Changed") {
+    return operationTables(item, versions);
+  }
+  if (api) {
+    const endpoint = (item.left ? refs[0] : refs[1]).endpoints.get(item.path);
+    return [summary(Object.entries(endpoint.summary()).map(([key, values]) =>
+      [key, values.join(", ")]))];
+  }
+  const labels = { enum: "Allowed values", required: "Requirement", onCreate: "On creation" };
+  const sides = [item.left, item.right].filter(Boolean);
+  const rows = item.differences.map(key => {
+    const words = key.replace(/([A-Z])/g, " $1").toLowerCase();
+    const label = labels[key] ?? words[0].toUpperCase() + words.slice(1);
+    return [label, ...sides.map(side => setting(key, side))];
+  });
+  if (!rows.length) {
+    return [];
+  }
+  return [sides.length === 1 ? summary(rows) : table(item.path, versions, rows, "Setting")];
 }

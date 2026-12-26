@@ -1,5 +1,5 @@
 import { changes } from "./changes.js";
-import { element, operationTables } from "./details.js";
+import { details, element } from "./details.js";
 import { availability, versionLabel } from "./availability.js";
 import { operations, operationSummary, routes } from "./operations.js";
 
@@ -37,8 +37,9 @@ async function reference(version, view) {
   const suffix = view === "discovered" ? "discovered/" : "";
   const url = new URL(`${folder}/${version.path}/${suffix}`, root);
   const data = await read(new URL(api ? "openapi.json" : "fields.json", url));
+  const label = versionLabel(version);
   if (!api) {
-    return { url, version, fields: data };
+    return { url, label, fields: data };
   }
   // Scalar scopes operation anchors to the document and its first tag.
   const endpoints = new Map();
@@ -50,7 +51,7 @@ async function reference(version, view) {
       summary: () => operationSummary(data, resource, operation),
     });
   }
-  return { url, version, endpoints, fields: operations(data, version.apiVersion) };
+  return { url, label, endpoints, fields: operations(data, version.apiVersion) };
 }
 
 function link(label, url) {
@@ -60,42 +61,17 @@ function link(label, url) {
 }
 
 function describe(row, item, refs, name) {
-  if (refs[0].endpoints && item.status !== "Changed") {
-    const ref = refs[item.left ? 0 : 1];
-    const endpoint = ref.endpoints.get(item.path);
-    const list = element("dl");
-    for (const [label, values] of Object.entries(endpoint.summary())) {
-      list.append(element("dt", label), element("dd", values.join(", ")));
+  row.append(...details(item, refs));
+  const links = element("p");
+  for (const ref of refs.filter(ref => ref.fields[item.path])) {
+    const anchor = ref.endpoints?.get(item.path).anchor ?? "#" + name.replace(".", "-");
+    const label = ref.endpoints ? "View in API reference" : "View in reference";
+    if (links.childElementCount) {
+      links.append(" · ");
     }
-    const label = "View in API reference · " + versionLabel(ref.version);
-    row.append(list, element("p", link(label, ref.url + endpoint.anchor)));
-    return;
+    links.append(link(label + " · " + ref.label, ref.url + anchor));
   }
-  if (refs[0].endpoints) {
-    const versions = refs.map(ref => versionLabel(ref.version));
-    const links = refs.map((ref, index) =>
-      link("View " + versions[index], ref.url + ref.endpoints.get(item.path).anchor));
-    row.append(...operationTables(item, versions), element("p", links[0], " · ", links[1]));
-    return;
-  }
-  if (item.path !== name) {
-    row.append(element("p", element("code", item.path)));
-  }
-  for (const [index, side] of [item.left, item.right].entries()) {
-    if (!side) {
-      continue;
-    }
-    const { url, version } = refs[index];
-    const anchor = "#" + name.replace(".", "-");
-    const label = (index ? "To " : "From ") + versionLabel(version);
-    const body = element("p", link(label, url + anchor));
-    for (const key of item.differences) {
-      const value = side[key];
-      const text = typeof value === "string" ? value : JSON.stringify(value);
-      body.append(element("br"), element("strong", key), " ", text || "—");
-    }
-    row.append(body);
-  }
+  row.append(links);
 }
 
 function render(output, entries, refs, search, filter) {
