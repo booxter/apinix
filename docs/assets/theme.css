@@ -45,6 +45,13 @@
   flex-wrap: wrap;
   gap: .6em;
   align-items: center;
+  margin-bottom: .8em;
+}
+
+.compare-controls input[type="search"] {
+  flex: 1;
+  min-width: 9em;
+  cursor: text;
 }
 
 #comparison details {

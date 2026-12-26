@@ -41,7 +41,7 @@ function link(label, url) {
   return anchor;
 }
 
-function render(output, entries, urls) {
+function render(output, entries, urls, search, filter) {
   output.replaceChildren();
   if (!entries.length) {
     output.append("No configuration changes between these versions.");
@@ -51,7 +51,13 @@ function render(output, entries, urls) {
     `${entries.filter(entry => entry.status === status).length} ${status.toLowerCase()}`);
   output.append(element("p", counts.join(" · ")));
 
-  for (const [name, items] of Object.entries(Object.groupBy(entries, item => group(item.path)))) {
+  const term = search.trim().toLowerCase();
+  const matches = entries.filter(item =>
+    (!filter || item.status === filter) && item.path.toLowerCase().includes(term));
+  if (!matches.length) {
+    output.append("No changes match these filters.");
+  }
+  for (const [name, items] of Object.entries(Object.groupBy(matches, item => group(item.path)))) {
     output.append(element("h3", name));
     for (const { path, status, left, right, differences } of items) {
       const row = element("details", element("summary", status, " ", element("code", path)));
@@ -76,7 +82,8 @@ async function start() {
   const items = versions.map(({ path, packageVersion, version }) =>
     [path, packageVersion + (version === null ? "" : " · v" + version)]);
   const to = choice("To", items, query.get("to"));
-  const from = choice("From", items, items.find(([path]) => path !== to.value)[0]);
+  const fallback = items.find(([path]) => path !== to.value)[0];
+  const from = choice("From", items, query.get("from") ?? fallback);
   const swap = element("button", "⇄");
   swap.setAttribute("aria-label", "Swap versions");
   const view = choice("Reference", [
@@ -85,19 +92,43 @@ async function start() {
   const controls = element("div", element("label", "From ", from), swap,
     element("label", "To ", to), view);
   controls.className = "compare-controls";
+  const search = element("input");
+  search.type = "search";
+  search.placeholder = "Search changes";
+  search.setAttribute("aria-label", search.placeholder);
+  search.value = query.get("q") ?? "";
+  const filter = choice("Change type", [
+    ["", "All changes"], ["Added", "Added"], ["Removed", "Removed"], ["Changed", "Changed"],
+  ], query.get("status"));
+  const filters = element("div", search, filter);
+  filters.className = "compare-controls";
   const output = element("section");
   output.setAttribute("aria-live", "polite");
-  panel.replaceChildren(controls, output);
+  panel.replaceChildren(controls, filters, output);
 
   let revision = 0;
   async function update() {
     const current = ++revision;
     const urls = [from, to].map(select => reference(select.value, view.value));
+    filters.oninput = null;
     output.textContent = "Comparing…";
     try {
       const fields = await Promise.all(urls.map(url => read(new URL("fields.json", url))));
       if (current === revision) {
-        render(output, changes(...fields), urls);
+        const entries = changes(...fields);
+        function display() {
+          const params = new URLSearchParams({ from: from.value, to: to.value, view: view.value });
+          if (search.value) {
+            params.set("q", search.value);
+          }
+          if (filter.value) {
+            params.set("status", filter.value);
+          }
+          history.replaceState(null, "", "?" + params);
+          render(output, entries, urls, search.value, filter.value);
+        }
+        filters.oninput = display;
+        display();
       }
     } catch {
       if (current === revision) {

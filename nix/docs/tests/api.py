@@ -223,6 +223,14 @@ def check_comparison(page: Page) -> None:
     expect(result).to_contain_text("4 removed")
     page.get_by_label("Reference", exact=True).select_option(label="CLI config")
     expect(result).to_contain_text("4 removed")
+    page.get_by_label("Change type").select_option(label="Removed")
+    page.get_by_label("Search changes").fill("managedPort")
+    expect(result).not_to_contain_text("promptDismissed")
+    page.reload()
+    expect(result).to_contain_text("managedPort")
+    expect(result).not_to_contain_text("promptDismissed")
+    page.get_by_label("Change type").select_option(label="Added")
+    expect(result).to_contain_text("No changes match")
 
 
 def check_palette(page: Page, spec: Path) -> None:
