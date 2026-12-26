@@ -53,6 +53,8 @@ in
       }
       ''
         export HOME="$TMPDIR"
+        cp "$SITE"/assets/*.js .
+        ${pkgs.nodejs}/bin/node --input-type=module < ${../docs/tests/changes.mjs}
         python ${../docs/tests/api.py}
         touch "$out"
       '';
