@@ -33,3 +33,21 @@ assert.deepEqual(changes(v3, v5).map(item => [item.path, item.status]), [
   ["DELETE /api/v…/items", "Added"],
   ["POST /api/v…/items", "Removed"],
 ]);
+
+function contract(type, required) {
+  const item = { $ref: "#/components/schemas/Item" };
+  const content = { "application/json": { schema: item } };
+  return operations({
+    components: { schemas: { Item: {
+      properties: { name: { type }, child: item },
+    } } },
+    paths: { "/items": {
+      parameters: [{ in: "query", name: "expand", required }],
+      post: { requestBody: { content }, responses: { 200: { content } } },
+    } },
+  });
+}
+
+assert.deepEqual(changes(contract("string", false), contract("integer", true))[0].differences, [
+  "query expand", "Request application/json.name", "Response 200 application/json.name",
+]);
