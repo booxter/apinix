@@ -8,12 +8,13 @@ let
   evaluateDeclaration =
     declaration:
     let
-      checkReferences = import ../references.nix {
-        inherit lib;
-        inherit (model) sections;
-        settings = declaration.settings or { };
-        files = declaration.resourceFiles or { };
-      } model.resources;
+      checkReferences =
+        settings:
+        import ../references.nix {
+          inherit lib settings;
+          inherit (model) sections;
+          files = declaration.resourceFiles or { };
+        } model.resources;
     in
     rec {
       settings = lib.mapAttrs (name: evaluate (option model.sections.${name}.settings)) (
@@ -26,7 +27,7 @@ let
           } model.sections settings) declaration.settingsFiles
         else
           { };
-      resources = checkReferences (
+      resources = checkReferences settings (
         lib.mapAttrs (name: evaluate (resourceOption name model.resources.${name})) (
           declaration.resources or { }
         )

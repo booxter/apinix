@@ -105,7 +105,7 @@ def test_invalid_settings_target_blocks_writes(
 
 
 def test_removed_settings_target(tmp_path: Path, owner_model: Settings) -> None:
-    declaration = {
+    declaration: Settings = {
         "settings": {"site": {"owner": "old"}},
         "resources": {"users": {"old": {"absent": True}}},
     }

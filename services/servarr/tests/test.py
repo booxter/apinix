@@ -114,10 +114,13 @@ def read(section: str) -> Row:
     return json.loads(machine.succeed(shlex.join([*curl, urls[section]])))
 
 
-def standalone(declaration: Row) -> str:
+def standalone(declaration: Row, *, preview_only: bool = False) -> str:
     body = json.dumps(declaration)
     machine.succeed(f"echo {shlex.quote(body)} > /run/choice.json")
-    return machine.succeed(fixture["standalone"]).strip()
+    command = fixture["standalone"]
+    if preview_only:
+        command = command.replace("apinix apply", "apinix preview")
+    return machine.succeed(command).strip()
 
 
 def check_choice(section: str, field: str, choice: str, identifier: int) -> None:
@@ -521,6 +524,40 @@ if name == "sonarr":
         check("importlist", selected)
         cleared = {"listSyncLevel": "disabled", "listSyncTag": 0}
         update("importlist", cleared)
+        check("importlist", cleared)
+
+    with subtest("sync tags resolve existing and newly declared labels"):
+        for label in ("retained", "archived"):
+            sync = {"listSyncLevel": "keepAndTag", "listSyncTag": label}
+            config: Row = {"settings": {"importlist": sync}}
+            if label == "archived":
+                config["resources"] = {"tag": {label: {}}}
+
+            before_sync = read("importlist")
+            before_tags = tags()
+            report = standalone(config, preview_only=True)
+            assert "importlist.listSyncTag" in report, report
+            assert ("Would create tag.archived" in report) == (label == "archived")
+            assert read("importlist") == before_sync
+            assert tags() == before_tags
+
+            assert "importlist.listSyncTag" in standalone(config)
+            check("importlist", sync | {"listSyncTag": tags()[label]})
+            assert standalone(config) == "No changes"
+
+        reset = {"settings": {"importlist": cleared}}
+        assert "importlist.listSyncTag" in standalone(reset, preview_only=True)
+        check("importlist", {"listSyncTag": tags()["archived"]})
+        assert "importlist.listSyncTag" in standalone(reset)
+        check("importlist", cleared)
+        assert standalone(reset) == "No changes"
+
+    with subtest("a missing sync tag leaves settings unchanged"):
+        missing = {"listSyncLevel": "keepAndTag", "listSyncTag": "missing"}
+        body = json.dumps({"settings": {"importlist": missing}})
+        machine.succeed(f"echo {shlex.quote(body)} > /run/choice.json")
+        message = machine.fail(fixture["standalone"] + " 2>&1")
+        assert "Unknown tag" in message, message
         check("importlist", cleared)
 
     with subtest("multi-episode styles format a three-episode file"):
