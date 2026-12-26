@@ -26,8 +26,7 @@ def tracker_templates(candidates: list[Settings], desired: Settings) -> list[Set
     return candidates
 
 
-def check_field(key: str, field: Settings, value: object) -> None:
-    if is_secret(field.get("type"), field.get("privacy", "normal")):
-        raise ValueError(f"Use secretFiles for {key}")
+def check_field(key: str, field: Settings, value: object) -> bool:
     if field.get("type") == "checkbox" and not isinstance(value, bool):
         raise TypeError(f"Expected a boolean for {key}")
+    return is_secret(field.get("type"), field.get("privacy", "normal"))

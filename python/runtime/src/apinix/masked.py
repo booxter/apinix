@@ -50,6 +50,8 @@ class MaskedFields:
     label: str
     identifier: object
     verify: bool
+    private: bool = False
+    secret_fields: frozenset[str] = frozenset()
 
     def update(
         self, key: str, source: object, record: dict[str, object], value_field: str

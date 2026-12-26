@@ -196,11 +196,21 @@ class HttpCollection(CollectionResource):
         base = self.new_row(key, desired) if current is None else current
         masked = None
         if self.credentials and "secrets" in layout:
+            implementation = str(base.get(layout["selector"]))
+            definitions = self.model.spec["fieldsByImplementation"].get(
+                implementation, {}
+            )
             masked = MaskedFields(
                 credentials=self.credentials,
                 label=f"{self.model.name}.{key}",
                 identifier=base.get(self.id_field),
                 verify=verify,
+                private=self.model.private,
+                secret_fields=frozenset(
+                    name
+                    for name, field in definitions.items()
+                    if field.get("type") == "secret"
+                ),
             )
 
         fields = merge_fields(layout, base, desired, self.check_field, masked=masked)

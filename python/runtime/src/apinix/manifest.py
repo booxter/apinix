@@ -55,6 +55,7 @@ class Collection:
     entries: dict[str, Settings]
     nested: dict[str, list[FieldReference]]
     ranked: list[str]
+    private: bool = False
 
     def absent(self, key: str) -> bool:
         return "remove" in self.spec and bool(self.entries.get(key, {}).get("absent"))

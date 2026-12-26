@@ -115,6 +115,36 @@ def test_public_text_field_follows_template_privacy() -> None:
     assert named_fields(result)["apiKey"]["value"] == "public"
 
 
+def test_private_partial_update_uses_live_privacy(tmp_path: Path) -> None:
+    state = tmp_path / "state"
+    current: Settings = {
+        "id": 1,
+        "fields": [{"name": "token", "type": "password", "value": "*****"}],
+    }
+
+    def update(value: str) -> object:
+        credentials = Credentials(state, b"key")
+        result = merge_fields(
+            layout,
+            current,
+            {"fields": {"token": value}},
+            check_field,
+            masked=MaskedFields(
+                label="test",
+                identifier=1,
+                credentials=credentials,
+                verify=False,
+                private=True,
+            ),
+        )
+        credentials.save()
+        return named_fields(result)["token"]["value"]
+
+    assert update("first") == "first"
+    assert update("first") == "*****"
+    assert update("second") == "second"
+
+
 def test_masked_credentials_and_rotation(tmp_path: Path) -> None:
     source = tmp_path / "password"
     source.write_text("first-secret\n")

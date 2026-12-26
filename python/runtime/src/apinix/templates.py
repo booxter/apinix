@@ -3,6 +3,7 @@ from copy import deepcopy
 
 from apinix_core.contract import FieldLayout
 
+from .credentials import Embedded
 from .masked import MaskedFields
 from .reconcile import Settings
 from .records import indexed, mapping, rows
@@ -33,7 +34,18 @@ def select_template(
     return result
 
 
-type CheckField = Callable[[str, Settings, object], None]
+# A live template may mark a field private even for an unknown implementation.
+type CheckField = Callable[[str, Settings, object], bool]
+
+
+def embedded_field(
+    masked: MaskedFields | None, key: str, value: object, record: Settings, target: str
+) -> None:
+    if not masked or not masked.private:
+        raise ValueError(f"Use secretFiles for {key}")
+    if not isinstance(value, str):
+        raise TypeError("Expected a string credential")
+    masked.update(key, Embedded(value), record, target)
 
 
 def merge_fields(
@@ -52,9 +64,8 @@ def merge_fields(
         raise ValueError(f"{selector} differs")
     field = layout["fields"]
     public = mapping(result.pop(field, {}), field)
-    private: Settings = {}
-    if "secrets" in layout:
-        private = mapping(result.pop(layout["secrets"], {}), layout["secrets"])
+    secrets = layout.get("secrets")
+    private = mapping(result.pop(secrets, {}), secrets) if secrets else {}
     if not public and not private:
         return result
 
@@ -63,11 +74,13 @@ def merge_fields(
     for key, value in public.items():
         if key not in fields:
             raise ValueError(f"Unknown {field} entry: {key}")
-        if check:
-            check(key, fields[key], value)
-        fields[key][layout["value"]] = value
+        sensitive = check(key, fields[key], value) if check else False
+        if sensitive or (masked and key in masked.secret_fields):
+            embedded_field(masked, key, value, fields[key], layout["value"])
+        else:
+            fields[key][layout["value"]] = value
     for key, source in private.items():
-        if key not in fields or not isinstance(source, str) or masked is None:
+        if key not in fields or masked is None:
             raise ValueError(f"Invalid credential field {key}")
         masked.update(key, source, fields[key], layout["value"])
     result[field] = records
