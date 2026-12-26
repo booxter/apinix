@@ -1,10 +1,12 @@
 from pathlib import Path
-from typing import override
+from typing import ClassVar, override
 
 import httpx
 
-from apinix.engine import Service
+from apinix.engine import Handler, Service
 from apinix.manifest import Manifest
+
+from .connections import Connections
 
 
 def configure_csrf(client: httpx.Client) -> None:
@@ -20,6 +22,8 @@ def configure_csrf(client: httpx.Client) -> None:
 
 
 class Seerr(Service):
+    handlers: ClassVar[dict[str, Handler]] = {"connection": Connections}
+
     @override
     def configure_client(self, client: httpx.Client) -> None:
         configure_csrf(client)

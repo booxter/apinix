@@ -336,6 +336,7 @@
         "method": "POST",
         "path": "/settings/radarr"
       },
+      "kind": "connection",
       "path": "/settings/radarr",
       "pattern": ".+",
       "settings": {
@@ -343,7 +344,6 @@
         "onCreate": {
           "required": [
             "activeDirectory",
-            "activeProfileId",
             "activeProfileName",
             "apiKeyFile",
             "hostname",
@@ -362,6 +362,12 @@
             "type": "number"
           },
           "activeProfileName": {
+            "description": "Exact quality profile name. Set activeProfileId to skip lookup.",
+            "dynamicChoices": {
+              "field": "activeProfileId",
+              "source": "qualityProfiles"
+            },
+            "minLength": 1,
             "type": "string"
           },
           "apiKeyFile": {
@@ -436,6 +442,7 @@
         "method": "POST",
         "path": "/settings/sonarr"
       },
+      "kind": "connection",
       "path": "/settings/sonarr",
       "pattern": ".+",
       "settings": {
@@ -443,7 +450,6 @@
         "onCreate": {
           "required": [
             "activeDirectory",
-            "activeProfileId",
             "activeProfileName",
             "apiKeyFile",
             "enableSeasonFolders",
@@ -465,6 +471,12 @@
             "type": "number"
           },
           "activeAnimeProfileName": {
+            "description": "Exact quality profile name. Set activeAnimeProfileId to skip lookup.",
+            "dynamicChoices": {
+              "field": "activeAnimeProfileId",
+              "source": "qualityProfiles"
+            },
+            "minLength": 1,
             "type": "string"
           },
           "activeDirectory": {
@@ -477,6 +489,12 @@
             "type": "number"
           },
           "activeProfileName": {
+            "description": "Exact quality profile name. Set activeProfileId to skip lookup.",
+            "dynamicChoices": {
+              "field": "activeProfileId",
+              "source": "qualityProfiles"
+            },
+            "minLength": 1,
             "type": "string"
           },
           "animeSeriesType": {

@@ -11,6 +11,7 @@ in
   python = {
     root = ./python;
     checkEnv.SEERR_UPSTREAM = "${./upstream/seerr}";
+    checkEnv.SEERR_SCHEMAS = "${./schemas/seerr}";
   };
   module =
     { config, lib, ... }:

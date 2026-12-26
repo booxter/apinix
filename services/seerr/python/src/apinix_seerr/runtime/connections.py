@@ -1,0 +1,77 @@
+from typing import override
+
+import httpx
+
+from apinix.choices import resolve_choices
+from apinix.client import connect
+from apinix.credentials import Embedded, read_secret
+from apinix.reconcile import Settings
+from apinix.records import mapping, rows
+from apinix.resources import HttpCollection
+
+MAX_PORT = 65535
+
+
+def server_url(settings: Settings) -> str:
+    host = settings.get("hostname")
+    port = settings.get("port")
+    secure = settings.get("useSsl")
+    path = settings.get("baseUrl") or ""
+    if not isinstance(host, str) or not host or not isinstance(secure, bool):
+        raise ValueError("Profile lookup requires hostname and useSsl")
+    if type(port) is not int or not 0 < port <= MAX_PORT:
+        raise ValueError("Profile lookup requires a valid port")
+    if not isinstance(path, str):
+        raise TypeError("Invalid baseUrl for profile lookup")
+    return str(
+        httpx.URL(
+            scheme="https" if secure else "http",
+            host=host,
+            port=port,
+            path="/" + path.strip("/"),
+        )
+    )
+
+
+def quality_profiles(settings: Settings) -> list[Settings]:
+    token = settings.get("apiKey")
+    if not isinstance(token, str) or not token:
+        raise ValueError("Profile lookup requires an API key")
+    # Seerr's connection test caches profiles even after the target IDs change.
+    try:
+        with connect(server_url(settings), {"X-Api-Key": token}) as client:
+            response = client.get("/api/v3/qualityprofile").raise_for_status()
+    except (httpx.HTTPError, httpx.InvalidURL, UnicodeError):
+        raise ValueError("Could not read quality profiles from the server") from None
+    return [
+        {"name": row.get("name"), "value": row.get("id")}
+        for row in rows(response.json(), "quality profiles")
+    ]
+
+
+class Connections(HttpCollection):
+    @override
+    def resolve_choices(
+        self, key: str, current: Settings | None, desired: Settings, /
+    ) -> Settings:
+        fields = mapping(self.model.entry_schema(key)["properties"], key)
+        entry = desired.copy()
+        if "apiKeyFile" in entry:
+            # Use the same key for lookup and the subsequent write.
+            entry["apiKeyFile"] = Embedded(read_secret(entry["apiKeyFile"]))
+
+        def load(source: str) -> list[Settings]:
+            if source != "qualityProfiles":
+                raise ValueError(f"Unsupported choice source: {source}")
+            if (
+                current
+                and "apiKeyFile" not in entry
+                and any(
+                    name in entry and entry[name] != current.get(name)
+                    for name in ("hostname", "port", "useSsl", "baseUrl")
+                )
+            ):
+                raise ValueError("Supply an API key for lookup on a new server")
+            return quality_profiles((current or {}) | self.fields(key, current, entry))
+
+        return resolve_choices(fields, entry, load)

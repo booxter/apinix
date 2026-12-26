@@ -4,6 +4,7 @@ from openapi_pydantic.v3.v3_0 import OpenAPI
 
 from apinix_core.contract import Write
 from apinix_core.model import Collection, Section
+from apinix_schema.enrich import child
 from apinix_schema.fields import properties
 from apinix_schema.openapi import RequestFields
 from apinix_schema.resources import (
@@ -53,10 +54,26 @@ def connection(fields: RequestFields, name: str) -> Collection:
     path = f"/settings/{key}"
     insert = Write(method="POST", path=path)
     write = fields.replacement(Write(method="PUT", path=f"{path}/{{{key}Id}}"))
+    model = paired_settings(fields, insert, write, identity="name")
+    required = child(model, "onCreate")["required"]
+    if not isinstance(required, list):
+        raise TypeError("Invalid connection creation requirements")
+    required.remove("activeProfileId")
+    options = properties(model)
+    for profile in ("activeProfile", "activeAnimeProfile"):
+        if f"{profile}Name" not in options:
+            continue
+        identifier = f"{profile}Id"
+        options[f"{profile}Name"].update(
+            minLength=1,
+            dynamicChoices={"source": "qualityProfiles", "field": identifier},
+            description=f"Exact quality profile name. Set {identifier} to skip lookup.",
+        )
     return collection(
         path,
         "name",
-        paired_settings(fields, insert, write, identity="name"),
+        model,
+        kind="connection",
         identifier="id",
         insert=insert,
         write=write,
@@ -96,6 +113,6 @@ def extract(api: OpenAPI, release: str, _version: int = 1) -> dict[str, object]:
     sections = settings(fields)
     collections = resources(fields)
     identify(api, sections, collections)
-    validate(api, sections, collections)
+    validate(api, sections, collections, handler_kinds=frozenset({"connection"}))
     check_routes(api, sections, collections)
     return {"version": release, "sections": sections, "resources": collections}

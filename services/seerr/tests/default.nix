@@ -12,6 +12,18 @@ let
   agents = pkgs.lib.filterAttrs (name: _: pkgs.lib.hasPrefix "notifications" name) schema.sections;
   # Seerr checks both remote endpoints before it persists a connection.
   endpoints = pkgs.linkFarm "media-endpoints" {
+    "api/v3/qualityprofile" = pkgs.writeText "profiles.json" (
+      builtins.toJSON [
+        {
+          id = 42;
+          name = "Any";
+        }
+        {
+          id = 67;
+          name = "Anime";
+        }
+      ]
+    );
     "index.html" = pkgs.writeText "plex.json" (
       builtins.toJSON {
         MediaContainer = {
@@ -41,7 +53,7 @@ let
     hostname = "127.0.0.1";
     apiKeyFile = "/run/connection";
     useSsl = false;
-    activeProfileId = 1;
+    port = 8000;
     activeProfileName = "Any";
     activeDirectory = "/media";
     is4k = false;
@@ -116,11 +128,10 @@ pkgs.testers.runNixOSTest {
         };
         resources = {
           radarr.movies = connection // {
-            port = 7878;
             minimumAvailability = "released";
           };
           sonarr.shows = connection // {
-            port = 8989;
+            activeAnimeProfileName = "Anime";
             enableSeasonFolders = true;
           };
           jobs.download-sync.schedule = "0 */7 * * * *";
@@ -187,6 +198,10 @@ pkgs.testers.runNixOSTest {
     apply()
     after = invocation()
     assert before != after
+    machine.succeed(
+        """jq -e '.radarr[0].activeProfileId == 42 and .sonarr[0].activeProfileId == 42 """
+        """and .sonarr[0].activeAnimeProfileId == 67' /var/lib/seerr/settings.json"""
+    )
     machine.wait_until_succeeds("apinix-seerr-preview | grep 'No changes'")
     apply()
     assert after == invocation()

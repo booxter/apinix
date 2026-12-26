@@ -1,5 +1,20 @@
 [
   {
+    "name": "profile selected by name",
+    "valid": true,
+    "declaration": {"resources": {"radarr": {"movies": {"activeProfileName": "HD"}}}}
+  },
+  {
+    "name": "explicit profile with an anime profile by name",
+    "valid": true,
+    "declaration": {"resources": {"sonarr": {"shows": {"activeProfileName": "HD", "activeProfileId": 3, "activeAnimeProfileName": "Anime"}}}}
+  },
+  {
+    "name": "empty profile name",
+    "valid": false,
+    "declaration": {"resources": {"sonarr": {"shows": {"activeProfileName": ""}}}}
+  },
+  {
     "name": "two ordered sliders with a disabled entry",
     "valid": true,
     "declaration": {
