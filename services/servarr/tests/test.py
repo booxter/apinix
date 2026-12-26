@@ -453,3 +453,10 @@ with subtest("the first day of the week follows the .NET weekday numbering"):
     ]
     for number, day in enumerate(days):
         check_choice("ui", "firstDayOfWeek", day, number)
+
+if name in {"lidarr", "sonarr"}:
+    with subtest("colon replacement modes round-trip by name"):
+        check_choice("naming", "colonReplacementFormat", "Dash", 1)
+        check_choice("naming", "colonReplacementFormat", "Smart", 4)
+        if name == "sonarr":
+            check_choice("naming", "colonReplacementFormat", "Custom", 5)

@@ -88,6 +88,8 @@ def settings_choices(api: Schema, source: Path) -> None:
         option["x-apinix-named-ids"] = choices[enum]
 
     bind("Ui", "firstDayOfWeek", "DayOfWeek")
+    if "ColonReplacementFormat" in choices:
+        bind("Naming", "colonReplacementFormat", "ColonReplacementFormat")
 
 
 def discover(source: Path) -> Schema:

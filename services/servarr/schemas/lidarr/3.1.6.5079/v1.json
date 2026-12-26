@@ -5432,6 +5432,13 @@
             "format": "int32",
             "maximum": 2147483647,
             "minimum": -2147483648,
+            "namedIds": {
+              "Dash": 1,
+              "Delete": 0,
+              "Smart": 4,
+              "SpaceDash": 2,
+              "SpaceDashSpace": 3
+            },
             "type": "integer"
           },
           "includeAlbumTitle": {
