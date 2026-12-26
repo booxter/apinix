@@ -35,6 +35,9 @@ services.radarr.apinix.resources.notification.local = {
   Keep **provider** specific to the service that uses the term. Servarr
   calls integrations like Webhook providers. Audiobookshelf metadata
   providers supply book information.
+- A **rank** places a named entry at a specific position. When a collection
+  declares a `rankField`, explicitly ranked entries occupy consecutive
+  positions starting at 1. Unranked entries keep their relative order.
 - **Provisioning** initializes a new server. **Reconciliation** brings a
   running server into agreement with the declaration.
 

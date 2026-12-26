@@ -204,7 +204,7 @@ def collection_routes(name: str, properties: dict[str, object]) -> dict[str, obj
         ("qualitydefinition", "quality", "weight"),
         ("rootfolder", "path", "freeSpace"),
         ("languageprofile", "name", "upgradeAllowed"),
-        ("delayprofile", "tags", "order"),
+        ("delayprofile", "tags", "torrentDelay"),
     ],
 )
 def test_writable_properties_keep_upstream_constraints(
@@ -213,6 +213,7 @@ def test_writable_properties_keep_upstream_constraints(
     constraint = {"type": "integer", "minimum": -3, "maximum": 8}
     source: dict[str, object] = {
         identity: {"type": "string"},
+        "order": {"type": "integer"},
         field: constraint,
         "future": {"type": "string", "pattern": "^[a-z]$"},
         "readOnly": {"type": "string", "readOnly": True},

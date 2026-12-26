@@ -25,22 +25,6 @@ class DelayProfiles(HttpCollection):
         return super().fields(key, current, desired)
 
 
-def ranked_profiles(entries: dict[str, Settings]) -> list[str]:
-    ranked: dict[int, str] = {}
-    for key, entry in entries.items():
-        if "order" not in entry:
-            continue
-        if not (entry.get("tags") or entry.get("tagNames")):
-            raise ValueError(f"delayprofile.{key}: the default profile must stay last")
-        rank = entry["order"]
-        if type(rank) is not int or rank < 1 or rank in ranked:
-            raise ValueError("Delay profile order must use unique positive integers")
-        ranked[rank] = key
-    if sorted(ranked) != list(range(1, len(ranked) + 1)):
-        raise ValueError("Delay profile order must start at 1 without gaps")
-    return [ranked[rank] for rank in sorted(ranked)]
-
-
 @dataclass
 class DelayOrder:
     plan: Plan
@@ -78,7 +62,7 @@ def plan_order(plans: list[Plan]) -> Finalizers:
     for plan in plans:
         if isinstance(plan.resource, DelayProfiles):
             model = plan.resource.model
-            order = DelayOrder(plan, ranked_profiles(model.entries))
+            order = DelayOrder(plan, model.ranked)
             if order.changed():
                 result[f"{model.name}.order"] = order.apply
     return result

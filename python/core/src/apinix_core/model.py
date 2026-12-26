@@ -45,6 +45,7 @@ class CollectionOptions(TypedDict, total=False):
     unorderedIdentity: list[str]
     optionalIdentity: list[str]
     ordered: bool
+    rankField: str
     identityOnly: bool
     pagination: Pagination
     templatePath: ApiPath

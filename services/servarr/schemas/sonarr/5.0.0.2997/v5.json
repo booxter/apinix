@@ -2538,6 +2538,7 @@
       "kind": "delay",
       "path": "/api/v5/delayprofile",
       "pattern": ".+",
+      "rankField": "order",
       "references": {
         "tagNames": {
           "field": "tags",
@@ -2547,6 +2548,11 @@
       },
       "settings": {
         "additionalProperties": false,
+        "if": {
+          "required": [
+            "order"
+          ]
+        },
         "properties": {
           "bypassIfAboveCustomFormatScore": {
             "type": "boolean"
@@ -2569,7 +2575,7 @@
           "order": {
             "format": "int32",
             "maximum": 2147483647,
-            "minimum": -2147483648,
+            "minimum": 1,
             "type": "integer"
           },
           "preferredProtocol": {
@@ -2607,6 +2613,16 @@
             "maximum": 2147483647,
             "minimum": -2147483648,
             "type": "integer"
+          }
+        },
+        "then": {
+          "properties": {
+            "tagNames": {
+              "minItems": 1
+            },
+            "tags": {
+              "minItems": 1
+            }
           }
         },
         "type": "object"

@@ -149,23 +149,32 @@ def duplicate_identities(name: str, definition: Field) -> Iterator[Field]:
         )
 
 
-def generated(model: Field) -> Iterator[Field]:
-    for group, definitions, probes in (
-        ("settings", model["sections"], entries),
-        ("resources", model["resources"], collections),
-    ):
-        for name, definition in definitions.items():
-            for rule, valid, value in probes(definition):
-                yield {
-                    "name": f"{group}.{name}: {rule}",
-                    "valid": valid,
-                    "declaration": {group: {name: value}},
-                }
+def rank_cases(name: str, definition: Field) -> Iterator[Field]:
+    rank = definition["rankField"]
+    first = minimal(definition)
+    second = first.copy()
+    identity = definition["identity"]
+    if isinstance(identity, list):
+        key = identity[0]
+        first[key], second[key] = [1], [2]
+    entries = {"first": first | {rank: 1}, "second": second | {rank: 2}}
+    yield {
+        "name": f"{name}: consecutive ranks",
+        "valid": True,
+        "declaration": {"resources": {name: entries}},
+    }
+    yield beyond_draft7(f"{name}: rank gap", {name: {"second": entries["second"]}})
+    yield beyond_draft7(
+        f"{name}: duplicate rank",
+        {name: {**entries, "second": second | {rank: 1}}},
+    )
 
-    for name, definition in model["resources"].items():
+
+def removed_targets(resources: Field) -> Iterator[Field]:
+    for name, definition in resources.items():
         for path, ref in definition.get("references", {}).items():
             target = ref["resource"]
-            other = model["resources"][target]
+            other = resources[target]
             if "remove" not in other:
                 continue
             key = sample_key(other)
@@ -184,6 +193,37 @@ def generated(model: Field) -> Iterator[Field]:
                     target: {key: minimal(other) | {"absent": True}},
                 },
             )
+
+
+def generated(model: Field) -> Iterator[Field]:
+    for group, definitions, probes in (
+        ("settings", model["sections"], entries),
+        ("resources", model["resources"], collections),
+    ):
+        for name, definition in definitions.items():
+            for rule, valid, value in probes(definition):
+                label = f"{group}.{name}: {rule}"
+                if (
+                    valid
+                    and "rankField" in definition
+                    and any(
+                        entry.get(definition["rankField"], 1) != 1
+                        for entry in value.values()
+                    )
+                ):
+                    # A valid scalar can still leave a gap in a single-entry declaration.
+                    yield beyond_draft7(label, {name: value})
+                    continue
+                yield {
+                    "name": label,
+                    "valid": valid,
+                    "declaration": {group: {name: value}},
+                }
+
+    yield from removed_targets(model["resources"])
+    for name, definition in model["resources"].items():
+        if "rankField" in definition:
+            yield from rank_cases(name, definition)
         if isinstance(definition["identity"], list):
             yield from duplicate_identities(name, definition)
         layout = definition.get("fieldLayout", {})

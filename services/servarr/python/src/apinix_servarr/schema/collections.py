@@ -162,6 +162,17 @@ def add_template(
             resource["requires"] = {"scores": "customformat"}
 
 
+def delay_order(resource: Collection, fields: Fields) -> None:
+    # Servarr keeps the untagged profile last. Apinix moves an explicitly
+    # ranked prefix ahead of the remaining profiles after creation.
+    resource["rankField"] = "order"
+    fields["order"]["minimum"] = 1
+    resource["settings"]["if"] = {"required": ["order"]}
+    resource["settings"]["then"] = {
+        "properties": {"tags": {"minItems": 1}, "tagNames": {"minItems": 1}}
+    }
+
+
 def describe_collection(
     api: OpenAPI, path: str, policy: Policy, route: CollectionRoute
 ) -> Collection:
@@ -196,7 +207,9 @@ def describe_collection(
         resource["after"] = list(policy.after)
     if policy.kind:
         resource["kind"] = policy.kind
-        if policy.kind != "delay":
+        if policy.kind == "delay":
+            delay_order(resource, fields)
+        else:
             add_template(api, resource, route, fields)
     links = {
         alias: link for alias, link in REFERENCES.items() if link["field"] in fields

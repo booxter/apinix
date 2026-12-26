@@ -54,6 +54,7 @@ class Collection:
     spec: CollectionSpec
     entries: dict[str, Settings]
     nested: dict[str, list[FieldReference]]
+    ranked: list[str]
 
     def absent(self, key: str) -> bool:
         return "remove" in self.spec and bool(self.entries.get(key, {}).get("absent"))
@@ -190,6 +191,28 @@ def check_identities(
         seen.append(identity)
 
 
+def ranked_entries(
+    name: str, spec: CollectionSpec, entries: dict[str, Settings]
+) -> list[str]:
+    if "rankField" not in spec:
+        return []
+    field = spec["rankField"]
+    ranked = []
+    for key, entry in entries.items():
+        if field in entry:
+            rank = entry[field]
+            if type(rank) is not int:
+                raise TypeError(f"{name}.{key}.{field}: expected an integer")
+            ranked.append((rank, key))
+    ranked.sort()
+    for expected, (rank, _) in enumerate(ranked, 1):
+        if rank != expected:
+            raise ValueError(
+                f"{name}.{field}: ranks must start at 1 without gaps or duplicates"
+            )
+    return [key for _, key in ranked]
+
+
 def load_collection(name: str, raw: object, value: object) -> Collection:
     definition = validation.collection(name, raw)
     identity = definition["identity"]
@@ -217,6 +240,7 @@ def load_collection(name: str, raw: object, value: object) -> Collection:
         spec=definition,
         entries=entries,
         nested=nested_references(definition, entries),
+        ranked=ranked_entries(name, definition, entries),
     )
 
 

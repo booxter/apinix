@@ -38,15 +38,22 @@ let
       { name = normalized; }
     else
       normalized;
-  checkIdentities =
+  checkCollection =
     entries:
     let
       rows = if builtins.isList entries then entries else builtins.attrValues entries;
       identities = map (entry: map (identityValue entry) resourceSchema.identity) rows;
+      field = resourceSchema.rankField;
+      ranks = builtins.sort builtins.lessThan (
+        map (row: row.${field}) (builtins.filter (row: row ? ${field}) rows)
+      );
     in
-    if !builtins.isList resourceSchema.identity then
-      entries
-    else if builtins.deepSeq identities (lib.unique identities != identities) then
+    if resourceSchema ? rankField && ranks != lib.range 1 (builtins.length ranks) then
+      throw "${resource}.${field}: ranks must start at 1 without gaps or duplicates"
+    else if
+      builtins.isList resourceSchema.identity
+      && builtins.deepSeq identities (lib.unique identities != identities)
+    then
       throw "${resource}: duplicate identity (${identity})"
     else
       entries;
@@ -118,7 +125,7 @@ else if resourceSchema.ordered or false then
     description = "Manage ${resource} in order, matching by ${identity}.";
     apply =
       entries:
-      checkIdentities (
+      checkCollection (
         lib.imap0 (i: validate (path ++ [ (toString i) ]) resourceSchema.settings) entries
       );
   }
@@ -127,5 +134,5 @@ else
     type = lib.types.attrsOf entryOption.type;
     default = { };
     description = "Manage ${resource} entries by ${identity}.";
-    apply = entries: checkIdentities (lib.mapAttrs checkEntry entries);
+    apply = entries: checkCollection (lib.mapAttrs checkEntry entries);
   }

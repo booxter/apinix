@@ -61,7 +61,7 @@ let
         else if matches schema."if" then
           check path schema."then" value
         else
-          check path schema."else" value;
+          check path (schema."else" or { }) value;
       choices = map (branch: lib.concatStringsSep ", " branch.required) schema.oneOf;
     in
     if !builtins.isAttrs schema || schema == { } then

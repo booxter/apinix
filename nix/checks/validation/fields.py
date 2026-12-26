@@ -66,7 +66,7 @@ def sample(field: Field) -> object:
     if field.get("type") == "object":
         if "properties" in field:
             result = {k: sample(v) for k, v in field["properties"].items()}
-            if "if" in field:
+            if "properties" in field.get("if", {}):
                 for key, rule in field["if"]["properties"].items():
                     result[key] = rule["const"]
                 for branch in field["then"]["oneOf"][1:]:
@@ -120,13 +120,22 @@ def conditional(field: Field) -> Iterator[Example]:
         )
 
 
+def conditional_lists(field: Field, required: Field) -> Iterator[Example]:
+    selected = {key: sample(field["properties"][key]) for key in field["if"]["required"]}
+    for key, rule in field["then"]["properties"].items():
+        if rule.get("minItems"):
+            yield f"conditional empty {key}", False, {**required, **selected, key: []}
+
+
 def objects(field: Field) -> Iterator[Example]:
     yield "wrong object type", False, []
-    if "if" in field:
+    if "properties" in field.get("if", {}):
         yield from conditional(field)
         return
     properties = field.get("properties", {})
     required = {k: sample(properties[k]) for k in field.get("required", [])}
+    if "required" in field.get("if", {}):
+        yield from conditional_lists(field, required)
     yield "required only", True, required
     for key in required:
         yield f"missing {key}", False, {k: v for k, v in required.items() if k != key}
