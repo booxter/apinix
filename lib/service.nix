@@ -74,7 +74,7 @@ let
     settings = nonempty cfg.settings;
     resources = nonempty cfg.resources;
   };
-  credentials = import ./credentials.nix { inherit lib; } schema cfg;
+  credentialPaths = (import ./credentials.nix { inherit lib; }).collectPaths schema cfg;
 
   command = action: [
     (lib.getExe apinixRuntimes.${adapter})
@@ -165,7 +165,7 @@ in
         LoadCredential = [
           "api-key:${cfg.apiKeyFile}"
         ]
-        ++ map (path: "${builtins.hashString "sha256" path}:${path}") credentials;
+        ++ map (path: "${builtins.hashString "sha256" path}:${path}") credentialPaths;
         ExecStart = utils.escapeSystemdExecArgs (command "apply") + " %d/api-key";
         ExecStartPost = lib.optional mayRestart "+${restart}";
       };

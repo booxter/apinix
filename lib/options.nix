@@ -6,6 +6,7 @@
 }:
 schema:
 let
+  inherit (import ./credentials.nix { inherit lib; }) splitFields;
   numericType =
     field:
     let
@@ -94,16 +95,18 @@ let
         hasSelector = scope ? discriminator && !(scope ? group);
         selected = if hasSelector then config.${scope.discriminator} or null else null;
         template = if selected == null then null else implementations.${selected} or null;
-        dependent = import ./implementation-options.nix { inherit lib; } template;
+        fieldOptions = splitFields template;
       in
       {
         options = lib.mapAttrs (option scope) (
           properties
           // lib.optionalAttrs hasSelector {
-            ${scope.fields} = if template == null then properties.${scope.fields} else dependent.fields;
+            ${scope.fields} =
+              if template == null then properties.${scope.fields} else fieldOptions.inlineFields;
           }
           // lib.optionalAttrs (hasSelector && scope ? secrets) {
-            ${scope.secrets} = if template == null then properties.${scope.secrets} else dependent.secretFiles;
+            ${scope.secrets} =
+              if template == null then properties.${scope.secrets} else fieldOptions.fileFields;
           }
         );
       }

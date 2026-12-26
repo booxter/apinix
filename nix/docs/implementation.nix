@@ -1,7 +1,7 @@
 { lib, text }:
 syntax: variant:
 let
-  optionsFor = import ../../lib/implementation-options.nix { inherit lib; };
+  inherit (import ../../lib/credentials.nix { inherit lib; }) splitFields;
   choices =
     options: lib.concatMapStringsSep ", " (item: "`${toString item.value}` ${text item.name}") options;
 
@@ -36,7 +36,7 @@ let
 in
 implementation: fields:
 let
-  options = optionsFor fields;
+  options = splitFields fields;
 in
 ''
   ??? example "${implementation}"

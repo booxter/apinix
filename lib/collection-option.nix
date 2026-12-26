@@ -7,10 +7,10 @@ let
   identity = lib.concatStringsSep " and " (lib.toList definition.identity);
   variant = definition.variant or { };
   implementations = definition.implementations or { };
-  optionsFor = import ./implementation-options.nix { inherit lib; };
+  inherit (import ./credentials.nix { inherit lib; }) splitFields;
   # A partial update may omit its implementation. Protect every field
   # that could be a secret until a specific template is selected.
-  sensitive = lib.concatMapAttrs (_: fields: (optionsFor fields).fileOnly) implementations;
+  sensitive = lib.concatMapAttrs (_: fields: (splitFields fields).fileOnly) implementations;
   path = prefix ++ [ resource ];
   validate = import ./validate.nix { inherit lib; };
   entry = import ./options.nix {
