@@ -10554,6 +10554,14 @@
             "format": "int32",
             "maximum": 2147483647,
             "minimum": -2147483648,
+            "namedIds": {
+              "Duplicate": 1,
+              "Extend": 0,
+              "PrefixedRange": 5,
+              "Range": 4,
+              "Repeat": 2,
+              "Scene": 3
+            },
             "type": "integer"
           },
           "renameEpisodes": {

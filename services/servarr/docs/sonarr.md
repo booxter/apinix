@@ -1,3 +1,9 @@
+## Name files containing several episodes
+
+Enable `settings.naming.renameEpisodes` and use season and episode numbers
+in the filename format. Set `settings.naming.multiEpisodeStyle = "PrefixedRange";`
+for a range like `S01E01-E03` or choose `"Repeat"` for `S01E01E02E03`.
+
 ## Upgrade to 1080p
 
 Allow 720p and 1080p web releases. Stop upgrading at **WEB 1080p**.

@@ -460,3 +460,21 @@ if name in {"lidarr", "sonarr"}:
         check_choice("naming", "colonReplacementFormat", "Smart", 4)
         if name == "sonarr":
             check_choice("naming", "colonReplacementFormat", "Custom", 5)
+
+if name == "sonarr":
+    with subtest("multi-episode styles format a three-episode file"):
+        pattern = "{Series Title}.S{season:00}E{episode:00}.{Episode Title}"
+        update("naming", {"renameEpisodes": True, "standardEpisodeFormat": pattern})
+        examples = [
+            ("Extend", "S01E01-02-03"),
+            ("Duplicate", "S01E01.S01E02.S01E03"),
+            ("Repeat", "S01E01E02E03"),
+            ("Scene", "S01E01-E02-E03"),
+            ("Range", "S01E01-03"),
+            ("PrefixedRange", "S01E01-E03"),
+        ]
+        for number, (style, expected) in enumerate(examples):
+            check_choice("naming", "multiEpisodeStyle", style, number)
+            url = urls["naming"] + "/examples"
+            sample = json.loads(machine.succeed(shlex.join([*curl, url])))
+            assert expected in sample["multiEpisodeExample"], (style, sample)

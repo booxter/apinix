@@ -90,6 +90,8 @@ def settings_choices(api: Schema, source: Path) -> None:
     bind("Ui", "firstDayOfWeek", "DayOfWeek")
     if "ColonReplacementFormat" in choices:
         bind("Naming", "colonReplacementFormat", "ColonReplacementFormat")
+    if "MultiEpisodeStyle" in choices:
+        bind("Naming", "multiEpisodeStyle", "MultiEpisodeStyle")
 
 
 def discover(source: Path) -> Schema:
