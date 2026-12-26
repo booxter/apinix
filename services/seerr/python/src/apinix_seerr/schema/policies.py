@@ -35,6 +35,13 @@ def rules(fields: RequestFields) -> Collection:
     options["userEmails"]["description"] = (
         "Seerr user emails. Omit or use an empty list for all users."
     )
+    options["genre"].update(
+        dynamicChoices={"source": "genres", "many": True},
+        description=(
+            "English genre names or TMDB IDs, or comma-separated IDs. "
+            "Radarr uses movie genres and Sonarr uses TV genres."
+        ),
+    )
     options["tags"].update(
         dynamicChoices={"source": "tags", "many": True},
         description="Tag labels or IDs on the selected server, or comma-separated IDs.",
@@ -50,7 +57,7 @@ def rules(fields: RequestFields) -> Collection:
         identity,
         model,
         optionalIdentity=identity,
-        unorderedIdentity=["users"],
+        unorderedIdentity=["users", "genre"],
         kind="overrideRule",
         requires={link["field"]: link["resource"] for link in links.values()},
         identifier="id",

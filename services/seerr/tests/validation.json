@@ -1,5 +1,19 @@
 [
   {
+    "name": "named TV genres validate offline",
+    "valid": true,
+    "declaration": {"resources": {"overrideRules": {"shows": {
+      "sonarr": "shows", "genre": ["Animation", "Comedy"]
+    }}}}
+  },
+  {
+    "name": "empty genre name",
+    "valid": false,
+    "declaration": {"resources": {"overrideRules": {"shows": {
+      "sonarr": "shows", "genre": [""]
+    }}}}
+  },
+  {
     "name": "select libraries by name and ID",
     "valid": true,
     "declaration": {"resources": {

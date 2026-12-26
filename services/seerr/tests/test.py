@@ -162,7 +162,7 @@ assert original["users"] == f"{alice['id']},{bob['id']}"
 def override(**actions: object) -> None:
     entry = {
         "radarr": "movies",
-        "genre": "16",
+        "genre": [35, 16],
         "userEmails": [bob["email"], alice["email"]],
         **actions,
     }
@@ -173,6 +173,7 @@ def check_rule(profile: int, tags: str | None) -> dict:
     (rule,) = api.get("overrideRule").json()
     assert rule["id"] == original["id"]
     assert rule["users"] == original["users"]
+    assert rule["genre"] == "16,35"
     assert rule["profileId"] == profile
     assert rule.get("tags") == tags
     assert rule["rootFolder"] == "/anime"

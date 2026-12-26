@@ -184,7 +184,7 @@ pkgs.testers.runNixOSTest {
               "alice@example.org"
               "bob@example.org"
             ];
-            genre = "16";
+            genre = "16,35";
             profileName = "Anime";
             rootFolder = "/anime";
           };

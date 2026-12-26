@@ -54,19 +54,22 @@ the same profile and folder for all shows.
 
 Choose a folder, quality profile and tags from the `movies` connection above.
 The rule's profile applies independently of the connection default.
-Omit `profileName` to leave the rule's profile unmanaged. For named actions,
-select exactly one Radarr or Sonarr connection. A tag list can mix labels
-and IDs. Use `[ ]` to clear the rule's tags. A string such as `"3,7"` is
-passed through as a comma-separated list of IDs.
+Omit `profileName` to leave the rule's profile unmanaged. Use tag labels
+from the selected connection or `[ ]` to clear the rule's tags.
 
 ```nix
 --8<-- "examples/seerr/rule.nix"
 ```
 
+Select one Radarr or Sonarr connection. Apinix looks up movie genres for
+Radarr and TV genres for Sonarr. Use English genre names even if Seerr
+displays another language. A request matches any listed genre. Omit
+`genre` or use `[ ]` for all genres.
+
 Use lowercase Seerr emails to limit the rule to specific users. Their order
-doesn't matter. Omit `userEmails` or set it to `[ ]` for all users. You can
-also supply comma-separated IDs in `users` instead. Changing a condition
-can create a second rule. Remove obsolete rules in Seerr.
+doesn't matter. Omit `userEmails` or set it to `[ ]` for all users.
+
+Changing a condition can create a second rule. Remove obsolete rules in Seerr.
 
 ## Limit Alice to five movie requests a week
 

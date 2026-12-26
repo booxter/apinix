@@ -4,6 +4,7 @@ from pathlib import Path
 
 import pytest
 from pytest_httpserver import HTTPServer
+from werkzeug.wrappers import Request, Response
 
 from apinix.manifest import Manifest, load_collections
 from apinix.reconcile import Settings
@@ -84,6 +85,108 @@ def servers(httpserver: HTTPServer) -> None:
             connection | {"name": "Shows", "id": 1, "baseUrl": "/shows"},
         ],
     )
+
+
+@pytest.mark.usefixtures("servers")
+def test_genres_select_existing_rules_and_create_once(httpserver: HTTPServer) -> None:
+    path = "/api/v1/overrideRule"
+    rules: list[Settings] = [
+        {"id": 10, "sonarrServiceId": 1, "genre": "10759", "profileId": 5},
+        {"id": 11, "radarrServiceId": 2, "genre": "35", "profileId": 6},
+    ]
+    serve_json(httpserver, path, rules)
+
+    def create(request: Request) -> Response:
+        rules.append(request.get_json() | {"id": 12})
+        return Response(status=201)
+
+    httpserver.expect_oneshot_request(path, method="POST").respond_with_handler(create)
+    entries: Settings = {
+        "shows": {
+            "sonarrServiceId": 1,
+            "genre": ["Action & Adventure"],
+            "profileId": 5,
+        },
+        "uhd": {"radarr": "UHD", "genre": ["Comedy"], "profileId": 6},
+        "movies": {"radarr": "Movies", "genre": ["Animation", "Comedy"]},
+    }
+    for _ in range(2):
+        httpserver.expect_oneshot_request(
+            "/api/v1/genres/movie", method="GET", query_string="language=en"
+        ).respond_with_json(
+            [{"id": 16, "name": "Animation"}, {"id": 35, "name": "Comedy"}]
+        )
+        httpserver.expect_oneshot_request(
+            "/api/v1/genres/tv", method="GET", query_string="language=en"
+        ).respond_with_json([{"id": 10759, "name": "Action & Adventure"}])
+        reconcile(httpserver, entries)
+        assert rules[2] == {"id": 12, "radarrServiceId": 1, "genre": "16,35"}
+
+    reconcile(httpserver, {"movies": {"radarr": "Movies", "genre": "35,16"}})
+    reconcile(httpserver, {"movies": {"radarr": "Movies", "genre": [35, 16]}})
+
+
+@pytest.mark.usefixtures("servers")
+def test_mixed_genres_and_users_match_before_update(httpserver: HTTPServer) -> None:
+    path = "/api/v1/overrideRule"
+    rule: Settings = {
+        "id": 10,
+        "radarrServiceId": 1,
+        "genre": "35,16",
+        "users": "7,3",
+        "profileId": 5,
+        "sonarrServiceId": None,
+        "keywords": None,
+        "language": None,
+        "tags": None,
+        "rootFolder": None,
+    }
+    serve_json(httpserver, path, [rule])
+    serve_json(httpserver, "/api/v1/genres/movie", [{"id": 16, "name": "Animation"}])
+
+    def update(request: Request) -> Response:
+        rule.update(request.get_json())
+        return Response(status=204)
+
+    httpserver.expect_oneshot_request(f"{path}/10", method="PUT").respond_with_handler(
+        update
+    )
+    reconcile(
+        httpserver,
+        {
+            "movies": {
+                "radarr": "Movies",
+                "genre": ["Animation", 35],
+                "users": "3,7",
+                "profileId": 6,
+            }
+        },
+    )
+    assert rule["profileId"] == 6
+    assert rule["genre"] == "35,16"
+    assert rule["users"] == "7,3"
+
+
+@pytest.mark.usefixtures("servers")
+@pytest.mark.parametrize("matches", [0, 1, 2])
+def test_invalid_genre_blocks_writes(httpserver: HTTPServer, matches: int) -> None:
+    serve_json(httpserver, "/api/v1/overrideRule", [])
+    serve_json(
+        httpserver,
+        "/api/v1/genres/movie",
+        [{"id": 16 + i, "name": "Animation"} for i in range(matches)],
+    )
+    error = "duplicate identity" if matches == 1 else "genre: unknown or ambiguous"
+    with pytest.raises(ValueError, match=error):
+        reconcile(
+            httpserver,
+            {
+                "movies": {"radarr": "Movies", "genre": ["Animation"]},
+                "same": {"radarrServiceId": 1, "genre": "16"},
+            },
+            radarr={"Movies": {"isDefault": True}},
+        )
+    assert all(request.method == "GET" for request, _ in httpserver.log)
 
 
 @pytest.mark.usefixtures("servers")

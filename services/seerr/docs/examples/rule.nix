@@ -5,7 +5,7 @@
       "alice@example.org"
       "bob@example.org"
     ];
-    genre = "16";
+    genre = [ "Animation" ];
     profileName = "HD";
     tags = [ "animation" ];
     rootFolder = "/media/animation";

@@ -286,6 +286,11 @@
         "additionalProperties": false,
         "properties": {
           "genre": {
+            "description": "English genre names or TMDB IDs, or comma-separated IDs. Radarr uses movie genres and Sonarr uses TV genres.",
+            "dynamicChoices": {
+              "many": true,
+              "source": "genres"
+            },
             "type": "string"
           },
           "keywords": {
@@ -345,7 +350,8 @@
         "type": "object"
       },
       "unorderedIdentity": [
-        "users"
+        "users",
+        "genre"
       ],
       "update": true,
       "write": {

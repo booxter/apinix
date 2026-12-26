@@ -1,9 +1,10 @@
+from functools import cache, cached_property
 from typing import override
 
-from apinix.choices import resolve_choices
+from apinix.choices import choice_names, resolve_choice, resolve_choices
 from apinix.collections import Catalog, Lookup, match_rows
 from apinix.reconcile import Settings
-from apinix.records import mapping
+from apinix.records import mapping, rows
 from apinix.resources import HttpCollection
 
 from .connections import inventory
@@ -18,7 +19,7 @@ def rule_server(rule: Settings) -> tuple[str, str | int]:
     ]
     if len(targets) != 1:
         raise ValueError(
-            "Named override actions require exactly one Radarr or Sonarr connection"
+            "Named override choices require exactly one Radarr or Sonarr connection"
         )
     server, selector = targets[0]
     if not isinstance(selector, (str, int)):
@@ -27,6 +28,32 @@ def rule_server(rule: Settings) -> tuple[str, str | int]:
 
 
 class OverrideRules(HttpCollection):
+    @cached_property
+    def genres(self) -> dict[str, Settings]:
+        """Bind names before matching and reuse the same IDs for writes and readback."""
+
+        @cache
+        def names(server: str) -> dict[str, int]:
+            media = "movie" if server == "radarr" else "tv"
+            path = f"/genres/{media}"
+            # Seerr otherwise uses the API user's locale.
+            response = self.client.get(path, params={"language": "en"})
+            genres = rows(response.raise_for_status().json(), path)
+            return choice_names(
+                [{"name": row.get("name"), "value": row.get("id")} for row in genres]
+            )
+
+        resolved: dict[str, Settings] = {}
+        for key, rule in self.model.entries.items():
+            genre = rule.get("genre")
+            if not isinstance(genre, list) or not any(
+                isinstance(v, str) for v in genre
+            ):
+                continue
+            server, _ = rule_server(rule)
+            resolved[key] = {"genre": resolve_choice("genre", genre, names(server))}
+        return resolved
+
     def conditions(self, rule: Settings) -> Settings:
         # Seerr tests membership in comma-separated lists of IDs.
         result = rule.copy()
@@ -41,7 +68,10 @@ class OverrideRules(HttpCollection):
     def match(
         self, records: list[Settings], entries: dict[str, Settings]
     ) -> dict[str, Settings]:
-        return match_rows(self.model, records, entries, normalize=self.conditions)
+        resolved = {
+            key: rule | self.genres.get(key, {}) for key, rule in entries.items()
+        }
+        return match_rows(self.model, records, resolved, normalize=self.conditions)
 
     @override
     def prepare(
@@ -76,7 +106,7 @@ class OverrideRules(HttpCollection):
             server, selector = rule_server(desired)
             return inventory(source, *catalog.settings(server, selector))
 
-        entry = resolve_choices(fields, desired, load)
+        entry = resolve_choices(fields, desired | self.genres.get(key, {}), load)
         # Unlike a connection's activeProfileName, the rule stores only the ID.
         entry.pop("profileName", None)
         tags = entry.get("tags")
