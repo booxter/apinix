@@ -39,9 +39,7 @@ let
       references = definitions.${name}.references or { };
       enabled = definitions.${name}.requiresEnabled or { };
     in
-    if files ? ${name} && entries != { } && entries != [ ] then
-      throw "Choose resources or resourceFiles for ${name}"
-    else if references == { } && enabled == { } then
+    if references == { } && enabled == { } then
       entries
     else
       builtins.deepSeq (map (checkEntry references enabled) (builtins.attrValues entries)) entries;

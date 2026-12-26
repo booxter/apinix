@@ -179,7 +179,20 @@ in
         ) schema.resources;
       };
       default = { };
-      apply = lib.filterAttrs (_: path: path != null);
+      apply =
+        paths:
+        let
+          files = lib.filterAttrs (_: path: path != null) paths;
+          # References can check which collections are private without
+          # forcing their values while evaluating inline entries.
+          check =
+            name: file:
+            if inline ? ${name} then
+              throw "Choose resources or resourceFiles for ${service}: ${name}"
+            else
+              file;
+        in
+        lib.mapAttrs check files;
     };
   }
   // sharedOptions.forService config.apinix
