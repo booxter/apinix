@@ -141,7 +141,7 @@ def check_mobile(page: Page) -> None:
                 expect(link).to_be_in_viewport(ratio=1)
             nav.get_by_role("link", name="Examples").click()
             expect(
-                page.get_by_role("heading", name="Choose which downloads wait")
+                page.locator("article pre").filter(has_text="delayprofile.fast")
             ).to_be_visible()
 
 
@@ -175,7 +175,7 @@ def check_examples(page: Page) -> None:
     page.goto(BASE + "services/prowlarr/")
     page.get_by_role("link", name="Examples", exact=True).click()
     article = page.locator("article")
-    expect(article).to_contain_text("Cardigann")
+    expect(article.locator("pre").filter(has_text="indexer.News")).to_be_visible()
     expect(article).not_to_contain_text("Radarr")
     expect(article).not_to_contain_text("Sonarr")
 
