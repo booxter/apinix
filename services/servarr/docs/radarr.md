@@ -14,6 +14,9 @@ such as `Ukrainian` above. The condition’s `fields.value` selects the
 audio language to match. The profile’s `language` sets the language
 Radarr looks for by default.
 
+Use `settings.ui.movieInfoLanguage = "Ukrainian";` to choose the
+language for movie details independently of the profile.
+
 ## Match a profile or tag
 
 Select a tag by its label or a profile by its name. For example, this

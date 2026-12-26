@@ -1,3 +1,9 @@
+## Choose a language
+
+Set `resources.importlist.MyList.language = "Ukrainian";` to choose
+the language for an import list. In API v5 you can also set
+`settings.metadata.preferredMetadataLanguage = "Ukrainian";` for metadata.
+
 ## Choose which downloads wait
 
 An empty tag list selects the built-in delay profile. A tagged profile

@@ -34,12 +34,23 @@ let
         headerColor = "gradient";
         seasonPackUpgradeThreshold = 87.5;
       };
+      languages = builtins.intersectAttrs fields {
+        uiLanguage = if name == "prowlarr" then "Français" else "French";
+        movieInfoLanguage = "French";
+        preferredMetadataLanguage = "French";
+      };
     in
     {
-      managed = extra // {
-        ${field} = builtins.head pair;
-      };
-      drift.${field} = builtins.elemAt pair 1;
+      managed =
+        extra
+        // {
+          ${field} = builtins.head pair;
+        }
+        // languages;
+      drift = {
+        ${field} = builtins.elemAt pair 1;
+      }
+      // lib.mapAttrs (_: _: if name == "prowlarr" then "en" else 1) languages;
     };
 in
 builtins.mapAttrs fixture schema.sections

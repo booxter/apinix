@@ -123,7 +123,10 @@ def update(section: str, changes: Row) -> None:
 
 def check(section: str, expected: Row) -> Row:
     actual = read(section)
-    for field, value in expected.items():
+    for field, declared in expected.items():
+        value = declared
+        if field in {"uiLanguage", "movieInfoLanguage", "preferredMetadataLanguage"}:
+            value = {"French": 2, "Français": "fr"}.get(declared, declared)
         assert actual[field] == value, (section, field, actual[field], value)
     return actual
 
@@ -182,6 +185,8 @@ with subtest("declared providers keep their values"):
         ((key, expected),) = resources[resource].items()
         provider = entry(resource, key)
         check_references(resource, provider, expected)
+        if resource == "importlist" and "language" in expected:
+            assert provider["language"] == {"id": 30, "name": "Ukrainian"}
         assert provider["implementation"] == expected["implementation"], resource
         values = {field["name"]: field.get("value") for field in provider["fields"]}
         for field, value in expected.get("fields", {}).items():

@@ -17,5 +17,9 @@ a different value, Apinix reports the field that still differs.
 Use the exact names listed for each field, including capitalization.
 If a field accepts multiple choices, supply a list of names.
 
+Set `settings.ui.uiLanguage` to the name shown in your application’s
+reference. For example, choose `"Français"` in Prowlarr and `"French"`
+in the other applications.
+
 Keep [passwords and API keys in files](/guides/secrets.md). For an indexer,
 set `downloadClient` to the name of a download client.

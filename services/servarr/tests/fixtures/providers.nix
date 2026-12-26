@@ -77,10 +77,7 @@ let
         rootFolderPath = root;
         qualityProfile = "Apinix";
         metadataProfile = "Apinix";
-        language = {
-          id = 1;
-          name = "English";
-        };
+        language = "Ukrainian";
       };
   };
 in
