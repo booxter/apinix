@@ -12,6 +12,10 @@
     "3.0.0": {
       "narHash": "sha256-87L3IbZXHiTMm++tTFFuX8MmiGxnsxYRj16TOZ4z6iw=",
       "rev": "a70507a5bf7d2cf17e49402ec3da4471a4d2867d"
+    },
+    "3.0.1": {
+      "narHash": "sha256-2rvXFYkA23euPm2t5DRYd3QPDFRqZ29gRciOCJCUpuU=",
+      "rev": "cdaea047fcab9e534ffff5011e32872ec500665d"
     }
   },
   "aurral": {
