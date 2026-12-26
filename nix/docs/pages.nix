@@ -58,6 +58,21 @@ let
   ) apis;
   options = builtins.intersectAttrs inventory documents;
   allApis = lib.concatLists (builtins.attrValues documents);
+  registry = lib.mapAttrs (
+    name: entries:
+    let
+      describe = api: {
+        id = lib.removePrefix "${name}/" (nav.versionPath api);
+        inherit (api) packageVersion;
+        apiVersion = api.version;
+        upstream = api.original;
+      };
+    in
+    {
+      configured = options ? ${name};
+      releases = map describe (lib.concatLists (nav.releasesFor (builtins.head entries)));
+    }
+  ) documents;
   nixosReference = import ./nixos.nix lib;
   cliReference = import ./cli.nix lib;
   title = lib.strings.toSentenceCase;
@@ -223,6 +238,7 @@ let
 
 in
 {
+  inherit registry;
   declarations = builtins.listToAttrs (
     map (
       api:
@@ -253,18 +269,7 @@ in
     lib.concatMapAttrs pagesFor options
     // lib.concatMapAttrs (
       name: entries:
-      let
-        versions = lib.concatLists (nav.releasesFor (builtins.head entries));
-        describe = api: {
-          inherit (api) packageVersion version original;
-          path = nav.versionPath api;
-          configured = options ? ${name};
-        };
-      in
-      {
-        "compare/${name}/versions.json" = builtins.toJSON (map describe versions);
-      }
-      // lib.optionalAttrs (builtins.length versions > 1) {
+      lib.optionalAttrs (builtins.length registry.${name}.releases > 1) {
         "${nav.comparePath name}" = ''
           # Compare ${title name} versions
 

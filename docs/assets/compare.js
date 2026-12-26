@@ -1,5 +1,5 @@
 import { changes } from "./changes.js";
-import { versionLabel } from "./availability.js";
+import { availability, versionLabel } from "./availability.js";
 import { operations, routes } from "./operations.js";
 
 const panel = document.querySelector("#comparison");
@@ -47,12 +47,12 @@ async function reference(version, view) {
   }
   // Scalar scopes operation anchors to the document and its first tag.
   const anchors = new Map();
-  for (const { key, operation, method, path } of routes(data, version.version)) {
+  for (const { key, operation, method, path } of routes(data, version.apiVersion)) {
     const tag = operation.tags?.[0];
     const group = tag ? "tag/" + tag.toLowerCase() + "/" : "";
     anchors.set(key, "#api-1/" + group + method.toUpperCase() + path);
   }
-  return { url, version, anchors, fields: operations(data, version.version) };
+  return { url, version, anchors, fields: operations(data, version.apiVersion) };
 }
 
 function link(label, url) {
@@ -117,7 +117,7 @@ function render(output, entries, refs, search, filter) {
 }
 
 async function start() {
-  const versions = await read("versions.json");
+  const { versions, index } = await availability(location);
   const items = versions.map(item => [item.path, versionLabel(item)]);
   const to = choice("To", items, query.get("to"));
   const fallback = items.find(([path]) => path !== to.value)[0];
@@ -125,10 +125,10 @@ async function start() {
   const swap = element("button", "⇄");
   swap.setAttribute("aria-label", "Swap versions");
   const views = [];
-  if (versions[0].configured) {
+  if (index.options) {
     views.push(["options", "NixOS options"], ["declarations", "CLI config"]);
   }
-  if (versions.some(item => item.original)) {
+  if (index.upstreamOperations) {
     views.push(["upstream", "Upstream API"]);
   }
   views.push(["discovered", "Discovered API"]);
@@ -155,7 +155,7 @@ async function start() {
     const current = ++revision;
     const pair = [from, to].map(select => versions[select.selectedIndex]);
     filters.oninput = null;
-    if (view.value === "upstream" && pair.some(item => !item.original)) {
+    if (view.value === "upstream" && pair.some(item => !item.upstream)) {
       output.textContent = "Upstream API unavailable for this pair. Choose Discovered API.";
       return;
     }

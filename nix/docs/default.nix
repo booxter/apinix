@@ -18,12 +18,12 @@ let
   generated = pkgs.linkFarm "apinix-reference" (matching ".md" // site.specs);
   inventories = pkgs.linkFarm "apinix-inventories" (matching ".json");
   specs = pkgs.linkFarm "apinix-openapi" site.specs;
+  registry = pkgs.writeText "releases.json" (builtins.toJSON site.registry);
   availability = pkgs.runCommand "apinix-availability" { } ''
     cp -RL ${inventories} "$out"
     chmod -R u+w "$out"
-    mkdir -p docs/assets
-    cp ${../../docs/assets/operations.js} docs/assets/operations.js
-    ${pkgs.nodejs}/bin/node --input-type=module - "$out" ${specs} < ${./availability.mjs}
+    cp ${../../docs/assets/operations.js} operations.js
+    ${pkgs.nodejs}/bin/node --input-type=module - "$out" ${specs} ${registry} < ${./availability.mjs}
   '';
   runtime = (pkgs.callPackage ../../python { }).components.runtime.environment;
   declarations = pkgs.writeText "declarations.json" (builtins.toJSON site.declarations);

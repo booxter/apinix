@@ -44,6 +44,10 @@ def check_reference(page: Page, spec: Path) -> None:
 
     base = spec.parent.parent if active == "Discovered API" else spec.parent
     relative = base.relative_to(ROOT / "api")
+    availability = page.get_by_role("link", name="Availability", exact=True)
+    assert availability.evaluate("link => link.href") == (
+        BASE + f"api/{relative.parts[0]}/availability.json"
+    )
     options = ROOT / "options" / relative / "index.html"
     configured = options.exists()
     expect(navigation.get_by_text("Examples")).to_have_count(int(configured))

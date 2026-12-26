@@ -1,5 +1,18 @@
+// Load the local copy so previews and mirrors stay on the same build.
+export async function availability(compare) {
+  const service = compare.pathname.split("/").at(-2);
+  const response = await fetch(new URL(`../api/${service}/availability.json`, import.meta.url));
+  if (!response.ok) {
+    throw new Error(response.statusText);
+  }
+  const index = await response.json();
+  const versions = Object.entries(index.releases).map(([id, release]) =>
+    ({ ...release, id, path: service + "/" + id }));
+  return { index, versions };
+}
+
 export function versionLabel(item) {
-  return item.packageVersion + (item.version === null ? "" : " · v" + item.version);
+  return item.packageVersion + (item.apiVersion === null ? "" : " · v" + item.apiVersion);
 }
 
 export function matrix(compare, versions, paths, key) {
@@ -11,7 +24,7 @@ export function matrix(compare, versions, paths, key) {
   dialog.append(title);
   for (const item of versions) {
     const row = document.createElement("p");
-    const present = paths.includes(item.path);
+    const present = paths.includes(item.id);
     row.append(versionLabel(item), present ? " · Available" : " · Absent");
     if (item.path !== compare.searchParams.get("to")) {
       const url = new URL(compare);
@@ -35,12 +48,12 @@ export function matrix(compare, versions, paths, key) {
 
 function badge(target, key, { available, versions, compare }) {
   const paths = available[key];
-  if (!paths) {
+  if (!paths || paths.length === versions.length) {
     return;
   }
   const label = document.createElement("button");
   label.className = "availability";
-  const names = versions.filter(item => paths.includes(item.path)).map(versionLabel);
+  const names = versions.filter(item => paths.includes(item.id)).map(versionLabel);
   label.onclick = () => matrix(compare, versions, paths, key);
   label.textContent = names.length === 1 ? names[0] + " only" : names.join(", ");
   target.after(label);
@@ -82,8 +95,8 @@ function hasSpecificFields(heading) {
 
 export async function annotate(compare) {
   const view = compare.searchParams.get("view");
-  const [versions, available] = await Promise.all(["versions", view].map(async file =>
-    (await fetch(new URL(file + ".json", compare))).json()));
+  const { versions, index } = await availability(compare);
+  const available = index[view];
   const context = { available, versions, compare };
   let group;
   for (const node of document.querySelectorAll("article :is(h2, h3, details, tbody tr)")) {
