@@ -2,7 +2,6 @@
 
 import json
 import sys
-from functools import partial
 from pathlib import Path
 
 from jsonschema import Draft7Validator
@@ -11,13 +10,17 @@ from apinix.json_schema import declaration_schema
 from apinix.manifest import load_manifest
 
 
-def load_offline(model: Path, declaration: object) -> bool:
+def load_offline(model: Path, case: dict) -> bool:
     path = Path("manifest.json")
-    path.write_text(json.dumps(declaration))
+    path.write_text(json.dumps(case["declaration"]))
     try:
-        load_manifest(model, path, offline=True)
+        manifest = load_manifest(model, path, offline=True)
     except (ValueError, TypeError):
         return False
+    if "normalized" in case:
+        actual = {c.name: c.entries for c in manifest.collections if c.entries}
+        if actual != case["normalized"]["resources"]:
+            raise AssertionError(f"{model}: {case['name']}: unexpected resource values")
     return True
 
 
@@ -25,17 +28,18 @@ def check(frontend: str, root: Path) -> None:
     for path in sorted(root.glob("*/*/*/cases.json")):
         target = path.parent.relative_to(root)
         model = path.with_name("model.json")
-        if frontend == "cli":
-            accepts = partial(load_offline, model)
-        elif frontend == "json-schema":
+        if frontend == "json-schema":
             schema = declaration_schema(json.loads(model.read_bytes()))
             Draft7Validator.check_schema(schema)
             accepts = Draft7Validator(schema).is_valid
-        else:
+        elif frontend != "cli":
             raise ValueError(f"Unknown frontend {frontend}")
 
         for case in json.loads(path.read_bytes()):
-            valid = accepts(case["declaration"])
+            if frontend == "cli":
+                valid = load_offline(model, case)
+            else:
+                valid = accepts(case["declaration"])
             expected_valid = case["valid"]
             if frontend == "json-schema":
                 expected_valid = case.get("jsonSchemaValid", expected_valid)

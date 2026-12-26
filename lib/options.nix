@@ -38,7 +38,13 @@ let
       lib.types.either lib.types.int lib.types.nonEmptyStr
     else if field ? selectOptions then
       let
-        choice = lib.types.enum (map (option: option.value) field.selectOptions);
+        names = import ./choice-names.nix { inherit lib; } field.selectOptions;
+        ids = lib.types.enum (map (option: option.value) field.selectOptions);
+        choice =
+          if names == { } then
+            ids
+          else
+            lib.types.coercedTo (lib.types.enum (builtins.attrNames names)) (name: names.${name}) ids;
       in
       lib.types.either choice (lib.types.listOf choice)
     else if field ? enum then

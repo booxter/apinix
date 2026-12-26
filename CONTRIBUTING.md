@@ -47,7 +47,8 @@ For website changes, run `nix run .#docs-serve` and open
 Run the shared cases against NixOS options, the CLI's offline manifest
 loader and the editor's Draft 7 JSON Schema. Each check compares its
 result with the expected outcome. Nix also checks that accepted values
-survive option evaluation unchanged.
+survive option evaluation unchanged unless a case supplies a `normalized`
+declaration. Both Nix and the CLI check those resolved resource values.
 
 Generate cases from the model for shared rules. Keep handwritten cases
 for service behavior that needs independent evidence. For comparisons

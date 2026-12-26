@@ -18,6 +18,11 @@ def scalar(field: Field) -> Iterator[Example]:
         value = field["selectOptions"][0]["value"]
         yield "choice", True, value
         yield "choices", True, [value]
+        yield (
+            "unknown choice ID",
+            False,
+            max(item["value"] for item in field["selectOptions"]) + 1,
+        )
         yield "unknown choice", False, "outside-enum"
         yield "unknown list choice", False, ["outside-enum"]
         return

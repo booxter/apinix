@@ -3,6 +3,7 @@
 import json
 import re
 import sys
+from collections import Counter
 from collections.abc import Iterator
 from copy import deepcopy
 from pathlib import Path
@@ -195,6 +196,44 @@ def removed_targets(resources: Field) -> Iterator[Field]:
             )
 
 
+def named_choices(resource: str, definition: Field) -> Iterator[Field]:
+    layout = definition["fieldLayout"]
+
+    def declaration(implementation: str, key: str, value: object) -> Field:
+        entry = {layout["selector"]: implementation, layout["fields"]: {key: value}}
+        if "group" in layout:
+            entry = {layout["group"]: {"sample": entry}}
+        return {"resources": {resource: {sample_key(definition): entry}}}
+
+    for implementation, fields in definition["fieldsByImplementation"].items():
+        for key, field in fields.items():
+            options = field.get("selectOptions", [])
+            counts = Counter(item["name"] for item in options)
+            label = f"{resource}.{implementation}.{key}"
+            for name, count in counts.items():
+                if count > 1:
+                    yield {
+                        "name": f"{label} ambiguous {name}",
+                        "valid": False,
+                        "declaration": declaration(implementation, key, name),
+                    }
+            unique = [item for item in options if counts[item["name"]] == 1]
+            if not unique:
+                continue
+            name, value = unique[0]["name"], unique[0]["value"]
+            other = options[-1]["value"]
+            for rule, raw, expected in (
+                ("name", name, value),
+                ("mixed", [name, other, value], [value, other, value]),
+            ):
+                yield {
+                    "name": f"{label} {rule}",
+                    "valid": True,
+                    "declaration": declaration(implementation, key, raw),
+                    "normalized": declaration(implementation, key, expected),
+                }
+
+
 def generated(model: Field) -> Iterator[Field]:
     for group, definitions, probes in (
         ("settings", model["sections"], entries),
@@ -227,6 +266,8 @@ def generated(model: Field) -> Iterator[Field]:
         if isinstance(definition["identity"], list):
             yield from duplicate_identities(name, definition)
         layout = definition.get("fieldLayout", {})
+        if layout:
+            yield from named_choices(name, definition)
         if "secrets" in layout:
             entry = {
                 layout["fields"]: {"customField": "sample"},

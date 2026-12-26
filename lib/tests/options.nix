@@ -2,6 +2,28 @@
 let
   evaluateOption = import ./evaluate.nix { inherit lib; };
   option = import ../options.nix { inherit lib; };
+  selector =
+    second:
+    (lib.evalModules {
+      modules = [
+        {
+          options.settings = option {
+            properties.language.selectOptions = [
+              {
+                name = "English";
+                value = 1;
+              }
+              {
+                name = "Ukrainian";
+                value = 32;
+              }
+            ];
+          };
+        }
+        { settings.language = "Ukrainian"; }
+        { settings.language = second; }
+      ];
+    }).config.settings.language;
   merged =
     second:
     (lib.evalModules {
@@ -73,6 +95,8 @@ let
     count = 0;
   };
 in
+assert selector 32 == 32;
+assert rejects (selector 1);
 assert
   (merged "second").account == {
     name = "reader";

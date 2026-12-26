@@ -26,8 +26,8 @@ let
         settings = { };
         resources = { };
       }
-      // case.declaration;
-      actual = evaluateDeclaration expected;
+      // (case.normalized or case.declaration);
+      actual = evaluateDeclaration case.declaration;
       result = builtins.tryEval (builtins.deepSeq actual actual);
     in
     if result.success != case.valid then

@@ -3,7 +3,15 @@ syntax: layout:
 let
   inherit (import ../../lib/credentials.nix { inherit lib; }) splitFields;
   choices =
-    options: lib.concatMapStringsSep ", " (item: "`${toString item.value}` ${text item.name}") options;
+    options:
+    let
+      names = import ../../lib/choice-names.nix { inherit lib; } options;
+      choice =
+        item:
+        "`${toString item.value}` "
+        + (if names ? ${item.name} then "or `${text item.name}`" else "(${text item.name}, ID only)");
+    in
+    lib.concatMapStringsSep ", " choice options;
 
   label =
     field:

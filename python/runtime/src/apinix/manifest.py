@@ -15,7 +15,7 @@ from .declaration import read_config
 from .json_schema import entry_schema
 from .operations import Write
 from .reconcile import Settings
-from .records import mapping, rows
+from .records import choice_names, mapping, rows
 
 
 @dataclass(frozen=True)
@@ -121,10 +121,17 @@ def implementation_entries(
     ]
 
 
-def nested_references(
+def resolve_choice(options: object, value: object) -> object:
+    names = choice_names(rows(options, "choices"))
+    if isinstance(value, list):
+        return [names[item] if isinstance(item, str) else item for item in value]
+    return names[value] if isinstance(value, str) else value
+
+
+def resolve_fields(
     definition: CollectionSpec, entries: dict[str, Settings]
 ) -> dict[str, list[FieldReference]]:
-    """Only declared names create dependencies. Numeric IDs pass through."""
+    """Resolve static choices now and record references that need live state."""
     result: dict[str, list[FieldReference]] = {}
     layout = definition.get("fieldLayout")
     if layout is None:
@@ -143,7 +150,10 @@ def nested_references(
                 if inline.keys() & files.keys():
                     raise ValueError(f"{key}: choose inline fields or files per field")
             for field, value in inline.items():
-                target = selected_fields.get(field, {}).get("reference")
+                model = selected_fields.get(field, {})
+                if "selectOptions" in model:
+                    inline[field] = resolve_choice(model["selectOptions"], value)
+                target = model.get("reference")
                 if isinstance(target, str) and isinstance(value, str):
                     result.setdefault(key, []).append(
                         FieldReference((*parents, fields), field, target, value)
@@ -239,7 +249,7 @@ def load_collection(name: str, raw: object, value: object) -> Collection:
         name=name,
         spec=definition,
         entries=entries,
-        nested=nested_references(definition, entries),
+        nested=resolve_fields(definition, entries),
         ranked=ranked_entries(name, definition, entries),
     )
 

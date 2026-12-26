@@ -4,7 +4,7 @@ from apinix_core import validation
 from apinix_core.contract import FieldLayout
 from apinix_core.model import Collection, FieldsByImplementation, FieldSchema
 
-from .records import mapping, rows
+from .records import choice_names, mapping, rows
 
 
 def closed[T](properties: dict[str, T]) -> FieldSchema:
@@ -15,9 +15,9 @@ def field_schema(field: FieldSchema) -> FieldSchema:
     if "reference" in field:
         return {"anyOf": [{"type": "integer"}, {"type": "string", "minLength": 1}]}
     if "selectOptions" in field:
-        choice = {
-            "enum": [item["value"] for item in rows(field["selectOptions"], "choices")]
-        }
+        options = rows(field["selectOptions"], "choices")
+        values = [item["value"] for item in options]
+        choice = {"enum": [*values, *choice_names(options)]}
         return {"anyOf": [choice, {"type": "array", "items": choice}]}
     if field.get("type") == "any":
         return {}
