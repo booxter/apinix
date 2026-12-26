@@ -1,0 +1,454 @@
+{
+  "server": {
+    "file": "server/objects/settings/ServerSettings.js",
+    "writable": [
+      "scannerParseSubtitle",
+      "scannerFindCovers",
+      "scannerCoverProvider",
+      "scannerPreferMatchedMetadata",
+      "scannerDisableWatcher",
+      "storeCoverWithItem",
+      "storeMetadataWithItem",
+      "allowIframe",
+      "allowedOrigins",
+      "backupSchedule",
+      "backupsToKeep",
+      "maxBackupSize",
+      "logLevel",
+      "homeBookshelfView",
+      "bookshelfView",
+      "dateFormat",
+      "timeFormat",
+      "language",
+      "chromecastEnabled",
+      "sortingIgnorePrefix"
+    ],
+    "authentication": [
+      "authLoginCustomMessage",
+      "authActiveAuthMethods",
+      "authOpenIDIssuerURL",
+      "authOpenIDAuthorizationURL",
+      "authOpenIDTokenURL",
+      "authOpenIDUserInfoURL",
+      "authOpenIDJwksURL",
+      "authOpenIDLogoutURL",
+      "authOpenIDClientID",
+      "authOpenIDClientSecret",
+      "authOpenIDTokenSigningAlgorithm",
+      "authOpenIDButtonText",
+      "authOpenIDAutoLaunch",
+      "authOpenIDAutoRegister",
+      "authOpenIDMatchExistingBy",
+      "authOpenIDMobileRedirectURIs",
+      "authOpenIDGroupClaim",
+      "authOpenIDAdvancedPermsClaim",
+      "authOpenIDSubfolderForRedirectURLs"
+    ],
+    "methods": [
+      "local",
+      "openid"
+    ]
+  },
+  "library": {
+    "file": "server/models/Library.js",
+    "podcast": [
+      "coverAspectRatio",
+      "disableWatcher",
+      "autoScanCronExpression",
+      "podcastSearchRegion",
+      "markAsFinishedPercentComplete",
+      "markAsFinishedTimeRemaining"
+    ],
+    "book": [
+      "coverAspectRatio",
+      "disableWatcher",
+      "autoScanCronExpression",
+      "skipMatchingMediaWithAsin",
+      "skipMatchingMediaWithIsbn",
+      "audiobooksOnly",
+      "epubsAllowScriptedContent",
+      "hideSingleBookSeries",
+      "onlyShowLaterBooksInContinueSeries",
+      "metadataPrecedence",
+      "markAsFinishedPercentComplete",
+      "markAsFinishedTimeRemaining"
+    ]
+  },
+  "user": {
+    "file": "server/models/User.js",
+    "types": [
+      "admin",
+      "user",
+      "guest"
+    ],
+    "permissions": [
+      "download",
+      "update",
+      "delete",
+      "upload",
+      "createEreader",
+      "accessAllLibraries",
+      "accessAllTags",
+      "accessExplicitContent",
+      "selectedTagsNotAccessible",
+      "librariesAccessible",
+      "itemTagsSelected"
+    ]
+  },
+  "podcast": {
+    "file": "server/models/Podcast.js",
+    "create": [
+      "autoDownloadEpisodes",
+      "autoDownloadSchedule",
+      "metadata",
+      "tags"
+    ],
+    "update": [
+      "autoDownloadEpisodes",
+      "autoDownloadSchedule",
+      "lastEpisodeCheck",
+      "metadata",
+      "tags"
+    ],
+    "numbers": [
+      "maxEpisodesToKeep",
+      "maxNewEpisodesToDownload"
+    ],
+    "metadata": [
+      "author",
+      "description",
+      "explicit",
+      "feedUrl",
+      "genres",
+      "imageUrl",
+      "itunesArtistId",
+      "itunesId",
+      "itunesPageUrl",
+      "language",
+      "releaseDate",
+      "title",
+      "type"
+    ]
+  },
+  "records": {
+    "User": {
+      "file": "server/models/User.js",
+      "fields": [
+        "id",
+        "username",
+        "email",
+        "type",
+        "seriesHideFromContinueListening",
+        "isActive",
+        "isLocked",
+        "lastSeen",
+        "createdAt",
+        "permissions",
+        "librariesAccessible",
+        "itemTagsSelected",
+        "hasOpenIDLink"
+      ]
+    },
+    "Feed": {
+      "file": "server/models/Feed.js",
+      "fields": [
+        "id",
+        "slug",
+        "userId",
+        "entityType",
+        "entityId",
+        "entityUpdatedAt",
+        "coverPath",
+        "meta",
+        "serverAddress",
+        "feedUrl",
+        "episodes",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "Collection": {
+      "file": "server/models/Collection.js",
+      "fields": [
+        "id",
+        "libraryId",
+        "name",
+        "description",
+        "books",
+        "lastUpdate",
+        "createdAt"
+      ]
+    },
+    "Playlist": {
+      "file": "server/models/Playlist.js",
+      "fields": [
+        "id",
+        "name",
+        "libraryId",
+        "userId",
+        "description",
+        "lastUpdate",
+        "createdAt"
+      ]
+    },
+    "ApiKey": {
+      "file": "server/models/ApiKey.js",
+      "fields": [
+        "id",
+        "name",
+        "description",
+        "expiresAt",
+        "lastUsedAt",
+        "isActive",
+        "permissions"
+      ]
+    },
+    "CustomMetadataProvider": {
+      "file": "server/models/CustomMetadataProvider.js",
+      "fields": [
+        "id",
+        "name",
+        "mediaType",
+        "url",
+        "authHeaderValue",
+        "extraData"
+      ]
+    }
+  },
+  "feed": {
+    "kinds": [
+      "libraryItem",
+      "collection",
+      "series"
+    ],
+    "file": "server/managers/RssFeedManager.js",
+    "options": [
+      "metadataDetails",
+      "serverAddress",
+      "slug"
+    ],
+    "metadata": [
+      "ownerEmail",
+      "ownerName",
+      "preventIndexing"
+    ]
+  },
+  "inputs": {
+    "UserController.create.bind": {
+      "file": "server/controllers/UserController.js",
+      "fields": [
+        "email",
+        "isActive",
+        "itemTagsSelected",
+        "librariesAccessible",
+        "password",
+        "permissions",
+        "type",
+        "username"
+      ]
+    },
+    "UserController.update.bind": {
+      "file": "server/controllers/UserController.js",
+      "fields": [
+        "email",
+        "isActive",
+        "itemTagsSelected",
+        "lastSeen",
+        "librariesAccessible",
+        "password",
+        "permissions",
+        "type",
+        "username"
+      ]
+    },
+    "ApiKeyController.create.bind": {
+      "file": "server/controllers/ApiKeyController.js",
+      "fields": [
+        "expiresIn",
+        "isActive",
+        "name",
+        "userId"
+      ]
+    },
+    "ApiKeyController.update.bind": {
+      "file": "server/controllers/ApiKeyController.js",
+      "fields": [
+        "isActive",
+        "userId"
+      ]
+    },
+    "BackupController.updatePath.bind": {
+      "file": "server/controllers/BackupController.js",
+      "fields": [
+        "path"
+      ]
+    },
+    "CustomMetadataProviderController.create.bind": {
+      "file": "server/controllers/CustomMetadataProviderController.js",
+      "fields": [
+        "authHeaderValue",
+        "mediaType",
+        "name",
+        "url"
+      ]
+    },
+    "ShareController.updateMediaItemShareProgress.bind": {
+      "file": "server/controllers/ShareController.js",
+      "fields": [
+        "currentTime"
+      ]
+    },
+    "ShareController.createMediaItemShare.bind": {
+      "file": "server/controllers/ShareController.js",
+      "fields": [
+        "expiresAt",
+        "isDownloadable",
+        "mediaItemId",
+        "mediaItemType",
+        "slug"
+      ]
+    },
+    "RSSFeedController.openRSSFeedForItem.bind": {
+      "file": "server/controllers/RSSFeedController.js",
+      "fields": [
+        "serverAddress",
+        "slug"
+      ]
+    },
+    "RSSFeedController.openRSSFeedForCollection.bind": {
+      "file": "server/controllers/RSSFeedController.js",
+      "fields": [
+        "serverAddress",
+        "slug"
+      ]
+    },
+    "RSSFeedController.openRSSFeedForSeries.bind": {
+      "file": "server/controllers/RSSFeedController.js",
+      "fields": [
+        "serverAddress",
+        "slug"
+      ]
+    },
+    "PodcastController.create.bind": {
+      "file": "server/controllers/PodcastController.js",
+      "fields": [
+        "folderId",
+        "libraryId",
+        "media",
+        "path"
+      ]
+    },
+    "PodcastController.getPodcastFeed.bind": {
+      "file": "server/controllers/PodcastController.js",
+      "fields": [
+        "rssFeed"
+      ]
+    },
+    "PodcastController.getFeedsFromOPMLText.bind": {
+      "file": "server/controllers/PodcastController.js",
+      "fields": [
+        "opmlText"
+      ]
+    },
+    "PodcastController.bulkCreatePodcastsFromOpmlFeedUrls.bind": {
+      "file": "server/controllers/PodcastController.js",
+      "fields": [
+        "autoDownloadEpisodes",
+        "feeds",
+        "folderId",
+        "libraryId"
+      ]
+    },
+    "PodcastController.batchGetEpisodes.bind": {
+      "file": "server/controllers/PodcastController.js",
+      "fields": [
+        "episodes"
+      ]
+    },
+    "PodcastController.batchDeleteEpisodes.bind": {
+      "file": "server/controllers/PodcastController.js",
+      "fields": [
+        "episodes"
+      ]
+    },
+    "PodcastController.batchDownloadEpisodes.bind": {
+      "file": "server/controllers/PodcastController.js",
+      "fields": [
+        "episodes"
+      ]
+    },
+    "PlaylistController.create.bind": {
+      "file": "server/controllers/PlaylistController.js",
+      "fields": [
+        "description",
+        "items",
+        "libraryId",
+        "name"
+      ]
+    },
+    "PlaylistController.update.bind": {
+      "file": "server/controllers/PlaylistController.js",
+      "fields": [
+        "description",
+        "items",
+        "libraryId",
+        "name",
+        "userId"
+      ]
+    },
+    "PlaylistController.addItem.bind": {
+      "file": "server/controllers/PlaylistController.js",
+      "fields": [
+        "episodeId",
+        "libraryItemId"
+      ]
+    },
+    "PlaylistController.addBatch.bind": {
+      "file": "server/controllers/PlaylistController.js",
+      "fields": [
+        "items"
+      ]
+    },
+    "PlaylistController.removeBatch.bind": {
+      "file": "server/controllers/PlaylistController.js",
+      "fields": [
+        "items"
+      ]
+    },
+    "CollectionController.create.bind": {
+      "file": "server/controllers/CollectionController.js",
+      "fields": [
+        "books",
+        "description",
+        "libraryId",
+        "name"
+      ]
+    },
+    "CollectionController.update.bind": {
+      "file": "server/controllers/CollectionController.js",
+      "fields": [
+        "books",
+        "description",
+        "name"
+      ]
+    },
+    "CollectionController.addBook.bind": {
+      "file": "server/controllers/CollectionController.js",
+      "fields": [
+        "id"
+      ]
+    },
+    "CollectionController.addBatch.bind": {
+      "file": "server/controllers/CollectionController.js",
+      "fields": [
+        "books"
+      ]
+    },
+    "CollectionController.removeBatch.bind": {
+      "file": "server/controllers/CollectionController.js",
+      "fields": [
+        "books"
+      ]
+    }
+  }
+}
