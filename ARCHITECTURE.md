@@ -161,10 +161,8 @@ only a pin, a capture and a translated schema. Maintainers use Multiverse
 to find packages. Consumers supply their own packages.
 
 Use the available read and write operations to decide which resources a
-release supports. Resolve contract differences during enrichment. For a
-change in architecture, such as a different router, select a named
-implementation once during discovery and reuse it for translation,
-documentation and NixOS fixtures. Keep dependency fixes in the affected
+release supports. Resolve contract differences during enrichment.
+Keep dependency fixes in the affected
 family and scope them to the dependency version.
 
 ## When validation runs

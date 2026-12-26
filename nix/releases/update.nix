@@ -21,13 +21,9 @@ let
       sync version schema.directory (schema.translate version source)
     )
     + lib.optionalString (name != "update-schemas") ''
-      implementation=""
-      ${lib.optionalString (schema.implementations != [ ]) ''
-        implementation=$(cat ${capture}/implementation)
-      ''}
-      jq -S --arg implementation "$implementation" --arg app ${lib.escapeShellArg schema.name} --arg release ${lib.escapeShellArg version} \
+      jq -S --arg app ${lib.escapeShellArg schema.name} --arg release ${lib.escapeShellArg version} \
         --argjson pin ${lib.escapeShellArg (builtins.toJSON schema.pin)} \
-        '.[$app][$release] = ($pin + (if $implementation == "" then {} else {implementation: $implementation} end))' nix/releases.json > nix/releases.json.tmp
+        '.[$app][$release] = $pin' nix/releases.json > nix/releases.json.tmp
       mv nix/releases.json.tmp nix/releases.json
     '';
   application =

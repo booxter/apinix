@@ -48,7 +48,7 @@ dependency or feature that requires it and use the stock package at runtime.
 ## Compatibility and retirement
 
 Run `nix run .#list-compatibility` to see which releases use each
-implementation, discovery fix and package test exception. The command
+discovery fix and package test exception. The command
 reads the checkout offline.
 
 If an old package cannot build because its own tests have expired, list
@@ -56,7 +56,7 @@ the affected version in the family's `skipPackageChecks` and explain why.
 The release job still repeats discovery and runs the NixOS tests.
 
 To retire a release, remove its pin and both generated directories.
-Run `nix flake check` and remove any unused implementation, dependency
+Run `nix flake check` and remove any unused dependency
 fix, fixture or operation classification it reports. Check the inventory
 again before deleting anything shared with another application.
 

@@ -5,26 +5,12 @@
   },
   discover,
   original ? true,
-  implementations ? [ ],
 }:
 let
-  pins = builtins.fromJSON (builtins.readFile ../releases.json);
-  implementation =
-    name: version:
-    let
-      choice = pins.${name}.${version}.implementation or null;
-    in
-    if implementations == [ ] && choice == null then
-      null
-    else if builtins.elem choice implementations then
-      choice
-    else
-      throw "Unknown or missing implementation for ${name} ${version}";
   upstreamDirectory = name: "services/${family}/upstream/${name}";
   schemaDirectory = name: "services/${family}/schemas/${name}";
 in
 {
-  inherit implementations;
   releases =
     pkgs:
     builtins.mapAttrs (
@@ -43,7 +29,6 @@ in
       select pkgs.${name}.version
       // {
         inherit directory family select;
-        implementation = implementation name pkgs.${name}.version;
       }
     ) applications;
 
@@ -79,8 +64,7 @@ in
           upstream
           translate
           ;
-        inherit implementations family;
-        implementation = implementation name;
+        inherit family;
         versions = (import ../../lib/versions.nix { inherit (pkgs) lib; }).list sourceDirectory;
         directory = schemaDirectory name;
         package = translate packageVersion sourceDirectory;

@@ -8,13 +8,10 @@ let
   describe =
     name: version: pin:
     let
-      schema = schemas.${name};
-      inherit (schema) family;
-      implementation = schema.implementation version;
+      inherit (schemas.${name}) family;
       skip = builtins.elem version (services.${family}.skipPackageChecks.${name} or [ ]);
       labels =
-        lib.optional (implementation != null) "implementation/${implementation}"
-        ++ lib.mapAttrsToList (tool: release: "${tool}/${release}") (pin.compatibility or { })
+        lib.mapAttrsToList (tool: release: "${tool}/${release}") (pin.compatibility or { })
         ++ lib.optional skip "skip-package-checks";
     in
     {
@@ -27,7 +24,7 @@ let
   validate =
     family: service:
     let
-      definitions = lib.concatLists (
+      declared = lib.concatLists (
         lib.mapAttrsToList (
           tool: directory:
           map (version: "${tool}/${version}") (
@@ -35,7 +32,6 @@ let
           )
         ) (service.compatibility or { })
       );
-      declared = definitions ++ map (id: "implementation/${id}") (service.implementations or [ ]);
       selected = builtins.filter (release: release.family == family) releases;
       used = lib.unique (lib.concatMap (release: release.labels) selected);
       stale = lib.subtractLists used declared;
