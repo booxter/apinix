@@ -58,9 +58,25 @@
     }
   },
   {
+    "name": "OpenID account with a local password",
+    "valid": false,
+    "declaration": {"resources": {"users": {"reader": {"providedByOpenID": true, "passwordFile": "/run/password"}}}}
+  },
+  {
+    "name": "OpenID account with password management",
+    "valid": false,
+    "declaration": {"resources": {"users": {"reader": {"providedByOpenID": true, "managePassword": true}}}}
+  },
+  {
+    "name": "OpenID account with unlink requested",
+    "valid": false,
+    "declaration": {"resources": {"users": {"reader": {"providedByOpenID": true, "unlinkOpenID": true}}}}
+  },
+  {
     "name": "device with user names",
     "valid": true,
     "declaration": {
+      "resources": {"users": {"reader": {"providedByOpenID": true}}},
       "settings": {
         "email": {
           "ereaderDevices": [

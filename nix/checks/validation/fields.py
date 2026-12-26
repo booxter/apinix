@@ -97,7 +97,7 @@ def sample(field: Field) -> object:
     if field.get("type") == "object":
         if "properties" in field:
             result = {k: sample(v) for k, v in field["properties"].items()}
-            if "properties" in field.get("if", {}):
+            if "oneOf" in field.get("then", {}):
                 for key, rule in field["if"]["properties"].items():
                     result[key] = rule["const"]
                 for branch in field["then"]["oneOf"][1:]:
@@ -183,7 +183,7 @@ def id_pairs(ids: Field) -> Iterator[Example]:
 
 
 def objects(field: Field) -> Iterator[Example]:
-    if "properties" in field.get("if", {}):
+    if "oneOf" in field.get("then", {}):
         yield from conditional(field)
         return
     properties = field.get("properties", {})
