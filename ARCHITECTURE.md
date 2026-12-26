@@ -83,6 +83,12 @@ private entries in it. Respect creation-only fields and explicit opt-ins
 for password changes. Apinix cannot control what the managed service
 stores or logs.
 
+`settingsFiles` supplies individual fields of a section in place of inline
+`settings`. Load the entire field before validating the section and resolving
+references. Strings default to text and other fields to YAML. Keep dedicated
+credential paths under `settings`. Structured private values embed credentials
+in the same way as private collections.
+
 `resourceFiles` selects a private collection in place of `resources`.
 Validate the source and reject overlapping declarations offline. During
 preview and apply, read all private entries before planning so references

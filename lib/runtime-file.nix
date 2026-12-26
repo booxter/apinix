@@ -11,7 +11,13 @@ lib.types.coercedTo absolutePath (path: { inherit path; }) (
         description = "Absolute path to the private file.";
       };
       format = lib.mkOption {
-        type = lib.types.enum [ "yaml" "json" ];
+        type = lib.types.enum (
+          [
+            "yaml"
+            "json"
+          ]
+          ++ lib.optional (defaultFormat == "text") "text"
+        );
         default = defaultFormat;
         description = "Format of the private file.";
       };

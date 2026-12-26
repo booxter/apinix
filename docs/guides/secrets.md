@@ -19,6 +19,31 @@ in plain text.
 --8<-- "examples/servarr/webhook.nix"
 ```
 
+## Private settings
+
+Use `settingsFiles` for individual fields in a settings section. Keep dedicated
+credential options such as `passFile` under `settings`. Declare each field once.
+
+```nix
+services.audiobookshelf.apinix = {
+  settings.email = {
+    host = "smtp.example.org";
+    passFile = "/run/secrets/smtp-password";
+  };
+  settingsFiles.email = {
+    user = "/run/secrets/smtp-user";
+    fromAddress = "/run/secrets/smtp-from";
+    ereaderDevices = { path = "/run/secrets/readers"; format = "json"; };
+  };
+};
+```
+
+Put the whole field value in the file. For example, the readers file contains
+a JSON array. Strings default to plain text with trailing line endings removed.
+Other fields default to YAML. You can specify `json` or `yaml` for any field.
+Inside an object or list, supply credentials directly, as in private collections.
+Preview and apply validate the loaded values. Reports show field names only.
+
 ## Private collections
 
 To keep names and URLs private too, put the whole collection in one file.

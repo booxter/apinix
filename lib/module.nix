@@ -49,7 +49,7 @@ let
       ];
     } section.settings;
   restartAfterApply = lib.any (key: schema.sections.${key}.restart or false) (
-    builtins.attrNames (omitEmptyCollections cfg.settings)
+    builtins.attrNames (omitEmptyCollections cfg.settings // cfg.settingsFiles)
   );
   mayRestart = restartAfterApply || resumeAfterRestart;
   restart = "${lib.getExe' pkgs.systemd "systemctl"} restart ${service}.service";
@@ -79,7 +79,7 @@ let
   configFile = (pkgs.formats.json { }).generate "${service}-settings.json" {
     settings = omitEmptyCollections cfg.settings;
     resources = inline;
-    inherit (cfg) resourceFiles;
+    inherit (cfg) settingsFiles resourceFiles;
   };
   credentialPaths = (import ./credentials.nix { inherit lib; }).collectPaths schema cfg;
 
@@ -139,6 +139,7 @@ in
       };
       default = { };
     };
+    settingsFiles = import ./settings-files.nix { inherit lib; } schema.sections cfg.settings;
     resources = lib.mkOption {
       type = lib.types.submodule {
         options = lib.mapAttrs resourceOption schema.resources;

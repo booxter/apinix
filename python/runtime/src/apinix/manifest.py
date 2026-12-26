@@ -1,7 +1,7 @@
 import json
 import re
 from collections.abc import Generator, Iterator
-from contextlib import contextmanager
+from contextlib import contextmanager, nullcontext
 from dataclasses import dataclass
 from pathlib import Path
 
@@ -14,7 +14,13 @@ from apinix_core.model import Collection as CollectionSpec
 from .choices import choice_names, resolve_choice
 from .credentials import embed_secrets, read_runtime_file, resolve_secrets
 from .declaration import read_config
-from .json_schema import RESOURCE_FILE, entry_schema, settings_schema
+from .json_schema import (
+    RESOURCE_FILE,
+    entry_schema,
+    setting_formats,
+    settings_files,
+    settings_schema,
+)
 from .operations import Write
 from .reconcile import Settings
 from .records import mapping, rows
@@ -33,6 +39,7 @@ class Section:
     restart: bool = False
     read_method: str = "GET"
     envelope: str | None = None
+    private: bool = False
 
 
 @dataclass(frozen=True)
@@ -94,6 +101,7 @@ class Manifest:
     sections: list[Section]
     collections: list[Collection]
     skipped: tuple[str, ...] = ()
+    skipped_settings: tuple[str, ...] = ()
 
 
 class RestartRequiredError(ValueError):
@@ -295,24 +303,66 @@ def load_collection(
     )
 
 
+def file_options(source: object) -> Settings:
+    if isinstance(source, str):
+        return {"path": source}
+    return mapping(source, "file")
+
+
+def load_settings(
+    name: str, schema: Settings, inline: object, files: Settings, *, offline: bool
+) -> Settings:
+    desired = mapping(inline, name).copy()
+    formats = setting_formats(schema) if files else {}
+    if files:
+        validate(settings_files(formats), files, f"settingsFiles.{name}")
+    if desired.keys() & files.keys():
+        raise ValueError(f"Choose settings or settingsFiles per field in {name}")
+
+    private = bool(files) and not offline
+    guard = private_errors(f"Cannot load private settings for {name}")
+    with guard if private else nullcontext():
+        values = {}
+        if private:
+            values = {
+                key: read_runtime_file(file_options(source), formats[key])
+                for key, source in files.items()
+            }
+        model = settings_schema(schema, private_fields=frozenset(files))
+        validate(model, desired | values, name)
+        if private:
+            # Only file-backed fields may contain embedded credentials.
+            embed_secrets(schema, values)
+            desired.update(values)
+        resolve_named_ids(schema, desired)
+        return desired if offline else resolve_secrets(schema, desired)
+
+
 def load_manifest(schema: Path, manifest: Path, *, offline: bool = False) -> Manifest:
     """Validate the entire declaration before allowing any writes."""
     model = mapping(json.loads(schema.read_bytes()), "schema")
     declared = read_config(manifest)
-    if declared.keys() - {"settings", "resources", "resourceFiles"}:
-        raise ValueError("Expected settings, resources or resourceFiles in manifest")
+    if declared.keys() - {"settings", "settingsFiles", "resources", "resourceFiles"}:
+        raise ValueError(
+            "Expected settings, settingsFiles, resources or resourceFiles in manifest"
+        )
 
     files = mapping(declared.get("resourceFiles", {}), "resourceFiles")
     collections = load_collections(model, declared, files, offline=offline)
     sections = []
     definitions = mapping(model.get("sections"), "sections")
-    for name, value in mapping(declared.get("settings", {}), "settings").items():
+    inline = mapping(declared.get("settings", {}), "settings")
+    sources = mapping(declared.get("settingsFiles", {}), "settingsFiles")
+    skipped = []
+    for name in inline | sources:
         definition = validation.section(name, definitions.get(name))
-        desired = validate(settings_schema(definition["settings"]), value, name)
-        resolve_named_ids(definition["settings"], desired)
+        fields = mapping(sources.get(name, {}), name)
+        desired = load_settings(
+            name, definition["settings"], inline.get(name, {}), fields, offline=offline
+        )
+        if offline:
+            skipped.extend(f"{name}.{key}" for key in fields)
         if desired:
-            if not offline:
-                desired = resolve_secrets(definition["settings"], desired)
             sections.append(
                 Section(
                     name,
@@ -326,10 +376,13 @@ def load_manifest(schema: Path, manifest: Path, *, offline: bool = False) -> Man
                     restart=definition.get("restart", False),
                     read_method=definition.get("readMethod", "GET"),
                     envelope=definition.get("envelope"),
+                    private=bool(fields),
                 )
             )
 
-    return Manifest(sections, collections, tuple(files) if offline else ())
+    return Manifest(
+        sections, collections, tuple(files) if offline else (), tuple(skipped)
+    )
 
 
 def load_collections(
@@ -347,7 +400,7 @@ def load_collections(
     for name, source in files.items():
         if name not in resources:
             raise ValueError(f"Unknown resourceFiles collection: {name}")
-        options = {"path": source} if isinstance(source, str) else source
+        options = file_options(source)
         spec = validate(RESOURCE_FILE, options, f"resourceFiles.{name}")
         if offline:
             continue

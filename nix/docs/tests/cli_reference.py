@@ -68,11 +68,12 @@ def check_page(directory: Path) -> None:
     schema = json.loads((directory / "schema.json").read_bytes())
     document = html.fromstring((directory / "index.html").read_bytes())
     for kind, groups in schema["properties"].items():
-        if kind == "resourceFiles":
+        if kind in ("resourceFiles", "settingsFiles"):
+            group_kind = "resources" if kind == "resourceFiles" else "settings"
             for name in groups["properties"]:
-                heading = document.get_element_by_id(f"resources-{name}")
+                heading = document.get_element_by_id(f"{group_kind}-{name}")
                 paths = heading.getnext().xpath("./code/text()")
-                assert f"resourceFiles.{name}" in paths
+                assert f"{kind}.{name}" in paths
             continue
         for name, group in groups["properties"].items():
             anchor = f"{kind}-{name}"

@@ -26,6 +26,7 @@
     schema:
     {
       settings,
+      settingsFiles ? { },
       resources,
       resourceFiles ? { },
       ...
@@ -64,6 +65,7 @@
     in
     lib.unique (
       collect sectionPaths settings
+      ++ collect (_: files: lib.mapAttrsToList (_: file: file.path) files) settingsFiles
       ++ collect collectionPaths resources
       ++ lib.mapAttrsToList (_: file: file.path) resourceFiles
     );

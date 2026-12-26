@@ -160,6 +160,10 @@ in
   ${lib.optionalString (schema.sections != { }) ''
     ## Settings
 
+    For a private field, use its `settingsFiles` path with an absolute filename
+    or `{path: /run/secrets/value, format: json}`. A path selects text for strings
+    and YAML otherwise. Keep credential options under `settings`.
+
     ${render "settings" schema.sections}
   ''}
   ${lib.optionalString (schema.resources != { }) ''

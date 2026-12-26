@@ -41,9 +41,12 @@ def credential_path(source: str) -> Path:
     )
 
 
-def read_runtime_file(spec: Settings) -> object:
+def read_runtime_file(spec: Settings, default: str = "yaml") -> object:
     path = credential_path(str(spec["path"]))
-    return read_document(path, yaml=spec.get("format", "yaml") == "yaml")
+    format_name = spec.get("format", default)
+    if format_name == "text":
+        return path.read_text().rstrip("\r\n")
+    return read_document(path, yaml=format_name == "yaml")
 
 
 def read_secret(source: object) -> str:

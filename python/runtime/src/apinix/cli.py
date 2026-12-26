@@ -8,7 +8,7 @@ import httpx
 from .catalog import select
 from .inventory import inventory
 from .json_schema import declaration_schema
-from .manifest import RestartRequiredError, load_manifest
+from .manifest import Manifest, RestartRequiredError, load_manifest
 from .provision import provision, provision_command
 from .report import Report
 from .runner import Target, state_directory
@@ -76,6 +76,21 @@ def resolve(args: argparse.Namespace) -> tuple[str, Path]:
     return choice.family, choice.schema
 
 
+def validation_report(declaration: Manifest, *, machine: bool) -> str:
+    if machine:
+        report: dict[str, object] = {"valid": True}
+        if declaration.skipped:
+            report["skippedResourceFiles"] = declaration.skipped
+        if declaration.skipped_settings:
+            report["skippedSettingsFiles"] = declaration.skipped_settings
+        return json.dumps(report)
+
+    skipped = declaration.skipped + declaration.skipped_settings
+    if skipped:
+        return f"Valid (private files not checked: {', '.join(skipped)})"
+    return "Valid"
+
+
 def execute(args: argparse.Namespace) -> int:
     if args.command == "provision":
         print(f"Saved API key to {provision(args)}")
@@ -90,15 +105,7 @@ def execute(args: argparse.Namespace) -> int:
     offline = args.command == "validate"
     declaration = load_manifest(schema, args.config, offline=offline)
     if offline:
-        if declaration.skipped:
-            skipped = ", ".join(declaration.skipped)
-            print(
-                json.dumps({"valid": True, "skippedResourceFiles": declaration.skipped})
-                if args.json
-                else f"Valid (private files not checked: {skipped})"
-            )
-        else:
-            print(json.dumps({"valid": True}) if args.json else "Valid")
+        print(validation_report(declaration, machine=args.json))
         return 0
     preview = args.command == "preview"
     state = args.state

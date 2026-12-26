@@ -38,6 +38,7 @@ let
     builtins.length option.loc >= 4
     && !(builtins.elem (builtins.elemAt option.loc 3) [
       "settings"
+      "settingsFiles"
       "resources"
       "resourceFiles"
     ])
@@ -115,6 +116,10 @@ assert lib.assertMsg (
   your entry's key. A `*` stands for one item in a list.
 
   ## Settings
+
+  Use `settingsFiles` for individual section fields loaded at runtime.
+  A path selects text for strings and YAML otherwise. Credential options
+  such as `passwordFile` stay under `settings`.
 
   ${render "settings" api.schema.sections}
 

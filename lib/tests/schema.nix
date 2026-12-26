@@ -13,10 +13,17 @@ let
         files = declaration.resourceFiles or { };
       } model.resources;
     in
-    {
+    rec {
       settings = lib.mapAttrs (name: evaluate (option model.sections.${name}.settings)) (
         declaration.settings or { }
       );
+      settingsFiles =
+        if declaration ? settingsFiles then
+          evaluate (import ../settings-files.nix {
+            inherit lib;
+          } model.sections settings) declaration.settingsFiles
+        else
+          { };
       resources = checkReferences (
         lib.mapAttrs (name: evaluate (resourceOption name model.resources.${name})) (
           declaration.resources or { }
@@ -30,6 +37,7 @@ let
       label = "nixos ${directory}: ${case.name}";
       expected = {
         settings = { };
+        settingsFiles = { };
         resources = { };
       }
       // (case.normalized or case.declaration);

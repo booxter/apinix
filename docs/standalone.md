@@ -129,6 +129,26 @@ settings alone. Use HTTPS for remote servers. Plain HTTP works on loopback.
 Include `/api` in the URL for Aurral and `/api/v1` for Seerr.
 For other services use the server base URL.
 
+## Private settings
+
+Use `settingsFiles` to load individual fields at runtime. For example, in
+Audiobookshelf you can keep the SMTP host inline and the addresses private.
+
+```yaml
+settings:
+  email:
+    host: smtp.example.org
+    passFile: /run/secrets/smtp-password
+settingsFiles:
+  email:
+    user: /run/secrets/smtp-user
+    ereaderDevices: {path: /run/secrets/readers, format: json}
+```
+
+`validate` checks paths and rejects duplicate declarations without reading
+the files. Run `preview` to check [private settings](guides/secrets.md#private-settings)
+against the service schema.
+
 ## Private collections
 
 Use an absolute path visible to Apinix. Leave the same collection out of

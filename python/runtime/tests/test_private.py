@@ -59,6 +59,58 @@ def test_offline_validation(
             load_manifest(schema, manifest, offline=True)
 
 
+def test_private_settings(tmp_path: Path) -> None:
+    schema = tmp_path / "model.json"
+    fields = {
+        "account": USERS["settings"],
+        "user": {"type": "string"},
+        "port": {"type": "integer", "minimum": 1},
+        "enabled": {"type": "boolean"},
+    }
+    section = {
+        "path": "/mail",
+        "settings": {
+            "type": "object",
+            "properties": fields,
+            "additionalProperties": False,
+        },
+        "write": {"method": "PUT", "path": "/mail"},
+    }
+    schema.write_text(json.dumps({"sections": {"mail": section}, "resources": {}}))
+    manifest = tmp_path / "manifest.json"
+    files = {key: str(tmp_path / key) for key in ("user", "port", "account")}
+    manifest.write_text(
+        json.dumps(
+            {
+                "settings": {"mail": {"enabled": True}},
+                "settingsFiles": {"mail": files},
+            }
+        )
+    )
+    assert load_manifest(schema, manifest, offline=True).sections[0].desired == {
+        "enabled": True
+    }
+
+    (tmp_path / "user").write_text("true\n")
+    (tmp_path / "port").write_text("465")
+    account = tmp_path / "account"
+    account.write_text("password: private-value")
+    assert load_manifest(schema, manifest).sections[0].desired == {
+        "enabled": True,
+        "user": "true",
+        "port": 465,
+        "account": {"Password": "private-value"},
+    }
+    account.write_text("passwordFile: /private-value")
+    with pytest.raises(ValueError, match="Cannot load private settings"):
+        load_manifest(schema, manifest)
+
+    account.write_text("{}")
+    (tmp_path / "port").write_text("0")
+    with pytest.raises(ValueError, match="Cannot load private settings"):
+        load_manifest(schema, manifest)
+
+
 def test_format_is_independent_of_filename(tmp_path: Path) -> None:
     schema = tmp_path / "model.json"
     schema.write_text(json.dumps({"sections": {}, "resources": {"users": USERS}}))

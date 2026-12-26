@@ -51,7 +51,9 @@ class Target:
     ) -> tuple[list[str], list[str]]:
         if not declaration.sections and not declaration.collections:
             return [], []
-        private = any(collection.private for collection in declaration.collections)
+        private = any(
+            collection.private for collection in declaration.collections
+        ) or any(section.private for section in declaration.sections)
         guard = private_errors("Private reconciliation failed")
         with guard if private else nullcontext():
             runtime = RUNTIMES[self.family].load()

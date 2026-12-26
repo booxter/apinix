@@ -43,7 +43,15 @@ def field_schema(field: FieldSchema) -> FieldSchema:
     return result
 
 
-def exclusive_sources(fields: str, secrets: str, keys: set[str]) -> FieldSchema:
+def exclusive_sources(
+    fields: str, secrets: str, keys: set[str], *, section: str | None = None
+) -> FieldSchema:
+    def present(key: str) -> FieldSchema:
+        field = {"required": [key]}
+        if section is None:
+            return field
+        return {"required": [section], "properties": {section: field}}
+
     return {
         "if": {"required": [fields, secrets]},
         "then": {
@@ -51,8 +59,8 @@ def exclusive_sources(fields: str, secrets: str, keys: set[str]) -> FieldSchema:
                 {
                     "not": {
                         "properties": {
-                            fields: {"required": [key]},
-                            secrets: {"required": [key]},
+                            fields: present(key),
+                            secrets: present(key),
                         }
                     }
                 }
@@ -167,7 +175,12 @@ def named_id_schema(field: FieldSchema, ids: FieldSchema) -> FieldSchema:
     return {"anyOf": [{"enum": list(ids)}, {**field, "anyOf": pairs}]}
 
 
-def settings_schema(schema: FieldSchema, *, embedded: bool = False) -> FieldSchema:
+def settings_schema(
+    schema: FieldSchema,
+    *,
+    embedded: bool = False,
+    private_fields: frozenset[str] = frozenset(),
+) -> FieldSchema:
     result = standard_keywords(schema)
     # Draft 7 treats int32 as an annotation, including on array items.
     if schema.get("format") == "int32":
@@ -183,7 +196,9 @@ def settings_schema(schema: FieldSchema, *, embedded: bool = False) -> FieldSche
                     "minLength": 1,
                 }
             else:
-                properties[key] = settings_schema(field, embedded=embedded)
+                properties[key] = settings_schema(
+                    field, embedded=embedded or key in private_fields
+                )
         result["properties"] = properties
     for key in ("items", "additionalProperties"):
         child = schema.get(key)
@@ -225,33 +240,62 @@ def collection_schema(definition: Collection) -> FieldSchema:
 
 
 FILE_PATH = {"type": "string", "pattern": "^/"}
-RESOURCE_FILE = {
-    **closed(
-        {"path": FILE_PATH, "format": {"enum": ["yaml", "json"], "default": "yaml"}}
-    ),
-    "required": ["path"],
-}
+
+
+def runtime_file(default: str) -> FieldSchema:
+    formats = ["yaml", "json"]
+    if default == "text":
+        formats.append("text")
+    return {
+        **closed({"path": FILE_PATH, "format": {"enum": formats, "default": default}}),
+        "required": ["path"],
+    }
+
+
+RESOURCE_FILE = runtime_file("yaml")
+
+
+def setting_formats(schema: FieldSchema) -> dict[str, str]:
+    return {
+        key: "text" if field.get("type") == "string" else "yaml"
+        for key, raw in mapping(schema.get("properties", {}), "properties").items()
+        if "secretFor" not in (field := mapping(raw, key))
+    }
+
+
+def settings_files(formats: dict[str, str]) -> FieldSchema:
+    return closed(
+        {
+            key: {"oneOf": [FILE_PATH, runtime_file(default)]}
+            for key, default in formats.items()
+        }
+    )
 
 
 def declaration_schema(model: FieldSchema) -> FieldSchema:
-    sections = mapping(model["sections"], "sections")
+    sections = {
+        name: validation.section(name, spec)["settings"]
+        for name, spec in mapping(model["sections"], "sections").items()
+    }
+    formats = {name: setting_formats(schema) for name, schema in sections.items()}
     resources = mapping(model["resources"], "resources")
+    rules = [
+        exclusive_sources("settings", "settingsFiles", set(fields), section=name)
+        for name, fields in formats.items()
+        if fields
+    ]
+    if resources:
+        rules.append(exclusive_sources("resources", "resourceFiles", set(resources)))
     return {
         "$schema": "http://json-schema.org/draft-07/schema#",
-        **(
-            exclusive_sources("resources", "resourceFiles", set(resources))
-            if resources
-            else {}
-        ),
+        **({"allOf": rules} if rules else {}),
         **closed(
             {
                 "settings": closed(
-                    {
-                        name: settings_schema(
-                            validation.section(name, spec)["settings"]
-                        )
-                        for name, spec in sections.items()
-                    }
+                    {name: settings_schema(schema) for name, schema in sections.items()}
+                ),
+                "settingsFiles": closed(
+                    {name: settings_files(fields) for name, fields in formats.items()}
                 ),
                 "resources": closed(
                     {
