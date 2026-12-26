@@ -8,7 +8,7 @@ from pydantic import TypeAdapter
 from apinix_schema.components import Schema, mapping
 from apinix_schema.documents import original
 from apinix_schema.enrich import child
-from apinix_servarr.shared import LANGUAGE_LISTS, VARIANTS
+from apinix_servarr.shared import INVENTORIES, VARIANTS
 
 from .collections import COLLECTIONS
 from .templates import describe_templates
@@ -108,7 +108,7 @@ def discover(source: Path) -> Schema:
         ]
     annotate(api, mapping(json.loads((source / "templates.json").read_bytes())))
     settings_choices(api, source)
-    for route, filename in LANGUAGE_LISTS.items():
+    for route, filename in INVENTORIES.items():
         path = f"/api/{source.name}/{route}"
         if not (source / filename).exists():
             continue

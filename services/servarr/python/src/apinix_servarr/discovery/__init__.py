@@ -2,7 +2,7 @@ from collections.abc import Iterator
 from pathlib import Path
 
 from apinix_discovery.server import Server
-from apinix_servarr.shared import LANGUAGE_LISTS, is_secret
+from apinix_servarr.shared import INVENTORIES, is_secret
 
 from .server import serve
 from .swagger import documents
@@ -40,7 +40,7 @@ def capture(
         },
     )
 
-    for route, filename in LANGUAGE_LISTS.items():
+    for route, filename in INVENTORIES.items():
         path = f"/api/v{version}/{route}"
         if "get" in paths.get(path, {}):
             yield f"v{version}/{filename}", server.get(path)

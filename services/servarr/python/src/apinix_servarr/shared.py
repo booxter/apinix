@@ -1,6 +1,10 @@
 VARIANTS = frozenset({"provider", "indexer", "specifications"})
 HANDLER_KINDS = VARIANTS | {"profile", "delay"}
-LANGUAGE_LISTS = {"language": "languages.json", "localization/options": "locales.json"}
+INVENTORIES = {
+    "language": "languages.json",
+    "localization/options": "locales.json",
+    "indexer/categories": "categories.json",
+}
 
 CHOICE_FIELDS = ("items", "primaryAlbumTypes", "secondaryAlbumTypes", "releaseStatuses")
 CHOICE_KEYS = ("quality", "albumType", "releaseStatus")
