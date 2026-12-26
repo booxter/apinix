@@ -9,6 +9,13 @@ from jsonschema import Draft7Validator
 from apinix.json_schema import declaration_schema
 from apinix.manifest import load_manifest
 
+# Draft 7 normally ignores unknown keywords. Its recursive references apply
+# this restriction to subschemas while leaving property names and data alone.
+DECLARATION_SCHEMA = Draft7Validator(
+    {**Draft7Validator.META_SCHEMA, "additionalProperties": False},
+    format_checker=Draft7Validator.FORMAT_CHECKER,
+)
+
 
 def load_offline(model: Path, case: dict) -> bool:
     path = Path("manifest.json")
@@ -34,7 +41,9 @@ def check(frontend: str, root: Path) -> None:
         model = path.with_name("model.json")
         if frontend == "json-schema":
             schema = declaration_schema(json.loads(model.read_bytes()))
-            Draft7Validator.check_schema(schema)
+            error = next(DECLARATION_SCHEMA.iter_errors(schema), None)
+            if error:
+                raise ValueError(f"{target} {error.json_path}: {error.message}")
             accepts = Draft7Validator(schema).is_valid
         elif frontend != "cli":
             raise ValueError(f"Unknown frontend {frontend}")
