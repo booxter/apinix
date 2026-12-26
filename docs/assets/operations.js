@@ -27,36 +27,39 @@ function resolve(document, value, parents = new Set()) {
 
 const annotations = new Set(["title", "description", "example", "examples", "externalDocs", "xml"]);
 
-function schemaFields(document, schema, prefix, facts, ancestors = new Set()) {
+function schemaFields(document, schema, section, path, facts, ancestors = new Set()) {
   const parents = new Set(ancestors);
   const field = resolve(document, schema, parents);
-  const rules = [];
+  const rules = typeof field === "boolean" ? { allowed: field } : {};
+  const descend = (child, name) => schemaFields(document, child, section, name, facts, parents);
+  const prefix = path ? path + "." : "";
+  facts[section + " " + path] = { section, label: path || "Body", rules };
   for (const [key, value] of Object.entries(field).sort(([a], [b]) => a.localeCompare(b))) {
     if (annotations.has(key) || key.startsWith("x-")) {
       continue;
     }
     if (key === "properties") {
       for (const [name, child] of Object.entries(value)) {
-        schemaFields(document, child, prefix + "." + name, facts, parents);
+        descend(child, prefix + name);
       }
     } else if (["anyOf", "oneOf", "allOf"].includes(key)) {
       value.forEach((child, index) =>
-        schemaFields(document, child, prefix + " " + key + "[" + index + "]", facts, parents));
+        descend(child, prefix + key + "[" + index + "]"));
     } else if (["items", "additionalProperties", "not"].includes(key) && typeof value === "object") {
-      schemaFields(document, value, prefix + (key === "items" ? "[]" : " " + key), facts, parents);
+      descend(value, key === "items" ? path + "[]" : prefix + key);
     } else {
-      const normalized = Array.isArray(value) && ["required", "enum", "type"].includes(key)
+      rules[key] = Array.isArray(value) && ["required", "enum", "type"].includes(key)
         ? [...value].sort() : value;
-      rules.push(key + " " + JSON.stringify(normalized));
     }
   }
-  facts[prefix] = typeof field === "boolean" ? String(field) : rules.join(", ") || "Present";
 }
 
-function content(document, prefix, body, facts) {
-  facts[prefix] = body.required ? "Required" : "Present";
+function content(document, section, body, facts) {
+  const request = section === "Request body";
+  const rules = request ? { required: Boolean(body.required) } : {};
+  facts[section] = { section, label: request ? "Requirement" : "Status", rules };
   for (const [mime, media] of Object.entries(body.content ?? {})) {
-    schemaFields(document, media.schema ?? {}, prefix + " " + mime, facts);
+    schemaFields(document, media.schema ?? {}, section + " · " + mime, "", facts);
   }
 }
 
@@ -86,15 +89,19 @@ export function operationSummary(document, resource, operation) {
 }
 
 function describe(document, resource, operation) {
-  const facts = operation.deprecated ? { Deprecated: "Yes" } : {};
+  const facts = {};
+  if (operation.deprecated) {
+    facts.Deprecated = { section: "Operation", label: "Deprecated", rules: { deprecated: true } };
+  }
   for (const [key, parameter] of parameters(document, resource, operation)) {
-    content(document, key, parameter, facts);
-    if (parameter.schema) {
-      schemaFields(document, parameter.schema, key + " schema", facts);
+    schemaFields(document, parameter.schema ?? {}, "Parameters", key, facts);
+    facts["Parameters " + key].rules.requiredParameter = Boolean(parameter.required);
+    for (const [mime, media] of Object.entries(parameter.content ?? {})) {
+      schemaFields(document, media.schema ?? {}, "Parameters · " + mime, key, facts);
     }
   }
   if (operation.requestBody) {
-    content(document, "Request", resolve(document, operation.requestBody), facts);
+    content(document, "Request body", resolve(document, operation.requestBody), facts);
   }
   for (const [status, response] of Object.entries(operation.responses ?? {})) {
     content(document, "Response " + status, resolve(document, response), facts);

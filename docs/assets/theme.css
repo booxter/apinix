@@ -138,8 +138,39 @@
   margin: 0;
 }
 
-#comparison details p {
-  white-space: pre-line;
+#comparison table {
+  display: table;
+  width: 100%;
+  table-layout: fixed;
+  margin: 1em 0;
+  font-size: inherit;
+  border-spacing: 0;
+}
+
+#comparison caption {
+  text-align: left;
+  font-style: normal;
+  font-weight: 600;
+  margin: .7em 0;
+}
+
+#comparison :is(th, td) {
+  min-width: 0;
+  padding: .5em .7em;
+  text-align: left;
+  vertical-align: top;
+}
+
+#comparison tbody th {
+  font-weight: 400;
+}
+
+#comparison td:first-of-type {
+  background: color-mix(in srgb, #d94d56 7%, transparent);
+}
+
+#comparison td:last-child {
+  background: color-mix(in srgb, #239565 7%, transparent);
 }
 
 .compare-controls :is(select, button, input),

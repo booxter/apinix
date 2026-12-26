@@ -1,16 +1,11 @@
 import { changes } from "./changes.js";
+import { element, operationTables } from "./details.js";
 import { availability, versionLabel } from "./availability.js";
 import { operations, operationSummary, routes } from "./operations.js";
 
 const panel = document.querySelector("#comparison");
 const root = new URL("../", import.meta.url);
 const query = new URLSearchParams(location.search);
-
-function element(tag, ...children) {
-  const node = document.createElement(tag);
-  node.append(...children);
-  return node;
-}
 
 function choice(name, items, selected) {
   const select = element("select");
@@ -76,15 +71,22 @@ function describe(row, item, refs, name) {
     row.append(list, element("p", link(label, ref.url + endpoint.anchor)));
     return;
   }
-  if (!refs[0].endpoints && item.path !== name) {
+  if (refs[0].endpoints) {
+    const versions = refs.map(ref => versionLabel(ref.version));
+    const links = refs.map((ref, index) =>
+      link("View " + versions[index], ref.url + ref.endpoints.get(item.path).anchor));
+    row.append(...operationTables(item, versions), element("p", links[0], " · ", links[1]));
+    return;
+  }
+  if (item.path !== name) {
     row.append(element("p", element("code", item.path)));
   }
   for (const [index, side] of [item.left, item.right].entries()) {
     if (!side) {
       continue;
     }
-    const { url, endpoints, version } = refs[index];
-    const anchor = endpoints?.get(item.path).anchor ?? "#" + name.replace(".", "-");
+    const { url, version } = refs[index];
+    const anchor = "#" + name.replace(".", "-");
     const label = (index ? "To " : "From ") + versionLabel(version);
     const body = element("p", link(label, url + anchor));
     for (const key of item.differences) {

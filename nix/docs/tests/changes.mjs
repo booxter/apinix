@@ -49,6 +49,7 @@ function contract(type, required) {
   });
 }
 
-assert.deepEqual(changes(contract("string", false), contract("integer", true))[0].differences, [
-  "query expand", "Request application/json.name", "Response 200 application/json.name",
-]);
+const [change] = changes(contract("string", false), contract("integer", true));
+assert.deepEqual(change.differences.map(key => change.right[key].label).sort(),
+  ["name", "name", "query expand"]);
+assert.deepEqual(changes(contract("integer", true), contract("integer", true)), []);

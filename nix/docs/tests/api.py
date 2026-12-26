@@ -268,7 +268,12 @@ def check_comparison(page: Page) -> None:
     expect(result).to_contain_text("No configuration changes")
     page.get_by_label("Reference", exact=True).select_option(label="Discovered API")
     result.get_by_text("GET /api/users", exact=True).click()
-    expect(result).to_contain_text("users[].isOldToken")
+    response = result.get_by_role("table", name="Response 200 · application/json")
+    expect(response.get_by_role("columnheader")).to_have_text(
+        ["Field", "2.39.0", "3.0.1"]
+    )
+    expect(response.get_by_role("rowheader")).to_have_text(["users[].isOldToken"])
+    expect(response.get_by_role("cell")).to_have_text(["Available", "—"])
 
     page.goto(BASE + "compare/aurral/?view=discovered")
     page.get_by_label("Search changes").fill("queue/batch")
