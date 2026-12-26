@@ -51,6 +51,13 @@ def provider_response(api: Schema, operation: Schema, data: object) -> None:
     array["items"] = items
 
 
+def response_example(operation: Schema, path: str, data: object) -> None:
+    media = child(operation, "responses", "200", "content", "application/json")
+    if "example" in media or "examples" in media:
+        raise ValueError(f"Conflicting response example: {path}")
+    media["example"] = data
+
+
 def annotate(api: Schema, templates: Schema) -> None:
     for path, data in templates.items():
         operation = child(api, "paths", path, "get")
@@ -61,10 +68,7 @@ def annotate(api: Schema, templates: Schema) -> None:
         if policy.kind in VARIANTS:
             provider_response(api, operation, data)
         elif policy.kind in {"profile", "delay"}:
-            media = child(operation, "responses", "200", "content", "application/json")
-            if "example" in media or "examples" in media:
-                raise ValueError(f"Conflicting template example: {path}")
-            media["example"] = data
+            response_example(operation, path, data)
         else:
             raise ValueError(f"Unclassified template: {path}")
 
@@ -82,6 +86,16 @@ def discover(source: Path) -> Schema:
             if (parameter.get("in"), parameter.get("name")) != ("path", "path")
         ]
     annotate(api, mapping(json.loads((source / "templates.json").read_bytes())))
+    languages = source / "languages.json"
+    if languages.exists():
+        path = f"/api/{source.name}/language"
+        operation = child(api, "paths", path, "get")
+        response_example(operation, path, json.loads(languages.read_bytes()))
+        operation["x-apinix-source"] = path
+        description = str(operation.get("description", ""))
+        note = "Quality profiles use the language IDs and names listed here."
+        operation["description"] = f"{description}\n\n{note}".strip()
+
     info = child(api, "info")
     info["title"] = f"{info['title']} (discovered)"
     info["description"] = (
