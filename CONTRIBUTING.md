@@ -8,6 +8,7 @@ commands in the shell use your local source files.
 
 - For a new integration, follow [Adding a service](https://github.com/booxter/apinix/blob/main/services/README.md).
 - For design decisions, see [Architecture](https://github.com/booxter/apinix/blob/main/ARCHITECTURE.md).
+- For shared terms and field semantics, see the [glossary](https://github.com/booxter/apinix/blob/main/GLOSSARY.md) and [schema reference](https://github.com/booxter/apinix/blob/main/SCHEMA.md).
 - For releases, generated files and website changes, see [Maintaining Apinix](https://github.com/booxter/apinix/blob/main/MAINTAINING.md).
 
 ## Test your patch

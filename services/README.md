@@ -42,6 +42,12 @@ Put tests under `python/tests/<component>/`.
 For an extra command, register a script in `project.scripts` under the
 corresponding entry point module. See [Jellyfin](jellyfin/python/pyproject.toml).
 
+Package the translated models and version index with the family. Derive the
+index from the same release registry used by Nix. Include all families in
+the standalone CLI, development shell and aggregate coverage tests. Give
+each integration test just the runtimes it uses. Seerr, for example, also
+provisions Jellyfin.
+
 ## Discovery
 
 Use the packaged server to obtain OpenAPI and any missing metadata.
@@ -71,6 +77,11 @@ In the package's `schema/` directory, declare [sections and collections](../pyth
 Choose stable identities, describe writes and references, then call `validate`
 before emitting each schema. Classify newly discovered endpoints explicitly.
 Keep credentials out of generated files.
+See the [schema reference](../SCHEMA.md) for OpenAPI extensions, field
+constraints and the distinction between live choices and local references.
+When correcting an upstream description, record the evidence and the
+condition for removing the correction in the family's `TODO.md` or an
+inline TODO. Follow up with upstream separately.
 
 - Use a section for a single settings object. For a collection, distinguish
   the key users declare (`identity`) from the server ID (`identifier`).
@@ -82,7 +93,7 @@ Keep credentials out of generated files.
   field selects the type (`implementation` in Servarr) and how the API
   stores each field's name and value. For a group of conditions such as
   custom format specifications, also record how to match each condition.
-  See the [Radarr example](../ARCHITECTURE.md#vocabulary).
+  See the [Radarr example](../GLOSSARY.md#radarr-example).
   In the generated schema, `fieldLayout.selector` names the field that
   chooses the implementation. `fieldsByImplementation.Webhook` describes
   the available fields. `templatePath` tells the runtime where to fetch
@@ -105,10 +116,23 @@ Select resource handlers by `kind`. Put policy shared by translation
 and runtime in the family's `shared.py`. See the [Servarr](servarr/README.md)
 and [Jellyfin](jellyfin/README.md) examples.
 
+For first-time setup, check the server's identity and initialization state
+through its API. Refuse to provision an initialized server or overwrite a
+saved key. If setup stops after initialization, let the operator provide
+the existing key and resume normal reconciliation.
+
+For [private inputs](../SCHEMA.md#private-inputs), keep fingerprints of
+masked credentials only after successful writes. Respect creation-only
+fields and explicit opt-ins for password changes. Treat paths as public
+and pass absolute paths as strings through Nix.
+
 ## Checks
 
 Run `nix run .#update` and review both diffs. Add a route inventory check
-for the [coverage requirements](../ARCHITECTURE.md#coverage).
+that fails on unreviewed operations. Include user settings, provisioning
+and operations whose HTTP method hides a state change. Link supported
+operations to their options, explain exclusions such as playback history
+or one-time scans, and track missing support separately.
 
 Add a `tests/validation.json` array to the service family. Give each case
 a unique `name`, a boolean `valid` and a `declaration` containing settings
@@ -136,7 +160,12 @@ stays missing. The [Servarr tests](servarr/python/tests/runtime/test_cli.py)
 also exercise a server that accepts a write and ignores it. Script response
 sequences when the sequence matters, such as recovery after a failed read.
 
-Run NixOS tests against the packaged service. Check that preview leaves
+Use recognizable synthetic secrets in failure tests. Check both output
+streams for leaks in text and JSON reports, failed requests, validation
+errors and references from other collections.
+
+Run NixOS tests against the packaged service. Use a container unless the
+test needs its own kernel. Check that preview leaves
 state untouched, apply changes the intended fields, and a second apply
 reports no changes. Introduce drift through the API and verify that
 reconciliation preserves unmanaged values. For removable resources, check

@@ -6,10 +6,17 @@
   actual diff against the relevant sections and correct any violations.
 - Follow the [integration guide](services/README.md) for service work
   and the [maintenance guide](MAINTAINING.md) for releases and regeneration.
-- Follow the [shared vocabulary](ARCHITECTURE.md#vocabulary) in filenames,
+- Update [ARCHITECTURE.md](ARCHITECTURE.md) only when a change introduces
+  or revises an architectural principle, a major responsibility or a boundary
+  between components. Keep feature behavior in the relevant guide, shared
+  schema semantics in the [schema reference](SCHEMA.md) and implementation
+  details alongside the code.
+- Follow the [shared vocabulary](GLOSSARY.md) in filenames,
   code, tests and documentation. Use the same terms in Nix and Python.
-  Preserve upstream names and public configuration keys. Document new
-  shared concepts there when introducing them.
+  Preserve upstream names and public configuration keys. Extend the glossary
+  when contributors need a shared term across components.
+- Use names in guides, examples and recommendations wherever Apinix can
+  resolve them. Keep supported ID fields in the generated references.
 - Use Nix for development tools. Follow [Contributing](CONTRIBUTING.md)
   for validation. Run `nix fmt` and `nix flake check`. On Darwin, also run
   the relevant Linux checks on a configured builder.

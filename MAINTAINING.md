@@ -18,6 +18,13 @@ Ordinary flake builds use `0.0.0.dev0`.
 
 ## Package releases
 
+Discovery and schema generation require an exact package match. CI also
+uses strict matching for integration tests, historical releases, channel
+checks and documentation examples. Keep the CLI and documentation defaults
+on the newest supported package in Nix version order. The module follows
+the configured package and may fall back only to an older schema. See the
+[version guide](docs/guides/versions.md) for selection and warning settings.
+
 Run `nix run .#list-releases` to see local pins. Use
 `nix run .#check-releases` to check for missing versions and
 `nix run .#update-releases -- radarr` to add them for one application.
@@ -84,6 +91,16 @@ other and with the committed upstream files. See the
 [Servarr notes](services/servarr/README.md) for Swagger and API checks.
 
 ## Update the website
+
+Generate configuration references for each supported package and API.
+Use evaluated NixOS options for paths, types and defaults, and the settings
+model for CLI fields and constraints. Share section layout, entry matching
+rules and implementation field tables. Leave unknown types unspecified and
+distinguish creation requirements from requirements for every declaration.
+
+Keep field inventories in generated references. Use names in handwritten
+guides, examples and recommendations wherever Apinix can resolve them.
+Retain supported ID fields in the generated references.
 
 Run `nix run .#docs-serve` and open [the local site](http://127.0.0.1:8000/).
 Stop and restart the command after edits. To build without serving, run
