@@ -18,3 +18,5 @@ Other profiles keep their relative order. The default stays last.
 Leave out `order` to keep the server's order.
 
 --8<-- "examples/servarr/quality.md"
+
+--8<-- "examples/servarr/imports.md"

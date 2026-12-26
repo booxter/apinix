@@ -27,3 +27,5 @@ condition matches Radarr’s **Any** profile.
 ```
 
 --8<-- "examples/servarr/quality.md"
+
+--8<-- "examples/servarr/imports.md"

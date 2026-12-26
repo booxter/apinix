@@ -17,10 +17,6 @@ a different value, Apinix reports the field that still differs.
 Use the exact names listed for each field, including capitalization.
 If a field accepts multiple choices, supply a list of names.
 
-For `RadarrImport`, `SonarrImport` and `LidarrImport`, use the exact names
-from the **source** server in `fields.profileIds` and `fields.tagIds`.
-For example, set `fields.profileIds = [ "HD" "Ultra HD" ];`.
-
 Set `settings.ui.uiLanguage` to the name shown in your application’s
 reference. For example, choose `"Français"` in Prowlarr and `"French"`
 in the other applications.
