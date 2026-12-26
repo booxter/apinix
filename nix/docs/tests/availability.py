@@ -28,6 +28,17 @@ def check_operations(index: dict, folder: Path, identity: str) -> None:
         assert actual == expected, (spec, actual ^ expected)
 
 
+def check_fields(index: dict, directory: Path, identity: str) -> None:
+    for view in ("options", "declarations"):
+        fields = directory.parents[1] / view / directory.name / identity / "fields.json"
+        if not fields.exists():
+            assert view not in index
+            continue
+        expected = json.loads(fields.read_bytes())
+        actual = {key for key, members in index[view].items() if identity in members}
+        assert actual == expected.keys(), (fields, actual ^ expected.keys())
+
+
 def check_service(directory: Path) -> None:
     index = json.loads((directory / "availability.json").read_bytes())
     assert index["service"] == directory.name
@@ -42,6 +53,7 @@ def check_service(directory: Path) -> None:
         folder = path.parent.parent
         if folder == directory / identity:
             check_operations(index, folder, identity)
+            check_fields(index, directory, identity)
             expected[identity] = {
                 "packageVersion": package,
                 "apiVersion": version,
@@ -49,7 +61,7 @@ def check_service(directory: Path) -> None:
             }
     assert expected, directory
     assert index["releases"] == expected, directory
-    for key in ("operations", "upstreamOperations"):
+    for key in ("operations", "upstreamOperations", "options", "declarations"):
         for members in index.get(key, {}).values():
             assert members
             assert len(members) == len(set(members))

@@ -50,6 +50,15 @@ HTTP method, a space and the path. The selected API prefix becomes the literal
 `/api/v…` so clients can match an operation across numbered APIs. Other
 prefixes stay unchanged.
 
+Services with configuration support also publish `options` (NixOS) and
+`declarations` (CLI). Keys identify reference groups and fields, with
+`setup` for module options and `[Implementation]` after a resource name
+for implementation-specific fields. They are reference keys, so entry
+names are implicit. Each release's `fields.json` maps the same keys to
+their types, defaults or constraints. A NixOS default is Nix text, with
+JSON `null` indicating a required option. CLI `onCreate` constraints apply
+only when creating an entry.
+
 ## Settings model
 
 The files under `services/<family>/schemas/` use the

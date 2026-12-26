@@ -41,11 +41,9 @@ for (const directory of globSync(root + "/compare/*")) {
         available.get(key).push(item.id);
       }
     }
-    if (view === "discovered") {
-      index.operations = Object.fromEntries(available);
-    }
-    if (view === "upstream" && sources.length) {
-      index.upstreamOperations = Object.fromEntries(available);
+    if (sources.length) {
+      const names = { discovered: "operations", upstream: "upstreamOperations" };
+      index[names[view] ?? view] = Object.fromEntries(available);
     }
     const specific = [...available]
       .filter(([, ids]) => ids.length < sources.length)
