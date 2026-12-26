@@ -207,10 +207,11 @@ let
     _: entries:
     lib.mergeAttrsList (
       map (api: {
+        "options/${nav.versionPath api}/fields.json" = builtins.toJSON (nixosReference api).inventory;
         "${nav.examplesPath api}" = examplesPage api;
         "${nav.declarationPath api}" = declarationPage api;
         "${nav.overviewPath api}" = servicePage api;
-        "${nav.optionPath api}" = nixosReference api (pageTitle api "NixOS options") (
+        "${nav.optionPath api}" = (nixosReference api).markdown (pageTitle api "NixOS options") (
           nav.serviceTabs api nav.optionPath
         );
       }) entries

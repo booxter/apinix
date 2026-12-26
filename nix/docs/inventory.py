@@ -55,8 +55,12 @@ def publish(root: Path) -> None:
             available = defaultdict(list)
             for release in releases:
                 directory = root / view / release["path"]
-                fields = inventory(directory / "index.html")
-                (directory / "fields.json").write_text(json.dumps(fields))
+                target = directory / "fields.json"
+                if view == "options":
+                    fields = json.loads(target.read_bytes())
+                else:
+                    fields = inventory(directory / "index.html")
+                    target.write_text(json.dumps(fields))
                 for key in fields:
                     available[key].append(release["path"])
 

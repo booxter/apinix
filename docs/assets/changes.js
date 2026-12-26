@@ -6,7 +6,9 @@ export function changes(before, after) {
     const left = before[path];
     const right = after[path];
     const keys = new Set([...Object.keys(left ?? {}), ...Object.keys(right ?? {})]);
-    const differences = [...keys].filter(key => left?.[key] !== right?.[key]);
+    // Generated inventories serialize object keys in a stable order.
+    const differences = [...keys].filter(key =>
+      JSON.stringify(left?.[key]) !== JSON.stringify(right?.[key]));
     if (left && right && !differences.length) {
       continue;
     }

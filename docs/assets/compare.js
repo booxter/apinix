@@ -74,7 +74,9 @@ function describe(row, item, refs, name) {
     const label = (index ? "To " : "From ") + versionLabel(version);
     const body = element("p", link(label, url + anchor));
     for (const key of item.differences) {
-      body.append(element("br"), element("strong", key), " ", side[key] || "—");
+      const value = side[key];
+      const text = typeof value === "string" ? value : JSON.stringify(value);
+      body.append(element("br"), element("strong", key), " ", text || "—");
     }
     row.append(body);
   }

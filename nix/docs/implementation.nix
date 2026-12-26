@@ -2,12 +2,9 @@
 syntax: layout:
 let
   inherit (import ../../lib/credentials.nix { inherit lib; }) splitFields;
+  names = options: builtins.attrNames (import ../../lib/choice-names.nix { inherit lib; } options);
   choices =
-    options:
-    let
-      names = import ../../lib/choice-names.nix { inherit lib; } options;
-      labels = builtins.attrNames names;
-    in
+    labels:
     if labels == [ ] then
       "No unambiguous names"
     else
@@ -18,7 +15,7 @@ let
     if field ? reference then
       "[`${field.reference}`](#resources-${field.reference}) name"
     else if field ? selectOptions then
-      choices field.selectOptions
+      choices (names field.selectOptions)
     else if field ? dynamicChoices then
       "name or list of names from the source server"
     else if field.type == "array" then
@@ -35,26 +32,41 @@ let
     let
       key = syntax.key name;
       file = "${layout.secrets}.${key}";
-      alternative = lib.optionalString (
-        layout ? secrets && options.optionalFiles ? ${name}
-      ) "<br>or `${file}`";
+      optionalFile = layout ? secrets && options.optionalFiles ? ${name};
       option = if options.fileOnly ? ${name} then file else "${layout.fields}.${key}";
       help = text (field.description or "");
       link = lib.optionalString (field ? helpLink) " [Help](<${field.helpLink}>)";
+      paths = [ option ] ++ lib.optional optionalFile file;
     in
-    "    | `${option}`${alternative} | ${label field} | ${help}${link} |";
+    {
+      inherit paths;
+      facts = {
+        inherit (field) type;
+      }
+      // lib.optionalAttrs (field ? selectOptions) { choices = names field.selectOptions; }
+      // builtins.intersectAttrs {
+        reference = null;
+        dynamicChoices = null;
+        items = null;
+      } field;
+      markdown = "    | `${lib.concatStringsSep "`<br>or `" paths}` | ${label field} | ${help}${link} |";
+    };
 in
 implementation: fields:
 let
   options = splitFields fields;
+  rows = lib.mapAttrsToList (row options) fields;
 in
-''
-  ??? example "${implementation}"
-      `${syntax.assignment layout.selector implementation}`
+{
+  inherit rows;
+  markdown = ''
+    ??? example "${implementation}"
+        `${syntax.assignment layout.selector implementation}`
 
-  ${lib.optionalString (fields != { }) ''
-        | ${syntax.heading} | Type or choices | Description |
-        | --- | --- | --- |
-    ${lib.concatStringsSep "\n" (lib.mapAttrsToList (row options) fields)}
-  ''}
-''
+    ${lib.optionalString (fields != { }) ''
+          | ${syntax.heading} | Type or choices | Description |
+          | --- | --- | --- |
+      ${lib.concatMapStringsSep "\n" (entry: entry.markdown) rows}
+    ''}
+  '';
+}

@@ -145,16 +145,19 @@ let
       entries = rows "" model (model.onCreate or { }) (definition.references or { });
       pattern = definition.pattern or ".+";
     in
-    lib.optionalString (
-      pattern != ".+" && !(definition.ordered or false)
-    ) "Key pattern `${cell pattern}`\n\n"
-    + lib.optionalString (model ? description) "${text model.description}\n\n"
-    + (
-      if entries == [ ] then
-        "Use `{}` to declare an entry."
-      else
-        table "Field | Type | Constraints" entries
-    );
+    {
+      markdown =
+        lib.optionalString (
+          pattern != ".+" && !(definition.ordered or false)
+        ) "Key pattern `${cell pattern}`\n\n"
+        + lib.optionalString (model ? description) "${text model.description}\n\n"
+        + (
+          if entries == [ ] then
+            "Use `{}` to declare an entry."
+          else
+            table "Field | Type | Constraints" entries
+        );
+    };
 
   render = groups {
     prefix = "";
@@ -178,7 +181,7 @@ in
     or `{path: /run/secrets/value, format: json}`. A path selects text for strings
     and YAML otherwise. Keep credential options under `settings`.
 
-    ${render "settings" schema.sections}
+    ${(render "settings" schema.sections).markdown}
   ''}
   ${lib.optionalString (schema.resources != { }) ''
     ## Resources
@@ -186,6 +189,6 @@ in
     For a private collection, use its `resourceFiles` path with an absolute
     filename or `{path: /run/secrets/entries, format: json}`. The default is YAML.
 
-    ${render "resources" schema.resources}
+    ${(render "resources" schema.resources).markdown}
   ''}
 ''

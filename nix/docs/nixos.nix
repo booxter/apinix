@@ -1,4 +1,4 @@
-lib: api: title: navigation:
+lib: api:
 let
   inherit (api) name version options;
   prefix = "services.${name}.apinix";
@@ -7,6 +7,7 @@ let
     table
     fieldLabel
     itemPath
+    indexRows
     groups
     ;
   # Group by the evaluated option path. Keep list items (*) and dynamic
@@ -23,15 +24,31 @@ let
             if description != null && lib.hasPrefix "Manage the ``" description then null else description;
           default =
             if path == "${prefix}.apiVersion" then
-              if api.defaultVersion == null then "Required" else "`${toString api.defaultVersion}`"
+              if api.defaultVersion == null then null else toString api.defaultVersion
             else if option ? default then
-              "`${cell option.default.text}`"
+              option.default.text
             else
-              "Required";
+              null;
+          value = if default == null then "Required" else "`${cell default}`";
         in
-        "| ${fieldLabel field help} | ${cell option.type} | ${default} |";
+        {
+          paths = [ field ];
+          facts = {
+            inherit (option) type;
+            inherit default;
+          };
+          markdown = "| ${fieldLabel field help} | ${cell option.type} | ${value} |";
+        };
+      rows = lib.mapAttrsToList row entries;
     in
-    table "Option | Type | Default" (lib.mapAttrsToList row entries);
+    {
+      inherit rows;
+      markdown =
+        if rows == [ ] then
+          "Use `{ }` to declare an entry."
+        else
+          table "Option | Type | Default" (map (entry: entry.markdown) rows);
+    };
 
   basics = lib.filterAttrs (
     _: option:
@@ -81,7 +98,7 @@ let
         }
       ) (lib.filterAttrs visible options);
     in
-    if fields == { } then "Use `{ }` to declare an entry." else optionTable path fields;
+    optionTable path fields;
 
   render = groups {
     prefix = "${prefix}.";
@@ -93,43 +110,49 @@ let
       example = values: "{ ${lib.concatStringsSep " " (lib.mapAttrsToList assignment values)} }";
     };
   };
+  setup = optionTable prefix basics;
+  settings = render "settings" api.schema.sections;
+  resources = render "resources" api.schema.resources;
 in
 assert lib.assertMsg (
   missing == [ ]
 ) "Missing ${name} options: ${lib.concatStringsSep ", " missing}";
-''
-  # ${title}
+{
+  inventory = indexRows "setup" setup.rows // settings.inventory // resources.inventory;
+  markdown = title: navigation: ''
+    # ${title}
 
-  ${navigation}
+    ${navigation}
 
-  ${if api.tested then "Covered by NixOS tests" else "Untested"}${
-    lib.optionalString (version != null && version == api.defaultVersion) " · Default API"
-  }
+    ${if api.tested then "Covered by NixOS tests" else "Untested"}${
+      lib.optionalString (version != null && version == api.defaultVersion) " · Default API"
+    }
 
-  ## Setup
+    ## Setup
 
-  `${prefix}`
+    `${prefix}`
 
-  ${optionTable prefix basics}
+    ${setup.markdown}
 
-  A default of `null` leaves the current value alone. Replace `<name>` with
-  your entry's key. A `*` stands for one item in a list.
+    A default of `null` leaves the current value alone. Replace `<name>` with
+    your entry's key. A `*` stands for one item in a list.
 
-  ## Settings
+    ## Settings
 
-  Use `settingsFiles` for individual section fields loaded at runtime.
-  A path selects text for strings and YAML otherwise. Credential options
-  such as `passwordFile` stay under `settings`.
+    Use `settingsFiles` for individual section fields loaded at runtime.
+    A path selects text for strings and YAML otherwise. Credential options
+    such as `passwordFile` stay under `settings`.
 
-  ${render "settings" api.schema.sections}
+    ${settings.markdown}
 
-  ${lib.optionalString (api.schema.resources != { }) ''
-    ## Resources
+    ${lib.optionalString (api.schema.resources != { }) ''
+      ## Resources
 
-    For a private collection, set its `resourceFiles` option to an absolute
-    path or to `{ path = "/run/secrets/entries"; format = "json"; }`.
-    The default format is YAML.
+      For a private collection, set its `resourceFiles` option to an absolute
+      path or to `{ path = "/run/secrets/entries"; format = "json"; }`.
+      The default format is YAML.
 
-    ${render "resources" api.schema.resources}
-  ''}
-''
+      ${resources.markdown}
+    ''}
+  '';
+}

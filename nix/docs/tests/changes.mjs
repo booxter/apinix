@@ -13,6 +13,7 @@ const current = {
   port: { Type: "integer" },
 };
 assert.deepEqual(changes(old, old), []);
+assert.deepEqual(changes({ mode: { choices: ["a"] } }, { mode: { choices: ["a"] } }), []);
 assert.deepEqual(changes(old, current).map(({ path, status, differences }) =>
   [path, status, differences]), [
   ["enabled", "Changed", ["Default"]],

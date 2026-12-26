@@ -90,6 +90,12 @@ let
 
   implementation = import ./implementation.nix { inherit lib text; };
 
+  indexRows =
+    prefix: rows:
+    builtins.listToAttrs (
+      lib.concatMap (row: map (path: lib.nameValuePair "${prefix}.${path}" row.facts) row.paths) rows
+    );
+
   itemPath =
     kind: definition:
     lib.optionalString (kind == "resources" && !(definition.fixedKeys or false)) (
@@ -109,46 +115,66 @@ let
         let
           parent = "${prefix}${kind}.${key}";
           path = parent + itemPath kind definition;
+          name = "${kind}.${key}";
+          entries = fields parent path definition;
+          implementations = lib.mapAttrs (implementation syntax definition.fieldLayout) (
+            definition.fieldsByImplementation or { }
+          );
+          indexImplementation =
+            selector: entry:
+            let
+              groupName = "${name} [${selector}]";
+            in
+            { "${groupName}" = { }; } // indexRows groupName entry.rows;
         in
-        ''
-          ### `${key}` {#${kind}-${key}}
-
-          `${path}`${
-            if kind == "resources" then
-              " or `${prefix}resourceFiles.${key}`"
-            else
-              " and `${prefix}settingsFiles.${key}`"
+        {
+          inventory = {
+            "${name}" = { };
           }
+          // indexRows name entries.rows
+          // lib.concatMapAttrs indexImplementation implementations;
+          markdown = ''
+            ### `${key}` {#${kind}-${key}}
 
-          ${lib.optionalString (kind == "resources") (resourceInfo syntax definition)}
-
-          ${fields parent path definition}
-          ${lib.optionalString (kind == "resources" && definition ? fieldsByImplementation) ''
-            **${
-              if definition.fieldLayout ? group then
-                "Settings for each condition type"
+            `${path}`${
+              if kind == "resources" then
+                " or `${prefix}resourceFiles.${key}`"
               else
-                "Settings for each `${key}` type"
-            }**
+                " and `${prefix}settingsFiles.${key}`"
+            }
 
-            Expand a type to see its `${definition.fieldLayout.selector}` value and the fields it accepts.
+            ${lib.optionalString (kind == "resources") (resourceInfo syntax definition)}
 
-            ${lib.optionalString (definition.fieldLayout ? secrets) ''
-              Use an absolute file path under `${definition.fieldLayout.secrets}`. When two paths
-              are shown, choose one. A quoted key includes the dots inside its quotes.
+            ${entries.markdown}
+            ${lib.optionalString (kind == "resources" && definition ? fieldsByImplementation) ''
+              **${
+                if definition.fieldLayout ? group then
+                  "Settings for each condition type"
+                else
+                  "Settings for each `${key}` type"
+              }**
+
+              Expand a type to see its `${definition.fieldLayout.selector}` value and the fields it accepts.
+
+              ${lib.optionalString (definition.fieldLayout ? secrets) ''
+                Use an absolute file path under `${definition.fieldLayout.secrets}`. When two paths
+                are shown, choose one. A quoted key includes the dots inside its quotes.
+              ''}
+
+              ${lib.optionalString (
+                definition.fieldLayout ? group
+              ) "Set these options under `${definition.fieldLayout.group}.<name>`."}
+
+              ${lib.concatStringsSep "\n" (lib.mapAttrsToList (_: entry: entry.markdown) implementations)}
             ''}
-
-            ${lib.optionalString (
-              definition.fieldLayout ? group
-            ) "Set these options under `${definition.fieldLayout.group}.<name>`."}
-
-            ${lib.concatStringsSep "\n" (
-              lib.mapAttrsToList (implementation syntax definition.fieldLayout) definition.fieldsByImplementation
-            )}
-          ''}
-        '';
+          '';
+        };
+      sections = lib.mapAttrsToList group definitions;
     in
-    lib.concatStringsSep "\n" (lib.mapAttrsToList group definitions);
+    {
+      inventory = lib.mergeAttrsList (map (section: section.inventory) sections);
+      markdown = lib.concatMapStringsSep "\n" (section: section.markdown) sections;
+    };
 in
 {
   inherit
@@ -157,6 +183,7 @@ in
     table
     fieldLabel
     itemPath
+    indexRows
     groups
     ;
 }
